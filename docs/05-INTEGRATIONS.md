@@ -1,0 +1,108 @@
+# 05 — Integrations
+
+The only external systems in v1. All network calls are user-triggered or cached.
+Every request sends `User-Agent: Lume v<version> (+https://github.com/<org>/lume-player)`.
+
+---
+
+## OpenSubtitles (REST v1)
+Base: `https://api.opensubtitles.com/api/v1` · Docs: https://opensubtitles.stoplight.io
+
+### Keys & accounts
+- **API key:** Lume registers one *consumer* key. Injected at build time
+  (`--dart-define=OS_API_KEY=…` from a CI secret), never committed. Users can paste
+  their own key in Settings (overrides).
+- **User login (optional):** anonymous = 5 downloads/day; free account = 20/day;
+  VIP = up to 1000/day. Settings → "Sign in to OpenSubtitles".
+- Store token/password in secure storage only.
+
+### Headers
+`Api-Key: <key>` · `User-Agent: Lume v1.0.0` · `Authorization: Bearer <jwt>` (if logged in) ·
+`Content-Type: application/json` (POST).
+
+### Endpoints we use
+| Call | Request | Use |
+|------|---------|-----|
+| Login | `POST /login {username,password}` | → `token`, `base_url`, `user.allowed_downloads`. Use returned `base_url` for later calls (VIP host). |
+| Search | `GET /subtitles?moviehash=<hash>&languages=<csv>` | primary, exact file match |
+| Search (fallback) | `GET /subtitles?query=<title>&year=&season_number=&episode_number=` | parse title from filename |
+| Download | `POST /download {file_id}` | → `link`, `remaining`, `reset_time`. Fetch `link` within its expiry. |
+| Logout | `DELETE /logout` | |
+
+### Flow
+1. Compute moviehash (isolate). Search by hash (no language filter) → results.
+2. If 0 results → parse filename (`Title.Year`, `SxxEyy`) → query search.
+3. Group results by language → UI list "English 125 › Arabic 44 › …"; within a language
+   sort hash-matches first, then by `download_count`.
+4. User picks → `POST /download` → GET link → save to
+   `<appSupport>/subtitles/<mediaKey>/<lang>-<file_id>.srt` → `sub-add` → row in
+   `external_subtitles`.
+5. Show remaining quota after download.
+
+### Errors
+| Status | Meaning | UI |
+|--------|---------|----|
+| 401 | bad key/token | "Sign in again" |
+| 406 / 403 with quota message | daily quota used | "Download limit reached. Resets at <time>. Sign in for more." |
+| 429 | rate limited | backoff 1s→2s→4s, max 3 tries |
+| network | offline | "You're offline" |
+
+Cache search results per mediaKey for 24h (in memory + table optional).
+
+---
+
+## LRCLIB (synced lyrics)
+Base: `https://lrclib.net/api` · free, no key.
+
+| Call | Request |
+|------|---------|
+| Exact | `GET /get?track_name=&artist_name=&album_name=&duration=<sec>` → 200 / 404 |
+| Search | `GET /search?track_name=&artist_name=` → array |
+
+Lookup order for a track (`LyricsService`):
+1. Embedded lyrics tag (if LRC-formatted → synced, else plain).
+2. Sidecar `<file>.lrc` next to the audio file.
+3. LRCLIB `/get` (duration must be within ±2s).
+4. LRCLIB `/search` → best match on artist + title + duration ±2s.
+5. Cache result in `lyrics` table, including `none` (retry after 30 days).
+
+Use `syncedLyrics` if present, else `plainLyrics`. `instrumental: true` → show "Instrumental".
+Parse LRC in an isolate: `[mm:ss.xx]` lines, multiple stamps per line, `[offset:±ms]`.
+
+---
+
+## alass (subtitle sync to audio)
+Bundled binaries (see 09): `alass-cli`, `ffmpeg`, `ffprobe` under `<app>/tools/`.
+alass needs ffmpeg/ffprobe; pass their paths via env `ALASS_FFMPEG_PATH`,
+`ALASS_FFPROBE_PATH`.
+
+### SyncService flow
+1. Requires a selected **text** subtitle. Image subs (PGS/VobSub) → "Can't auto-sync
+   image subtitles. Use the offset buttons."
+2. Embedded text sub → extract first:
+   `ffmpeg -y -i <video> -map 0:s:<n> <tmp>.srt`
+3. Run:
+   `alass-cli <video> <sub.srt> <out.synced.srt> --no-splits` (Quick sync, default)
+   Deep sync = same without `--no-splits` (handles ad breaks / cut differences).
+4. On success: `sub-add <out> select`, set `sub-delay 0`, save row
+   (`source=synced`), compute shift = first cue start (new − old) → toast
+   "Subtitles shifted by +1.2s".
+5. Show progress spinner with Cancel (kills process). Timeout 3 min.
+6. Non-zero exit → `syncFailed` toast with "Try Deep sync" / "Adjust manually".
+
+---
+
+## OS media controls
+`MediaSessionService` interface; one impl per OS:
+
+| OS | API | Package |
+|----|-----|---------|
+| Linux | MPRIS over D-Bus | `anni_mpris_service` (or `dbus` directly) |
+| Windows | SMTC | `flutter_media_session` |
+| macOS | MPNowPlayingInfoCenter + MPRemoteCommandCenter | `flutter_media_session` |
+
+Publish: title, artist, album, art (file URI / bytes), duration, position, playing.
+Handle: play, pause, toggle, next, previous, seek, stop.
+Media keys work through these APIs on all three OSes. Active for music **and** video.
+Re-check package versions; if Linux support lands in `flutter_media_session`, use it
+everywhere and drop `anni_mpris_service` (ADR).

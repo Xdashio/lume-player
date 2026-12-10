@@ -1,0 +1,117 @@
+# 07 — Screens & flows
+
+## Navigation map
+```
+App shell (left rail: Home · Music · Settings)
+├── Home ............ recent videos, "Open file", drop zone
+├── Video player .... full window, own route, hides rail
+│     └── Panel pages (see below)
+├── Music
+│     ├── Songs · Albums · Artists · Playlists  (tabs)
+│     ├── Album detail · Artist detail · Playlist detail
+│     ├── Now Playing (overlay, art + lyrics + queue)
+│     └── Equalizer (dialog)
+├── Settings ........ General · Playback · Subtitles · Music · Library · Accounts · About
+└── Mini-player ..... separate small window mode
+```
+Music **mini bar** stays at the bottom of every screen except the video player.
+
+## Home
+- Empty state: big drop zone "Drop a video here or **Open file** (Ctrl+O)".
+- Recent: grid of cards (thumbnail from `screenshot` at 10%, title, progress bar,
+  "Resume 1:02:13"). Right-click → Remove from recent, Show in folder.
+
+## Video player
+Layers (bottom→top): video · scrims · top bar · control bar · panel · toasts.
+- Mouse idle 2.5s while playing → hide chrome + cursor.
+- Click video = play/pause; double-click = fullscreen; wheel = volume.
+- Drag a subtitle file onto video = load it; drag a video = replace.
+
+### Panel pages
+**Home**
+```
+[ SUBTITLES  English ] [ AUDIO  English 7.1 ]
+[ SPEED      1x      ] [ ZOOM   Original    ]
+☾ Sleep timer                     Off  ›
+─────────────────────────────────────────
+▭ Enable subtitles               [toggle]
+⏲ Playback settings                    ›
+Tт Subtitle settings                    ›
+```
+**Subtitles** (header action: Customize → Subtitle style)
+- Off · Upload subtitle file ⤒ · Sync subtitle to audio › · Search online ›
+- Search box (filters list below)
+- Loaded/embedded tracks first (✓ on selected), then online languages with counts.
+- Tap a language → list of results (release name, hash-match badge, downloads) → tap downloads + selects.
+
+**Sync to audio**
+- Waveform icon, text "Subtitles out of sync? We'll line them up for you."
+- Big offset `0.0s` + caption SUBTITLE OFFSET.
+- Buttons: −1s · −0.1 · +0.1 · +1s (manual)
+- Primary: **Start sync** (Quick) · link: Deep sync.
+- States: idle → running (spinner, Cancel) → done (toast + new offset) / failed.
+
+**Audio** — list of tracks (label rules in 04), ✓ selected. Audio delay row ›.
+
+**Playback**
+- Speed segmented: 0.25 · 0.5 · 1 · 1.5 · 2 (double-click center label → custom input 0.1–4).
+- Zoom segmented: Original · Fill · Stretch.
+- Volume boost slider 100–600%.
+- Modify colors ›
+
+**Modify colors** (header: Reset all)
+Brightness −100…100 · Contrast 0–200% · Saturation 0–200% · Hue −180…180°.
+
+**Subtitle style** — size, color swatches, outline, background on/off + opacity,
+position; live preview line on the video.
+
+**Sleep timer** — Off · 15 · 30 · 45 · 60 · 90 min · End of file. Active shows countdown on Home row.
+
+## Music
+- **First run:** "Add your music folder" CTA → folder picker → scan progress bar in
+  header (`Scanning 1,240 / 5,800`) — library is usable while scanning.
+- **Songs:** virtualized table; sort by title/artist/album/date added/duration.
+- **Albums/Artists:** grids; detail pages with header art, Play, Shuffle.
+- **Playlists:** list + "New playlist"; detail with drag reorder; import/export .m3u.
+- **Context menu (track):** Play next · Add to queue · Add to playlist › · Go to album · Go to artist · Show in folder.
+- **Search (Ctrl+F):** one box, results grouped Songs / Albums / Artists.
+
+### Now Playing
+Left: large art (blurred art fills background at 30% opacity). Title, artist, album.
+Seek, controls, shuffle/repeat, volume.
+Right tabs: **Lyrics** (synced: current line `textPrimary` + scaled 1.05, others
+`textSecondary`, auto-scroll, click = seek; plain: scrollable text; none: "No lyrics found" + Retry) · **Queue** (drag reorder, remove, clear, "Up next").
+
+### Equalizer dialog
+On/off toggle · preset dropdown · preamp · 10 vertical sliders ±12dB · Reset.
+
+## Settings
+| Section | Items |
+|---------|-------|
+| General | Start page, remember window size, single instance, open-with association help |
+| Playback | Hardware decoding (auto/off), seek step, resume (ask/always/never), default speed |
+| Subtitles | Preferred languages, auto-load sidecar, style defaults |
+| Audio | Preferred audio languages |
+| Music | Gapless, ReplayGain (off/track/album), crossfade (v1.1) |
+| Library | Folders list (add/remove/rescan) |
+| Accounts | OpenSubtitles sign-in, own API key (advanced), remaining downloads |
+| About | Version, licenses (`showLicensePage` + bundled tools), GitHub link |
+
+## Mini-player
+- 400×225 default, always-on-top, frameless, remembers position/size.
+- Hover: play/pause, seek bar, restore (↗), close.
+- Esc or restore → back to full window at the same position.
+
+## Key flows
+
+### Open & resume
+Open file → hash (isolate) → known? → position in range? → toast "Resume from 1:02:13?" [Resume] [Start over] (auto-dismiss = resume per setting) → apply saved sub/audio track + sub delay.
+
+### Find online subtitles
+Panel → Subtitles → languages load (spinner) → pick English (125) → pick result → downloading → loaded + selected → toast "Loaded · 18 downloads left today".
+
+### Fix out-of-sync subtitles
+Panel → Subtitles → Sync to audio → Start sync → running → "Shifted by +1.2s" → still off? nudge ±0.1 → offset saved for this file.
+
+### First music launch
+Music tab → empty state → Add folder → scan → albums appear progressively → play → mini bar + OS media controls active.
