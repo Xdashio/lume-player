@@ -32,6 +32,8 @@ dependencies:
     sdk: flutter
   flutter_localizations:
     sdk: flutter
+  go_router: ^18.2.0
+  lucide_icons_flutter: ^4.0.5
   material_ui: ^1.13.0
 
 dev_dependencies:

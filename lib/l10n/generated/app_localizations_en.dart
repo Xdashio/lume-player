@@ -11,4 +11,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get appTitle => 'Lume';
+
+  @override
+  String get navHome => 'Home';
+
+  @override
+  String get navMusic => 'Music';
+
+  @override
+  String get navSettings => 'Settings';
+
+  @override
+  String get screenVideoPlayer => 'Video player';
 }

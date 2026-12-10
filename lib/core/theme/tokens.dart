@@ -1,2 +1,209 @@
-// TODO(P0-01): placeholder — implemented in a later phase.
-// See docs/02-ARCHITECTURE.md for this file's role.
+import 'package:flutter/widgets.dart';
+
+/// Design tokens — the single source of truth (docs/06-DESIGN-SPEC.md).
+///
+/// Nothing in the app may hard-code a color, type style, spacing value,
+/// radius, motion duration or shadow: everything comes from these classes.
+/// Dark theme only in v1.
+
+/// Color tokens (docs/06 — Color).
+abstract final class LumeColors {
+  /// Video background.
+  static const bg = Color(0xFF000000);
+
+  /// App background (library, home).
+  static const surface = Color(0xFF0E0F14);
+
+  /// Floating panel, menus — `#16171F` @ 96%.
+  static const panel = Color(0xF516171F);
+
+  /// 1px panel border — `#FFFFFF` @ 8%.
+  static const panelBorder = Color(0x14FFFFFF);
+
+  /// Panel tiles, inputs.
+  static const tile = Color(0xFF20222C);
+
+  /// Tile hover.
+  static const tileHover = Color(0xFF2A2C38);
+
+  /// Dividers — `#FFFFFF` @ 8%.
+  static const divider = Color(0x14FFFFFF);
+
+  /// Primary text.
+  static const textPrimary = Color(0xFFF2F3F7);
+
+  /// Labels, captions.
+  static const textSecondary = Color(0xFF9EA1AE);
+
+  /// Min/max slider labels.
+  static const textTertiary = Color(0xFF6B6E7B);
+
+  /// Accent — toggles, slider fill, selected, primary button.
+  static const accent = Color(0xFF6E73D6);
+
+  /// Accent hover.
+  static const accentHover = Color(0xFF7F84E2);
+
+  /// Selected row background — `#6E73D6` @ 20%.
+  static const accentMuted = Color(0x336E73D6);
+
+  /// Seek bar track — `#FFFFFF` @ 25%.
+  static const progressTrack = Color(0x40FFFFFF);
+
+  /// Buffered range — `#FFFFFF` @ 45%.
+  static const progressBuffered = Color(0x73FFFFFF);
+
+  /// Success state.
+  static const success = Color(0xFF4CC38A);
+
+  /// Warning state.
+  static const warning = Color(0xFFF2B84B);
+
+  /// Danger / error state.
+  static const danger = Color(0xFFE5484D);
+
+  /// Selected segment in a segmented control (docs/06 — Segmented control).
+  static const segmentSelected = Color(0xFF3A3C48);
+
+  /// Scrim behind the top of the video controls — `#000` 0%→70%.
+  static const scrimTop = LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    colors: [Color(0xB3000000), Color(0x00000000)],
+  );
+
+  /// Scrim behind the bottom of the video controls — `#000` 0%→70%.
+  static const scrimBottom = LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    colors: [Color(0x00000000), Color(0xB3000000)],
+  );
+}
+
+/// Typography tokens — Inter (bundled, OFL). See docs/06 — Typography.
+abstract final class LumeType {
+  /// Font family bundled in `assets/fonts` (weights 400/500/600/700).
+  static const fontFamily = 'Inter';
+
+  /// 22/28 · 600 — Now Playing title.
+  static const titleL = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 22,
+    height: 28 / 22,
+    fontWeight: FontWeight.w600,
+  );
+
+  /// 16/22 · 500 — video title in top bar.
+  static const title = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 16,
+    height: 22 / 16,
+    fontWeight: FontWeight.w500,
+  );
+
+  /// 14/20 · 500 — rows, values.
+  static const body = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 14,
+    height: 20 / 14,
+    fontWeight: FontWeight.w500,
+  );
+
+  /// 15/20 · 600 — tile values ("Auto", "English").
+  static const bodyStrong = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 15,
+    height: 20 / 15,
+    fontWeight: FontWeight.w600,
+  );
+
+  /// 11/14 · 600, +0.6 letter-spacing — tile labels (rendered UPPERCASE).
+  static const caption = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 11,
+    height: 14 / 11,
+    fontWeight: FontWeight.w600,
+    letterSpacing: 0.6,
+  );
+
+  /// 13/18 · 500, tabular figures — time "20:32 / 2:36:31", offsets.
+  static const mono = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 13,
+    height: 18 / 13,
+    fontWeight: FontWeight.w500,
+    fontFeatures: [FontFeature.tabularFigures()],
+  );
+}
+
+/// Spacing scale (4pt). See docs/06 — Spacing.
+abstract final class LumeSpacing {
+  /// 4pt — icon gaps.
+  static const xs = 4.0;
+
+  /// 8pt — tight padding.
+  static const sm = 8.0;
+
+  /// 12pt — default padding.
+  static const md = 12.0;
+
+  /// 16pt — screen margins.
+  static const lg = 16.0;
+
+  /// 20pt — panel padding.
+  static const xl = 20.0;
+
+  /// 24pt — section gaps.
+  static const xxl = 24.0;
+
+  /// 32pt — large section gaps.
+  static const xxxl = 32.0;
+}
+
+/// Corner radii. See docs/06 — Radius.
+abstract final class LumeRadius {
+  /// Chips, inputs.
+  static const sm = 6.0;
+
+  /// Tiles.
+  static const md = 10.0;
+
+  /// Panel.
+  static const lg = 16.0;
+
+  /// Toggles, sliders.
+  static const pill = 999.0;
+}
+
+/// Motion tokens. See docs/06 — Motion.
+///
+/// Durations become 0 when the OS "reduce motion" setting is on; use
+/// [durationOf] instead of the raw values in animated widgets.
+abstract final class LumeMotion {
+  /// Hover, press.
+  static const fast = Duration(milliseconds: 120);
+
+  /// Panel page slide, fade controls.
+  static const base = Duration(milliseconds: 200);
+
+  /// Now Playing open.
+  static const slow = Duration(milliseconds: 320);
+
+  /// Curve for [fast].
+  static const fastCurve = Curves.easeOut;
+
+  /// Curve for [base] and [slow].
+  static const baseCurve = Curves.easeOutCubic;
+
+  /// [duration], or zero when the user asked for reduced motion.
+  static Duration durationOf(BuildContext context, Duration duration) =>
+      MediaQuery.disableAnimationsOf(context) ? Duration.zero : duration;
+}
+
+/// Elevation. See docs/06 — Elevation.
+abstract final class LumeElevation {
+  /// Floating panel: `0 12 32 rgba(0,0,0,.5)` + 1px [LumeColors.panelBorder].
+  static const panel = [
+    BoxShadow(color: Color(0x80000000), offset: Offset(0, 12), blurRadius: 32),
+  ];
+}

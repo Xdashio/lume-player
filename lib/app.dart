@@ -1,27 +1,182 @@
+import 'package:go_router/go_router.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:lume/core/theme/theme.dart';
+import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Root widget of the Lume application.
-///
-/// P0-01 delivers a blank dark window titled "Lume". Routing
-/// (`MaterialApp.router` + go_router), design tokens and the app shell land
-/// in P0-02 (see docs/11-ROADMAP.md).
+/// Root widget of the Lume application: theming, localization and the
+/// router (docs/02 — `app.dart`).
 class LumeApp extends StatelessWidget {
   /// Creates the Lume application.
-  const LumeApp({super.key});
+  const LumeApp({required this.router, super.key});
+
+  /// The app's route table (see `lib/core/router.dart`).
+  final GoRouter router;
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
+    return MaterialApp.router(
+      routerConfig: router,
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
       debugShowCheckedModeBanner: false,
-      // TODO(P0-02): move to lib/core/theme/theme.dart and build from tokens
-      //               (docs/06-DESIGN-SPEC.md — dark theme only in v1).
-      theme: ThemeData.dark(useMaterial3: true),
+      theme: lumeTheme(),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
-      // TODO(P0-02): replace with the app shell (left rail + routes).
-      home: const ColoredBox(color: Colors.black),
+    );
+  }
+}
+
+/// App shell: left rail (Home · Music · Settings) + routed content.
+///
+/// Rendered by the `ShellRoute` for `/home`, `/music` and `/settings`.
+/// The `/player` route sits outside the shell — the video player never
+/// shows the rail (docs/07 — navigation map).
+class AppShell extends StatelessWidget {
+  /// Creates the shell around [child], highlighting the rail item matching
+  /// [currentPath].
+  const AppShell({required this.currentPath, required this.child, super.key});
+
+  /// Path of the active route (e.g. `/music`).
+  final String currentPath;
+
+  /// The routed screen.
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          AppRail(currentPath: currentPath),
+          Expanded(child: child),
+        ],
+      ),
+    );
+  }
+}
+
+/// Left navigation rail with the Lume logo (docs/07 — App shell).
+class AppRail extends StatelessWidget {
+  /// Creates the rail, highlighting [currentPath].
+  const AppRail({required this.currentPath, super.key});
+
+  /// Width of the rail.
+  static const width = 104.0;
+
+  /// Path of the active route.
+  final String currentPath;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final items = [
+      (path: '/home', icon: LucideIcons.home, label: l10n.navHome),
+      (path: '/music', icon: LucideIcons.music, label: l10n.navMusic),
+      (path: '/settings', icon: LucideIcons.settings, label: l10n.navSettings),
+    ];
+
+    return Container(
+      width: width,
+      color: LumeColors.surface,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          vertical: LumeSpacing.lg,
+          horizontal: LumeSpacing.sm,
+        ),
+        child: Column(
+          children: [
+            const _RailLogo(),
+            const SizedBox(height: LumeSpacing.xl),
+            for (final item in items)
+              _RailItem(
+                icon: item.icon,
+                label: item.label,
+                selected: currentPath == item.path,
+                onTap: () => context.go(item.path),
+              ),
+            const Spacer(),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The rounded-square play logo at the top of the rail.
+class _RailLogo extends StatelessWidget {
+  const _RailLogo();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 44,
+      height: 44,
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [LumeColors.accent, LumeColors.accentHover],
+        ),
+        borderRadius: BorderRadius.circular(LumeRadius.md),
+      ),
+      alignment: Alignment.center,
+      child: const Icon(LucideIcons.play, color: LumeColors.textPrimary),
+    );
+  }
+}
+
+/// One navigation entry: icon over label; selected entries get the
+/// [LumeColors.tile] background (docs/06 — components).
+class _RailItem extends StatelessWidget {
+  const _RailItem({
+    required this.icon,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final foreground = selected
+        ? LumeColors.textPrimary
+        : LumeColors.textSecondary;
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: LumeSpacing.xs),
+      child: Tooltip(
+        message: label,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(LumeRadius.md),
+          child: AnimatedContainer(
+            duration: LumeMotion.fast,
+            curve: LumeMotion.fastCurve,
+            padding: const EdgeInsets.symmetric(
+              vertical: LumeSpacing.sm,
+              horizontal: LumeSpacing.md,
+            ),
+            decoration: BoxDecoration(
+              color: selected ? LumeColors.tile : null,
+              borderRadius: BorderRadius.circular(LumeRadius.md),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(icon, color: foreground),
+                const SizedBox(height: LumeSpacing.xs),
+                Text(label, style: LumeType.body.copyWith(color: foreground)),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

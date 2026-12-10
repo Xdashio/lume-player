@@ -96,6 +96,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Lume'**
   String get appTitle;
+
+  /// Left rail navigation item and Home screen title.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get navHome;
+
+  /// Left rail navigation item and Music screen title.
+  ///
+  /// In en, this message translates to:
+  /// **'Music'**
+  String get navMusic;
+
+  /// Left rail navigation item and Settings screen title.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get navSettings;
+
+  /// Title of the video player route (no left rail).
+  ///
+  /// In en, this message translates to:
+  /// **'Video player'**
+  String get screenVideoPlayer;
 }
 
 class _AppLocalizationsDelegate

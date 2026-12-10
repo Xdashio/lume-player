@@ -4,5 +4,25 @@
   "@appTitle": {
     "description": "Application title shown in the window title bar and task switcher.",
     "type": "text"
+  },
+  "navHome": "Home",
+  "@navHome": {
+    "description": "Left rail navigation item and Home screen title.",
+    "type": "text"
+  },
+  "navMusic": "Music",
+  "@navMusic": {
+    "description": "Left rail navigation item and Music screen title.",
+    "type": "text"
+  },
+  "navSettings": "Settings",
+  "@navSettings": {
+    "description": "Left rail navigation item and Settings screen title.",
+    "type": "text"
+  },
+  "screenVideoPlayer": "Video player",
+  "@screenVideoPlayer": {
+    "description": "Title of the video player route (no left rail).",
+    "type": "text"
   }
 }
