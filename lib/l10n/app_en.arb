@@ -1,0 +1,8 @@
+{
+  "@@locale": "en",
+  "appTitle": "Lume",
+  "@appTitle": {
+    "description": "Application title shown in the window title bar and task switcher.",
+    "type": "text"
+  }
+}
