@@ -61,15 +61,22 @@ Build labels from track metadata (`language`, `title`, codec, channels). Read
 - Subtitles: `English` · `English (SDH)` · `English — external` · `[PGS] English`
 
 ## Phase 0 spike findings (Linux)
-Verified on Linux (libmpv 0.37.0 / mpv-dev 2.2.0, `media_kit` 1.2.6, `media_kit_video` 2.0.1) playing `test-media/multi.mkv` on `/spike`:
+Verified on Linux (libmpv 0.37.0 / mpv-dev 2.2.0, `media_kit` 1.2.6, `media_kit_video` 2.0.1, Flutter 3.50.2 Impeller `OpenGLESSDF`, X11 `DISPLAY=:1`, Intel HD Graphics 3000 `i915` / Mesa 25.2.8) playing `test-media/multi.mkv` on `/spike`:
+- **Rendering mode on Linux:** `S/W rendering` (`MPV_RENDER_API_TYPE_SW` via `FlPixelBufferTexture`), even with `VideoControllerConfiguration.enableHardwareAcceleration = true` (default) and Mesa GL/EGL/VA-API packages installed (`libegl1`, `libegl-mesa0`, `libgl1`, `libgles2`, `mesa-va-drivers`, `i965-va-driver`).
+  - **Why:** In `media_kit_video` 2.0.1 (`linux/video_output.cc`), `video_output_new()` runs on the GTK main thread inside the method-channel handler and checks `eglGetCurrentDisplay()` / `eglGetCurrentContext()`. Under Flutter 3.50's Linux embedder (`OpenGLESSDF` Impeller on X11, including with `GDK_GL=gles` or `--no-enable-impeller`), no EGL context is bound on the GTK thread during that call (`media_kit: VideoOutput: EGL display or context is invalid.`), so `media_kit_video` falls back to `S/W rendering`.
+  - **Required Linux system packages:** `libmpv-dev` (build), `libmpv2` (runtime), `libegl1`, `libgl1`, `libgles2`, and `mesa-va-drivers` (plus `i965-va-driver` / `intel-media-va-driver` for Intel VA-API `hwdec`).
 - **`volume-max=600` + `volume=300`:** Works natively (`getProperty('volume-max')` → `600.000000`, `getProperty('volume')` → `300.000000`; `player.setVolume(300)` also sets `300.000000` without clamping).
-- **Colors (`brightness`/`contrast`/`saturation`/`hue`):** Native mpv color properties did not alter rendered frames on Linux (`media_kit` logged `EGL display or context is invalid` and used `S/W rendering`; pixel averages on both `Video` widget and `player.screenshot()` remained unchanged). Fallback `vf=lavfi=[eq=brightness=0.5:contrast=1.5:saturation=1.5,hue=h=90]` visibly altered both `mpv` output and the Flutter `Video` widget (clearing with `vf=""` works).
+- **Colors (`brightness`/`contrast`/`saturation`/`hue`):** Native mpv color properties did not alter rendered frames on Linux (`S/W rendering`; pixel averages on both `Video` widget and `player.screenshot()` remained unchanged). `vf=lavfi=[eq=brightness=0.5:contrast=1.5:saturation=1.5,hue=h=90]` visibly altered both `mpv` output and the Flutter `Video` widget (clearing with `vf=""` works).
 - **`track-list` channel layout:** `getProperty('track-list')` returns full JSON (`audio-channels`, `demux-channel-count`, `demux-channels`). `AudioTrack` already exposes `channelscount` and `channels`; map numeric counts when `demux-channels` is `unknown*`.
 - **Other controls exercised on `/spike`:** `playOrPause`, `seek`, `keepaspect`/`panscan` (`Original`/`Fill`/`Stretch`), `sub-delay`, `command(['sub-add', ..., 'select'])`, and 10-band `af=lavfi=[volume=...,equalizer=...]` + `af=""` all succeeded.
 
+## Video adjustments
+- **Cross-platform colors decision:** Apply brightness, contrast, saturation, and hue via `vf=lavfi=[eq=brightness=<b>:contrast=<c>:saturation=<s>,hue=h=<deg>]` on **all platforms** (Linux, Windows, macOS), rather than relying on native mpv shader properties.
+- **Zero-overhead default:** Only attach the `vf` filter when at least one color adjustment differs from its default (`brightness=0`, `contrast=100%`, `saturation=100%`, `hue=0°`). Remove the filter (`vf=""`) when all values are reset to default.
+
 ### Still needs Windows & macOS checks
 - `volume-max=600` + `volume` 100–600% (audible boost + `getProperty` readback) on Windows and macOS.
-- Whether `media_kit` uses H/W GL/D3D/Metal rendering on Windows & macOS and whether native `brightness`/`contrast`/`saturation`/`hue` change rendered frames directly or also require the `vf=lavfi=[eq=...,hue=...]` fallback.
+- Confirm `vf=lavfi=[eq=...,hue=...]` behavior and rendering mode (H/W vs S/W) on Windows & macOS.
 - `track-list` JSON fields and `AudioTrack.channels` / `channelscount` on Windows & macOS.
 - `hwdec=auto-safe` behavior on Windows (D3D11VA) and macOS (VideoToolbox).
 

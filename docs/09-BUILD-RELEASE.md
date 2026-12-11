@@ -1,8 +1,10 @@
 # 09 — Build, CI, packaging & licensing
 
 ## Dev setup
-Linux dev box: Flutter stable, clang, cmake, ninja, pkg-config, libgtk-3-dev,
-**libmpv-dev**, mpv, Rust (for `alass-cli`). Run `flutter doctor -v`.
+Linux dev box: Flutter stable, `clang`, `cmake`, `ninja-build`, `pkg-config`,
+`libgtk-3-dev`, **`libmpv-dev`**, `mpv`, `libegl1`, `libgl1`, `libgles2`,
+`mesa-va-drivers` (plus `i965-va-driver` / `intel-media-va-driver` for Intel VA-API),
+and Rust (for `alass-cli`). Run `flutter doctor -v`.
 Always judge performance in `flutter run --release`.
 
 Build-time secrets via `--dart-define`:

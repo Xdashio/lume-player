@@ -16,7 +16,14 @@ Linux · Windows · macOS. Powered by [mpv](https://mpv.io) through
 - No accounts, no telemetry. Your files stay on your machine.
 
 ## Building
-See [docs/09-BUILD-RELEASE.md](docs/09-BUILD-RELEASE.md).
+See [docs/09-BUILD-RELEASE.md](docs/09-BUILD-RELEASE.md) (Windows contributors: [docs/12-WINDOWS-SETUP.md](docs/12-WINDOWS-SETUP.md)).
+
+### Linux system packages (Ubuntu / Debian)
+```bash
+sudo apt install clang cmake ninja-build pkg-config libgtk-3-dev libmpv-dev mpv \
+  libegl1 libgl1 libgles2 mesa-va-drivers
+```
+(For Intel VA-API hardware decoding, also ensure `i965-va-driver` or `intel-media-va-driver` is installed.)
 
 ## Contributing
 Read [AGENTS.md](AGENTS.md) and [docs/README.md](docs/README.md) first. Work follows
