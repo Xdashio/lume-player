@@ -1,213 +1,157 @@
 import 'dart:async';
-import 'package:flutter/foundation.dart';
+
 import 'package:lume/services/player_engine.dart';
 import 'package:lume/services/player_service.dart';
+import 'package:lume/services/player_state.dart';
+import 'package:media_kit/media_kit.dart' show Playlist, Track;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'player_controller.g.dart';
 
-/// Throttle interval for position updates (docs/04 — Events to observe).
-const _positionThrottle = Duration(milliseconds: 200);
+/// Position and buffer reach the UI at most 4 times a second (docs/02).
+const positionThrottle = Duration(milliseconds: 250);
 
-/// PlayerController manages player state by consuming [PlayerEngine.events]
-/// and exposing a reactive snapshot for the UI.
+/// Lowest and highest playback rate (docs/04 — Speed).
+const minRate = 0.1;
+const maxRate = 4.0;
+
+/// Owns [PlayerState] for the UI (docs/02 — State flow).
 ///
-/// It throttles high-frequency events (position, buffer) to avoid
-/// excessive widget rebuilds.
-class PlayerController extends ChangeNotifier {
-  PlayerController(this._engine) {
-    _subscription = _engine.events.listen(_onEvent);
+/// mpv events → PlayerService → this controller → widgets.
+/// User actions → this controller → PlayerService → mpv.
+/// The controller never talks to the engine directly.
+@Riverpod(keepAlive: true)
+class PlayerController extends _$PlayerController {
+  Timer? _throttle;
+  Duration? _pendingPosition;
+  double? _pendingBuffered;
+
+  PlayerService get _service => ref.read(playerServiceProvider);
+
+  @override
+  PlayerState build() {
+    final service = ref.watch(playerServiceProvider);
+    final subscription = service.events.listen(_onEvent);
+    ref.onDispose(() {
+      _throttle?.cancel();
+      _throttle = null;
+      _pendingPosition = null;
+      _pendingBuffered = null;
+      unawaited(subscription.cancel());
+    });
+    return const PlayerState();
   }
 
-  final PlayerEngine _engine;
-  late final StreamSubscription<EngineEvent> _subscription;
-
-  Duration _position = Duration.zero;
-  Duration _duration = Duration.zero;
-  double _buffer = 0;
-  bool _playing = false;
-  double _volume = 100;
-  double _rate = 1;
-  // Tracks and Track from media_kit - use dynamic to avoid generator issues
-  dynamic _tracks;
-  dynamic _track;
-  int _width = 0;
-  int _height = 0;
-  Object? _error;
-  dynamic _playlist;
-  double _subDelay = 0;
-
-  Timer? _positionThrottleTimer;
-  Duration _pendingPosition = Duration.zero;
-  double _pendingBuffer = 0;
-
-  /// Current playback position (throttled).
-  Duration get position => _position;
-
-  /// Total media duration.
-  Duration get duration => _duration;
-
-  /// Buffered fraction 0.0–1.0 (throttled).
-  double get buffer => _buffer;
-
-  /// Whether playback is active.
-  bool get playing => _playing;
-
-  /// Current volume 0–600.
-  double get volume => _volume;
-
-  /// Current playback rate.
-  double get rate => _rate;
-
-  /// Available tracks.
-  dynamic get tracks => _tracks;
-
-  /// Currently selected track.
-  dynamic get track => _track;
-
-  /// Video width.
-  int get width => _width;
-
-  /// Video height.
-  int get height => _height;
-
-  /// Last error, if any.
-  Object? get error => _error;
-
-  /// Current playlist.
-  dynamic get playlist => _playlist;
-
-  /// Subtitle delay in seconds.
-  double get subDelay => _subDelay;
-
-  /// Whether media is loaded (duration > 0).
-  bool get isLoaded => _duration > Duration.zero;
-
-  /// Playback progress 0.0–1.0.
-  double get progress {
-    if (_duration <= Duration.zero) return 0;
-    return _position.inMilliseconds / _duration.inMilliseconds;
-  }
+  // ---------------------------------------------------------------- events
 
   void _onEvent(EngineEvent event) {
-    event.whenOrNullCustom(
-      position: _throttlePosition,
-      duration: _setDuration,
-      buffer: _throttleBuffer,
-      playing: _setPlaying,
-      completed: () => _setPlaying(false),
-      tracks: _setTracks,
-      track: _setTrack,
-      volume: _setVolume,
-      rate: _setRate,
-      size: _setSize,
-      error: _setError,
-      playlist: _setPlaylist,
-      subDelay: _setSubDelay,
+    if (!ref.mounted) return;
+    event.whenOrNullCustom<void>(
+      position: (v) => _queue(position: v),
+      buffer: (v) => _queue(buffered: v),
+      duration: (v) => state = state.copyWith(duration: v),
+      playing: (v) => state = state.copyWith(playing: v),
+      completed: () => state = state.copyWith(playing: false),
+      tracks: (v) => state = state.copyWith(tracks: v),
+      track: _onTrack,
+      volume: (v) => state = state.copyWith(volume: v),
+      rate: (v) => state = state.copyWith(speed: v),
+      size: (w, h) => state = state.copyWith(width: w, height: h),
+      error: (v) => state = state.copyWith(error: v),
+      playlist: _onPlaylist,
+      subDelay: (v) => state = state.copyWith(subDelay: v),
     );
   }
 
-  void _throttlePosition(Duration v) {
-    _pendingPosition = v;
-    if (_positionThrottleTimer?.isActive ?? false) return;
-    _positionThrottleTimer = Timer(_positionThrottle, () {
-      _position = _pendingPosition;
-      notifyListeners();
-    });
+  void _onTrack(Track track) {
+    state = state.copyWith(
+      selectedAudioId: track.audio.id,
+      selectedSubtitleId: track.subtitle.id,
+    );
   }
 
-  void _throttleBuffer(double v) {
-    _pendingBuffer = v;
-    if (_positionThrottleTimer?.isActive ?? false) return;
-    _positionThrottleTimer = Timer(_positionThrottle, () {
-      _buffer = _pendingBuffer.clamp(0.0, 1.0);
-      notifyListeners();
-    });
+  void _onPlaylist(Playlist playlist) {
+    final medias = playlist.medias;
+    final index = playlist.index;
+    final media = index >= 0 && index < medias.length
+        ? medias[index].uri
+        : null;
+    state = state.copyWith(media: media);
   }
 
-  void _setDuration(Duration v) {
-    _duration = v;
-    notifyListeners();
+  /// Holds the newest position/buffer and flushes both together, so the UI
+  /// rebuilds at most once per [positionThrottle].
+  void _queue({Duration? position, double? buffered}) {
+    if (position != null) _pendingPosition = position;
+    if (buffered != null) _pendingBuffered = buffered;
+    if (_throttle?.isActive ?? false) return;
+    _throttle = Timer(positionThrottle, _flush);
   }
 
-  void _setPlaying(bool v) {
-    _playing = v;
-    notifyListeners();
+  void _flush() {
+    if (!ref.mounted) return;
+    final position = _pendingPosition;
+    final buffered = _pendingBuffered;
+    _pendingPosition = null;
+    _pendingBuffered = null;
+    if (position == null && buffered == null) return;
+    state = state.copyWith(
+      position: position ?? state.position,
+      buffered: (buffered ?? state.buffered).clamp(0.0, 1.0),
+    );
   }
 
-  void _setVolume(double v) {
-    _volume = v;
-    notifyListeners();
+  // --------------------------------------------------------------- actions
+
+  /// Toggles playback from the current state (docs/04 — Play / pause).
+  Future<void> playOrPause() =>
+      state.playing ? _service.pause() : _service.play();
+
+  /// Seeks to [position], clamped to the media, and shows it at once.
+  Future<void> seek(Duration position) async {
+    final target = _clamp(position);
+    _showPosition(target);
+    await _service.seek(target);
   }
 
-  void _setRate(double v) {
-    _rate = v;
-    notifyListeners();
+  /// Seeks by [seconds] (±10 for the arrow keys) and shows it at once.
+  Future<void> seekRelative(int seconds) async {
+    _showPosition(_clamp(state.position + Duration(seconds: seconds)));
+    await _service.seekRelative(seconds);
   }
 
-  void _setTracks(dynamic v) {
-    _tracks = v;
-    notifyListeners();
+  /// Sets volume 0–100. Boost above 100 arrives with the panel (phase 2).
+  Future<void> setVolume(double volume) async {
+    final value = volume.clamp(0.0, 100.0);
+    state = state.copyWith(volume: value);
+    await _service.setVolume(value);
   }
 
-  void _setTrack(dynamic v) {
-    _track = v;
-    notifyListeners();
+  /// Flips mute. mpv's `mute` has no event, so the state is set here.
+  Future<void> toggleMute() async {
+    final muted = !state.muted;
+    state = state.copyWith(muted: muted);
+    await _service.setMute(muted);
   }
 
-  void _setSize(int w, int h) {
-    _width = w;
-    _height = h;
-    notifyListeners();
+  /// Sets playback rate, clamped to [minRate]–[maxRate].
+  Future<void> setRate(double rate) async {
+    final value = rate.clamp(minRate, maxRate);
+    state = state.copyWith(speed: value);
+    await _service.setRate(value);
   }
 
-  void _setError(Object? v) {
-    _error = v;
-    notifyListeners();
+  /// Drops any queued position so a stale mpv update can't undo the seek.
+  void _showPosition(Duration position) {
+    _pendingPosition = null;
+    state = state.copyWith(position: position);
   }
 
-  void _setPlaylist(dynamic v) {
-    _playlist = v;
-    notifyListeners();
-  }
-
-  void _setSubDelay(double v) {
-    _subDelay = v;
-    notifyListeners();
-  }
-
-  Duration _clampPosition(Duration position) {
+  Duration _clamp(Duration position) {
     if (position < Duration.zero) return Duration.zero;
-    if (position > _duration) return _duration;
+    if (state.duration > Duration.zero && position > state.duration) {
+      return state.duration;
+    }
     return position;
   }
-
-  /// Seeks to [position] and immediately updates local state for responsive UI.
-  Future<void> seek(Duration position) async {
-    _position = _clampPosition(position);
-    notifyListeners();
-    await _engine.seek(position);
-  }
-
-  /// Seeks relatively by [seconds] and immediately updates local state.
-  Future<void> seekRelative(int seconds) async {
-    final newPos = _position + Duration(seconds: seconds);
-    _position = _clampPosition(newPos);
-    notifyListeners();
-    await _engine.command(['seek', seconds.toString(), 'relative']);
-  }
-
-  @override
-  void dispose() {
-    _positionThrottleTimer?.cancel();
-    _subscription.cancel();
-    super.dispose();
-  }
-}
-
-/// Provides the [PlayerController] for the active [PlayerEngine].
-@Riverpod(keepAlive: true)
-PlayerController playerController(Ref ref) {
-  final engine = ref.watch(playerEngineProvider);
-  return PlayerController(engine);
 }

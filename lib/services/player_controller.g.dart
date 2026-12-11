@@ -8,22 +8,27 @@ part of 'player_controller.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// Provides the [PlayerController] for the active [PlayerEngine].
+/// Owns [PlayerState] for the UI (docs/02 — State flow).
+///
+/// mpv events → PlayerService → this controller → widgets.
+/// User actions → this controller → PlayerService → mpv.
+/// The controller never talks to the engine directly.
 
-@ProviderFor(playerController)
+@ProviderFor(PlayerController)
 final playerControllerProvider = PlayerControllerProvider._();
 
-/// Provides the [PlayerController] for the active [PlayerEngine].
-
+/// Owns [PlayerState] for the UI (docs/02 — State flow).
+///
+/// mpv events → PlayerService → this controller → widgets.
+/// User actions → this controller → PlayerService → mpv.
+/// The controller never talks to the engine directly.
 final class PlayerControllerProvider
-    extends
-        $FunctionalProvider<
-          PlayerController,
-          PlayerController,
-          PlayerController
-        >
-    with $Provider<PlayerController> {
-  /// Provides the [PlayerController] for the active [PlayerEngine].
+    extends $NotifierProvider<PlayerController, PlayerState> {
+  /// Owns [PlayerState] for the UI (docs/02 — State flow).
+  ///
+  /// mpv events → PlayerService → this controller → widgets.
+  /// User actions → this controller → PlayerService → mpv.
+  /// The controller never talks to the engine directly.
   PlayerControllerProvider._()
     : super(
         from: null,
@@ -40,21 +45,39 @@ final class PlayerControllerProvider
 
   @$internal
   @override
-  $ProviderElement<PlayerController> $createElement($ProviderPointer pointer) =>
-      $ProviderElement(pointer);
-
-  @override
-  PlayerController create(Ref ref) {
-    return playerController(ref);
-  }
+  PlayerController create() => PlayerController();
 
   /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(PlayerController value) {
+  Override overrideWithValue(PlayerState value) {
     return $ProviderOverride(
       origin: this,
-      providerOverride: $SyncValueProvider<PlayerController>(value),
+      providerOverride: $SyncValueProvider<PlayerState>(value),
     );
   }
 }
 
-String _$playerControllerHash() => r'95f191e05da583c897e088cb6ad35ed743625e50';
+String _$playerControllerHash() => r'64850ff197eb897c0db2064f108c37e2b4574cb9';
+
+/// Owns [PlayerState] for the UI (docs/02 — State flow).
+///
+/// mpv events → PlayerService → this controller → widgets.
+/// User actions → this controller → PlayerService → mpv.
+/// The controller never talks to the engine directly.
+
+abstract class _$PlayerController extends $Notifier<PlayerState> {
+  PlayerState build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<PlayerState, PlayerState>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<PlayerState, PlayerState>,
+              PlayerState,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}

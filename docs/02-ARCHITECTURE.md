@@ -92,9 +92,14 @@ Starting a video pauses music (and vice versa) — no two players at once.
 mpv events → PlayerService streams → PlayerController (state) → widgets
 user action → widget → controller method → PlayerService → mpv
 ```
-`PlayerState` (freezed): media, position, duration, buffered, playing, volume, speed,
-tracks (audio/sub), selected ids, subDelay, colors, zoom, eq, sleepTimer.
-Position updates are throttled to 4/s for UI; seek bar uses its own local drag state.
+`PlayerState` (freezed): media, position, duration, buffered, playing, volume, muted,
+speed, tracks (audio/sub), selected ids, subDelay, colors, zoom, eq, sleepTimer.
+Fields join `PlayerState` in the phase that builds them: colors, zoom
+and sleepTimer with the panel (phase 2), eq with music playback (phase 6). `muted` is
+held by the controller because mpv's `mute` has no engine event.
+`PlayerController` is a Riverpod `Notifier<PlayerState>` and is the only thing that calls
+`PlayerService`; it never touches the engine. Position updates are throttled to 4/s for
+UI; seek bar uses its own local drag state.
 
 ## Threading
 - UI isolate: widgets + controllers.

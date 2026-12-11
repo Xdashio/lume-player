@@ -27,22 +27,15 @@ class PlayerService {
   Future<void> open(List<String> paths, {int index = 0}) =>
       _engine.open(paths, index: index);
 
-  Future<void> playOrPause() async {
-    // media_kit handles toggle; we just call play/pause
-    await _engine.play();
-  }
-
   Future<void> play() => _engine.play();
 
   Future<void> pause() => _engine.pause();
 
   Future<void> seek(Duration position) => _engine.seek(position);
 
-  Future<void> seekRelative(int seconds) async {
-    // Position is handled by UI/controller; this is a convenience.
-    // Actual relative seek uses mpv command in controller.
-    await _engine.command(['seek', seconds.toString(), 'relative']);
-  }
+  /// Relative seek in seconds (docs/04 — ±10s = relative).
+  Future<void> seekRelative(int seconds) =>
+      _engine.command(['seek', seconds.toString(), 'relative']);
 
   Future<void> setRate(double rate) => _engine.setRate(rate);
 
@@ -132,11 +125,7 @@ class PlayerService {
 }
 
 /// Zoom mode for the video (docs/04 — Zoom).
-enum ZoomMode {
-  original,
-  fill,
-  stretch,
-}
+enum ZoomMode { original, fill, stretch }
 
 /// Provides a PlayerService over the active PlayerEngine.
 @Riverpod(keepAlive: true)
