@@ -144,8 +144,8 @@ void main() {
 
     test('emits scripted events in order', () async {
       final scriptedEvents = [
-        EngineEvent.position(Duration(seconds: 10)),
-        EngineEvent.duration(Duration(seconds: 100)),
+        const EngineEvent.position(Duration(seconds: 10)),
+        const EngineEvent.duration(Duration(seconds: 100)),
         const EngineEvent.playing(true),
         const EngineEvent.volume(100),
       ];

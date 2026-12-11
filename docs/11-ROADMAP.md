@@ -94,6 +94,11 @@ A phase ends with a **demo** that must work on Linux `--release`.
 | P8-05 | Performance pass (startup, scan, memory targets in 01) |
 | P8-06 | Error/empty states + toasts everywhere |
 
+## Known risks
+| Area | Risk | Mitigation / Revisit |
+|------|------|----------------------|
+| Linux S/W rendering (media_kit_video 2.0.1 EGL bug) | H/W acceleration unavailable on Linux due to missing EGL context on GTK thread; falls back to S/W rendering. Current perf (1080p60 @ 0 drops, ~120% CPU on Intel HD 3000) is acceptable but margin is thin for 4K / HDR / high-bitrate. | Revisit in P8-05; check for newer `media_kit_video` or upstream fix (mpv render API / Flutter embedder EGL sharing). |
+
 ## Phase 9 — Release
 | ID | Task |
 |----|------|

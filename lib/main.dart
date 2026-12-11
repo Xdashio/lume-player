@@ -28,9 +28,7 @@ Future<void> main() async {
 
   // Create provider container with overrides.
   final container = ProviderContainer(
-    overrides: [
-      appDatabaseProvider.overrideWithValue(database),
-    ],
+    overrides: [appDatabaseProvider.overrideWithValue(database)],
   );
 
   // Ensure services are initialized.
