@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:lume/services/player_engine.dart';
+import 'package:media_kit/media_kit.dart';
 import 'package:meta/meta.dart';
 
 /// A call recorded by [FakeEngine] for test verification.
@@ -17,14 +18,37 @@ class RecordedCall {
 /// Fake engine for unit tests — records every call and emits scripted events
 /// (docs/10 — Make mpv testable).
 class FakeEngine implements PlayerEngine {
-  FakeEngine({this.scriptedEvents = const []}) {
+  FakeEngine({this.scriptedEvents = const [], Player? player}) {
     _eventsController = StreamController<EngineEvent>.broadcast();
+    if (player != null) {
+      _player = player;
+    }
     _replayScriptedEvents();
   }
 
   final List<EngineEvent> scriptedEvents;
   late final StreamController<EngineEvent> _eventsController;
   final List<RecordedCall> _calls = [];
+  Player? _player;
+
+  /// The underlying media_kit Player for VideoController.
+  @override
+  Player get player {
+    _player ??= _createPlayer();
+    return _player!;
+  }
+
+  Player _createPlayer() {
+    try {
+      return Player();
+    } catch (_) {
+      throw StateError(
+        'FakeEngine.player not available - media_kit Player cannot be created '
+        'in test environment. Inject a Player via constructor or run with a '
+        'real MediaKitEngine.',
+      );
+    }
+  }
 
   @override
   Stream<EngineEvent> get events => _eventsController.stream;
@@ -110,5 +134,6 @@ class FakeEngine implements PlayerEngine {
   @override
   Future<void> dispose() async {
     await _eventsController.close();
+    await player.dispose();
   }
 }

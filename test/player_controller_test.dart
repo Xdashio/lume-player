@@ -3,14 +3,20 @@ import 'package:lume/services/fake_engine.dart';
 import 'package:lume/services/player_controller.dart';
 import 'package:lume/services/player_engine.dart';
 import 'package:media_kit/media_kit.dart';
+import 'package:mocktail/mocktail.dart';
+
+class MockPlayer extends Mock implements Player {}
 
 void main() {
   group('PlayerController', () {
     late FakeEngine engine;
+    late MockPlayer mockPlayer;
     late PlayerController controller;
 
     setUp(() {
-      engine = FakeEngine();
+      mockPlayer = MockPlayer();
+      when(() => mockPlayer.dispose()).thenAnswer((_) async {});
+      engine = FakeEngine(player: mockPlayer);
       controller = PlayerController(engine);
     });
 
