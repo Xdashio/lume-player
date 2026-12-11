@@ -44,5 +44,8 @@ app.*.map.json
 /android/app/profile
 /android/app/release
 
+# Generated test media (tools/make_test_media.sh) — never commit big files
+/test-media/
+
 # Widget Preview related
 .widget_preview/
