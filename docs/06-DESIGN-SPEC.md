@@ -134,3 +134,11 @@ Lucide (via `lucide_icons_flutter`) — consistent 1.75 stroke. Custom: 10s back
 ## App icon
 Abstract "light through a lens": a rounded square, deep indigo→periwinkle gradient,
 with a soft play-shaped light beam. No text. Export 16–1024px, .ico, .icns.
+
+## Platform notes
+- **Linux title bar:** GTK dark theme preference is set in `linux/runner/my_application.cc`
+  via `gtk-application-prefer-dark-theme = TRUE`.
+- **Windows/macOS title bars:** Need equivalent dark-mode handling (tracked for v1).
+  On Windows, use `window_manager` with `WindowManager.setTitleBarStyle(TitleBarStyle.hidden)`
+  + custom title bar, or DWM API for dark mode. On macOS, use `NSWindow.appearance`
+  with `NSAppearanceNameDarkAqua` or SwiftUI hosting for native title bar.
