@@ -5,14 +5,14 @@ Use media_kit's typed API first; fall back to raw mpv via
 `(player.platform as NativePlayer).setProperty(name, value)` / `.command([...])`.
 mpv property reference: https://mpv.io/manual/stable/#properties
 
-> ⚠️ Items marked **[verify P0]** must be proven in the Phase 0 spike on all 3 OSes.
+> ⚠️ Items marked **[verify Win/macOS]** are verified on Linux (P0-04) and still need Phase 0 spike checks on Windows and macOS.
 
 ## Init options (set once)
 | mpv option | Value | Why |
 |-----------|-------|-----|
 | `hwdec` | `auto-safe` (setting) | GPU decoding |
 | `keep-open` | `yes` | stay on last frame at EOF |
-| `volume-max` | `600` | volume boost **[verify P0]** |
+| `volume-max` | `600` | volume boost (**Linux: works** — no fallback; `setProperty('volume-max', '600')` enables `volume` up to 600; **[verify Win/macOS]**) |
 | `gapless-audio` | `weak` | gapless music |
 | `prefetch-playlist` | `yes` | gapless music |
 | `replaygain` | `album` (setting) | music loudness |
@@ -27,16 +27,16 @@ mpv property reference: https://mpv.io/manual/stable/#properties
 | Play / pause | — | `player.playOrPause()` | |
 | Seek | position | `player.seek(d)` | ±10s = relative |
 | Volume | 0–100% | `player.setVolume()` | |
-| Volume boost | 100–600% | `volume` = value | requires `volume-max=600` **[verify P0]** |
+| Volume boost | 100–600% | `volume` = value | requires `volume-max=600` (**Linux: works** — no fallback; both `setProperty('volume', '300')` and `player.setVolume(300)` read back `300.0`; **[verify Win/macOS]**) |
 | Mute | bool | `mute` | |
 | Speed | 0.25, 0.5, 1, 1.5, 2, custom 0.1–4 | `player.setRate()` | pitch-corrected by default |
 | Zoom: Original | — | `keepaspect=yes`, `panscan=0` | |
 | Zoom: Fill | — | `keepaspect=yes`, `panscan=1.0` | crops to fill |
 | Zoom: Stretch | — | `keepaspect=no` | |
-| Brightness | −100…100 | `brightness` | **[verify P0]** works with media_kit's render path; fallback `vf=lavfi=[eq=…]` |
-| Contrast | 0–200% | `contrast` = value−100 | same |
-| Saturation | 0–200% | `saturation` = value−100 | same |
-| Hue | −180…180° | `hue` = value×100/180 | same |
+| Brightness | −100…100 | `vf=lavfi=[eq=brightness=…]` | **Linux: native no-op / fallback: `vf=lavfi=[eq=…]`** — `setProperty('brightness', ...)` reads back the value but does not alter rendered frames on Linux (`S/W rendering` fallback); `vf=lavfi=[eq=brightness=value/100]` visibly changes pixels; **[verify Win/macOS]** |
+| Contrast | 0–200% | `vf=lavfi=[eq=contrast=…]` | **Linux: native no-op / fallback: `vf=lavfi=[eq=…]`** — use `contrast=value/100` (neutral `1.0`); **[verify Win/macOS]** |
+| Saturation | 0–200% | `vf=lavfi=[eq=saturation=…]` | **Linux: native no-op / fallback: `vf=lavfi=[eq=…]`** — use `saturation=value/100` (neutral `1.0`); **[verify Win/macOS]** |
+| Hue | −180…180° | `vf=lavfi=[…,hue=h=…]` | **Linux: native no-op / fallback: `vf=lavfi=[…,hue=h=value]`** — `eq` has no hue parameter, chain `,hue=h=<deg>` in `lavfi`; **[verify Win/macOS]** |
 | Subtitle track | id / off | `player.setSubtitleTrack()` | `SubtitleTrack.no()` for off |
 | Subtitles on/off | bool | `sub-visibility` | keeps selected track |
 | Load subtitle file | path | `command(['sub-add', path, 'select'])` | |
@@ -56,9 +56,22 @@ mpv property reference: https://mpv.io/manual/stable/#properties
 
 ## Track labels
 Build labels from track metadata (`language`, `title`, codec, channels). Read
-`track-list` for channel layout when the typed `Track` lacks it **[verify P0]**.
+`track-list` for channel layout when the typed `Track` lacks it (**Linux: works** — no fallback needed for counts, with layout-string fallback in app code: `track-list` exposes `audio-channels` and `demux-channel-count` (e.g. `6`, `2`), and `media_kit` `AudioTrack` mirrors them in `channelscount` and `channels`; `demux-channels` may report `"unknown6"`/`"unknown2"` when container/codec metadata lacks layout names, so map `channelscount` → `5.1`/`7.1`/`2.0` when `channels` is missing or `unknown*`; **[verify Win/macOS]**).
 - Audio: `English 7.1` · `Japanese 2.0 (Commentary)` · fallback `Track 2`
 - Subtitles: `English` · `English (SDH)` · `English — external` · `[PGS] English`
+
+## Phase 0 spike findings (Linux)
+Verified on Linux (libmpv 0.37.0 / mpv-dev 2.2.0, `media_kit` 1.2.6, `media_kit_video` 2.0.1) playing `test-media/multi.mkv` on `/spike`:
+- **`volume-max=600` + `volume=300`:** Works natively (`getProperty('volume-max')` → `600.000000`, `getProperty('volume')` → `300.000000`; `player.setVolume(300)` also sets `300.000000` without clamping).
+- **Colors (`brightness`/`contrast`/`saturation`/`hue`):** Native mpv color properties did not alter rendered frames on Linux (`media_kit` logged `EGL display or context is invalid` and used `S/W rendering`; pixel averages on both `Video` widget and `player.screenshot()` remained unchanged). Fallback `vf=lavfi=[eq=brightness=0.5:contrast=1.5:saturation=1.5,hue=h=90]` visibly altered both `mpv` output and the Flutter `Video` widget (clearing with `vf=""` works).
+- **`track-list` channel layout:** `getProperty('track-list')` returns full JSON (`audio-channels`, `demux-channel-count`, `demux-channels`). `AudioTrack` already exposes `channelscount` and `channels`; map numeric counts when `demux-channels` is `unknown*`.
+- **Other controls exercised on `/spike`:** `playOrPause`, `seek`, `keepaspect`/`panscan` (`Original`/`Fill`/`Stretch`), `sub-delay`, `command(['sub-add', ..., 'select'])`, and 10-band `af=lavfi=[volume=...,equalizer=...]` + `af=""` all succeeded.
+
+### Still needs Windows & macOS checks
+- `volume-max=600` + `volume` 100–600% (audible boost + `getProperty` readback) on Windows and macOS.
+- Whether `media_kit` uses H/W GL/D3D/Metal rendering on Windows & macOS and whether native `brightness`/`contrast`/`saturation`/`hue` change rendered frames directly or also require the `vf=lavfi=[eq=...,hue=...]` fallback.
+- `track-list` JSON fields and `AudioTrack.channels` / `channelscount` on Windows & macOS.
+- `hwdec=auto-safe` behavior on Windows (D3D11VA) and macOS (VideoToolbox).
 
 ## Equalizer
 10 bands: 31, 62, 125, 250, 500, 1k, 2k, 4k, 8k, 16k Hz.
