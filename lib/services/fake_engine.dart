@@ -50,6 +50,13 @@ class FakeEngine implements PlayerEngine {
     }());
   }
 
+  /// Emits an event to the event stream (for dynamic test scenarios).
+  void emit(EngineEvent event) {
+    if (!_eventsController.isClosed) {
+      _eventsController.add(event);
+    }
+  }
+
   @override
   Future<void> open(List<String> paths, {int index = 0}) async {
     _record('open', [paths, index]);
