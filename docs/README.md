@@ -16,6 +16,7 @@ and macOS. Flutter UI, libmpv playback (via media_kit), local-first, no backend 
 | 09 | [Build & release](09-BUILD-RELEASE.md) | touch CI, packaging, licensing |
 | 10 | [Testing](10-TESTING.md) | write tests |
 | 11 | [Roadmap](11-ROADMAP.md) | pick the next task |
+| 12 | [Windows setup](12-WINDOWS-SETUP.md) | Windows contributors start here |
 | ADR | [Decisions](adr/) | wonder *why* something is the way it is |
 
 ## Glossary

@@ -1,6 +1,6 @@
 # 11 — Roadmap & phases
 
-Each task = one branch = one PR. IDs map to prompts in the prompt pack.
+Each task = one branch = one PR. IDs map to prompts in `prompts/`.
 A phase ends with a **demo** that must work on Linux `--release`.
 
 ## Phase 0 — Foundations
@@ -98,12 +98,11 @@ A phase ends with a **demo** that must work on Linux `--release`.
 | ID | Task |
 |----|------|
 | P9-01 | App icon + metadata |
-| P9-02 | Linux AppImage (bundled libmpv) + .deb |
-| P9-03 | Windows Inno Setup installer + portable zip |
-| P9-04 | macOS universal .dmg (unsigned v1) |
-| P9-05 | File associations (3 OSes) |
-| P9-06 | `release.yml`, THIRD_PARTY_NOTICES, README screenshots |
-| P9-07 | Manual checklist (10) on clean VMs → tag v1.0.0 |
+| P9-02 | Linux AppImage (bundled libmpv) + .deb + file associations |
+| P9-03 | Windows Inno Setup installer + portable zip + file associations |
+| P9-04 | macOS universal .dmg (unsigned v1) + document types |
+| P9-05 | `release.yml`, SHA256SUMS, THIRD_PARTY_NOTICES |
+| P9-06 | README screenshots, manual checklist (10) on 3 OSes → tag v1.0.0 |
 
 ## v2 (later, not now)
 Watch Party (relay server + sync protocol) · Casting (Chromecast/DLNA) · Flatpak/Flathub ·
