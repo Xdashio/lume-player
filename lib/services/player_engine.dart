@@ -26,6 +26,9 @@ abstract interface class PlayerEngine {
   /// Stream of engine events.
   Stream<EngineEvent> get events;
 
+  /// The underlying media_kit Player (for VideoController).
+  Player get player;
+
   /// Opens a list of media paths at [index].
   Future<void> open(List<String> paths, {int index = 0});
 

@@ -24,6 +24,10 @@ class MediaKitEngine implements PlayerEngine {
   @override
   Stream<EngineEvent> get events => _eventsController.stream;
 
+  /// The underlying media_kit Player for VideoController.
+  @override
+  Player get player => _player;
+
   void _initPlayer() {
     _player = Player(configuration: configuration);
     _native = _player.platform! as NativePlayer;

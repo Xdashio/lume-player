@@ -3,6 +3,9 @@ import 'package:lume/services/fake_engine.dart';
 import 'package:lume/services/player_engine.dart';
 import 'package:lume/services/settings_service.dart';
 import 'package:media_kit/media_kit.dart';
+import 'package:mocktail/mocktail.dart';
+
+class MockPlayer extends Mock implements Player {}
 
 void main() {
   group('MediaKitEngine', () {
@@ -71,9 +74,12 @@ void main() {
 
   group('FakeEngine', () {
     late FakeEngine engine;
+    late MockPlayer mockPlayer;
 
     setUp(() {
-      engine = FakeEngine();
+      mockPlayer = MockPlayer();
+      when(() => mockPlayer.dispose()).thenAnswer(Future.value);
+      engine = FakeEngine(player: mockPlayer);
     });
 
     tearDown(() async {
@@ -150,7 +156,12 @@ void main() {
         const EngineEvent.volume(100),
       ];
 
-      final engine2 = FakeEngine(scriptedEvents: scriptedEvents);
+      final mockPlayer2 = MockPlayer();
+      when(() => mockPlayer2.dispose()).thenAnswer(Future.value);
+      final engine2 = FakeEngine(
+        scriptedEvents: scriptedEvents,
+        player: mockPlayer2,
+      );
       final receivedEvents = <EngineEvent>[];
       final subscription = engine2.events.listen(receivedEvents.add);
 
@@ -180,7 +191,9 @@ void main() {
     });
 
     test('dispose closes event stream', () async {
-      final engine2 = FakeEngine();
+      final mockPlayer2 = MockPlayer();
+      when(() => mockPlayer2.dispose()).thenAnswer(Future.value);
+      final engine2 = FakeEngine(player: mockPlayer2);
       var closed = false;
       engine2.events.listen(null, onDone: () => closed = true);
 

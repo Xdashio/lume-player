@@ -19,6 +19,9 @@ class PlayerService {
 
   final PlayerEngine _engine;
 
+  /// The underlying engine (for VideoController access).
+  PlayerEngine get engine => _engine;
+
   Stream<EngineEvent> get events => _engine.events;
 
   Future<void> open(List<String> paths, {int index = 0}) =>
