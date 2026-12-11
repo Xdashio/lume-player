@@ -1,0 +1,151 @@
+import 'dart:async';
+import 'package:lume/services/player_engine.dart';
+import 'package:lume/services/settings_service.dart';
+import 'package:media_kit/media_kit.dart';
+
+/// Real engine backed by media_kit (libmpv) — applies init options from docs/04.
+class MediaKitEngine implements PlayerEngine {
+  MediaKitEngine({
+    required this.configuration,
+    required this.settings,
+  }) {
+    _initPlayer();
+    _hookEvents();
+    _applyInitOptions();
+  }
+
+  final PlayerConfiguration configuration;
+  final AppSettings settings;
+
+  late final Player _player;
+  late final NativePlayer _native;
+  final _eventsController = StreamController<EngineEvent>.broadcast();
+
+  @override
+  Stream<EngineEvent> get events => _eventsController.stream;
+
+  void _initPlayer() {
+    _player = Player(configuration: configuration);
+    _native = _player.platform! as NativePlayer;
+  }
+
+  void _hookEvents() {
+    _player.stream.position.listen((v) =>
+        _eventsController.add(EngineEvent.position(v)));
+    _player.stream.duration.listen((v) =>
+        _eventsController.add(EngineEvent.duration(v)));
+    // buffer stream emits Duration (buffered ahead),
+    // convert to 0.0-1.0 fraction
+    _player.stream.buffer.listen((v) {
+      final dur = _player.state.duration;
+      final frac = dur > Duration.zero
+          ? v.inMilliseconds / dur.inMilliseconds
+          : 0.0;
+      _eventsController.add(EngineEvent.buffer(frac.clamp(0.0, 1.0)));
+    });
+    _player.stream.playing.listen((v) =>
+        _eventsController.add(EngineEvent.playing(v)));
+    _player.stream.completed.listen((_) =>
+        _eventsController.add(const EngineEvent.completed()));
+    _player.stream.tracks.listen((v) =>
+        _eventsController.add(EngineEvent.tracks(v)));
+    _player.stream.track.listen((v) =>
+        _eventsController.add(EngineEvent.track(v)));
+    _player.stream.volume.listen((v) =>
+        _eventsController.add(EngineEvent.volume(v)));
+    _player.stream.rate.listen((v) =>
+        _eventsController.add(EngineEvent.rate(v)));
+    _player.stream.error.listen((e) =>
+        _eventsController.add(EngineEvent.error(e)));
+
+    // Playlist events (gapless, next/prev)
+    _player.stream.playlist.listen((v) =>
+        _eventsController.add(EngineEvent.playlist(v)));
+
+    // Raw sub-delay so keyboard nudges reflect in UI
+    // Observe via property since subDelay stream may not be exposed.
+    _native.getProperty('sub-delay').then((v) {
+      if (!_eventsController.isClosed) {
+        _eventsController.add(EngineEvent.subDelay((v as num).toDouble()));
+      }
+    });
+  }
+
+  void _applyInitOptions() {
+    // docs/04 — Init options (set once)
+    _native.setProperty('hwdec', settings.hwdec);
+    _native.setProperty('keep-open', 'yes');
+    _native.setProperty('volume-max', settings.volumeMax.toString());
+    _native.setProperty('gapless-audio', settings.musicGapless ? 'weak' : 'no');
+    _native.setProperty('prefetch-playlist', 'yes');
+    _native.setProperty('replaygain', settings.musicReplayGain);
+    _native.setProperty('sub-auto', 'fuzzy');
+
+    final slang = settings.subsPreferredLangs.join(',');
+    final alang = settings.audioPreferredLangs.join(',');
+    if (slang.isNotEmpty) _native.setProperty('slang', slang);
+    if (alang.isNotEmpty) _native.setProperty('alang', alang);
+  }
+
+  @override
+  Future<void> open(List<String> paths, {int index = 0}) async {
+    final media = paths.map(Media.new).toList();
+    await _player.open(Playlist(media));
+    if (index > 0) {
+      await _player.jump(index);
+    }
+  }
+
+  @override
+  Future<void> setProperty(String name, String value) async {
+    await _native.setProperty(name, value);
+  }
+
+  @override
+  Future<void> command(List<String> args) async {
+    await _native.command(args);
+  }
+
+  @override
+  Future<void> play() => _player.play();
+
+  @override
+  Future<void> pause() => _player.pause();
+
+  @override
+  Future<void> seek(Duration position) => _player.seek(position);
+
+  @override
+  Future<void> setRate(double rate) => _player.setRate(rate);
+
+  @override
+  Future<void> setVolume(double volume) => _player.setVolume(volume);
+
+  @override
+  Future<void> setAudioTrack(int? trackId) async {
+    if (trackId == null) {
+      await _player.setAudioTrack(AudioTrack.no());
+    } else {
+      await _player.setAudioTrack(
+        AudioTrack(trackId.toString(), null, null),
+      );
+    }
+  }
+
+  @override
+  Future<void> setSubtitleTrack(int? trackId) async {
+    if (trackId == null) {
+      await _player.setSubtitleTrack(SubtitleTrack.no());
+    } else {
+      await _player.setSubtitleTrack(
+        SubtitleTrack(trackId.toString(), null, null),
+      );
+    }
+  }
+
+  @override
+  Future<void> dispose() async {
+    await _player.dispose();
+    await _eventsController.close();
+  }
+}
