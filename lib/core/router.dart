@@ -1,17 +1,22 @@
+import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lume/app.dart' show AppShell;
 import 'package:lume/features/home/presentation/home_screen.dart';
 import 'package:lume/features/music_library/presentation/music_screen.dart';
 import 'package:lume/features/settings/presentation/settings_screen.dart';
 import 'package:lume/features/video_player/presentation/player_screen.dart';
+import 'package:lume/features/video_player/presentation/spike_screen.dart';
+
+const _startOnSpike = bool.fromEnvironment('SPIKE');
 
 /// Route table (docs/07 — navigation map).
 ///
 /// `/home`, `/music` and `/settings` render inside [AppShell] (left rail).
 /// `/player` is standalone: the video player never shows the rail.
+/// `/spike` is debug-only for P0-04 engine verification.
 GoRouter createRouter() {
   return GoRouter(
-    initialLocation: '/home',
+    initialLocation: kDebugMode && _startOnSpike ? '/spike' : '/home',
     routes: [
       ShellRoute(
         builder: (context, state, child) =>
@@ -35,6 +40,11 @@ GoRouter createRouter() {
         path: '/player',
         builder: (context, state) => const PlayerScreen(),
       ),
+      if (kDebugMode)
+        GoRoute(
+          path: '/spike',
+          builder: (context, state) => const SpikeScreen(),
+        ),
     ],
   );
 }

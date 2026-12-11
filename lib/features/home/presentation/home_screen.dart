@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
@@ -12,9 +14,21 @@ class HomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       body: Center(
-        child: Text(
-          AppLocalizations.of(context).navHome,
-          style: LumeType.titleL.copyWith(color: LumeColors.textPrimary),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              AppLocalizations.of(context).navHome,
+              style: LumeType.titleL.copyWith(color: LumeColors.textPrimary),
+            ),
+            if (kDebugMode) ...[
+              const SizedBox(height: LumeSpacing.md),
+              OutlinedButton(
+                onPressed: () => context.go('/spike'),
+                child: const Text('Open /spike (P0-04)'),
+              ),
+            ],
+          ],
         ),
       ),
     );
