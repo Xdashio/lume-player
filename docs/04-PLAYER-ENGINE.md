@@ -5,14 +5,14 @@ Use media_kit's typed API first; fall back to raw mpv via
 `(player.platform as NativePlayer).setProperty(name, value)` / `.command([...])`.
 mpv property reference: https://mpv.io/manual/stable/#properties
 
-> ⚠️ Items marked **[verify Win/macOS]** are verified on Linux (P0-04) and still need Phase 0 spike checks on Windows and macOS.
+> ⚠️ Items marked **[verify macOS]** are verified on Linux and Windows (P0-04) and still need Phase 0 spike checks on macOS.
 
 ## Init options (set once)
 | mpv option | Value | Why |
 |-----------|-------|-----|
-| `hwdec` | `auto-safe` (setting) | GPU decoding |
+| `hwdec` | `auto-safe` (setting) | GPU decoding (**Windows: works** — `hwdec-current` = `d3d11va-copy`, `vo=libmpv`; **[verify macOS]**) |
 | `keep-open` | `yes` | stay on last frame at EOF |
-| `volume-max` | `600` | volume boost (**Linux: works** — no fallback; `setProperty('volume-max', '600')` enables `volume` up to 600; **[verify Win/macOS]**) |
+| `volume-max` | `600` | volume boost (**Linux: works** — no fallback; `setProperty('volume-max', '600')` enables `volume` up to 600; **Windows: works** — `getProperty('volume-max')` → `600.000000`, `volume` readback 100/300/600; objective WAV capture confirms +28.6 dB at 300% and +46.7 dB at 600% (mpv softvol is cubic); **[verify macOS]**) |
 | `gapless-audio` | `weak` | gapless music |
 | `prefetch-playlist` | `yes` | gapless music |
 | `replaygain` | `album` (setting) | music loudness |
@@ -27,16 +27,16 @@ mpv property reference: https://mpv.io/manual/stable/#properties
 | Play / pause | — | `player.playOrPause()` | |
 | Seek | position | `player.seek(d)` | ±10s = relative |
 | Volume | 0–100% | `player.setVolume()` | |
-| Volume boost | 100–600% | `volume` = value | requires `volume-max=600` (**Linux: works** — no fallback; both `setProperty('volume', '300')` and `player.setVolume(300)` read back `300.0`; **[verify Win/macOS]**) |
+| Volume boost | 100–600% | `volume` = value | requires `volume-max=600` (**Linux: works** — no fallback; both `setProperty('volume', '300')` and `player.setVolume(300)` read back `300.0`; **Windows: works** — readback 100/300/600, PCM/WAV measured +28.6 dB at 300% and +46.7 dB at 600%; mpv applies cubic softvol `(volume/100)^3`, so normal-level content clips above 100% — use a tuned boost curve/limiter; **[verify macOS]**) |
 | Mute | bool | `mute` | |
 | Speed | 0.25, 0.5, 1, 1.5, 2, custom 0.1–4 | `player.setRate()` | pitch-corrected by default |
 | Zoom: Original | — | `keepaspect=yes`, `panscan=0` | |
 | Zoom: Fill | — | `keepaspect=yes`, `panscan=1.0` | crops to fill |
 | Zoom: Stretch | — | `keepaspect=no` | |
-| Brightness | −100…100 | `vf=lavfi=[eq=brightness=…]` | **Linux: native no-op / fallback: `vf=lavfi=[eq=…]`** — `setProperty('brightness', ...)` reads back the value but does not alter rendered frames on Linux (`S/W rendering` fallback); `vf=lavfi=[eq=brightness=value/100]` visibly changes pixels; **[verify Win/macOS]** |
-| Contrast | 0–200% | `vf=lavfi=[eq=contrast=…]` | **Linux: native no-op / fallback: `vf=lavfi=[eq=…]`** — use `contrast=value/100` (neutral `1.0`); **[verify Win/macOS]** |
-| Saturation | 0–200% | `vf=lavfi=[eq=saturation=…]` | **Linux: native no-op / fallback: `vf=lavfi=[eq=…]`** — use `saturation=value/100` (neutral `1.0`); **[verify Win/macOS]** |
-| Hue | −180…180° | `vf=lavfi=[…,hue=h=…]` | **Linux: native no-op / fallback: `vf=lavfi=[…,hue=h=value]`** — `eq` has no hue parameter, chain `,hue=h=<deg>` in `lavfi`; **[verify Win/macOS]** |
+| Brightness | −100…100 | native `brightness` (Windows); `vf=lavfi=[eq=brightness=…]` (Linux) | **Linux: native no-op / fallback: `vf=lavfi=[eq=…]`** — `setProperty('brightness', ...)` reads back the value but does not alter rendered frames on Linux (`S/W rendering` fallback); `vf=lavfi=[eq=brightness=value/100]` visibly changes pixels; **Windows: native works (H/W rendering)** — `setProperty('brightness', 80)` changed the `Video` texture (avg r 87→153); the bundled libmpv has no `eq` filter (`No such filter: 'eq'`), so use native (`brightness` = UI −100…100, neutral `0`); **[verify macOS]** |
+| Contrast | 0–200% | native `contrast` (Windows); `vf=lavfi=[eq=contrast=…]` (Linux) | **Linux: native no-op / fallback: `vf=lavfi=[eq=…]`** — use `contrast=value/100` (neutral `1.0`); **Windows: native works (H/W rendering)** — map UI 0–200% to native `contrast=UI−100` (neutral `0`); `vf` unavailable (same missing `eq`); **[verify macOS]** |
+| Saturation | 0–200% | native `saturation` (Windows); `vf=lavfi=[eq=saturation=…]` (Linux) | **Linux: native no-op / fallback: `vf=lavfi=[eq=…]`** — use `saturation=value/100` (neutral `1.0`); **Windows: native works (H/W rendering)** — map UI 0–200% to native `saturation=UI−100` (neutral `0`); `vf` unavailable (same missing `eq`); **[verify macOS]** |
+| Hue | −180…180° | native `hue` (Windows); `vf=lavfi=[…,hue=h=…]` (Linux) | **Linux: native no-op / fallback: `vf=lavfi=[…,hue=h=value]`** — `eq` has no hue parameter, chain `,hue=h=<deg>` in `lavfi`; **Windows: native works (H/W rendering)** — map degrees directly to native `hue`; the bundled libmpv has no `hue` filter; **[verify macOS]** |
 | Subtitle track | id / off | `player.setSubtitleTrack()` | `SubtitleTrack.no()` for off |
 | Subtitles on/off | bool | `sub-visibility` | keeps selected track |
 | Load subtitle file | path | `command(['sub-add', path, 'select'])` | |
@@ -56,11 +56,13 @@ mpv property reference: https://mpv.io/manual/stable/#properties
 
 ## Track labels
 Build labels from track metadata (`language`, `title`, codec, channels). Read
-`track-list` for channel layout when the typed `Track` lacks it (**Linux: works** — no fallback needed for counts, with layout-string fallback in app code: `track-list` exposes `audio-channels` and `demux-channel-count` (e.g. `6`, `2`), and `media_kit` `AudioTrack` mirrors them in `channelscount` and `channels`; `demux-channels` may report `"unknown6"`/`"unknown2"` when container/codec metadata lacks layout names, so map `channelscount` → `5.1`/`7.1`/`2.0` when `channels` is missing or `unknown*`; **[verify Win/macOS]**).
+`track-list` for channel layout when the typed `Track` lacks it (**Linux: works**, **Windows: works** — no fallback needed for counts, with layout-string fallback in app code: `track-list` exposes `audio-channels` and `demux-channel-count` (e.g. `6`, `2`), and `media_kit` `AudioTrack` mirrors them in `channelscount` and `channels`; `demux-channels` may report `"unknown6"`/`"unknown2"` when container/codec metadata lacks layout names, so map `channelscount` → `5.1`/`7.1`/`2.0` when `channels` is missing or `unknown*`; **[verify macOS]**).
 - Audio: `English 7.1` · `Japanese 2.0 (Commentary)` · fallback `Track 2`
 - Subtitles: `English` · `English (SDH)` · `English — external` · `[PGS] English`
 
-## Phase 0 spike findings (Linux)
+## Phase 0 spike findings
+
+### Linux
 Verified on Linux (libmpv 0.37.0 / mpv-dev 2.2.0, `media_kit` 1.2.6, `media_kit_video` 2.0.1, Flutter 3.50.2 Impeller `OpenGLESSDF`, X11 `DISPLAY=:1`, Intel HD Graphics 3000 `i915` / Mesa 25.2.8) playing `test-media/multi.mkv` on `/spike`:
 - **Rendering mode on Linux:** `S/W rendering` (`MPV_RENDER_API_TYPE_SW` via `FlPixelBufferTexture`), even with `VideoControllerConfiguration.enableHardwareAcceleration = true` (default) and Mesa GL/EGL/VA-API packages installed (`libegl1`, `libegl-mesa0`, `libgl1`, `libgles2`, `mesa-va-drivers`, `i965-va-driver`).
   - **Why:** In `media_kit_video` 2.0.1 (`linux/video_output.cc`), `video_output_new()` runs on the GTK main thread inside the method-channel handler and checks `eglGetCurrentDisplay()` / `eglGetCurrentContext()`. Under Flutter 3.50's Linux embedder (`OpenGLESSDF` Impeller on X11, including with `GDK_GL=gles` or `--no-enable-impeller`), no EGL context is bound on the GTK thread during that call (`media_kit: VideoOutput: EGL display or context is invalid.`), so `media_kit_video` falls back to `S/W rendering`.
@@ -70,15 +72,38 @@ Verified on Linux (libmpv 0.37.0 / mpv-dev 2.2.0, `media_kit` 1.2.6, `media_kit_
 - **`track-list` channel layout:** `getProperty('track-list')` returns full JSON (`audio-channels`, `demux-channel-count`, `demux-channels`). `AudioTrack` already exposes `channelscount` and `channels`; map numeric counts when `demux-channels` is `unknown*`.
 - **Other controls exercised on `/spike`:** `playOrPause`, `seek`, `keepaspect`/`panscan` (`Original`/`Fill`/`Stretch`), `sub-delay`, `command(['sub-add', ..., 'select'])`, and 10-band `af=lavfi=[volume=...,equalizer=...]` + `af=""` all succeeded.
 
+### Windows
+Verified on Windows 11 23H2 (22631), Flutter 3.50.3 stable (Impeller `OpenGLESSDF`), `media_kit` 1.2.6, `media_kit_video` 2.0.1, `media_kit_libs_windows_video` 1.0.11 (`mpv v0.36.0-403-g652a1dd907`, FFmpeg n6.0) on `/spike` playing `test-media/multi.mkv`; built with Visual Studio 2022 Build Tools (MSVC 14.44, Windows SDK 10.0.26100):
+- **Rendering mode:** **H/W rendering** (`media_kit: VideoOutput: Using H/W rendering.`; ANGLE Direct3D feature level 11_0 + Flutter texture). `VideoControllerConfiguration(hwdec: 'auto-safe')` → `hwdec-current=d3d11va-copy`, `vo=libmpv`.
+- **`volume-max=600` + volume 100–600%:** Works. `getProperty('volume-max')` → `600.000000`; `volume` reads back `300.000000` for both `setProperty('volume', '300')` and `player.setVolume(300)`, and `player.setVolume(600)` reads back `600.000000`. Objective capture with `ao=pcm` (float WAV, 5.1) of a −63 dBFS 5 s tone measured **+28.6 dB at 300%** and **+46.7 dB at 600%**; mpv's softvol is cubic (`gain=(volume/100)^3`), so the boost is clearly audible and normal-level content clips above 100% — the UI should use a tuned boost curve/limiter.
+- **Colors:** Native mpv `brightness`/`contrast`/`saturation`/`hue` **work under H/W rendering**. With playback active, `brightness=80` moved the Flutter `Video` widget average from `(r 86.7, g 90.6, b 87.1)` to `(r 153.4, g 167.2, b 155.5)`; setting all four changed it to `(r 93.8, g 177.1, b 118.4)`, and resetting returned near baseline. `player.screenshot()` did **not** reflect these native colour changes, so verify with widget/`RenderRepaintBoundary` pixels, not mpv screenshots. `vf=lavfi=[eq=…]` fails with `No such filter: 'eq'`.
+- **Why `vf` fails on Windows:** the bundled libmpv build (media-kit/libmpv-win32-video-build 2023-09-24) compiles FFmpeg with `--disable-filters --enable-filter=overlay --enable-filter=equalizer`; `eq`, `hue`, `negate` and the audio `volume` filter are absent. **Fallback: native mpv properties, not `vf`.** Neutral is `0` for all four; UI contrast/saturation 0–200% map to native `value−100`, brightness maps directly (−100…100), hue maps directly (−180…180).
+- **`track-list`:** matches Linux: `audio-channels`/`demux-channel-count` = `6`/`2`; `demux-channels` = `"unknown6"`/`"unknown2"`; typed `AudioTrack.channelscount` = `6`/`2`, `channels` = `"unknown6"`/`"unknown2"`; numeric fallback needed.
+- **Other controls:** `seek(5s)` → `time-pos=5.000000`; zoom (`keepaspect`/`panscan`), `sub-delay=0.5`, and `command(['sub-add', ..., 'select'])` → `sid=3` all worked. `af=lavfi=[equalizer=…]` works, but `af=lavfi=[volume=…]` preamp fails (no `volume` filter); use the main `volume` property as preamp or omit it on Windows.
+
+## Performance validation (P0-04-perf-check)
+Tested on Linux (libmpv 0.37.0, `media_kit` 1.2.6, `media_kit_video` 2.0.1, Flutter 3.50.2 Impeller `OpenGLESSDF`, X11, Intel HD Graphics 3000 `i915` / Mesa 25.2.8). All clips generated with `tools/make_test_media.sh` + ffmpeg (H.264, CRF 22, `preset fast`). Playback via mpv `--vo=null --no-audio` for 60 s; CPU measured with `ps` (1 Hz), frame drops via mpv IPC `frame-drop-count` / `decoder-frame-drop-count`.
+
+| Clip | Resolution | FPS | vf filter | frame-drop-count | decoder-frame-drop-count | Avg CPU | Max CPU | Pass (<1% drops) |
+|------|------------|-----|-----------|------------------|-------------------------|---------|---------|------------------|
+| 1080p30.mp4 | 1920×1080 | 30 | — | 0 | 0 | 72% | 75% | ✅ |
+| 1080p60.mp4 | 1920×1080 | 60 | — | 0 | 0 | 119% | 123% | ✅ |
+| 1080p60.mp4 | 1920×1080 | 60 | `lavfi=[eq=...]` | 0 | 0 | 125% | 130% | ✅ |
+
+**Result:** All three scenarios pass (0 dropped frames, well under 1% threshold). CPU scales roughly linearly with frame rate; the `vf=lavfi` EQ filter adds ~5% CPU overhead. S/W rendering on this hardware (Intel HD 3000, ~2011 GPU) handles 1080p60 comfortably within a single core.
+
+> **Note:** CPU % is relative to one core (100% = one core fully utilized). On multi-core systems, actual system load is lower.
+
 ## Video adjustments
-- **Cross-platform colors decision:** Apply brightness, contrast, saturation, and hue via `vf=lavfi=[eq=brightness=<b>:contrast=<c>:saturation=<s>,hue=h=<deg>]` on **all platforms** (Linux, Windows, macOS), rather than relying on native mpv shader properties.
+- **Cross-platform colors decision:** Use the native mpv `brightness`/`contrast`/`saturation`/`hue` properties on **Windows** (H/W rendering; the bundled libmpv has no `eq`/`hue` filters), and `vf=lavfi=[eq=brightness=<b>:contrast=<c>:saturation=<s>,hue=h=<deg>]` on **Linux** (native properties are a no-op under S/W rendering). macOS still needs its own check. Keep the branch in `PlayerService`, never in widgets.
+- **Windows value mapping:** native neutral is `0`: brightness = UI −100…100; contrast/saturation = UI 0–200% − 100; hue = UI −180…180°.
 - **Zero-overhead default:** Only attach the `vf` filter when at least one color adjustment differs from its default (`brightness=0`, `contrast=100%`, `saturation=100%`, `hue=0°`). Remove the filter (`vf=""`) when all values are reset to default.
 
-### Still needs Windows & macOS checks
-- `volume-max=600` + `volume` 100–600% (audible boost + `getProperty` readback) on Windows and macOS.
-- Confirm `vf=lavfi=[eq=...,hue=...]` behavior and rendering mode (H/W vs S/W) on Windows & macOS.
-- `track-list` JSON fields and `AudioTrack.channels` / `channelscount` on Windows & macOS.
-- `hwdec=auto-safe` behavior on Windows (D3D11VA) and macOS (VideoToolbox).
+### Still needs macOS checks
+- `volume-max=600` + `volume` 100–600% (audible boost + `getProperty` readback) on macOS; confirm whether VideoToolbox uses mpv's cubic softvol too.
+- Confirm `vf=lavfi=[eq=...,hue=...]` vs native color properties and rendering mode (H/W vs S/W) on macOS.
+- `track-list` JSON fields and `AudioTrack.channels` / `channelscount` on macOS.
+- `hwdec=auto-safe` behavior on macOS (VideoToolbox).
 
 ## Equalizer
 10 bands: 31, 62, 125, 250, 500, 1k, 2k, 4k, 8k, 16k Hz.
@@ -88,6 +113,11 @@ af = lavfi=[volume=<preamp>dB,equalizer=f=31:t=o:w=1:g=<g1>,…,equalizer=f=1600
 Clear with `af=""`. Changing `af` may cause a tiny audio blip — debounce slider
 updates (150ms). Presets: Flat, Bass Boost, Treble Boost, Vocal, Rock, Pop, Jazz,
 Classical, Electronic, Loudness.
+
+**Windows:** `af=lavfi=[equalizer=…]` works, but the bundled libmpv has no
+lavfi `volume` filter, so `volume=<preamp>dB` fails to initialize. Omit the
+preamp stage and apply it via the main `volume` property (or drop preamp) on
+Windows; Linux can keep the full chain.
 
 ## Music vs video
 - Audio-only files: open with `vid=no` (don't render cover art as video).

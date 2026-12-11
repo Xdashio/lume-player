@@ -1,2 +1,27 @@
-// TODO(P0-01): placeholder — implemented in a later phase.
-// See docs/02-ARCHITECTURE.md for this file's role.
+import 'package:freezed_annotation/freezed_annotation.dart';
+
+part 'errors.freezed.dart';
+
+/// Machine-readable error categories (docs/02-ARCHITECTURE.md).
+enum LumeErrorCode {
+  fileNotFound,
+  unsupportedFormat,
+  network,
+  rateLimited,
+  quotaExceeded,
+  syncFailed,
+  noSubtitleSelected,
+  database,
+  invalidSetting,
+  unknown,
+}
+
+/// Domain/service error value returned inside `Result`.
+@freezed
+abstract class LumeError with _$LumeError {
+  const factory LumeError({
+    required LumeErrorCode code,
+    required String message,
+    Object? cause,
+  }) = _LumeError;
+}

@@ -8,10 +8,11 @@ it on Windows, and owns the Windows-only parts listed below.
 | Tool | Notes |
 |------|-------|
 | Git for Windows | Includes Git Bash, which runs `tools/*.sh` |
-| Flutter (stable) | Add `flutter\bin` to PATH, then run `flutter config --enable-windows-desktop` |
-| Visual Studio 2022 (Community) | Workload **"Desktop development with C++"**. This is not VS Code. |
+| Flutter (stable) | Tested with 3.50.3. Add `flutter\bin` to PATH, then run `flutter config --enable-windows-desktop` |
+| Visual Studio 2022 (Community) | Workload **"Desktop development with C++"** (MSVC + Windows SDK). This is not VS Code. |
 | Developer Mode | Settings → System → For developers → On (plugins need symlinks) |
-| ffmpeg | On PATH; used by `tools/make_test_media.sh` |
+| ffmpeg | On PATH; used by `tools/make_test_media.sh`. A normal GPL build with libx264, aac and flac is fine. |
+| Python 3 + Pillow | Used by `tools/make_test_media.sh` to build the PGS subtitle track. Install with `python -m pip install Pillow`. |
 | An AI agent (Claude Code / opencode) | Optional, same prompt pack as everyone |
 
 You do not need to install libmpv yourself: `media_kit_libs_video` bundles it on Windows at
@@ -24,9 +25,30 @@ Check: `flutter doctor` shows Windows ✓ and Visual Studio ✓.
 git clone https://github.com/Xdashio/lume-player && cd lume-player
 flutter pub get
 dart run build_runner build -d
+export LUME_TEST_FONT="C:/Windows/Fonts/arialbd.ttf"
 bash tools/make_test_media.sh          # in Git Bash
 flutter run -d windows                 # debug: open the /spike route
 ```
+
+`make_test_media.sh` needs `python3` and Pillow. If Git Bash reports `python3:
+command not found`, copy `python.exe` to `python3.exe` in the Python install
+folder (for example `%LOCALAPPDATA%\Programs\Python\Python312`), reopen the
+shell, and check `python3 -c "import PIL"`. The default font path is a Linux
+DejaVu path, so always set `LUME_TEST_FONT` on Windows
+(`C:/Windows/Fonts/arialbd.ttf` works). The first Windows debug build takes
+several minutes while CMake builds media_kit and downloads libmpv.
+
+Open `/spike` directly, or auto-run the engine probes against
+`test-media/multi.mkv`:
+```bash
+flutter run -d windows --dart-define=SPIKE=true
+flutter run -d windows --dart-define=SPIKE=true --dart-define=SPIKE_AUTO_PROBE=true
+```
+The probe prints `[SPIKE]` lines to the console and the log panel. `SPIKE` starts
+the app on `/spike`; `SPIKE_AUTO_PROBE` opens the media path in the field and
+runs seek, volume, colour, filter, zoom, subtitle, equalizer and `track-list`
+checks automatically.
+
 OpenSubtitles key for local runs: `flutter run -d windows --dart-define=OS_API_KEY=...`
 (ask the maintainer; never commit it).
 
