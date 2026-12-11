@@ -128,7 +128,8 @@ class _RailLogo extends StatelessWidget {
 }
 
 /// One navigation entry: icon over label; selected entries get the
-/// [LumeColors.tile] background (docs/06 — components).
+/// [LumeColors.accentMuted] background with [LumeColors.accent] icon/label
+/// (docs/06 — components, design reference PNGs).
 class _RailItem extends StatelessWidget {
   const _RailItem({
     required this.icon,
@@ -144,9 +145,8 @@ class _RailItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final foreground = selected
-        ? LumeColors.textPrimary
-        : LumeColors.textSecondary;
+    final foreground = selected ? LumeColors.accent : LumeColors.textSecondary;
+    final background = selected ? LumeColors.accentMuted : null;
 
     return Padding(
       padding: const EdgeInsets.only(bottom: LumeSpacing.xs),
@@ -163,7 +163,7 @@ class _RailItem extends StatelessWidget {
               horizontal: LumeSpacing.md,
             ),
             decoration: BoxDecoration(
-              color: selected ? LumeColors.tile : null,
+              color: background,
               borderRadius: BorderRadius.circular(LumeRadius.md),
             ),
             child: Column(
