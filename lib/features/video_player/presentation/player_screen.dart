@@ -1,11 +1,14 @@
 import 'dart:async';
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/features/open_files/presentation/file_drop_target.dart';
 import 'package:lume/features/video_player/presentation/widgets/auto_hide.dart';
 import 'package:lume/features/video_player/presentation/widgets/control_bar.dart';
+import 'package:lume/features/video_player/presentation/widgets/player_osd.dart';
+import 'package:lume/features/video_player/presentation/widgets/player_shortcuts.dart';
 import 'package:lume/features/video_player/presentation/widgets/player_top_bar.dart';
 import 'package:lume/features/video_player/presentation/widgets/subtitle_overlay.dart';
 import 'package:lume/l10n/generated/app_localizations.dart';
@@ -21,6 +24,7 @@ import 'package:window_manager/window_manager.dart';
 /// Layers (bottom to top): video, scrims, top bar, control bar, panel, toasts.
 /// - Mouse idle 2.5s while playing -> hide chrome + cursor ([AutoHide]).
 /// - Click video = play/pause; double-click = fullscreen; wheel = volume.
+/// - Keys and the top-left note: [PlayerShortcuts], [PlayerOsd] (docs/08).
 class PlayerScreen extends ConsumerStatefulWidget {
   const PlayerScreen({super.key});
 
@@ -30,6 +34,7 @@ class PlayerScreen extends ConsumerStatefulWidget {
 
 class _PlayerScreenState extends ConsumerState<PlayerScreen> {
   late final VideoController _videoController;
+  final _osd = OsdController();
   bool _isFullscreen = false;
 
   PlayerController get _controller =>
@@ -41,6 +46,12 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
     // The engine made the video output before the first open (see
     // PlayerEngine.videoController); a new one here would miss that file.
     _videoController = ref.read(playerServiceProvider).engine.videoController;
+  }
+
+  @override
+  void dispose() {
+    _osd.dispose();
+    super.dispose();
   }
 
   Future<void> _toggleFullscreen() async {
@@ -61,12 +72,60 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
     unawaited(_controller.setVolume(volume));
   }
 
+  /// Wheel over the video: volume ±5% per notch (docs/08 — Mouse).
+  void _onVideoWheel(PointerSignalEvent event) {
+    if (event is! PointerScrollEvent || event.scrollDelta.dy == 0) return;
+    final direction = event.scrollDelta.dy < 0 ? 1 : -1;
+    GestureBinding.instance.pointerSignalResolver.register(
+      event,
+      (_) => _changeVolume(direction),
+    );
+  }
+
+  void _changeVolume(int direction) {
+    unawaited(() async {
+      await _controller.changeVolume(volumeStep * direction);
+      if (!mounted) return;
+      final l10n = AppLocalizations.of(context);
+      final player = ref.read(playerControllerProvider);
+      _osd.show(
+        player.muted
+            ? l10n.osdMuted
+            : l10n.osdVolume('${player.volume.round()}'),
+      );
+    }());
+  }
+
+  /// Skip buttons and the wheel over the seek bar.
+  void _seekRelative(int seconds) {
+    final l10n = AppLocalizations.of(context);
+    _osd.show(
+      seconds >= 0
+          ? l10n.osdForward('${seconds.abs()}')
+          : l10n.osdBack('${seconds.abs()}'),
+    );
+    unawaited(_controller.seekRelative(seconds));
+  }
+
   @override
   Widget build(BuildContext context) {
     final player = ref.watch(playerControllerProvider);
     final l10n = AppLocalizations.of(context);
     final fade = LumeMotion.durationOf(context, LumeMotion.base);
 
+    return PlayerShortcuts(
+      onMessage: _osd.show,
+      onToggleFullscreen: () => unawaited(_toggleFullscreen()),
+      isFullscreen: _isFullscreen,
+      child: _buildScreen(player, l10n, fade),
+    );
+  }
+
+  Widget _buildScreen(
+    PlayerState player,
+    AppLocalizations l10n,
+    Duration fade,
+  ) {
     return AutoHide(
       active: player.playing,
       builder: (context, visible) => Scaffold(
@@ -77,15 +136,16 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
             fit: StackFit.expand,
             children: [
               // Layer 1: Video surface
-              _buildVideoLayer(),
+              _buildVideoLayer(player),
 
               // Subtitles: above the video, lifted over the control bar
-              // while it shows.
-              SubtitleOverlay(
-                lines: _videoController.player.stream.subtitle,
-                initial: _videoController.player.state.subtitle,
-                aboveControls: visible,
-              ),
+              // while it shows. C key hides them.
+              if (player.subtitlesVisible)
+                SubtitleOverlay(
+                  lines: _videoController.player.stream.subtitle,
+                  initial: _videoController.player.state.subtitle,
+                  aboveControls: visible,
+                ),
 
               // Layers 2-4: scrims, top bar, control bar - fade together.
               IgnorePointer(
@@ -108,6 +168,9 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                   ),
                 ),
               ),
+
+              // Key press notes, top-left (docs/08).
+              PlayerOsd(controller: _osd),
             ],
           ),
         ),
@@ -115,17 +178,20 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
     );
   }
 
-  Widget _buildVideoLayer() {
-    return GestureDetector(
-      onTap: () => unawaited(_controller.playOrPause()),
-      onDoubleTap: () => unawaited(_toggleFullscreen()),
-      behavior: HitTestBehavior.opaque,
-      // Lume draws the subtitles itself (SubtitleOverlay).
-      child: Video(
-        controller: _videoController,
-        controls: null,
-        subtitleViewConfiguration: const SubtitleViewConfiguration(
-          visible: false,
+  Widget _buildVideoLayer(PlayerState player) {
+    return Listener(
+      onPointerSignal: _onVideoWheel,
+      child: GestureDetector(
+        onTap: () => unawaited(_controller.playOrPause()),
+        onDoubleTap: () => unawaited(_toggleFullscreen()),
+        behavior: HitTestBehavior.opaque,
+        // Lume draws the subtitles itself (SubtitleOverlay).
+        child: Video(
+          controller: _videoController,
+          controls: null,
+          subtitleViewConfiguration: const SubtitleViewConfiguration(
+            visible: false,
+          ),
         ),
       ),
     );
@@ -171,8 +237,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
           isFullscreen: _isFullscreen,
           onPlayPause: () => unawaited(_controller.playOrPause()),
           onSeek: (position) => unawaited(_controller.seek(position)),
-          onSeekRelative: (seconds) =>
-              unawaited(_controller.seekRelative(seconds)),
+          onSeekRelative: _seekRelative,
           onVolumeChanged: _setVolume,
           onToggleMute: () => unawaited(_controller.toggleMute()),
           onToggleFullscreen: () => unawaited(_toggleFullscreen()),

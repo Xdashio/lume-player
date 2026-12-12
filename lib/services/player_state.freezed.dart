@@ -21,7 +21,8 @@ mixin _$PlayerState {
  double get volume;/// Kept locally: mpv's `mute` has no engine event yet.
  bool get muted;/// Playback rate (mpv `speed`).
  double get speed; Tracks get tracks; String? get selectedAudioId; String? get selectedSubtitleId;/// Subtitle delay in seconds.
- double get subDelay; int get width; int get height; Object? get error;
+ double get subDelay;/// Whether subtitles show (C key). Lume draws them, so this is UI state.
+ bool get subtitlesVisible; int get width; int get height; Object? get error;
 /// Create a copy of PlayerState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -33,20 +34,20 @@ $PlayerStateCopyWith<PlayerState> get copyWith => _$PlayerStateCopyWithImpl<Play
 @override
 bool operator ==(Object other) {
   final _this = this as PlayerState;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PlayerState&&(identical(other.media, _this.media) || other.media == _this.media)&&(identical(other.position, _this.position) || other.position == _this.position)&&(identical(other.duration, _this.duration) || other.duration == _this.duration)&&(identical(other.buffered, _this.buffered) || other.buffered == _this.buffered)&&(identical(other.playing, _this.playing) || other.playing == _this.playing)&&(identical(other.volume, _this.volume) || other.volume == _this.volume)&&(identical(other.muted, _this.muted) || other.muted == _this.muted)&&(identical(other.speed, _this.speed) || other.speed == _this.speed)&&(identical(other.tracks, _this.tracks) || other.tracks == _this.tracks)&&(identical(other.selectedAudioId, _this.selectedAudioId) || other.selectedAudioId == _this.selectedAudioId)&&(identical(other.selectedSubtitleId, _this.selectedSubtitleId) || other.selectedSubtitleId == _this.selectedSubtitleId)&&(identical(other.subDelay, _this.subDelay) || other.subDelay == _this.subDelay)&&(identical(other.width, _this.width) || other.width == _this.width)&&(identical(other.height, _this.height) || other.height == _this.height)&&const DeepCollectionEquality().equals(other.error, _this.error));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PlayerState&&(identical(other.media, _this.media) || other.media == _this.media)&&(identical(other.position, _this.position) || other.position == _this.position)&&(identical(other.duration, _this.duration) || other.duration == _this.duration)&&(identical(other.buffered, _this.buffered) || other.buffered == _this.buffered)&&(identical(other.playing, _this.playing) || other.playing == _this.playing)&&(identical(other.volume, _this.volume) || other.volume == _this.volume)&&(identical(other.muted, _this.muted) || other.muted == _this.muted)&&(identical(other.speed, _this.speed) || other.speed == _this.speed)&&(identical(other.tracks, _this.tracks) || other.tracks == _this.tracks)&&(identical(other.selectedAudioId, _this.selectedAudioId) || other.selectedAudioId == _this.selectedAudioId)&&(identical(other.selectedSubtitleId, _this.selectedSubtitleId) || other.selectedSubtitleId == _this.selectedSubtitleId)&&(identical(other.subDelay, _this.subDelay) || other.subDelay == _this.subDelay)&&(identical(other.subtitlesVisible, _this.subtitlesVisible) || other.subtitlesVisible == _this.subtitlesVisible)&&(identical(other.width, _this.width) || other.width == _this.width)&&(identical(other.height, _this.height) || other.height == _this.height)&&const DeepCollectionEquality().equals(other.error, _this.error));
 }
 
 
 @override
 int get hashCode {
   final _this = this as PlayerState;
-  return Object.hash(runtimeType,_this.media,_this.position,_this.duration,_this.buffered,_this.playing,_this.volume,_this.muted,_this.speed,_this.tracks,_this.selectedAudioId,_this.selectedSubtitleId,_this.subDelay,_this.width,_this.height,const DeepCollectionEquality().hash(_this.error));
+  return Object.hash(runtimeType,_this.media,_this.position,_this.duration,_this.buffered,_this.playing,_this.volume,_this.muted,_this.speed,_this.tracks,_this.selectedAudioId,_this.selectedSubtitleId,_this.subDelay,_this.subtitlesVisible,_this.width,_this.height,const DeepCollectionEquality().hash(_this.error));
 }
 
 @override
 String toString() {
   final _this = this as PlayerState;
-  return 'PlayerState(media: ${_this.media}, position: ${_this.position}, duration: ${_this.duration}, buffered: ${_this.buffered}, playing: ${_this.playing}, volume: ${_this.volume}, muted: ${_this.muted}, speed: ${_this.speed}, tracks: ${_this.tracks}, selectedAudioId: ${_this.selectedAudioId}, selectedSubtitleId: ${_this.selectedSubtitleId}, subDelay: ${_this.subDelay}, width: ${_this.width}, height: ${_this.height}, error: ${_this.error})';
+  return 'PlayerState(media: ${_this.media}, position: ${_this.position}, duration: ${_this.duration}, buffered: ${_this.buffered}, playing: ${_this.playing}, volume: ${_this.volume}, muted: ${_this.muted}, speed: ${_this.speed}, tracks: ${_this.tracks}, selectedAudioId: ${_this.selectedAudioId}, selectedSubtitleId: ${_this.selectedSubtitleId}, subDelay: ${_this.subDelay}, subtitlesVisible: ${_this.subtitlesVisible}, width: ${_this.width}, height: ${_this.height}, error: ${_this.error})';
 }
 
 
@@ -57,7 +58,7 @@ abstract mixin class $PlayerStateCopyWith<$Res>  {
   factory $PlayerStateCopyWith(PlayerState value, $Res Function(PlayerState) _then) = _$PlayerStateCopyWithImpl;
 @useResult
 $Res call({
- String? media, Duration position, Duration duration, double buffered, bool playing, double volume, bool muted, double speed, Tracks tracks, String? selectedAudioId, String? selectedSubtitleId, double subDelay, int width, int height, Object? error
+ String? media, Duration position, Duration duration, double buffered, bool playing, double volume, bool muted, double speed, Tracks tracks, String? selectedAudioId, String? selectedSubtitleId, double subDelay, bool subtitlesVisible, int width, int height, Object? error
 });
 
 
@@ -74,7 +75,7 @@ class _$PlayerStateCopyWithImpl<$Res>
 
 /// Create a copy of PlayerState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? media = freezed,Object? position = null,Object? duration = null,Object? buffered = null,Object? playing = null,Object? volume = null,Object? muted = null,Object? speed = null,Object? tracks = null,Object? selectedAudioId = freezed,Object? selectedSubtitleId = freezed,Object? subDelay = null,Object? width = null,Object? height = null,Object? error = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? media = freezed,Object? position = null,Object? duration = null,Object? buffered = null,Object? playing = null,Object? volume = null,Object? muted = null,Object? speed = null,Object? tracks = null,Object? selectedAudioId = freezed,Object? selectedSubtitleId = freezed,Object? subDelay = null,Object? subtitlesVisible = null,Object? width = null,Object? height = null,Object? error = freezed,}) {
   return _then(PlayerState(
 media: freezed == media ? _self.media : media // ignore: cast_nullable_to_non_nullable
 as String?,position: null == position ? _self.position : position // ignore: cast_nullable_to_non_nullable
@@ -88,7 +89,8 @@ as double,tracks: null == tracks ? _self.tracks : tracks // ignore: cast_nullabl
 as Tracks,selectedAudioId: freezed == selectedAudioId ? _self.selectedAudioId : selectedAudioId // ignore: cast_nullable_to_non_nullable
 as String?,selectedSubtitleId: freezed == selectedSubtitleId ? _self.selectedSubtitleId : selectedSubtitleId // ignore: cast_nullable_to_non_nullable
 as String?,subDelay: null == subDelay ? _self.subDelay : subDelay // ignore: cast_nullable_to_non_nullable
-as double,width: null == width ? _self.width : width // ignore: cast_nullable_to_non_nullable
+as double,subtitlesVisible: null == subtitlesVisible ? _self.subtitlesVisible : subtitlesVisible // ignore: cast_nullable_to_non_nullable
+as bool,width: null == width ? _self.width : width // ignore: cast_nullable_to_non_nullable
 as int,height: null == height ? _self.height : height // ignore: cast_nullable_to_non_nullable
 as int,error: freezed == error ? _self.error : error ,
   ));
@@ -175,10 +177,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String? media,  Duration position,  Duration duration,  double buffered,  bool playing,  double volume,  bool muted,  double speed,  Tracks tracks,  String? selectedAudioId,  String? selectedSubtitleId,  double subDelay,  int width,  int height,  Object? error)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String? media,  Duration position,  Duration duration,  double buffered,  bool playing,  double volume,  bool muted,  double speed,  Tracks tracks,  String? selectedAudioId,  String? selectedSubtitleId,  double subDelay,  bool subtitlesVisible,  int width,  int height,  Object? error)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _PlayerState() when $default != null:
-return $default(_that.media,_that.position,_that.duration,_that.buffered,_that.playing,_that.volume,_that.muted,_that.speed,_that.tracks,_that.selectedAudioId,_that.selectedSubtitleId,_that.subDelay,_that.width,_that.height,_that.error);case _:
+return $default(_that.media,_that.position,_that.duration,_that.buffered,_that.playing,_that.volume,_that.muted,_that.speed,_that.tracks,_that.selectedAudioId,_that.selectedSubtitleId,_that.subDelay,_that.subtitlesVisible,_that.width,_that.height,_that.error);case _:
   return orElse();
 
 }
@@ -196,10 +198,10 @@ return $default(_that.media,_that.position,_that.duration,_that.buffered,_that.p
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String? media,  Duration position,  Duration duration,  double buffered,  bool playing,  double volume,  bool muted,  double speed,  Tracks tracks,  String? selectedAudioId,  String? selectedSubtitleId,  double subDelay,  int width,  int height,  Object? error)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String? media,  Duration position,  Duration duration,  double buffered,  bool playing,  double volume,  bool muted,  double speed,  Tracks tracks,  String? selectedAudioId,  String? selectedSubtitleId,  double subDelay,  bool subtitlesVisible,  int width,  int height,  Object? error)  $default,) {final _that = this;
 switch (_that) {
 case _PlayerState():
-return $default(_that.media,_that.position,_that.duration,_that.buffered,_that.playing,_that.volume,_that.muted,_that.speed,_that.tracks,_that.selectedAudioId,_that.selectedSubtitleId,_that.subDelay,_that.width,_that.height,_that.error);case _:
+return $default(_that.media,_that.position,_that.duration,_that.buffered,_that.playing,_that.volume,_that.muted,_that.speed,_that.tracks,_that.selectedAudioId,_that.selectedSubtitleId,_that.subDelay,_that.subtitlesVisible,_that.width,_that.height,_that.error);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -216,10 +218,10 @@ return $default(_that.media,_that.position,_that.duration,_that.buffered,_that.p
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String? media,  Duration position,  Duration duration,  double buffered,  bool playing,  double volume,  bool muted,  double speed,  Tracks tracks,  String? selectedAudioId,  String? selectedSubtitleId,  double subDelay,  int width,  int height,  Object? error)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String? media,  Duration position,  Duration duration,  double buffered,  bool playing,  double volume,  bool muted,  double speed,  Tracks tracks,  String? selectedAudioId,  String? selectedSubtitleId,  double subDelay,  bool subtitlesVisible,  int width,  int height,  Object? error)?  $default,) {final _that = this;
 switch (_that) {
 case _PlayerState() when $default != null:
-return $default(_that.media,_that.position,_that.duration,_that.buffered,_that.playing,_that.volume,_that.muted,_that.speed,_that.tracks,_that.selectedAudioId,_that.selectedSubtitleId,_that.subDelay,_that.width,_that.height,_that.error);case _:
+return $default(_that.media,_that.position,_that.duration,_that.buffered,_that.playing,_that.volume,_that.muted,_that.speed,_that.tracks,_that.selectedAudioId,_that.selectedSubtitleId,_that.subDelay,_that.subtitlesVisible,_that.width,_that.height,_that.error);case _:
   return null;
 
 }
@@ -231,7 +233,7 @@ return $default(_that.media,_that.position,_that.duration,_that.buffered,_that.p
 
 
 class _PlayerState extends PlayerState {
-  const _PlayerState({this.media, this.position = Duration.zero, this.duration = Duration.zero, this.buffered = 0.0, this.playing = false, this.volume = 100.0, this.muted = false, this.speed = 1.0, this.tracks = const Tracks(), this.selectedAudioId, this.selectedSubtitleId, this.subDelay = 0.0, this.width = 0, this.height = 0, this.error}): super._();
+  const _PlayerState({this.media, this.position = Duration.zero, this.duration = Duration.zero, this.buffered = 0.0, this.playing = false, this.volume = 100.0, this.muted = false, this.speed = 1.0, this.tracks = const Tracks(), this.selectedAudioId, this.selectedSubtitleId, this.subDelay = 0.0, this.subtitlesVisible = true, this.width = 0, this.height = 0, this.error}): super._();
   
 
 /// Path or URI of the current playlist entry, null when nothing is open.
@@ -252,6 +254,8 @@ class _PlayerState extends PlayerState {
 @override final  String? selectedSubtitleId;
 /// Subtitle delay in seconds.
 @override@JsonKey() final  double subDelay;
+/// Whether subtitles show (C key). Lume draws them, so this is UI state.
+@override@JsonKey() final  bool subtitlesVisible;
 @override@JsonKey() final  int width;
 @override@JsonKey() final  int height;
 @override final  Object? error;
@@ -266,18 +270,18 @@ _$PlayerStateCopyWith<_PlayerState> get copyWith => __$PlayerStateCopyWithImpl<_
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PlayerState&&(identical(other.media, media) || other.media == media)&&(identical(other.position, position) || other.position == position)&&(identical(other.duration, duration) || other.duration == duration)&&(identical(other.buffered, buffered) || other.buffered == buffered)&&(identical(other.playing, playing) || other.playing == playing)&&(identical(other.volume, volume) || other.volume == volume)&&(identical(other.muted, muted) || other.muted == muted)&&(identical(other.speed, speed) || other.speed == speed)&&(identical(other.tracks, tracks) || other.tracks == tracks)&&(identical(other.selectedAudioId, selectedAudioId) || other.selectedAudioId == selectedAudioId)&&(identical(other.selectedSubtitleId, selectedSubtitleId) || other.selectedSubtitleId == selectedSubtitleId)&&(identical(other.subDelay, subDelay) || other.subDelay == subDelay)&&(identical(other.width, width) || other.width == width)&&(identical(other.height, height) || other.height == height)&&const DeepCollectionEquality().equals(other.error, error));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PlayerState&&(identical(other.media, media) || other.media == media)&&(identical(other.position, position) || other.position == position)&&(identical(other.duration, duration) || other.duration == duration)&&(identical(other.buffered, buffered) || other.buffered == buffered)&&(identical(other.playing, playing) || other.playing == playing)&&(identical(other.volume, volume) || other.volume == volume)&&(identical(other.muted, muted) || other.muted == muted)&&(identical(other.speed, speed) || other.speed == speed)&&(identical(other.tracks, tracks) || other.tracks == tracks)&&(identical(other.selectedAudioId, selectedAudioId) || other.selectedAudioId == selectedAudioId)&&(identical(other.selectedSubtitleId, selectedSubtitleId) || other.selectedSubtitleId == selectedSubtitleId)&&(identical(other.subDelay, subDelay) || other.subDelay == subDelay)&&(identical(other.subtitlesVisible, subtitlesVisible) || other.subtitlesVisible == subtitlesVisible)&&(identical(other.width, width) || other.width == width)&&(identical(other.height, height) || other.height == height)&&const DeepCollectionEquality().equals(other.error, error));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,media,position,duration,buffered,playing,volume,muted,speed,tracks,selectedAudioId,selectedSubtitleId,subDelay,width,height,const DeepCollectionEquality().hash(error));
+    return Object.hash(runtimeType,media,position,duration,buffered,playing,volume,muted,speed,tracks,selectedAudioId,selectedSubtitleId,subDelay,subtitlesVisible,width,height,const DeepCollectionEquality().hash(error));
 }
 
 @override
 String toString() {
-    return 'PlayerState(media: $media, position: $position, duration: $duration, buffered: $buffered, playing: $playing, volume: $volume, muted: $muted, speed: $speed, tracks: $tracks, selectedAudioId: $selectedAudioId, selectedSubtitleId: $selectedSubtitleId, subDelay: $subDelay, width: $width, height: $height, error: $error)';
+    return 'PlayerState(media: $media, position: $position, duration: $duration, buffered: $buffered, playing: $playing, volume: $volume, muted: $muted, speed: $speed, tracks: $tracks, selectedAudioId: $selectedAudioId, selectedSubtitleId: $selectedSubtitleId, subDelay: $subDelay, subtitlesVisible: $subtitlesVisible, width: $width, height: $height, error: $error)';
 }
 
 
@@ -288,7 +292,7 @@ abstract mixin class _$PlayerStateCopyWith<$Res> implements $PlayerStateCopyWith
   factory _$PlayerStateCopyWith(_PlayerState value, $Res Function(_PlayerState) _then) = __$PlayerStateCopyWithImpl;
 @override @useResult
 $Res call({
- String? media, Duration position, Duration duration, double buffered, bool playing, double volume, bool muted, double speed, Tracks tracks, String? selectedAudioId, String? selectedSubtitleId, double subDelay, int width, int height, Object? error
+ String? media, Duration position, Duration duration, double buffered, bool playing, double volume, bool muted, double speed, Tracks tracks, String? selectedAudioId, String? selectedSubtitleId, double subDelay, bool subtitlesVisible, int width, int height, Object? error
 });
 
 
@@ -305,7 +309,7 @@ class __$PlayerStateCopyWithImpl<$Res>
 
 /// Create a copy of PlayerState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? media = freezed,Object? position = null,Object? duration = null,Object? buffered = null,Object? playing = null,Object? volume = null,Object? muted = null,Object? speed = null,Object? tracks = null,Object? selectedAudioId = freezed,Object? selectedSubtitleId = freezed,Object? subDelay = null,Object? width = null,Object? height = null,Object? error = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? media = freezed,Object? position = null,Object? duration = null,Object? buffered = null,Object? playing = null,Object? volume = null,Object? muted = null,Object? speed = null,Object? tracks = null,Object? selectedAudioId = freezed,Object? selectedSubtitleId = freezed,Object? subDelay = null,Object? subtitlesVisible = null,Object? width = null,Object? height = null,Object? error = freezed,}) {
   return _then(_PlayerState(
 media: freezed == media ? _self.media : media // ignore: cast_nullable_to_non_nullable
 as String?,position: null == position ? _self.position : position // ignore: cast_nullable_to_non_nullable
@@ -319,7 +323,8 @@ as double,tracks: null == tracks ? _self.tracks : tracks // ignore: cast_nullabl
 as Tracks,selectedAudioId: freezed == selectedAudioId ? _self.selectedAudioId : selectedAudioId // ignore: cast_nullable_to_non_nullable
 as String?,selectedSubtitleId: freezed == selectedSubtitleId ? _self.selectedSubtitleId : selectedSubtitleId // ignore: cast_nullable_to_non_nullable
 as String?,subDelay: null == subDelay ? _self.subDelay : subDelay // ignore: cast_nullable_to_non_nullable
-as double,width: null == width ? _self.width : width // ignore: cast_nullable_to_non_nullable
+as double,subtitlesVisible: null == subtitlesVisible ? _self.subtitlesVisible : subtitlesVisible // ignore: cast_nullable_to_non_nullable
+as bool,width: null == width ? _self.width : width // ignore: cast_nullable_to_non_nullable
 as int,height: null == height ? _self.height : height // ignore: cast_nullable_to_non_nullable
 as int,error: freezed == error ? _self.error : error ,
   ));

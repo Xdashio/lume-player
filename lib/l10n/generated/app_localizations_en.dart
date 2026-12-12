@@ -131,4 +131,64 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get recentRevealFailed => 'The folder couldn\'t be opened.';
+
+  @override
+  String osdVolume(String percent) {
+    return 'Volume $percent%';
+  }
+
+  @override
+  String get osdMuted => 'Muted';
+
+  @override
+  String osdSpeed(String speed) {
+    return 'Speed ${speed}x';
+  }
+
+  @override
+  String osdForward(String seconds) {
+    return 'Forward ${seconds}s';
+  }
+
+  @override
+  String osdBack(String seconds) {
+    return 'Back ${seconds}s';
+  }
+
+  @override
+  String osdJump(String time) {
+    return 'Jump to $time';
+  }
+
+  @override
+  String osdSubtitleOffset(String offset) {
+    return 'Subtitle offset ${offset}s';
+  }
+
+  @override
+  String get osdSubtitlesOn => 'Subtitles on';
+
+  @override
+  String get osdSubtitlesOff => 'Subtitles off';
+
+  @override
+  String get osdNoSubtitles => 'No subtitles';
+
+  @override
+  String osdSubtitleTrack(String name) {
+    return 'Subtitles: $name';
+  }
+
+  @override
+  String osdAudioTrack(String name) {
+    return 'Audio: $name';
+  }
+
+  @override
+  String osdTrackUnnamed(String number) {
+    return 'Track $number';
+  }
+
+  @override
+  String get osdFrameStep => 'Frame step';
 }

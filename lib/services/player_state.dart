@@ -33,6 +33,9 @@ abstract class PlayerState with _$PlayerState {
 
     /// Subtitle delay in seconds.
     @Default(0.0) double subDelay,
+
+    /// Whether subtitles show (C key). Lume draws them, so this is UI state.
+    @Default(true) bool subtitlesVisible,
     @Default(0) int width,
     @Default(0) int height,
     Object? error,

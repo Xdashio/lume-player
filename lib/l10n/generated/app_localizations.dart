@@ -324,6 +324,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The folder couldn\'t be opened.'**
   String get recentRevealFailed;
+
+  /// On-screen note after a volume change.
+  ///
+  /// In en, this message translates to:
+  /// **'Volume {percent}%'**
+  String osdVolume(String percent);
+
+  /// On-screen note after muting.
+  ///
+  /// In en, this message translates to:
+  /// **'Muted'**
+  String get osdMuted;
+
+  /// On-screen note after a speed change.
+  ///
+  /// In en, this message translates to:
+  /// **'Speed {speed}x'**
+  String osdSpeed(String speed);
+
+  /// On-screen note after seeking forward.
+  ///
+  /// In en, this message translates to:
+  /// **'Forward {seconds}s'**
+  String osdForward(String seconds);
+
+  /// On-screen note after seeking back.
+  ///
+  /// In en, this message translates to:
+  /// **'Back {seconds}s'**
+  String osdBack(String seconds);
+
+  /// On-screen note after jumping with the number keys.
+  ///
+  /// In en, this message translates to:
+  /// **'Jump to {time}'**
+  String osdJump(String time);
+
+  /// On-screen note after shifting subtitles.
+  ///
+  /// In en, this message translates to:
+  /// **'Subtitle offset {offset}s'**
+  String osdSubtitleOffset(String offset);
+
+  /// On-screen note after turning subtitles on.
+  ///
+  /// In en, this message translates to:
+  /// **'Subtitles on'**
+  String get osdSubtitlesOn;
+
+  /// On-screen note after turning subtitles off.
+  ///
+  /// In en, this message translates to:
+  /// **'Subtitles off'**
+  String get osdSubtitlesOff;
+
+  /// On-screen note when the video has no subtitle tracks.
+  ///
+  /// In en, this message translates to:
+  /// **'No subtitles'**
+  String get osdNoSubtitles;
+
+  /// On-screen note after switching subtitle track.
+  ///
+  /// In en, this message translates to:
+  /// **'Subtitles: {name}'**
+  String osdSubtitleTrack(String name);
+
+  /// On-screen note after switching audio track.
+  ///
+  /// In en, this message translates to:
+  /// **'Audio: {name}'**
+  String osdAudioTrack(String name);
+
+  /// Name for a track that has no title or language.
+  ///
+  /// In en, this message translates to:
+  /// **'Track {number}'**
+  String osdTrackUnnamed(String number);
+
+  /// On-screen note after stepping one frame.
+  ///
+  /// In en, this message translates to:
+  /// **'Frame step'**
+  String get osdFrameStep;
 }
 
 class _AppLocalizationsDelegate
