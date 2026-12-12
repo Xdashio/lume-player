@@ -1,12 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:lume/core/theme/tokens.dart';
+import 'package:lume/features/video_player/application/sleep_timer.dart';
 import 'package:lume/features/video_player/presentation/panel/audio_page.dart';
 import 'package:lume/features/video_player/presentation/panel/floating_panel.dart';
 import 'package:lume/features/video_player/presentation/panel/panel_row.dart';
 import 'package:lume/features/video_player/presentation/panel/panel_tile.dart';
 import 'package:lume/features/video_player/presentation/panel/panel_toggle.dart';
 import 'package:lume/features/video_player/presentation/panel/playback_page.dart';
+import 'package:lume/features/video_player/presentation/panel/sleep_timer_page.dart';
 import 'package:lume/features/video_player/presentation/track_labels.dart';
 import 'package:lume/features/video_player/presentation/widgets/player_shortcuts.dart'
     show formatSpeed;
@@ -77,10 +79,11 @@ class PanelHome extends ConsumerWidget {
         PanelRow(
           icon: LucideIcons.moon,
           label: l10n.panelSleepTimer,
-          // The timer itself arrives in P2-06.
-          value: l10n.panelOff,
+          value:
+              sleepTimerValue(ref.watch(sleepTimerProvider), l10n) ??
+              l10n.panelOff,
           chevron: true,
-          onTap: () => open(l10n.panelSleepTimer),
+          onTap: () => navigator.push(sleepTimerPage(l10n)),
         ),
         const Padding(
           padding: EdgeInsets.symmetric(vertical: LumeSpacing.xs),

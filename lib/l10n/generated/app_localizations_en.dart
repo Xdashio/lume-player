@@ -322,4 +322,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get panelSystemDefault => 'System default';
+
+  @override
+  String panelSleepMinutes(String minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String get panelSleepEndOfFile => 'End of file';
+
+  @override
+  String get panelSleepHint =>
+      'The sound fades out over the last 10 seconds, then the video pauses.';
+
+  @override
+  String get osdSleepPaused => 'Sleep timer paused the video';
 }

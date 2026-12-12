@@ -98,7 +98,7 @@ final class AudioOutputWatcherProvider
 }
 
 String _$audioOutputWatcherHash() =>
-    r'e76b018d6499f4f2d8b1cd89b6c186c2b240f9b0';
+    r'ceb004125e3c7b98abc8a569de735921bd9a6c15';
 
 /// Keeps the player's audio output current while a file is open, and
 /// applies the delay saved for it (P2-05b): plug in Bluetooth headphones

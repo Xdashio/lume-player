@@ -58,9 +58,11 @@ class MediaKitEngine implements PlayerEngine {
     _player.stream.playing.listen(
       (v) => _eventsController.add(EngineEvent.playing(v)),
     );
-    _player.stream.completed.listen(
-      (_) => _eventsController.add(const EngineEvent.completed()),
-    );
+    // media_kit also reports `false` when the next file starts; only the
+    // end of a file is a completion.
+    _player.stream.completed
+        .where((done) => done)
+        .listen((_) => _eventsController.add(const EngineEvent.completed()));
     _player.stream.tracks.listen((v) {
       _eventsController.add(EngineEvent.tracks(v));
       unawaited(_resolveAutoTracks(_player.state.track));
