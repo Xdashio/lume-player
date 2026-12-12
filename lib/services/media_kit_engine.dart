@@ -159,9 +159,18 @@ class MediaKitEngine implements PlayerEngine {
   }
 }
 
-/// Seconds to hold sound back so it meets the picture, which reaches the
-/// screen later through Flutter's texture pipeline.
-const pipelineAudioDelay = '0.07';
+/// Seconds to hold sound back so it meets the picture.
+///
+/// mpv times each frame for the moment it hands it over, but Flutter puts
+/// it on screen a little later, once its own frame is drawn. mpv's own sync
+/// stat reads 0 ms the whole time, so the gap is only on the screen, and it
+/// grows with how long the machine takes to draw a frame (about 25 ms at
+/// 960x540 and 48 ms full window on a machine with no graphics card).
+/// Measured with a flash-and-beep clip, Lume and mpv playing side by side in
+/// one screen recording so the recorder's own error cancels: 0 left sound
+/// 25-48 ms early, 0.05 left it up to 29 ms late, and 0.035 keeps it within
+/// one 60 Hz screen refresh (+11 / -12 ms) at both sizes.
+const pipelineAudioDelay = '0.035';
 
 /// mpv options set once when the engine starts (docs/04 - Init options).
 Map<String, String> initOptions(AppSettings settings) {
@@ -180,11 +189,10 @@ Map<String, String> initOptions(AppSettings settings) {
     // That froze the window between frames and halved the frame rate
     // (11.5 of 24 fps); drawing when the frame is due keeps the full rate.
     'video-timing-offset': '0',
-    // The picture reaches the screen through Flutter a few frames after
-    // mpv draws it, so sound led the picture by about 70 ms (Linux,
-    // measured against a plain player on the same machine). Holding the
-    // sound back by the same amount lines them up. A user setting on top
-    // of this comes with the Audio page (P2-05).
+    // The picture reaches the screen through Flutter after mpv hands it
+    // over; hold sound back by the same time (see [pipelineAudioDelay]).
+    // Subtitles are drawn by Flutter on the same frame as the picture, so
+    // they need no shift. The Audio page's own delay (P2-05) adds to this.
     'audio-delay': pipelineAudioDelay,
     if (slang.isNotEmpty) 'slang': slang,
     if (alang.isNotEmpty) 'alang': alang,

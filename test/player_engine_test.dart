@@ -20,7 +20,7 @@ void main() {
         'replaygain': 'album',
         'sub-auto': 'fuzzy',
         'video-timing-offset': '0',
-        'audio-delay': '0.07',
+        'audio-delay': '0.035',
         'slang': 'en',
         'alang': 'en',
       });
@@ -33,8 +33,8 @@ void main() {
     });
 
     test('sound is held back to meet the picture', () {
-      // Sound led the picture by about 70 ms through Flutter's texture path.
-      expect(initOptions(const AppSettings())['audio-delay'], '0.07');
+      // Flutter shows each frame 25-48 ms after mpv hands it over.
+      expect(initOptions(const AppSettings())['audio-delay'], '0.035');
     });
 
     test('language options left out when none are set', () {
