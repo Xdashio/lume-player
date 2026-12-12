@@ -103,6 +103,19 @@ class PlayerController extends _$PlayerController {
 
   // --------------------------------------------------------------- actions
 
+  /// Opens [paths] as the playlist and plays the first (docs/04).
+  ///
+  /// Clears any earlier error so the new file starts clean.
+  Future<void> open(List<String> paths) async {
+    if (paths.isEmpty) return;
+    state = state.copyWith(error: null);
+    await _service.open(paths);
+  }
+
+  /// Loads the subtitle file at [path] on top of the current video and
+  /// selects it (docs/07 — drag a subtitle onto the video).
+  Future<void> addSubtitle(String path) => _service.addSubtitleFile(path);
+
   /// Toggles playback from the current state (docs/04 — Play / pause).
   Future<void> playOrPause() =>
       state.playing ? _service.pause() : _service.play();

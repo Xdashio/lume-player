@@ -54,7 +54,7 @@ lib/
     settings_service.dart
     file_hash.dart           # OpenSubtitles moviehash
   features/
-    home/ video_player/ subtitles/ playback_panel/ music_library/
+    home/ open_files/ video_player/ subtitles/ playback_panel/ music_library/
     now_playing/ queue/ playlists/ equalizer/ lyrics/ settings/ mini_player/
       each: application/ presentation/ (data/ if feature-only)
   l10n/app_en.arb
@@ -70,7 +70,7 @@ tools/                      # bundle scripts (alass/ffmpeg fetch), icon gen
 | Routing | go_router |
 | DB | drift + sqlite3_flutter_libs |
 | Window | window_manager (mini-player, always-on-top, fullscreen) |
-| Single instance | windows_single_instance / unix socket in `main.dart` |
+| Single instance | windows_single_instance (Windows named pipe) / unix socket (Linux, macOS), claimed first thing in `main.dart` |
 | Files | file_selector, desktop_drop |
 | Tags/art | audio_metadata_reader |
 | HTTP | dio |
@@ -79,6 +79,20 @@ tools/                      # bundle scripts (alass/ffmpeg fetch), icon gen
 | Paths | path_provider |
 
 Verify each package's latest version and desktop support when adding it.
+
+## Opening files
+Every way in goes through `OpenFilesController.openPaths` (`features/open_files/`):
+Home's **Open file** and Ctrl+O (⌘O) (file_selector, video extensions from 09), a drop on
+Home or the player (desktop_drop), paths on the command line, and a second launch.
+- Videos replace the playlist; the controller's open count goes up and `OpenFilesScope`
+  (in `app.dart`'s builder) shows `/player`. With no video in a drop, subtitles load onto
+  the playing video. Missing and other files are skipped; failures are a toast.
+- **Single instance (G4):** the first launch listens; a later one sends its file paths
+  (made absolute) and exits. Windows: named pipe `lume-player`. Linux/macOS: unix socket
+  `$XDG_RUNTIME_DIR/lume-$USER.sock` (else the temp folder), one JSON list per line; a
+  stale socket file from a crash is replaced. The running window is restored and focused.
+  Always on for now; the Settings → General toggle comes with that page.
+- macOS: file associations arrive as Apple Events, not argv, and are not handled yet.
 
 ## One player, two modes
 A single `PlayerService` owns **one** media_kit `Player`. Mode is derived from the media:

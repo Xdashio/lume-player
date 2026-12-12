@@ -156,6 +156,19 @@ void main() {
   });
 
   group('actions go through PlayerService', () {
+    test('open sends the playlist; an empty list sends nothing', () async {
+      await controller().open([]);
+      expect(calls(), isEmpty);
+
+      await controller().open(['/a.mkv', '/b.mkv']);
+      expect(calls(), ['open([[/a.mkv, /b.mkv], 0])']);
+    });
+
+    test('addSubtitle loads and selects the file', () async {
+      await controller().addSubtitle('/a.srt');
+      expect(calls(), ['command([[sub-add, /a.srt, select]])']);
+    });
+
     test('playOrPause plays when paused', () async {
       await controller().playOrPause();
       expect(calls(), ['play([])']);

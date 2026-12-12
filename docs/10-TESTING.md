@@ -49,6 +49,8 @@ Golden tests carry the `golden` tag (`dart_test.yaml`).
 
 ## Manual release checklist (each OS)
 - [ ] Opens via double-click (file association) and drag-and-drop
+- [ ] Open file / Ctrl+O dialog lists only videos; `lume film.mkv` opens it
+- [ ] With Lume open, opening another file sends it to the same window (no second window)
 - [ ] 4K HEVC plays smooth; hwdec active (debug overlay)
 - [ ] Switch audio 5.1 → 2.0 live; switch subs; offset ±; sync works
 - [ ] Online subtitle search + download (anonymous and signed in)

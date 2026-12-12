@@ -78,7 +78,8 @@ class MediaKitEngine implements PlayerEngine {
     // Observe via property since subDelay stream may not be exposed.
     _native.getProperty('sub-delay').then((v) {
       if (!_eventsController.isClosed) {
-        _eventsController.add(EngineEvent.subDelay((v as num).toDouble()));
+        // mpv returns properties as strings ("0.000000").
+        _eventsController.add(EngineEvent.subDelay(double.tryParse(v) ?? 0));
       }
     });
   }

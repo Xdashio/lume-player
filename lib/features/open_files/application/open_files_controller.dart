@@ -1,0 +1,120 @@
+import 'dart:io';
+
+import 'package:lume/core/errors.dart';
+import 'package:lume/core/media_files.dart';
+import 'package:lume/core/result.dart';
+import 'package:lume/features/open_files/data/file_picker.dart';
+import 'package:lume/services/player_controller.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+
+part 'open_files_controller.g.dart';
+
+/// What an open did.
+enum OpenOutcome {
+  /// Videos replaced the playlist; the player should be shown.
+  video,
+
+  /// Subtitles were added to the playing video.
+  subtitle,
+}
+
+/// The system file dialog. Override with a fake in tests.
+@Riverpod(keepAlive: true)
+FilePicker filePicker(Ref ref) => const FileSelectorPicker();
+
+/// Turns paths from every source (picker, drop, command line, a second
+/// launch) into playback (docs/01 V1, docs/07).
+///
+/// The state counts the times videos were opened. The app listens to it
+/// and shows the player each time it goes up.
+@Riverpod(keepAlive: true)
+class OpenFilesController extends _$OpenFilesController {
+  @override
+  int build() => 0;
+
+  /// Opens [paths]: videos replace the playlist; with no video among
+  /// them, subtitles load onto the playing video.
+  ///
+  /// Missing files and other file types are skipped. Fails with
+  /// [LumeErrorCode.fileNotFound] when nothing exists, and with
+  /// [LumeErrorCode.unsupportedFormat] when nothing can be opened.
+  Future<Result<OpenOutcome, LumeError>> openPaths(List<String> paths) async {
+    final files = [
+      for (final path in paths)
+        if (FileSystemEntity.isFileSync(path)) path,
+    ];
+    if (files.isEmpty) {
+      return Result.failure(
+        LumeError(
+          code: LumeErrorCode.fileNotFound,
+          message: 'No file found in $paths',
+        ),
+      );
+    }
+
+    final player = ref.read(playerControllerProvider.notifier);
+    final videos = _ofKind(files, MediaKind.video);
+    final subtitles = _ofKind(files, MediaKind.subtitle);
+
+    try {
+      if (videos.isNotEmpty) {
+        await player.open(videos);
+        if (ref.mounted) state++;
+        return const Result.success(OpenOutcome.video);
+      }
+      if (subtitles.isNotEmpty && ref.read(playerControllerProvider).isLoaded) {
+        for (final subtitle in subtitles) {
+          await player.addSubtitle(subtitle);
+        }
+        return const Result.success(OpenOutcome.subtitle);
+      }
+    } on Object catch (e) {
+      return Result.failure(
+        LumeError(
+          code: LumeErrorCode.unknown,
+          message: 'Could not open $files',
+          cause: e,
+        ),
+      );
+    }
+
+    return Result.failure(
+      LumeError(
+        code: LumeErrorCode.unsupportedFormat,
+        message: 'Nothing to open in $files',
+      ),
+    );
+  }
+
+  /// Shows the file dialog (Ctrl+O) and opens what the user picks.
+  ///
+  /// [label] names the video filter in the dialog. Succeeds with `null`
+  /// when the user cancels.
+  Future<Result<OpenOutcome?, LumeError>> pickAndOpen({
+    required String label,
+  }) async {
+    final List<String> paths;
+    try {
+      paths = await ref.read(filePickerProvider).pickVideos(label: label);
+    } on Object catch (e) {
+      return Result.failure(
+        LumeError(
+          code: LumeErrorCode.unknown,
+          message: 'The file dialog failed',
+          cause: e,
+        ),
+      );
+    }
+    if (paths.isEmpty) return const Result.success(null);
+    final result = await openPaths(paths);
+    return switch (result) {
+      Success(:final value) => Result.success(value),
+      Failure(:final error) => Result.failure(error),
+    };
+  }
+
+  static List<String> _ofKind(List<String> files, MediaKind kind) => [
+    for (final file in files)
+      if (mediaKindOf(file) == kind) file,
+  ];
+}

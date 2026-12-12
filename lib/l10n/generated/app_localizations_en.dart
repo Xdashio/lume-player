@@ -65,4 +65,39 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get playerExitFullscreen => 'Exit fullscreen (F)';
+
+  @override
+  String get homeDropPrompt => 'Drop a video here or';
+
+  @override
+  String get homeOpenFile => 'Open file';
+
+  @override
+  String get homeDropRelease => 'Drop to play';
+
+  @override
+  String get shortcutOpenFile => 'Ctrl+O';
+
+  @override
+  String get shortcutOpenFileMac => '⌘O';
+
+  @override
+  String get openFileFilterVideos => 'Videos';
+
+  @override
+  String get openErrorNotFound => 'That file can\'t be found.';
+
+  @override
+  String get openErrorUnsupported => 'Lume can\'t open that type of file.';
+
+  @override
+  String get openErrorFailed => 'That file couldn\'t be opened.';
+
+  @override
+  String get openSubtitleLoaded => 'Subtitles loaded';
+
+  @override
+  String homeOpenShortcut(String shortcut) {
+    return '($shortcut)';
+  }
 }

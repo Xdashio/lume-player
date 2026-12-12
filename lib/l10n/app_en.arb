@@ -94,5 +94,66 @@
   "@playerExitFullscreen": {
     "description": "Control bar button that leaves fullscreen, with its shortcut.",
     "type": "text"
+  },
+  "homeDropPrompt": "Drop a video here or",
+  "@homeDropPrompt": {
+    "description": "Home empty state drop zone text, before the Open file button.",
+    "type": "text"
+  },
+  "homeOpenFile": "Open file",
+  "@homeOpenFile": {
+    "description": "Home empty state button that shows the file dialog.",
+    "type": "text"
+  },
+  "homeDropRelease": "Drop to play",
+  "@homeDropRelease": {
+    "description": "Home drop zone text while files are dragged over it.",
+    "type": "text"
+  },
+  "shortcutOpenFile": "Ctrl+O",
+  "@shortcutOpenFile": {
+    "description": "Open file shortcut shown on Windows and Linux.",
+    "type": "text"
+  },
+  "shortcutOpenFileMac": "⌘O",
+  "@shortcutOpenFileMac": {
+    "description": "Open file shortcut shown on macOS.",
+    "type": "text"
+  },
+  "openFileFilterVideos": "Videos",
+  "@openFileFilterVideos": {
+    "description": "Name of the video file filter in the system file dialog.",
+    "type": "text"
+  },
+  "openErrorNotFound": "That file can't be found.",
+  "@openErrorNotFound": {
+    "description": "Toast when a file to open doesn't exist.",
+    "type": "text"
+  },
+  "openErrorUnsupported": "Lume can't open that type of file.",
+  "@openErrorUnsupported": {
+    "description": "Toast when dropped or picked files aren't videos or subtitles.",
+    "type": "text"
+  },
+  "openErrorFailed": "That file couldn't be opened.",
+  "@openErrorFailed": {
+    "description": "Toast when opening a file failed for another reason.",
+    "type": "text"
+  },
+  "openSubtitleLoaded": "Subtitles loaded",
+  "@openSubtitleLoaded": {
+    "description": "Toast after a subtitle file is dropped onto the playing video.",
+    "type": "text"
+  },
+  "homeOpenShortcut": "({shortcut})",
+  "@homeOpenShortcut": {
+    "description": "Open file shortcut after the Open file button, in brackets.",
+    "type": "text",
+    "placeholders": {
+      "shortcut": {
+        "type": "String",
+        "example": "Ctrl+O"
+      }
+    }
   }
 }

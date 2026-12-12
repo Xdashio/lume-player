@@ -61,7 +61,13 @@ void main() {
       final router = createRouter();
       addTearDown(router.dispose);
 
-      await tester.pumpWidget(LumeApp(router: router));
+      // LumeApp reads providers (open files), so it needs a scope.
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [playerEngineProvider.overrideWithValue(FakeEngine())],
+          child: LumeApp(router: router),
+        ),
+      );
 
       // Initial route is /home, so Home rail item should be selected.
       // Find the container for the Home item - it is the first

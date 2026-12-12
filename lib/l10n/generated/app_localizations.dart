@@ -204,6 +204,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Exit fullscreen (F)'**
   String get playerExitFullscreen;
+
+  /// Home empty state drop zone text, before the Open file button.
+  ///
+  /// In en, this message translates to:
+  /// **'Drop a video here or'**
+  String get homeDropPrompt;
+
+  /// Home empty state button that shows the file dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Open file'**
+  String get homeOpenFile;
+
+  /// Home drop zone text while files are dragged over it.
+  ///
+  /// In en, this message translates to:
+  /// **'Drop to play'**
+  String get homeDropRelease;
+
+  /// Open file shortcut shown on Windows and Linux.
+  ///
+  /// In en, this message translates to:
+  /// **'Ctrl+O'**
+  String get shortcutOpenFile;
+
+  /// Open file shortcut shown on macOS.
+  ///
+  /// In en, this message translates to:
+  /// **'⌘O'**
+  String get shortcutOpenFileMac;
+
+  /// Name of the video file filter in the system file dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Videos'**
+  String get openFileFilterVideos;
+
+  /// Toast when a file to open doesn't exist.
+  ///
+  /// In en, this message translates to:
+  /// **'That file can\'t be found.'**
+  String get openErrorNotFound;
+
+  /// Toast when dropped or picked files aren't videos or subtitles.
+  ///
+  /// In en, this message translates to:
+  /// **'Lume can\'t open that type of file.'**
+  String get openErrorUnsupported;
+
+  /// Toast when opening a file failed for another reason.
+  ///
+  /// In en, this message translates to:
+  /// **'That file couldn\'t be opened.'**
+  String get openErrorFailed;
+
+  /// Toast after a subtitle file is dropped onto the playing video.
+  ///
+  /// In en, this message translates to:
+  /// **'Subtitles loaded'**
+  String get openSubtitleLoaded;
+
+  /// Open file shortcut after the Open file button, in brackets.
+  ///
+  /// In en, this message translates to:
+  /// **'({shortcut})'**
+  String homeOpenShortcut(String shortcut);
 }
 
 class _AppLocalizationsDelegate
