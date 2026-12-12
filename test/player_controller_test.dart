@@ -1,255 +1,247 @@
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lume/services/fake_engine.dart';
 import 'package:lume/services/player_controller.dart';
 import 'package:lume/services/player_engine.dart';
-import 'package:media_kit/media_kit.dart';
+import 'package:lume/services/player_service.dart';
+import 'package:lume/services/player_state.dart';
+import 'package:media_kit/media_kit.dart' hide PlayerState;
 import 'package:mocktail/mocktail.dart';
 
 class MockPlayer extends Mock implements Player {}
 
+/// Comfortably past one throttle window.
+const _afterThrottle = Duration(milliseconds: 300);
+const _tick = Duration(milliseconds: 20);
+
 void main() {
-  group('PlayerController', () {
-    late FakeEngine engine;
-    late MockPlayer mockPlayer;
-    late PlayerController controller;
+  late FakeEngine engine;
+  late ProviderContainer container;
 
-    setUp(() {
-      mockPlayer = MockPlayer();
-      when(() => mockPlayer.dispose()).thenAnswer((_) async {});
-      engine = FakeEngine(player: mockPlayer);
-      controller = PlayerController(engine);
+  PlayerState read() => container.read(playerControllerProvider);
+  PlayerController controller() =>
+      container.read(playerControllerProvider.notifier);
+  List<String> calls() => engine.calls.map((c) => c.toString()).toList();
+
+  Future<void> emit(EngineEvent event, {Duration wait = _tick}) async {
+    engine.emit(event);
+    await Future<void>.delayed(wait);
+  }
+
+  setUp(() {
+    final player = MockPlayer();
+    when(player.dispose).thenAnswer((_) async {});
+    engine = FakeEngine(player: player);
+    container = ProviderContainer(
+      overrides: [playerEngineProvider.overrideWithValue(engine)],
+    );
+    // Build the controller so it subscribes before any event is emitted.
+    read();
+  });
+
+  tearDown(() async {
+    container.dispose();
+    await engine.dispose();
+  });
+
+  group('state', () {
+    test('starts with defaults', () {
+      expect(read(), const PlayerState());
+      expect(read().isLoaded, isFalse);
+      expect(read().progress, 0);
     });
 
-    tearDown(() async {
-      controller.dispose();
-      await engine.dispose();
+    test('duration, playing, volume, rate, size, error, subDelay', () async {
+      await emit(const EngineEvent.duration(Duration(minutes: 10)));
+      await emit(const EngineEvent.playing(true));
+      await emit(const EngineEvent.volume(200));
+      await emit(const EngineEvent.rate(1.5));
+      await emit(const EngineEvent.size(1920, 1080));
+      await emit(const EngineEvent.error('boom'));
+      await emit(const EngineEvent.subDelay(0.5));
+
+      final s = read();
+      expect(s.duration, const Duration(minutes: 10));
+      expect(s.isLoaded, isTrue);
+      expect(s.playing, isTrue);
+      expect(s.volume, 200);
+      expect(s.speed, 1.5);
+      expect((s.width, s.height), (1920, 1080));
+      expect(s.error, 'boom');
+      expect(s.subDelay, 0.5);
     });
 
-    test('initial state has defaults', () {
-      expect(controller.position, equals(Duration.zero));
-      expect(controller.duration, equals(Duration.zero));
-      expect(controller.buffer, equals(0.0));
-      expect(controller.playing, isFalse);
-      expect(controller.volume, equals(100));
-      expect(controller.rate, equals(1.0));
-      expect(controller.isLoaded, isFalse);
-      expect(controller.progress, equals(0.0));
+    test('completed stops playing', () async {
+      await emit(const EngineEvent.playing(true));
+      await emit(const EngineEvent.completed());
+      expect(read().playing, isFalse);
     });
 
-    test('updates position from engine event', () async {
-      engine.emit(const EngineEvent.position(Duration(seconds: 30)));
-      await Future<void>.delayed(const Duration(milliseconds: 250));
-
-      expect(controller.position, equals(const Duration(seconds: 30)));
+    test('track event sets selected audio and subtitle ids', () async {
+      await emit(
+        EngineEvent.track(
+          Track(
+            audio: const AudioTrack('2', null, null),
+            subtitle: SubtitleTrack.no(),
+          ),
+        ),
+      );
+      expect(read().selectedAudioId, '2');
+      expect(read().selectedSubtitleId, 'no');
     });
 
-    test('updates duration from engine event', () async {
-      engine.emit(const EngineEvent.duration(Duration(minutes: 10)));
-      await Future<void>.delayed(const Duration(milliseconds: 50));
+    test('playlist event sets the current media', () async {
+      await emit(
+        EngineEvent.playlist(
+          Playlist([Media('/a.mkv'), Media('/b.mkv')], index: 1),
+        ),
+      );
+      expect(read().media, '/b.mkv');
 
-      expect(controller.duration, equals(const Duration(minutes: 10)));
-      expect(controller.isLoaded, isTrue);
+      await emit(const EngineEvent.playlist(Playlist([])));
+      expect(read().media, isNull);
     });
+  });
 
-    test('updates buffer from engine event', () async {
-      engine.emit(const EngineEvent.buffer(0.75));
-      await Future<void>.delayed(const Duration(milliseconds: 250));
-
-      expect(controller.buffer, equals(0.75));
-    });
-
-    test('updates playing state from engine event', () async {
-      engine.emit(const EngineEvent.playing(true));
-      await Future<void>.delayed(const Duration(milliseconds: 50));
-
-      expect(controller.playing, isTrue);
-
-      engine.emit(const EngineEvent.playing(false));
-      await Future<void>.delayed(const Duration(milliseconds: 50));
-
-      expect(controller.playing, isFalse);
-    });
-
-    test('sets playing false on completed event', () async {
-      engine.emit(const EngineEvent.playing(true));
-      await Future<void>.delayed(const Duration(milliseconds: 50));
-      expect(controller.playing, isTrue);
-
-      engine.emit(const EngineEvent.completed());
-      await Future<void>.delayed(const Duration(milliseconds: 50));
-
-      expect(controller.playing, isFalse);
-    });
-
-    test('updates volume from engine event', () async {
-      engine.emit(const EngineEvent.volume(200));
-      await Future<void>.delayed(const Duration(milliseconds: 50));
-
-      expect(controller.volume, equals(200));
-    });
-
-    test('updates rate from engine event', () async {
-      engine.emit(const EngineEvent.rate(1.5));
-      await Future<void>.delayed(const Duration(milliseconds: 50));
-
-      expect(controller.rate, equals(1.5));
-    });
-
-    test('updates tracks from engine event', () async {
-      engine.emit(const EngineEvent.tracks(Tracks()));
-      await Future<void>.delayed(const Duration(milliseconds: 50));
-
-      expect(controller.tracks, isNotNull);
-    });
-
-    test('updates track from engine event', () async {
-      engine.emit(const EngineEvent.track(Track()));
-      await Future<void>.delayed(const Duration(milliseconds: 50));
-
-      expect(controller.track, isNotNull);
-    });
-
-    test('updates size from engine event', () async {
-      engine.emit(const EngineEvent.size(1920, 1080));
-      await Future<void>.delayed(const Duration(milliseconds: 50));
-
-      expect(controller.width, equals(1920));
-      expect(controller.height, equals(1080));
-    });
-
-    test('updates error from engine event', () async {
-      engine.emit(const EngineEvent.error('test error'));
-      await Future<void>.delayed(const Duration(milliseconds: 50));
-
-      expect(controller.error, equals('test error'));
-    });
-
-    test('updates playlist from engine event', () async {
-      engine.emit(const EngineEvent.playlist(Playlist([])));
-      await Future<void>.delayed(const Duration(milliseconds: 50));
-
-      expect(controller.playlist, isNotNull);
-    });
-
-    test('updates subDelay from engine event', () async {
-      engine.emit(const EngineEvent.subDelay(0.5));
-      await Future<void>.delayed(const Duration(milliseconds: 50));
-
-      expect(controller.subDelay, equals(0.5));
-    });
-
-    test('seek updates local position immediately', () async {
-      engine.emit(const EngineEvent.duration(Duration(seconds: 100)));
-      await Future<void>.delayed(const Duration(milliseconds: 50));
-
-      await controller.seek(const Duration(seconds: 25));
-
-      expect(controller.position, equals(const Duration(seconds: 25)));
-      // Verify engine.seek was called
-      expect(engine.calls.any((c) => c.method == 'seek'), isTrue);
-    });
-
-    test('seek clamps to duration', () async {
-      engine.emit(const EngineEvent.duration(Duration(seconds: 100)));
-      await Future<void>.delayed(const Duration(milliseconds: 50));
-
-      await controller.seek(const Duration(seconds: 150));
-
-      expect(controller.position, equals(const Duration(seconds: 100)));
-    });
-
-    test('seek clamps to zero', () async {
-      engine.emit(const EngineEvent.duration(Duration(seconds: 100)));
-      await Future<void>.delayed(const Duration(milliseconds: 50));
-
-      await controller.seek(const Duration(seconds: -10));
-
-      expect(controller.position, equals(Duration.zero));
-    });
-
-    test('seekRelative updates local position immediately', () async {
-      engine
-        ..emit(const EngineEvent.duration(Duration(seconds: 100)))
-        ..emit(const EngineEvent.position(Duration(seconds: 30)));
-      await Future<void>.delayed(const Duration(milliseconds: 250));
-
-      await controller.seekRelative(10);
-
-      expect(controller.position, equals(const Duration(seconds: 40)));
-      // Verify engine.command was called
-      expect(engine.calls.any((c) => c.method == 'command'), isTrue);
-    });
-
-    test('seekRelative clamps to duration', () async {
-      engine
-        ..emit(const EngineEvent.duration(Duration(seconds: 100)))
-        ..emit(const EngineEvent.position(Duration(seconds: 95)));
-      await Future<void>.delayed(const Duration(milliseconds: 250));
-
-      await controller.seekRelative(10);
-
-      expect(controller.position, equals(const Duration(seconds: 100)));
-    });
-
-    test('seekRelative clamps to zero', () async {
-      engine
-        ..emit(const EngineEvent.duration(Duration(seconds: 100)))
-        ..emit(const EngineEvent.position(Duration(seconds: 5)));
-      await Future<void>.delayed(const Duration(milliseconds: 250));
-
-      await controller.seekRelative(-10);
-
-      expect(controller.position, equals(Duration.zero));
-    });
-
-    test('throttles position updates', () async {
-      engine.emit(const EngineEvent.duration(Duration(seconds: 100)));
-      await Future<void>.delayed(const Duration(milliseconds: 50));
-
-      // Send multiple position updates rapidly
+  group('throttle', () {
+    test('position and buffer arrive together after one window', () async {
       engine
         ..emit(const EngineEvent.position(Duration(seconds: 10)))
-        ..emit(const EngineEvent.position(Duration(seconds: 11)))
-        ..emit(const EngineEvent.position(Duration(seconds: 12)));
-      await Future<void>.delayed(const Duration(milliseconds: 50));
-
-      // Should not have updated yet (throttled)
-      expect(controller.position, equals(Duration.zero));
-
-      // Wait for throttle to fire
-      await Future<void>.delayed(const Duration(milliseconds: 250));
-      expect(controller.position, equals(const Duration(seconds: 12)));
-    });
-
-    test('throttles buffer updates', () async {
-      engine.emit(const EngineEvent.duration(Duration(seconds: 100)));
-      await Future<void>.delayed(const Duration(milliseconds: 50));
-
-      // Send multiple buffer updates rapidly
-      engine
-        ..emit(const EngineEvent.buffer(0.1))
         ..emit(const EngineEvent.buffer(0.2))
+        ..emit(const EngineEvent.position(Duration(seconds: 12)))
         ..emit(const EngineEvent.buffer(0.3));
       await Future<void>.delayed(const Duration(milliseconds: 50));
+      expect(read().position, Duration.zero);
+      expect(read().buffered, 0);
 
-      // Should not have updated yet (throttled)
-      expect(controller.buffer, equals(0.0));
-
-      // Wait for throttle to fire
-      await Future<void>.delayed(const Duration(milliseconds: 250));
-      expect(controller.buffer, equals(0.3));
+      await Future<void>.delayed(_afterThrottle);
+      expect(read().position, const Duration(seconds: 12));
+      expect(read().buffered, 0.3);
     });
 
-    test('progress calculates correctly', () async {
-      expect(controller.progress, equals(0.0));
+    test('at most 4 position updates per second', () async {
+      var updates = 0;
+      container.listen(
+        playerControllerProvider.select((s) => s.position),
+        (_, _) => updates++,
+      );
 
-      engine.emit(const EngineEvent.duration(Duration(seconds: 100)));
-      await Future<void>.delayed(const Duration(milliseconds: 50));
+      var ms = 0;
+      final ticker = Timer.periodic(_tick, (_) {
+        engine.emit(EngineEvent.position(Duration(milliseconds: ms += 20)));
+      });
+      await Future<void>.delayed(const Duration(seconds: 1));
+      ticker.cancel();
+      await Future<void>.delayed(_afterThrottle);
 
-      engine.emit(const EngineEvent.position(Duration(seconds: 50)));
-      await Future<void>.delayed(const Duration(milliseconds: 250));
-
-      expect(controller.progress, equals(0.5));
+      // 4 in the second, plus one trailing flush.
+      expect(updates, inInclusiveRange(3, 5));
     });
+
+    test('buffer is clamped to 0–1', () async {
+      await emit(const EngineEvent.buffer(1.7), wait: _afterThrottle);
+      expect(read().buffered, 1);
+    });
+
+    test('progress follows position', () async {
+      await emit(const EngineEvent.duration(Duration(seconds: 100)));
+      await emit(
+        const EngineEvent.position(Duration(seconds: 50)),
+        wait: _afterThrottle,
+      );
+      expect(read().progress, 0.5);
+    });
+  });
+
+  group('actions go through PlayerService', () {
+    test('playOrPause plays when paused', () async {
+      await controller().playOrPause();
+      expect(calls(), ['play([])']);
+    });
+
+    test('playOrPause pauses when playing', () async {
+      await emit(const EngineEvent.playing(true));
+      await controller().playOrPause();
+      expect(calls(), ['pause([])']);
+    });
+
+    test('seek shows the position at once and seeks', () async {
+      await emit(const EngineEvent.duration(Duration(seconds: 100)));
+      await controller().seek(const Duration(seconds: 25));
+      expect(read().position, const Duration(seconds: 25));
+      expect(calls(), ['seek([0:00:25.000000])']);
+    });
+
+    test('seek clamps to 0 and to the duration', () async {
+      await emit(const EngineEvent.duration(Duration(seconds: 100)));
+      await controller().seek(const Duration(seconds: 150));
+      expect(read().position, const Duration(seconds: 100));
+      await controller().seek(const Duration(seconds: -10));
+      expect(read().position, Duration.zero);
+      expect(calls(), ['seek([0:01:40.000000])', 'seek([0:00:00.000000])']);
+    });
+
+    test('a queued position does not undo a seek', () async {
+      await emit(const EngineEvent.duration(Duration(seconds: 100)));
+      engine.emit(const EngineEvent.position(Duration(seconds: 5)));
+      await Future<void>.delayed(_tick);
+      await controller().seek(const Duration(seconds: 60));
+      await Future<void>.delayed(_afterThrottle);
+      expect(read().position, const Duration(seconds: 60));
+    });
+
+    test('seekRelative ±10 moves locally and sends a relative seek', () async {
+      await emit(const EngineEvent.duration(Duration(seconds: 100)));
+      await emit(
+        const EngineEvent.position(Duration(seconds: 95)),
+        wait: _afterThrottle,
+      );
+      await controller().seekRelative(10);
+      expect(read().position, const Duration(seconds: 100));
+      await controller().seekRelative(-10);
+      expect(read().position, const Duration(seconds: 90));
+      expect(calls(), [
+        'command([[seek, 10, relative]])',
+        'command([[seek, -10, relative]])',
+      ]);
+    });
+
+    test('setVolume clamps to 0–100', () async {
+      await controller().setVolume(150);
+      expect(read().volume, 100);
+      await controller().setVolume(-5);
+      expect(read().volume, 0);
+      expect(calls(), ['setVolume([100.0])', 'setVolume([0.0])']);
+    });
+
+    test('toggleMute flips mute', () async {
+      await controller().toggleMute();
+      expect(read().muted, isTrue);
+      await controller().toggleMute();
+      expect(read().muted, isFalse);
+      expect(calls(), ['setProperty([mute, yes])', 'setProperty([mute, no])']);
+    });
+
+    test('setRate clamps to 0.1–4', () async {
+      await controller().setRate(8);
+      expect(read().speed, 4);
+      await controller().setRate(0.01);
+      expect(read().speed, 0.1);
+      await controller().setRate(1.5);
+      expect(calls(), ['setRate([4.0])', 'setRate([0.1])', 'setRate([1.5])']);
+    });
+  });
+
+  test('disposing the container stops listening to the engine', () async {
+    container.dispose();
+    engine.emit(const EngineEvent.playing(true));
+    await Future<void>.delayed(_tick);
+    // A fresh container must not throw or see the old event.
+    container = ProviderContainer(
+      overrides: [playerEngineProvider.overrideWithValue(engine)],
+    );
+    expect(read().playing, isFalse);
   });
 }

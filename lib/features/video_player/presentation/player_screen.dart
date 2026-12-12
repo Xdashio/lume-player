@@ -92,7 +92,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
 
   void _onTap() {
     // Single click = play/pause
-    ref.read(playerServiceProvider).playOrPause();
+    unawaited(ref.read(playerControllerProvider.notifier).playOrPause());
   }
 
   void _onDoubleTap() {
@@ -111,9 +111,9 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
 
   @override
   Widget build(BuildContext context) {
-    final controller = ref.watch(playerControllerProvider);
+    final player = ref.watch(playerControllerProvider);
     final l10n = AppLocalizations.of(context);
-    final title = controller.isLoaded ? l10n.screenVideoPlayer : 'Lume';
+    final title = player.isLoaded ? l10n.screenVideoPlayer : 'Lume';
 
     return MouseRegion(
       onEnter: _onPointerEnter,
@@ -152,9 +152,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
       onTap: _onTap,
       onDoubleTap: _onDoubleTap,
       behavior: HitTestBehavior.opaque,
-      child: Video(
-        controller: _videoController,
-      ),
+      child: Video(controller: _videoController),
     );
   }
 
@@ -168,9 +166,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
             alignment: Alignment.topCenter,
             child: Container(
               height: 180,
-              decoration: const BoxDecoration(
-                gradient: LumeColors.scrimTop,
-              ),
+              decoration: const BoxDecoration(gradient: LumeColors.scrimTop),
             ),
           ),
           // Bottom scrim
@@ -178,9 +174,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
             alignment: Alignment.bottomCenter,
             child: Container(
               height: 180,
-              decoration: const BoxDecoration(
-                gradient: LumeColors.scrimBottom,
-              ),
+              decoration: const BoxDecoration(gradient: LumeColors.scrimBottom),
             ),
           ),
         ],
@@ -297,11 +291,7 @@ class _TopBarButton extends StatelessWidget {
               shape: BoxShape.circle,
               color: Colors.transparent,
             ),
-            child: Icon(
-              icon,
-              color: LumeColors.textPrimary,
-              size: 22,
-            ),
+            child: Icon(icon, color: LumeColors.textPrimary, size: 22),
           ),
         ),
       ),
