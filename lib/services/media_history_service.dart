@@ -166,9 +166,17 @@ class MediaHistoryService {
     String mediaKey,
     String path, {
     String source = 'upload',
+    String? language,
+    int? osFileId,
   }) async {
     try {
-      await _db.mediaDao.addExternalSubtitle(mediaKey, path, source: source);
+      await _db.mediaDao.addExternalSubtitle(
+        mediaKey,
+        path,
+        source: source,
+        language: language,
+        osFileId: osFileId,
+      );
       return const Result.success(null);
     } on Object catch (e) {
       return Result.failure(_dbError(e));

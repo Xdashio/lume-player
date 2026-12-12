@@ -37,9 +37,18 @@ Base: `https://api.opensubtitles.com/api/v1` · Docs: https://opensubtitles.stop
 3. Group results by language → UI list "English 125 › Arabic 44 › …"; within a language
    sort hash-matches first, then by `download_count`.
 4. User picks → `POST /download` → GET link → save to
-   `<appSupport>/subtitles/<mediaKey>/<lang>-<file_id>.srt` → `sub-add` → row in
-   `external_subtitles`.
+   `<appSupport>/subtitles/<mediaKey>/<file_id>.<lang>.<ext>` → `sub-add` → row in
+   `external_subtitles` (source `opensubtitles`, language, `os_file_id`). The language
+   sits before the extension so the track is labelled like any sidecar ("English —
+   external"). A file already saved is loaded again without using a download.
 5. Show remaining quota after download.
+
+Code (P4-03): `SubtitleService` in `lib/services/subtitle_service.dart` (search, 24h
+cache, download and save) and `OnlineSubtitles` in
+`lib/features/video_player/application/online_subtitles.dart` (results for the video
+playing; download, load and select). Only the first page of results is fetched.
+Search online (typed title) uses `searchTitle`; year, season and episode from the file
+name are sent only while the title is the one parsed from it.
 
 ### Errors
 | Status | Meaning | UI |

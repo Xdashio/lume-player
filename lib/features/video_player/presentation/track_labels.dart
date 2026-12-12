@@ -103,6 +103,23 @@ String? channelLayout(String? channels, int? count) {
   };
 }
 
+/// Name for an OpenSubtitles language code (`en`, `pt-BR`, `zh-CN`).
+String onlineLanguageName(String code) {
+  final lower = code.trim().toLowerCase();
+  final special = _onlineLanguages[lower];
+  if (special != null) return special;
+  return languageName(lower.split('-').first) ?? code;
+}
+
+const _onlineLanguages = {
+  'pt-br': 'Portuguese (Brazil)',
+  'pt-pt': 'Portuguese',
+  'zh-cn': 'Chinese (simplified)',
+  'zh-tw': 'Chinese (traditional)',
+  'ze': 'Chinese bilingual',
+  'ea': 'Spanish (Latin America)',
+};
+
 /// English name for an ISO 639 code (`eng`, `en`), or the code in capitals
 /// when unknown. Null for missing or undetermined (`und`).
 String? languageName(String? code) {

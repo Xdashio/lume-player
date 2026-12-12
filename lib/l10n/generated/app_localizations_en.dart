@@ -426,4 +426,85 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get panelNoSubtitleTracks => 'This video has no subtitles';
+
+  @override
+  String get panelSearchSubtitles => 'Search subtitles';
+
+  @override
+  String get onlineHeader => 'Online';
+
+  @override
+  String get onlineHeaderByName => 'Online, matched by name';
+
+  @override
+  String get onlineSearching => 'Searching online…';
+
+  @override
+  String get onlineNone => 'No subtitles found online';
+
+  @override
+  String get onlineOffline => 'You\'re offline';
+
+  @override
+  String get onlineNeedsKey => 'Online search needs an OpenSubtitles API key';
+
+  @override
+  String get onlineSignInAgain => 'Sign in to OpenSubtitles again';
+
+  @override
+  String get onlineBusy => 'OpenSubtitles is busy. Try again in a moment.';
+
+  @override
+  String get onlineFailed => 'Couldn\'t search online';
+
+  @override
+  String get onlineRetry => 'Retry';
+
+  @override
+  String onlineQuota(String time) {
+    return 'Download limit reached. Resets at $time. Sign in for more.';
+  }
+
+  @override
+  String get onlineQuotaNoTime => 'Download limit reached. Sign in for more.';
+
+  @override
+  String get onlineLoaded => 'Loaded';
+
+  @override
+  String onlineLoadedLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count downloads left today',
+      one: '1 download left today',
+    );
+    return 'Loaded · $_temp0';
+  }
+
+  @override
+  String get onlineDownloadFailed => 'Couldn\'t download subtitles';
+
+  @override
+  String get onlineExactMatch => 'Exact match';
+
+  @override
+  String onlineDownloads(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count downloads',
+      one: '1 download',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get onlineHearingImpaired => 'SDH';
+
+  @override
+  String get onlineTitleHint => 'Movie or show title';
+
+  @override
+  String get onlineSearch => 'Search';
 }

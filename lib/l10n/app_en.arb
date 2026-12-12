@@ -678,5 +678,107 @@
   "panelNoSubtitleTracks": "This video has no subtitles",
   "@panelNoSubtitleTracks": {
     "description": "Subtitles page note when the file has no subtitle tracks."
+  },
+  "panelSearchSubtitles": "Search subtitles",
+  "@panelSearchSubtitles": {
+    "description": "Hint in the Subtitles page search box, which filters the list."
+  },
+  "onlineHeader": "Online",
+  "@onlineHeader": {
+    "description": "Caption above online subtitle languages."
+  },
+  "onlineHeaderByName": "Online, matched by name",
+  "@onlineHeaderByName": {
+    "description": "Caption above online languages found by the title in the file name rather than the file itself."
+  },
+  "onlineSearching": "Searching online…",
+  "@onlineSearching": {
+    "description": "Row while the online subtitle search runs."
+  },
+  "onlineNone": "No subtitles found online",
+  "@onlineNone": {
+    "description": "Row when the online search found nothing."
+  },
+  "onlineOffline": "You're offline",
+  "@onlineOffline": {
+    "description": "Row or toast when the network is unreachable."
+  },
+  "onlineNeedsKey": "Online search needs an OpenSubtitles API key",
+  "@onlineNeedsKey": {
+    "description": "Row when no OpenSubtitles API key is set."
+  },
+  "onlineSignInAgain": "Sign in to OpenSubtitles again",
+  "@onlineSignInAgain": {
+    "description": "Row or toast when OpenSubtitles refuses the sign-in or key."
+  },
+  "onlineBusy": "OpenSubtitles is busy. Try again in a moment.",
+  "@onlineBusy": {
+    "description": "Row or toast when OpenSubtitles rate-limits."
+  },
+  "onlineFailed": "Couldn't search online",
+  "@onlineFailed": {
+    "description": "Row when the online search failed for another reason."
+  },
+  "onlineRetry": "Retry",
+  "@onlineRetry": {
+    "description": "Button that runs the online search again."
+  },
+  "onlineQuota": "Download limit reached. Resets at {time}. Sign in for more.",
+  "@onlineQuota": {
+    "description": "Toast when the daily download quota is used.",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "04:00"
+      }
+    }
+  },
+  "onlineQuotaNoTime": "Download limit reached. Sign in for more.",
+  "@onlineQuotaNoTime": {
+    "description": "Toast when the daily download quota is used and no reset time is known."
+  },
+  "onlineLoaded": "Loaded",
+  "@onlineLoaded": {
+    "description": "Toast after an online subtitle was loaded from a file saved earlier."
+  },
+  "onlineLoadedLeft": "Loaded · {count, plural, =1{1 download left today} other{{count} downloads left today}}",
+  "@onlineLoadedLeft": {
+    "description": "Toast after downloading an online subtitle, with the downloads left today.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "18"
+      }
+    }
+  },
+  "onlineDownloadFailed": "Couldn't download subtitles",
+  "@onlineDownloadFailed": {
+    "description": "Toast when a download failed for another reason."
+  },
+  "onlineExactMatch": "Exact match",
+  "@onlineExactMatch": {
+    "description": "Badge on a result that matched the file itself."
+  },
+  "onlineDownloads": "{count, plural, =1{1 download} other{{count} downloads}}",
+  "@onlineDownloads": {
+    "description": "How many times a result was downloaded.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "1200"
+      }
+    }
+  },
+  "onlineHearingImpaired": "SDH",
+  "@onlineHearingImpaired": {
+    "description": "Badge on a result for deaf and hard-of-hearing viewers."
+  },
+  "onlineTitleHint": "Movie or show title",
+  "@onlineTitleHint": {
+    "description": "Hint in the Search online page title box."
+  },
+  "onlineSearch": "Search",
+  "@onlineSearch": {
+    "description": "Button that searches online by the typed title."
   }
 }

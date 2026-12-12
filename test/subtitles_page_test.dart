@@ -22,6 +22,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:media_kit/media_kit.dart' hide PlayerState;
 import 'package:mocktail/mocktail.dart';
 
+import 'support/fake_os_client.dart';
+
 class MockPlayer extends Mock implements Player {}
 
 class FakePicker implements FilePicker {
@@ -72,6 +74,7 @@ void main() {
         playerEngineProvider.overrideWithValue(engine),
         appDatabaseProvider.overrideWithValue(database),
         filePickerProvider.overrideWithValue(picker),
+        ...onlineOverrides(FakeOsClient(), dir),
       ],
     );
   });
@@ -194,7 +197,7 @@ void main() {
     await pump(tester);
     await tester.tap(find.text('Search online'));
     await tester.pumpAndSettle();
-    expect(find.text('This page arrives in a later update.'), findsOneWidget);
+    expect(find.text('Movie or show title'), findsOneWidget);
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
     expect(find.text('Off'), findsOneWidget);

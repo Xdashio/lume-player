@@ -1,13 +1,18 @@
 @Tags(['golden'])
 library;
 
+import 'dart:io';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:lume/core/result.dart';
 import 'package:lume/core/theme/tokens.dart';
+import 'package:lume/data/api/opensubtitles_client.dart';
 import 'package:lume/data/db/database.dart' show AppDatabase;
 import 'package:lume/features/video_player/application/subtitle_style.dart';
+import 'package:lume/features/video_player/application/watch_session.dart';
 import 'package:lume/features/video_player/presentation/panel/floating_panel.dart';
 import 'package:lume/features/video_player/presentation/panel/panel_header.dart';
 import 'package:lume/features/video_player/presentation/panel/panel_home.dart';
@@ -27,6 +32,8 @@ import 'package:lume/services/video_colors.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:media_kit/media_kit.dart' hide PlayerState;
 import 'package:mocktail/mocktail.dart';
+
+import '../support/fake_os_client.dart';
 
 class _MockPlayer extends Mock implements Player {}
 
@@ -456,21 +463,46 @@ void main() {
 
   testWidgets('subtitles page', (tester) async {
     tester.view
-      ..physicalSize = const Size(600, 640)
+      ..physicalSize = const Size(600, 860)
       ..devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final player = _MockPlayer();
     when(player.dispose).thenAnswer((_) async {});
     final engine = FakeEngine(player: player);
+    final database = AppDatabase.forTesting();
     final container = ProviderContainer(
-      overrides: [playerEngineProvider.overrideWithValue(engine)],
+      overrides: [
+        playerEngineProvider.overrideWithValue(engine),
+        appDatabaseProvider.overrideWithValue(database),
+        ...onlineOverrides(
+          FakeOsClient()
+            ..byHash = Result.success(
+              OsSearchPage(
+                results: [
+                  sub(1, 'en', hash: true, downloads: 900),
+                  sub(2, 'en', downloads: 400),
+                  sub(3, 'en', downloads: 120),
+                  sub(4, 'fr', downloads: 80),
+                  sub(5, 'fr', downloads: 20),
+                  sub(6, 'es', downloads: 60),
+                ],
+              ),
+            ),
+          Directory.systemTemp,
+        ),
+      ],
     );
     addTearDown(() async {
       container.dispose();
       await engine.dispose();
+      await database.close();
     });
-    container.read(playerControllerProvider);
+    container
+      ..read(playerControllerProvider)
+      // The app starts the watch session before anything plays.
+      ..read(watchSessionProvider);
     engine
+      ..emit(EngineEvent.playlist(Playlist([Media('/v/Big.Buck.Bunny.mkv')])))
       ..emit(
         const EngineEvent.tracks(
           Tracks(
