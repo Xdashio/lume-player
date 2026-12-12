@@ -2,9 +2,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:lume/core/theme/tokens.dart';
+import 'package:lume/features/video_player/presentation/panel/colors_page.dart';
 import 'package:lume/features/video_player/presentation/panel/floating_panel.dart';
-import 'package:lume/features/video_player/presentation/panel/panel_home.dart'
-    show PanelComingSoon;
 import 'package:lume/features/video_player/presentation/panel/panel_row.dart';
 import 'package:lume/features/video_player/presentation/panel/panel_segmented.dart';
 import 'package:lume/features/video_player/presentation/panel/panel_slider.dart';
@@ -89,13 +88,7 @@ class PlaybackPage extends ConsumerWidget {
           icon: LucideIcons.palette,
           label: l10n.panelModifyColors,
           chevron: true,
-          // The colors page arrives in P2-04.
-          onTap: () => PanelNavigator.of(context).push(
-            PanelPage(
-              title: l10n.panelModifyColors,
-              builder: (_) => const PanelComingSoon(),
-            ),
-          ),
+          onTap: () => PanelNavigator.of(context).push(colorsPage(l10n)),
         ),
       ],
     );

@@ -1,6 +1,9 @@
+import 'dart:io' show Platform;
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lume/services/fake_engine.dart';
 import 'package:lume/services/player_service.dart';
+import 'package:lume/services/video_colors.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -86,4 +89,80 @@ void main() {
       expect(calls(), expected);
     });
   }
+
+  group('colors (docs/04)', () {
+    test('Linux: the filter is attached once, changed in place, and '
+        'removed at defaults', () async {
+      final linux = PlayerService(
+        engine,
+        colorBackend: ColorBackend.filter,
+        colorSyncDelay: const Duration(milliseconds: 1),
+      );
+      const filter0 =
+          '@lumecolors:lavfi=[eq=brightness=-0.2:contrast=1:saturation=1,'
+          'hue=h=0]';
+      const filter90 =
+          '@lumecolors:lavfi=[eq=brightness=-0.2:contrast=1:saturation=1,'
+          'hue=h=90]';
+      await linux.setColors(const VideoColors());
+      expect(calls(), isEmpty);
+      await linux.setColors(const VideoColors(brightness: -20));
+      await linux.setColors(const VideoColors(brightness: -20));
+      await linux.setColors(const VideoColors(brightness: -20, hue: 90));
+      expect(
+        calls(),
+        'setProperty([vf, $filter0]); '
+        'command([[vf-command, lumecolors, h, 90, hue]])',
+      );
+      // Once the sliders are still, the vf option catches up so mpv
+      // rebuilds the filter with the latest values (e.g. for the next file).
+      engine.clearCalls();
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      expect(calls(), 'setProperty([vf, $filter90])');
+      engine.clearCalls();
+      await linux.setColors(const VideoColors());
+      expect(calls(), 'setProperty([vf, ])');
+    });
+
+    test(
+      'Linux: removing the filter cancels a pending option update',
+      () async {
+        final linux = PlayerService(
+          engine,
+          colorBackend: ColorBackend.filter,
+          colorSyncDelay: const Duration(milliseconds: 1),
+        );
+        await linux.setColors(const VideoColors(hue: 10));
+        await linux.setColors(const VideoColors(hue: 20));
+        await linux.setColors(const VideoColors());
+        engine.clearCalls();
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+        expect(calls(), isEmpty);
+      },
+    );
+
+    test('Windows: the four native properties, neutral 0', () async {
+      final windows = PlayerService(engine, colorBackend: ColorBackend.native);
+      await windows.setColors(
+        const VideoColors(
+          brightness: 30,
+          contrast: 150,
+          saturation: 0,
+          hue: -45,
+        ),
+      );
+      expect(
+        calls(),
+        'setProperty([brightness, 30]); setProperty([contrast, 50]); '
+        'setProperty([saturation, -100]); setProperty([hue, -45])',
+      );
+    });
+
+    test('native on Windows, the filter elsewhere', () {
+      expect(
+        defaultColorBackend(),
+        Platform.isWindows ? ColorBackend.native : ColorBackend.filter,
+      );
+    });
+  });
 }

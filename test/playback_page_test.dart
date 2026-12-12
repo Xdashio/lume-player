@@ -191,7 +191,8 @@ void main() {
     await pump(tester);
     await tester.tap(find.text('Modify colors'));
     await tester.pumpAndSettle();
-    expect(find.text('This page arrives in a later update.'), findsOneWidget);
+    expect(find.text('Brightness'), findsOneWidget);
+    expect(find.text('Reset all'), findsOneWidget);
   });
 
   test('parseSpeed', () {

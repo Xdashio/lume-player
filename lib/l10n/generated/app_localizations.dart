@@ -546,6 +546,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{value}%'**
   String panelPercent(String value);
+
+  /// Modify colors slider label.
+  ///
+  /// In en, this message translates to:
+  /// **'Brightness'**
+  String get panelBrightness;
+
+  /// Modify colors slider label.
+  ///
+  /// In en, this message translates to:
+  /// **'Contrast'**
+  String get panelContrast;
+
+  /// Modify colors slider label.
+  ///
+  /// In en, this message translates to:
+  /// **'Saturation'**
+  String get panelSaturation;
+
+  /// Modify colors slider label.
+  ///
+  /// In en, this message translates to:
+  /// **'Hue'**
+  String get panelHue;
+
+  /// Modify colors header action that resets all four colors.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset all'**
+  String get panelResetAll;
+
+  /// A hue in degrees, e.g. 90°.
+  ///
+  /// In en, this message translates to:
+  /// **'{value}°'**
+  String panelDegrees(String value);
 }
 
 class _AppLocalizationsDelegate

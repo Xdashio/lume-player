@@ -1,5 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:lume/services/player_service.dart' show ZoomMode;
+import 'package:lume/services/video_colors.dart';
 import 'package:media_kit/media_kit.dart' show Tracks;
 
 part 'player_state.freezed.dart';
@@ -29,6 +30,9 @@ abstract class PlayerState with _$PlayerState {
 
     /// How the picture fits the window (Playback page).
     @Default(ZoomMode.original) ZoomMode zoom,
+
+    /// Modify colors values (docs/04).
+    @Default(VideoColors()) VideoColors colors,
 
     /// Kept locally: mpv's `mute` has no engine event yet.
     @Default(false) bool muted,
