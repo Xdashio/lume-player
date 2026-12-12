@@ -523,5 +523,15 @@ void main() {
       find.byKey(const ValueKey('golden')),
       matchesGoldenFile('panel/subtitles_page.png'),
     );
+    await tester.tap(find.text('Sync subtitle to audio'));
+    await tester.pumpAndSettle();
+    await container
+        .read(playerControllerProvider.notifier)
+        .setSubtitleDelay(1.2);
+    await tester.pumpAndSettle();
+    await expectLater(
+      find.byKey(const ValueKey('golden')),
+      matchesGoldenFile('panel/subtitle_sync_page.png'),
+    );
   });
 }

@@ -9,14 +9,18 @@ import 'package:lume/features/video_player/presentation/panel/floating_panel.dar
 import 'package:lume/features/video_player/presentation/panel/panel_home.dart'
     show PanelComingSoon;
 import 'package:lume/features/video_player/presentation/panel/panel_row.dart';
+import 'package:lume/features/video_player/presentation/panel/subtitle_sync_page.dart';
 import 'package:lume/features/video_player/presentation/track_labels.dart';
+import 'package:lume/features/video_player/presentation/widgets/player_shortcuts.dart'
+    show formatOffset;
 import 'package:lume/l10n/generated/app_localizations.dart';
 import 'package:lume/services/player_controller.dart';
 import 'package:lume/services/player_state.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The Subtitles page (docs/07): Off, then the file's embedded and sidecar
-/// tracks with ✓ on the one shown, then Upload, Sync and Search online.
+/// tracks with ✓ on the one shown, then Upload, Sync (with the offset when
+/// it isn't 0) and Search online.
 /// The header's Customize opens Subtitle style.
 PanelPage subtitlesPage(AppLocalizations l10n) => PanelPage(
   title: l10n.panelSubtitles,
@@ -89,14 +93,16 @@ class SubtitlesPage extends ConsumerWidget {
           label: l10n.panelUploadSubtitle,
           onTap: () => unawaited(pickAndLoadSubtitles(context, ref)),
         ),
-        // Sync (P3-03) and Search online come in later tasks; until then
-        // each opens a placeholder page.
         PanelRow(
           icon: LucideIcons.audioWaveform,
           label: l10n.panelSyncSubtitle,
+          value: player.subDelay == 0
+              ? null
+              : '${formatOffset(player.subDelay)}s',
           chevron: true,
-          onTap: () => later(l10n.panelSyncSubtitle),
+          onTap: () => navigator.push(subtitleSyncPage(l10n)),
         ),
+        // Search online comes in a later task; a placeholder page until then.
         PanelRow(
           icon: LucideIcons.search,
           label: l10n.panelSearchOnline,

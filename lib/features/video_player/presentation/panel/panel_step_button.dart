@@ -1,0 +1,46 @@
+import 'package:lume/core/theme/tokens.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// A step button on the delay and offset pages (±ms, ±s): `tile` fill,
+/// radius sm, label in `body` with even figures.
+class PanelStepButton extends StatelessWidget {
+  const PanelStepButton({
+    super.key,
+    required this.label,
+    required this.tooltip,
+    required this.onPressed,
+  });
+
+  final String label;
+  final String tooltip;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: tooltip,
+      child: Material(
+        color: LumeColors.tile,
+        borderRadius: BorderRadius.circular(LumeRadius.sm),
+        child: InkWell(
+          onTap: onPressed,
+          borderRadius: BorderRadius.circular(LumeRadius.sm),
+          hoverColor: LumeColors.tileHover,
+          splashFactory: NoSplash.splashFactory,
+          child: SizedBox(
+            height: LumeSizes.minHit,
+            child: Center(
+              child: Text(
+                label,
+                style: LumeType.body.copyWith(
+                  color: LumeColors.textPrimary,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

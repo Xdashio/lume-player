@@ -8,6 +8,7 @@ import 'package:lume/features/open_files/data/file_picker.dart';
 import 'package:lume/features/video_player/presentation/panel/floating_panel.dart';
 import 'package:lume/features/video_player/presentation/panel/panel_home.dart';
 import 'package:lume/features/video_player/presentation/panel/panel_row.dart';
+import 'package:lume/features/video_player/presentation/panel/subtitle_sync_page.dart';
 import 'package:lume/features/video_player/presentation/panel/subtitles_page.dart';
 import 'package:lume/l10n/generated/app_localizations.dart';
 import 'package:lume/services/fake_engine.dart';
@@ -188,11 +189,10 @@ void main() {
     await tester.pumpAndSettle(const Duration(seconds: 5));
   });
 
-  testWidgets('Customize and the later rows open their pages', (tester) async {
+  testWidgets('Customize and Search online open their pages', (tester) async {
     await pump(tester);
     for (final (tap, title) in [
       ('Customize', 'Subtitle style'),
-      ('Sync subtitle to audio', 'Sync subtitle to audio'),
       ('Search online', 'Search online'),
     ]) {
       await tester.tap(find.text(tap));
@@ -207,6 +207,78 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Off'), findsOneWidget, reason: tap);
     }
+  });
+
+  testWidgets('Sync page shifts subtitles by its steps and resets', (
+    tester,
+  ) async {
+    await pump(tester);
+    await tester.tap(find.text('Sync subtitle to audio'));
+    await tester.pumpAndSettle();
+    expect(find.text('0.0s'), findsOneWidget);
+    expect(find.text('SUBTITLE OFFSET'), findsOneWidget);
+    for (final label in ['-1s', '-0.1', '+0.1', '+1s']) {
+      expect(find.text(label), findsOneWidget, reason: label);
+    }
+
+    await tester.tap(find.text('+1s'));
+    await tester.pump();
+    await tester.tap(find.text('+0.1'));
+    await tester.pump();
+    await tester.tap(find.text('+0.1'));
+    await tester.pump();
+    await tester.tap(find.text('-0.1'));
+    await tester.pump();
+    expect(calls(), [
+      'setProperty([sub-delay, 1.0])',
+      'setProperty([sub-delay, 1.1])',
+      'setProperty([sub-delay, 1.2])',
+      'setProperty([sub-delay, 1.1])',
+    ]);
+    expect(find.text('+1.1s'), findsOneWidget);
+
+    await tester.tap(find.text('Reset'));
+    await tester.pump();
+    expect(calls().last, 'setProperty([sub-delay, 0.0])');
+    expect(find.text('0.0s'), findsOneWidget);
+    final reset = tester.widget<TextButton>(
+      find.ancestor(of: find.text('Reset'), matching: find.byType(TextButton)),
+    );
+    expect(reset.onPressed, isNull, reason: 'nothing to reset at 0');
+
+    final start = tester.widget<FilledButton>(
+      find.ancestor(
+        of: find.text('Start sync'),
+        matching: find.byType(FilledButton),
+      ),
+    );
+    expect(start.onPressed, isNull, reason: 'automatic sync comes later');
+  });
+
+  testWidgets("Sync page follows mpv's offset, and the row shows it", (
+    tester,
+  ) async {
+    await pump(tester);
+    await tester.tap(find.text('Sync subtitle to audio'));
+    await tester.pumpAndSettle();
+    // Z/X or a restored offset reach the page through mpv's report.
+    engine.emit(const EngineEvent.subDelay(-0.5));
+    // The event arrives during the first frame; the second shows it.
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('-0.5s'), findsOneWidget);
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pumpAndSettle();
+    expect(row(tester, 'Sync subtitle to audio').value, '-0.5s');
+  });
+
+  test('formatOffsetStep', () {
+    expect(subtitleOffsetSteps.map(formatOffsetStep), [
+      '-1s',
+      '-0.1',
+      '+0.1',
+      '+1s',
+    ]);
   });
 
   test('shownSubtitleId', () {

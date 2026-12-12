@@ -52,6 +52,7 @@ Tт Subtitle settings                    ›
 - Buttons: −1s · −0.1 · +0.1 · +1s (manual)
 - Primary: **Start sync** (Quick) · link: Deep sync.
 - States: idle → running (spinner, Cancel) → done (toast + new offset) / failed.
+- Manual part (P3-03): the steps set mpv `sub-delay` (positive shows subtitles later) and match Shift+Z, Z, X and Shift+X; header **Reset** puts it back to 0; the Subtitles page's Sync row shows the offset when it isn't 0. The figure follows mpv's observed `sub-delay`, so the page, the keys and a restored offset always agree. Each change is saved per file in `media_prefs.sub_delay_ms` and put back on reopen; any other file starts at 0. **Start sync** is shown but inert until automatic sync (alass, docs/05) lands.
 
 **Audio** — list of tracks (label rules in 04), ✓ selected. Audio delay row ›.
 

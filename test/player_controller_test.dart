@@ -366,6 +366,20 @@ void main() {
       expect(read().audioDelayMs, 90);
     });
 
+    test('setSubtitleDelay keeps ms; nudges round to 0.1 s', () async {
+      await controller().setSubtitleDelay(1.23456);
+      expect(read().subDelay, 1.235);
+      await controller().nudgeSubtitleDelay(0.1);
+      expect(read().subDelay, 1.3);
+      await controller().nudgeSubtitleDelay(-1);
+      expect(read().subDelay, 0.3);
+      expect(calls(), [
+        'setProperty([sub-delay, 1.235])',
+        'setProperty([sub-delay, 1.3])',
+        'setProperty([sub-delay, 0.3])',
+      ]);
+    });
+
     test('setRate clamps to 0.1–4', () async {
       await controller().setRate(8);
       expect(read().speed, 4);

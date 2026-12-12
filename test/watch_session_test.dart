@@ -556,6 +556,61 @@ void main() {
     });
   });
 
+  group('subtitle offset', () {
+    PlayerController controller() =>
+        container.read(playerControllerProvider.notifier);
+
+    test('rememberSubtitleDelay saves the offset in ms for the file', () async {
+      await start(resume: 'never');
+      final a = video('a.mp4');
+      await open(a);
+      await controller().nudgeSubtitleDelay(1);
+      await controller().nudgeSubtitleDelay(0.1);
+      await session().rememberSubtitleDelay();
+      expect((await db.mediaDao.getPrefs(keyOf(a)))?.subDelayMs, 1100);
+    });
+
+    test('saving the offset keeps the other saved choices', () async {
+      await start(resume: 'never');
+      final a = video('a.mp4');
+      await open(a);
+      await container
+          .read(mediaHistoryServiceProvider)
+          .saveSubtitlePrefs(keyOf(a), subTrack: '2');
+      await controller().setSubtitleDelay(-0.4);
+      await session().rememberSubtitleDelay();
+      final prefs = await db.mediaDao.getPrefs(keyOf(a));
+      expect(prefs?.subTrack, '2');
+      expect(prefs?.subDelayMs, -400);
+    });
+
+    test('a new file starts at 0, reopening puts the offset back', () async {
+      await start(resume: 'never');
+      final a = video('a.mp4');
+      await open(a);
+      await controller().setSubtitleDelay(1.2);
+      await session().rememberSubtitleDelay();
+
+      engine.clearCalls();
+      await open(video('b.mp4'));
+      expect(container.read(playerControllerProvider).subDelay, 0);
+      expect(calls(), contains('setProperty([sub-delay, 0.0])'));
+
+      engine.clearCalls();
+      await open(a);
+      expect(container.read(playerControllerProvider).subDelay, 1.2);
+      expect(calls(), contains('setProperty([sub-delay, 1.2])'));
+    });
+
+    test('a file with no saved offset stays at 0', () async {
+      await start(resume: 'never');
+      engine.clearCalls();
+      await open(video('a.mp4'));
+      expect(container.read(playerControllerProvider).subDelay, 0);
+      expect(calls().where((c) => c.contains('sub-delay')), isEmpty);
+    });
+  });
+
   group('loaded subtitle files', () {
     PlayerController controller() =>
         container.read(playerControllerProvider.notifier);

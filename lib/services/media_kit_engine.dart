@@ -91,14 +91,16 @@ class MediaKitEngine implements PlayerEngine {
       (v) => _eventsController.add(EngineEvent.playlist(v)),
     );
 
-    // Raw sub-delay so keyboard nudges reflect in UI
-    // Observe via property since subDelay stream may not be exposed.
-    _native.getProperty('sub-delay').then((v) {
-      if (!_eventsController.isClosed) {
-        // mpv returns properties as strings ("0.000000").
-        _eventsController.add(EngineEvent.subDelay(double.tryParse(v) ?? 0));
-      }
-    });
+    // media_kit has no sub-delay stream: observe mpv's property, so the
+    // Sync page, Z/X and a restored offset all show the same value
+    // whichever set it. mpv sends it as a string ("0.000000").
+    unawaited(
+      _native.observeProperty('sub-delay', (v) async {
+        if (!_eventsController.isClosed) {
+          _eventsController.add(EngineEvent.subDelay(double.tryParse(v) ?? 0));
+        }
+      }),
+    );
   }
 
   /// media_kit reports `auto` until a track is picked by hand, so the UI
