@@ -1,0 +1,260 @@
+@Tags(['golden'])
+library;
+
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:lume/core/theme/tokens.dart';
+import 'package:lume/features/video_player/presentation/panel/floating_panel.dart';
+import 'package:lume/features/video_player/presentation/panel/panel_header.dart';
+import 'package:lume/features/video_player/presentation/panel/panel_home.dart';
+import 'package:lume/features/video_player/presentation/panel/panel_row.dart';
+import 'package:lume/features/video_player/presentation/panel/panel_segmented.dart';
+import 'package:lume/features/video_player/presentation/panel/panel_slider.dart';
+import 'package:lume/features/video_player/presentation/panel/panel_tile.dart';
+import 'package:lume/features/video_player/presentation/panel/panel_toggle.dart';
+import 'package:lume/l10n/generated/app_localizations.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// Loads Inter and Lucide so the goldens show real text and icons.
+Future<void> _loadFonts() async {
+  final inter = FontLoader(LumeType.fontFamily);
+  for (final weight in ['Regular', 'Medium', 'SemiBold', 'Bold']) {
+    inter.addFont(rootBundle.load('assets/fonts/Inter-$weight.ttf'));
+  }
+  final lucide = FontLoader('packages/lucide_icons_flutter/Lucide')
+    ..addFont(
+      rootBundle.load('packages/lucide_icons_flutter/assets/lucide.ttf'),
+    );
+  await Future.wait([inter.load(), lucide.load()]);
+}
+
+/// Width inside the panel: 274 minus 20 padding each side.
+const _inner = LumeSizes.panelWidth - 2 * LumeSpacing.xl;
+
+Widget _frame(Widget child) => MaterialApp(
+  debugShowCheckedModeBanner: false,
+  theme: ThemeData(fontFamily: LumeType.fontFamily),
+  localizationsDelegates: AppLocalizations.localizationsDelegates,
+  supportedLocales: AppLocalizations.supportedLocales,
+  home: Scaffold(
+    backgroundColor: LumeColors.bg,
+    body: Center(
+      child: RepaintBoundary(
+        key: const ValueKey('golden'),
+        child: ColoredBox(
+          color: LumeColors.panel,
+          child: Padding(
+            padding: const EdgeInsets.all(LumeSpacing.xl),
+            child: Material(type: MaterialType.transparency, child: child),
+          ),
+        ),
+      ),
+    ),
+  ),
+);
+
+Future<void> _golden(WidgetTester tester, Widget child, String name) async {
+  tester.view
+    ..physicalSize = const Size(600, 600)
+    ..devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(_frame(child));
+  await tester.pumpAndSettle();
+  await expectLater(
+    find.byKey(const ValueKey('golden')),
+    matchesGoldenFile('panel/$name.png'),
+  );
+}
+
+/// Goldens are generated on Linux only (docs/10 — Goldens):
+/// `flutter test --update-goldens test/goldens`.
+void main() {
+  setUpAll(_loadFonts);
+
+  testWidgets('tiles', (tester) async {
+    await _golden(
+      tester,
+      const SizedBox(
+        width: _inner,
+        child: Wrap(
+          spacing: LumeSpacing.sm,
+          runSpacing: LumeSpacing.sm,
+          children: [
+            PanelTile(
+              icon: LucideIcons.captions,
+              label: 'Subtitles',
+              value: 'English',
+            ),
+            PanelTile(
+              icon: LucideIcons.audioLines,
+              label: 'Audio',
+              value: 'English 7.1',
+            ),
+            PanelTile(icon: LucideIcons.gauge, label: 'Speed', value: '1x'),
+            PanelTile(icon: LucideIcons.scan, label: 'Zoom', value: 'Original'),
+          ],
+        ),
+      ),
+      'tiles',
+    );
+  });
+
+  testWidgets('rows', (tester) async {
+    await _golden(
+      tester,
+      SizedBox(
+        width: _inner,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const PanelRow(
+              icon: LucideIcons.moon,
+              label: 'Sleep timer',
+              value: 'Off',
+              chevron: true,
+            ),
+            PanelRow(
+              icon: LucideIcons.captions,
+              label: 'Enable subtitles',
+              trailing: PanelToggle(
+                value: true,
+                onChanged: (_) {},
+                semanticLabel: 'Enable subtitles',
+              ),
+            ),
+            const PanelRow(label: 'English', selected: true),
+          ],
+        ),
+      ),
+      'rows',
+    );
+  });
+
+  testWidgets('toggles', (tester) async {
+    await _golden(
+      tester,
+      Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          PanelToggle(value: true, onChanged: (_) {}, semanticLabel: 'On'),
+          const SizedBox(width: LumeSpacing.lg),
+          PanelToggle(value: false, onChanged: (_) {}, semanticLabel: 'Off'),
+        ],
+      ),
+      'toggles',
+    );
+  });
+
+  testWidgets('segmented control', (tester) async {
+    await _golden(
+      tester,
+      SizedBox(
+        width: _inner,
+        child: PanelSegmented<double>(
+          segments: const [
+            Segment(0.5, '0.5x'),
+            Segment(1, '1x'),
+            Segment(1.5, '1.5x'),
+            Segment(2, '2x'),
+          ],
+          selected: 1,
+          onChanged: (_) {},
+        ),
+      ),
+      'segmented',
+    );
+  });
+
+  testWidgets('sliders', (tester) async {
+    await _golden(
+      tester,
+      SizedBox(
+        width: _inner,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            PanelSlider(
+              label: 'Volume boost',
+              value: 0,
+              min: 0,
+              max: 100,
+              defaultValue: 0,
+              format: (v) => '${v.round()}%',
+              onChanged: (_) {},
+            ),
+            const SizedBox(height: LumeSpacing.md),
+            PanelSlider(
+              label: 'Audio delay',
+              value: 0.3,
+              min: -2,
+              max: 2,
+              defaultValue: 0,
+              format: (v) => '${v.toStringAsFixed(1)}s',
+              onChanged: (_) {},
+            ),
+          ],
+        ),
+      ),
+      'sliders',
+    );
+  });
+
+  testWidgets('header', (tester) async {
+    await _golden(
+      tester,
+      SizedBox(
+        width: _inner,
+        child: PanelHeader(
+          title: 'Subtitles',
+          onBack: () {},
+          action: TextButton(onPressed: () {}, child: const Text('Customize')),
+        ),
+      ),
+      'header',
+    );
+  });
+
+  testWidgets('floating panel home and sub-page', (tester) async {
+    tester.view
+      ..physicalSize = const Size(600, 600)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          backgroundColor: LumeColors.bg,
+          body: Center(
+            child: RepaintBoundary(
+              key: const ValueKey('golden'),
+              child: ColoredBox(
+                color: LumeColors.surface,
+                child: Padding(
+                  padding: const EdgeInsets.all(LumeSpacing.xxxl),
+                  child: FloatingPanel(
+                    home: panelHomePage(),
+                    semanticLabel: 'Player settings',
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await expectLater(
+      find.byKey(const ValueKey('golden')),
+      matchesGoldenFile('panel/floating_panel_home.png'),
+    );
+    await tester.tap(find.text('Playback settings'));
+    await tester.pumpAndSettle();
+    await expectLater(
+      find.byKey(const ValueKey('golden')),
+      matchesGoldenFile('panel/floating_panel_subpage.png'),
+    );
+  });
+}

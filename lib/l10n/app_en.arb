@@ -336,5 +336,41 @@
   "@osdFrameStep": {
     "description": "On-screen note after stepping one frame.",
     "type": "text"
+  },
+  "panelTitle": "Player settings",
+  "@panelTitle": {
+    "description": "Screen-reader name of the floating settings panel.",
+    "type": "text"
+  },
+  "panelBack": "Back",
+  "@panelBack": {
+    "description": "Tooltip of the panel header's back arrow.",
+    "type": "text"
+  },
+  "panelResetTo": "Reset to {value}",
+  "@panelResetTo": {
+    "description": "Tooltip of a panel slider's reset icon.",
+    "type": "text",
+    "placeholders": {
+      "value": {
+        "type": "String",
+        "example": "100%"
+      }
+    }
+  },
+  "panelPlaybackSettings": "Playback settings",
+  "@panelPlaybackSettings": {
+    "description": "Panel home row that opens the playback page.",
+    "type": "text"
+  },
+  "panelSubtitleSettings": "Subtitle settings",
+  "@panelSubtitleSettings": {
+    "description": "Panel home row that opens the subtitle style page.",
+    "type": "text"
+  },
+  "panelComingSoon": "This page arrives in a later update.",
+  "@panelComingSoon": {
+    "description": "Body of panel pages not built yet.",
+    "type": "text"
   }
 }

@@ -191,4 +191,24 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get osdFrameStep => 'Frame step';
+
+  @override
+  String get panelTitle => 'Player settings';
+
+  @override
+  String get panelBack => 'Back';
+
+  @override
+  String panelResetTo(String value) {
+    return 'Reset to $value';
+  }
+
+  @override
+  String get panelPlaybackSettings => 'Playback settings';
+
+  @override
+  String get panelSubtitleSettings => 'Subtitle settings';
+
+  @override
+  String get panelComingSoon => 'This page arrives in a later update.';
 }

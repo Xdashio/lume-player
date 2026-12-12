@@ -408,6 +408,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Frame step'**
   String get osdFrameStep;
+
+  /// Screen-reader name of the floating settings panel.
+  ///
+  /// In en, this message translates to:
+  /// **'Player settings'**
+  String get panelTitle;
+
+  /// Tooltip of the panel header's back arrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get panelBack;
+
+  /// Tooltip of a panel slider's reset icon.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset to {value}'**
+  String panelResetTo(String value);
+
+  /// Panel home row that opens the playback page.
+  ///
+  /// In en, this message translates to:
+  /// **'Playback settings'**
+  String get panelPlaybackSettings;
+
+  /// Panel home row that opens the subtitle style page.
+  ///
+  /// In en, this message translates to:
+  /// **'Subtitle settings'**
+  String get panelSubtitleSettings;
+
+  /// Body of panel pages not built yet.
+  ///
+  /// In en, this message translates to:
+  /// **'This page arrives in a later update.'**
+  String get panelComingSoon;
 }
 
 class _AppLocalizationsDelegate
