@@ -17,6 +17,7 @@ mpv property reference: https://mpv.io/manual/stable/#properties
 | `prefetch-playlist` | `yes` | gapless music |
 | `replaygain` | `album` (setting) | music loudness |
 | `sub-auto` | `fuzzy` | auto-load sidecar subs |
+| `video-timing-offset` | `0` | media_kit draws frames on the UI thread; the default 50 ms makes that thread wait for each frame and halved the frame rate (11.5 of 24 fps on Linux S/W rendering, full rate with `0`) |
 | `slang` / `alang` | from settings, e.g. `en,eng` | default track choice |
 | `screenshot-directory` | `<Pictures>/Lume` | |
 | `screenshot-format` | `png` | |

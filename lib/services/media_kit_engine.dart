@@ -93,19 +93,9 @@ class MediaKitEngine implements PlayerEngine {
   }
 
   void _applyInitOptions() {
-    // docs/04 — Init options (set once)
-    _native.setProperty('hwdec', settings.hwdec);
-    _native.setProperty('keep-open', 'yes');
-    _native.setProperty('volume-max', settings.volumeMax.toString());
-    _native.setProperty('gapless-audio', settings.musicGapless ? 'weak' : 'no');
-    _native.setProperty('prefetch-playlist', 'yes');
-    _native.setProperty('replaygain', settings.musicReplayGain);
-    _native.setProperty('sub-auto', 'fuzzy');
-
-    final slang = settings.subsPreferredLangs.join(',');
-    final alang = settings.audioPreferredLangs.join(',');
-    if (slang.isNotEmpty) _native.setProperty('slang', slang);
-    if (alang.isNotEmpty) _native.setProperty('alang', alang);
+    for (final MapEntry(:key, :value) in initOptions(settings).entries) {
+      _native.setProperty(key, value);
+    }
   }
 
   @override
@@ -167,4 +157,26 @@ class MediaKitEngine implements PlayerEngine {
     await _player.dispose();
     await _eventsController.close();
   }
+}
+
+/// mpv options set once when the engine starts (docs/04 - Init options).
+Map<String, String> initOptions(AppSettings settings) {
+  final slang = settings.subsPreferredLangs.join(',');
+  final alang = settings.audioPreferredLangs.join(',');
+  return {
+    'hwdec': settings.hwdec,
+    'keep-open': 'yes',
+    'volume-max': settings.volumeMax.toString(),
+    'gapless-audio': settings.musicGapless ? 'weak' : 'no',
+    'prefetch-playlist': 'yes',
+    'replaygain': settings.musicReplayGain,
+    'sub-auto': 'fuzzy',
+    // media_kit draws each frame on the UI thread, and libmpv's render call
+    // waits there until the frame's display time (by default 50 ms ahead).
+    // That froze the window between frames and halved the frame rate
+    // (11.5 of 24 fps); drawing when the frame is due keeps the full rate.
+    'video-timing-offset': '0',
+    if (slang.isNotEmpty) 'slang': slang,
+    if (alang.isNotEmpty) 'alang': alang,
+  };
 }
