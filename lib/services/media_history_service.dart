@@ -129,7 +129,35 @@ class MediaHistoryService {
     }
   }
 
-  /// Saves the subtitle choice for [mediaKey]: a track id, or `no` for off.
+  /// Subtitle files the user loaded for [mediaKey], oldest first.
+  Future<Result<List<String>, LumeError>> externalSubtitles(
+    String mediaKey,
+  ) async {
+    try {
+      final rows = await _db.mediaDao.listExternalSubtitles(mediaKey);
+      return Result.success([for (final row in rows) row.path]);
+    } on Object catch (e) {
+      return Result.failure(_dbError(e));
+    }
+  }
+
+  /// Remembers that the subtitle file at [path] was loaded for [mediaKey]
+  /// ([source]: `upload` for the picker and drops), once per file.
+  Future<Result<void, LumeError>> addExternalSubtitle(
+    String mediaKey,
+    String path, {
+    String source = 'upload',
+  }) async {
+    try {
+      await _db.mediaDao.addExternalSubtitle(mediaKey, path, source: source);
+      return const Result.success(null);
+    } on Object catch (e) {
+      return Result.failure(_dbError(e));
+    }
+  }
+
+  /// Saves the subtitle choice for [mediaKey]: a track id, `no` for off,
+  /// or `file:` and a loaded file's path.
   Future<Result<void, LumeError>> saveSubtitlePrefs(
     String mediaKey, {
     required String subTrack,
