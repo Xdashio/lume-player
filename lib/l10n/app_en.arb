@@ -418,5 +418,39 @@
         "example": "1.5"
       }
     }
+  },
+  "panelZoomFill": "Fill",
+  "@panelZoomFill": {
+    "description": "Zoom mode that fills the window, cropping the edges."
+  },
+  "panelZoomStretch": "Stretch",
+  "@panelZoomStretch": {
+    "description": "Zoom mode that stretches the picture to the window's shape."
+  },
+  "panelVolumeBoost": "Volume boost",
+  "@panelVolumeBoost": {
+    "description": "Playback page slider that makes audio louder than 100%."
+  },
+  "panelModifyColors": "Modify colors",
+  "@panelModifyColors": {
+    "description": "Playback page row that opens brightness, contrast, saturation and hue."
+  },
+  "panelCustomSpeedHint": "Double-click to type a speed",
+  "@panelCustomSpeedHint": {
+    "description": "Tooltip on the speed value; double-clicking it lets you type any speed."
+  },
+  "panelCustomSpeedLabel": "Custom speed, 0.1 to 4",
+  "@panelCustomSpeedLabel": {
+    "description": "Screen reader label of the box for typing a speed."
+  },
+  "panelPercent": "{value}%",
+  "@panelPercent": {
+    "description": "A percentage on a panel slider, such as 300%.",
+    "placeholders": {
+      "value": {
+        "type": "String",
+        "example": "300"
+      }
+    }
   }
 }

@@ -5,11 +5,13 @@ import 'package:lume/features/video_player/presentation/panel/floating_panel.dar
 import 'package:lume/features/video_player/presentation/panel/panel_row.dart';
 import 'package:lume/features/video_player/presentation/panel/panel_tile.dart';
 import 'package:lume/features/video_player/presentation/panel/panel_toggle.dart';
+import 'package:lume/features/video_player/presentation/panel/playback_page.dart';
 import 'package:lume/features/video_player/presentation/track_labels.dart';
 import 'package:lume/features/video_player/presentation/widgets/player_shortcuts.dart'
     show formatSpeed;
 import 'package:lume/l10n/generated/app_localizations.dart';
 import 'package:lume/services/player_controller.dart';
+import 'package:lume/services/player_service.dart' show ZoomMode;
 import 'package:lume/services/player_state.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -28,8 +30,9 @@ class PanelHome extends ConsumerWidget {
     final player = ref.watch(playerControllerProvider);
 
     void open(String title) => navigator.push(
-      PanelPage(title: title, builder: (_) => const _ComingSoon()),
+      PanelPage(title: title, builder: (_) => const PanelComingSoon()),
     );
+    void openPlayback() => navigator.push(playbackPage(l10n));
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -55,14 +58,17 @@ class PanelHome extends ConsumerWidget {
               icon: LucideIcons.gauge,
               label: l10n.panelSpeed,
               value: l10n.panelSpeedValue(formatSpeed(player.speed)),
-              onTap: () => open(l10n.panelPlaybackSettings),
+              onTap: openPlayback,
             ),
             PanelTile(
               icon: LucideIcons.scan,
               label: l10n.panelZoom,
-              // Zoom joins PlayerState in P2-03; Original is the default.
-              value: l10n.panelZoomOriginal,
-              onTap: () => open(l10n.panelPlaybackSettings),
+              value: switch (player.zoom) {
+                ZoomMode.original => l10n.panelZoomOriginal,
+                ZoomMode.fill => l10n.panelZoomFill,
+                ZoomMode.stretch => l10n.panelZoomStretch,
+              },
+              onTap: openPlayback,
             ),
           ],
         ),
@@ -98,7 +104,7 @@ class PanelHome extends ConsumerWidget {
           icon: LucideIcons.timer,
           label: l10n.panelPlaybackSettings,
           chevron: true,
-          onTap: () => open(l10n.panelPlaybackSettings),
+          onTap: openPlayback,
         ),
         PanelRow(
           icon: LucideIcons.type,
@@ -129,8 +135,9 @@ String? audioTileValue(PlayerState player) {
   return audioTrackShortLabel(track);
 }
 
-class _ComingSoon extends StatelessWidget {
-  const _ComingSoon();
+/// Placeholder body for a page a later prompt builds.
+class PanelComingSoon extends StatelessWidget {
+  const PanelComingSoon({super.key});
 
   @override
   Widget build(BuildContext context) {

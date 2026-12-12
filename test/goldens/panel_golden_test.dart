@@ -297,7 +297,7 @@ void main() {
     await tester.pumpAndSettle();
     await expectLater(
       find.byKey(const ValueKey('golden')),
-      matchesGoldenFile('panel/floating_panel_subpage.png'),
+      matchesGoldenFile('panel/playback_page.png'),
     );
   });
 }

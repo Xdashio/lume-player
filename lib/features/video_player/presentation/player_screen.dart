@@ -221,6 +221,11 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
         child: Video(
           controller: _videoController,
           controls: null,
+          fit: switch (player.zoom) {
+            ZoomMode.original => BoxFit.contain,
+            ZoomMode.fill => BoxFit.cover,
+            ZoomMode.stretch => BoxFit.fill,
+          },
           subtitleViewConfiguration: const SubtitleViewConfiguration(
             visible: false,
           ),

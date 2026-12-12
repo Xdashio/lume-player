@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:lume/core/media_files.dart';
 import 'package:lume/services/player_engine.dart';
@@ -23,8 +24,25 @@ const speedSteps = [0.25, 0.5, 0.75, 1.0, 1.25, 1.5, 1.75, 2.0, 3.0, 4.0];
 /// Volume change for ↑/↓ and the mouse wheel, in percent (docs/08).
 const volumeStep = 5.0;
 
-/// Highest volume the keys and wheel reach until boost arrives (phase 2).
+/// Highest volume the keys, wheel and volume slider reach. Louder than
+/// that is the Playback page's volume boost.
 const maxVolume = 100.0;
+
+/// Volume boost range in percent (docs/04 — Volume boost).
+const minVolumeBoost = 100.0;
+const maxVolumeBoost = 600.0;
+
+/// mpv `volume` for a user volume (0–100) and a boost (100–600%).
+///
+/// mpv's softvol is cubic (gain = (volume/100)³, docs/04), so mpv volume
+/// 600 would be 216× louder. The cube root keeps the boost linear: 300%
+/// boost is 3× the loudness of the same volume without boost.
+double mpvVolume(double volume, double boost) =>
+    volume * math.pow(boost / 100, 1 / 3).toDouble();
+
+/// User volume (0–100) from an mpv `volume` reading and the boost.
+double userVolume(double mpv, double boost) =>
+    (mpv / math.pow(boost / 100, 1 / 3)).clamp(0.0, maxVolume);
 
 /// Owns [PlayerState] for the UI (docs/02 — State flow).
 ///
@@ -65,7 +83,8 @@ class PlayerController extends _$PlayerController {
       completed: () => state = state.copyWith(playing: false),
       tracks: (v) => state = state.copyWith(tracks: v),
       track: _onTrack,
-      volume: (v) => state = state.copyWith(volume: v),
+      volume: (v) =>
+          state = state.copyWith(volume: userVolume(v, state.volumeBoost)),
       rate: (v) => state = state.copyWith(speed: v),
       size: (w, h) => state = state.copyWith(width: w, height: h),
       error: (v) => state = state.copyWith(error: v),
@@ -165,12 +184,25 @@ class PlayerController extends _$PlayerController {
     await _service.seekRelative(seconds);
   }
 
-  /// Sets volume 0–100. Boost above 100 arrives with the panel (phase 2).
+  /// Sets volume 0–100. mpv gets it with the boost applied.
   Future<void> setVolume(double volume) async {
-    final value = volume.clamp(0.0, 100.0);
+    final value = volume.clamp(0.0, maxVolume);
     state = state.copyWith(volume: value);
-    await _service.setVolume(value);
+    await _service.setVolume(mpvVolume(value, state.volumeBoost));
   }
+
+  /// Sets volume boost, [minVolumeBoost]–[maxVolumeBoost] percent.
+  Future<void> setVolumeBoost(double boost) async {
+    final value = boost.clamp(minVolumeBoost, maxVolumeBoost).roundToDouble();
+    state = state.copyWith(volumeBoost: value);
+    await _service.setVolume(mpvVolume(state.volume, value));
+  }
+
+  /// Sets how the picture fits the window. The video widget does the
+  /// fitting (Original = contain, Fill = cover, Stretch = fill): mpv's
+  /// `panscan`/`keepaspect` act inside media_kit's frame, which already has
+  /// the video's own shape, so they change nothing on screen.
+  void setZoom(ZoomMode mode) => state = state.copyWith(zoom: mode);
 
   /// Flips mute. mpv's `mute` has no event, so the state is set here.
   Future<void> toggleMute() async {
