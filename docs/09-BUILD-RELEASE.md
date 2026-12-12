@@ -2,7 +2,7 @@
 
 ## Dev setup
 Linux dev box: Flutter stable, `clang`, `cmake`, `ninja-build`, `pkg-config`,
-`libgtk-3-dev`, **`libmpv-dev`**, `mpv`, `libegl1`, `libgl1`, `libgles2`,
+`libgtk-3-dev`, **`libmpv-dev`**, `libsecret-1-dev` (secure storage), `mpv`, `libegl1`, `libgl1`, `libgles2`,
 `mesa-va-drivers` (plus `i965-va-driver` / `intel-media-va-driver` for Intel VA-API),
 and Rust (for `alass-cli`). Run `flutter doctor -v`.
 Always judge performance in `flutter run --release`.
@@ -10,7 +10,7 @@ Always judge performance in `flutter run --release`.
 Build-time secrets via `--dart-define`:
 | Name | Use |
 |------|-----|
-| `OS_API_KEY` | OpenSubtitles consumer key (CI secret; empty locally = feature asks user for key) |
+| `OS_API_KEY` | OpenSubtitles consumer key (CI secret; empty locally = feature asks user for key). Build with `flutter build <os> --release --dart-define=OS_API_KEY=$OS_API_KEY`. A key the user saves in Settings → Accounts overrides it. |
 
 ## Git workflow
 - `main` is always releasable. Branch per task: `p1/03-player-service`.
@@ -22,7 +22,7 @@ Build-time secrets via `--dart-define`:
 **`ci.yml`** — on PR + push to main:
 | Job | Runner | Steps |
 |-----|--------|-------|
-| analyze-test | ubuntu-22.04 | install libmpv-dev · `flutter pub get` · `dart format --set-exit-if-changed .` · `flutter analyze` · `flutter test` |
+| analyze-test | ubuntu-22.04 | install libmpv-dev libsecret-1-dev · `flutter pub get` · `dart format --set-exit-if-changed .` · `flutter analyze` · `flutter test` |
 | build-linux | ubuntu-22.04 | `flutter build linux --release` |
 | build-windows | windows-latest | `flutter build windows --release` |
 | build-macos | macos-14 | `flutter build macos --release` |

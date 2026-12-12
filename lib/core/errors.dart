@@ -7,6 +7,8 @@ enum LumeErrorCode {
   fileNotFound,
   unsupportedFormat,
   network,
+  unauthorized,
+  missingApiKey,
   rateLimited,
   quotaExceeded,
   syncFailed,
