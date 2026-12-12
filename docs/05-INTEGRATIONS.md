@@ -71,6 +71,11 @@ Cache search results per mediaKey for 24h (in memory + table optional).
 - A 401 with a saved token signs in again once with the saved password and retries;
   if that fails the session is cleared ("Sign in again"), username kept.
 - 403 without a quota message → `unauthorized`; other non-2xx → `unknown`.
+- Account (P4-04): `userInfo` (`GET /infos/user`, needs a sign-in: allowed,
+  used and remaining downloads, level, VIP), `storedUsername`, `keySource`
+  (own / built in / none), `ownApiKey`, `setOwnApiKey` (trimmed; 8–128 of
+  `A-Z a-z 0-9 _ -`, blank removes it) and `removeOwnApiKey`. A save that finds
+  no keychain fails with `cause: KeychainUnavailable`.
 
 ---
 

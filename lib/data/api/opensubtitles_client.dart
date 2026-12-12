@@ -40,6 +40,54 @@ class OsAccount {
   final bool vip;
 }
 
+/// Download allowance from `GET /infos/user`.
+class OsUserInfo {
+  const OsUserInfo({
+    required this.allowedDownloads,
+    required this.remainingDownloads,
+    this.downloadsCount = 0,
+    this.level,
+    this.vip = false,
+  });
+
+  /// Reads `data` from `GET /infos/user`.
+  factory OsUserInfo.fromJson(Map<String, dynamic> data) {
+    final allowed = (data['allowed_downloads'] as num?)?.toInt() ?? 0;
+    final used = (data['downloads_count'] as num?)?.toInt() ?? 0;
+    final left = (data['remaining_downloads'] as num?)?.toInt();
+    return OsUserInfo(
+      allowedDownloads: allowed,
+      downloadsCount: used,
+      remainingDownloads: (left ?? allowed - used).clamp(0, 1 << 30),
+      level: data['level'] as String?,
+      vip: data['vip'] == true,
+    );
+  }
+
+  /// Downloads allowed per day.
+  final int allowedDownloads;
+
+  /// Downloads used in the last 24 hours.
+  final int downloadsCount;
+
+  /// Downloads left today.
+  final int remainingDownloads;
+  final String? level;
+  final bool vip;
+}
+
+/// Where the API key requests use comes from.
+enum OsKeySource {
+  /// The user's own key (Settings → Accounts → Advanced).
+  own,
+
+  /// The key built into the app.
+  builtIn,
+
+  /// No key: online subtitles can't work.
+  none,
+}
+
 /// One subtitle file in a search result.
 class OsSubtitle {
   const OsSubtitle({
@@ -218,6 +266,7 @@ class OpenSubtitlesClient {
             LumeError(
               code: LumeErrorCode.unknown,
               message: "Couldn't save your sign-in on this computer.",
+              cause: KeychainUnavailable(),
             ),
           );
         }
@@ -243,6 +292,78 @@ class OpenSubtitlesClient {
       await _send('DELETE', '/logout', renewToken: false);
     }
     await _clearSession(keepUsername: false);
+    return const Result.success(null);
+  }
+
+  /// The username of the stored sign-in. Kept after the server refused
+  /// the token so the user can sign in again.
+  Future<String?> storedUsername() => _store.read(SecureKeys.osUsername);
+
+  /// Account details and today's downloads. Needs a sign-in.
+  Future<Result<OsUserInfo, LumeError>> userInfo() async {
+    if (!await isSignedIn()) {
+      return const Result.failure(
+        LumeError(code: LumeErrorCode.unauthorized, message: 'Not signed in.'),
+      );
+    }
+    final result = await _send('GET', '/infos/user');
+    switch (result) {
+      case Failure(:final error):
+        return Result.failure(error);
+      case Success(:final value):
+        final data = value['data'];
+        if (data is! Map<String, dynamic>) {
+          return Result.failure(_unexpected('user info gave no data'));
+        }
+        return Result.success(OsUserInfo.fromJson(data));
+    }
+  }
+
+  /// The user's own API key, or null when they haven't added one.
+  Future<String?> ownApiKey() async {
+    final own = (await _store.read(SecureKeys.osApiKey))?.trim();
+    return own == null || own.isEmpty ? null : own;
+  }
+
+  /// Where [apiKey] comes from.
+  Future<OsKeySource> keySource() async {
+    if (await ownApiKey() != null) return OsKeySource.own;
+    return _builtInKey.isEmpty ? OsKeySource.none : OsKeySource.builtIn;
+  }
+
+  /// Keeps [key] as the user's own API key. A blank key removes it.
+  Future<Result<void, LumeError>> setOwnApiKey(String key) async {
+    final trimmed = key.trim();
+    if (trimmed.isEmpty) return removeOwnApiKey();
+    if (!RegExp(r'^[A-Za-z0-9_-]{8,128}$').hasMatch(trimmed)) {
+      return const Result.failure(
+        LumeError(
+          code: LumeErrorCode.invalidSetting,
+          message: "That doesn't look like an OpenSubtitles API key.",
+        ),
+      );
+    }
+    try {
+      await _store.write(SecureKeys.osApiKey, trimmed);
+    } on Exception {
+      return const Result.failure(
+        LumeError(
+          code: LumeErrorCode.unknown,
+          message: "Couldn't save the key on this computer.",
+          cause: KeychainUnavailable(),
+        ),
+      );
+    }
+    return const Result.success(null);
+  }
+
+  /// Goes back to the key built into the app.
+  Future<Result<void, LumeError>> removeOwnApiKey() async {
+    try {
+      await _store.delete(SecureKeys.osApiKey);
+    } on Exception {
+      // Nothing stored, or no keychain to remove it from.
+    }
     return const Result.success(null);
   }
 

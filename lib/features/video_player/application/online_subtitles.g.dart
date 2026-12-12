@@ -47,7 +47,7 @@ final class OnlineSubtitlesProvider
   }
 }
 
-String _$onlineSubtitlesHash() => r'24b8efbac6b3b3f42bdc7e7bd80ab51c9a708045';
+String _$onlineSubtitlesHash() => r'141af22dfff5867e9c23a83331f76baf6da9c6a4';
 
 /// Searches OpenSubtitles for the video playing and downloads a pick.
 /// Results are kept until another video opens.

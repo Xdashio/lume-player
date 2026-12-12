@@ -255,6 +255,97 @@ void main() {
     });
   });
 
+  group('account and own key', () {
+    test('userInfo reads downloads left with the token', () async {
+      final c = client();
+      await signIn(c);
+      server.replies.add(
+        const _Reply(200, {
+          'data': {
+            'allowed_downloads': 20,
+            'downloads_count': 3,
+            'remaining_downloads': 17,
+            'level': 'Sub leecher',
+            'vip': false,
+          },
+        }),
+      );
+      final info = (await c.userInfo()).valueOrNull!;
+      expect(info.allowedDownloads, 20);
+      expect(info.downloadsCount, 3);
+      expect(info.remainingDownloads, 17);
+      expect(info.level, 'Sub leecher');
+      final req = server.requests.last;
+      expect(req.method, 'GET');
+      expect(req.uri.path, '/api/v1/infos/user');
+      expect(req.headers['Authorization'], 'Bearer jwt-1');
+    });
+
+    test('userInfo works out downloads left when the server omits it', () {
+      final info = OsUserInfo.fromJson(const {
+        'allowed_downloads': 20,
+        'downloads_count': 25,
+      });
+      expect(info.remainingDownloads, 0);
+    });
+
+    test('userInfo without a sign-in asks nothing', () async {
+      final r = await client().userInfo();
+      expect(r.errorOrNull?.code, LumeErrorCode.unauthorized);
+      expect(server.requests, isEmpty);
+    });
+
+    test('a refused token signs out but keeps the username', () async {
+      final c = client();
+      await signIn(c);
+      server.replies.addAll([
+        const _Reply(401, {'message': 'expired'}),
+        const _Reply(401, {'message': 'Error'}),
+      ]);
+      final r = await c.userInfo();
+      expect(r.errorOrNull?.code, LumeErrorCode.unauthorized);
+      expect(await c.isSignedIn(), isFalse);
+      expect(await c.storedUsername(), 'sam');
+      expect(store.values.containsKey(SecureKeys.osPassword), isFalse);
+    });
+
+    test('key source: own, built in or none', () async {
+      expect(await client().keySource(), OsKeySource.builtIn);
+      expect(await client(builtInKey: '').keySource(), OsKeySource.none);
+      final c = client(builtInKey: '');
+      expect((await c.setOwnApiKey('  myOwnKey1234  ')).isSuccess, isTrue);
+      expect(store.values[SecureKeys.osApiKey], 'myOwnKey1234');
+      expect(await c.ownApiKey(), 'myOwnKey1234');
+      expect(await c.keySource(), OsKeySource.own);
+      expect(await c.apiKey(), 'myOwnKey1234');
+      await c.removeOwnApiKey();
+      expect(await c.keySource(), OsKeySource.none);
+      expect(await c.apiKey(), isNull);
+    });
+
+    test('a blank key removes the own key', () async {
+      store.values[SecureKeys.osApiKey] = 'myOwnKey1234';
+      final c = client();
+      expect((await c.setOwnApiKey('   ')).isSuccess, isTrue);
+      expect(await c.keySource(), OsKeySource.builtIn);
+    });
+
+    test('a key with spaces or odd marks is refused', () async {
+      final c = client();
+      for (final bad in ['short', 'has space inside', 'key;rm -rf /']) {
+        final r = await c.setOwnApiKey(bad);
+        expect(r.errorOrNull?.code, LumeErrorCode.invalidSetting, reason: bad);
+      }
+      expect(store.values, isEmpty);
+    });
+
+    test('no keychain: the key is not saved and says why', () async {
+      store = _BrokenStore();
+      final r = await client().setOwnApiKey('myOwnKey1234');
+      expect(r.errorOrNull?.cause, isA<KeychainUnavailable>());
+    });
+  });
+
   group('search', () {
     test('by hash: sorted lowercase params, parsed results', () async {
       server.replies.add(const _Reply(200, _searchBody));

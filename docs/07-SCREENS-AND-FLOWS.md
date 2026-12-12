@@ -104,6 +104,22 @@ On/off toggle · preset dropdown · preamp · 10 vertical sliders ±12dB · Rese
 | Accounts | OpenSubtitles sign-in, own API key (advanced), remaining downloads |
 | About | Version, licenses (`showLicensePage` + bundled tools), GitHub link |
 
+### Accounts (P4-04)
+Only this section exists until P8-02. One OpenSubtitles card:
+- **Signed out:** "Sign in to download more subtitles: 20 a day with a free account,
+  5 without one.", Username and Password fields (eye button shows the password),
+  **Sign in**. Errors under the fields: empty field, wrong username or password,
+  no API key ("Add an API key under Advanced before you sign in."), offline, busy,
+  no keychain. When the server refused the stored sign-in: "Your sign-in expired…",
+  username filled in.
+- **Signed in:** "Signed in as <name>", level, VIP badge, "18 of 20 downloads left
+  today" with a bar (from `/infos/user`, read each time Settings opens; offline →
+  Retry), **Sign out**.
+- **Advanced** (opens by itself when there is no key at all): "Use my own API key",
+  status (built-in key / "Using your own key ending in 1a2b." / no key, in warning
+  color), hidden key field with **Save key**, **Remove my key** when one is saved.
+  The key goes to the keychain, never to SQLite or logs.
+
 ## Mini-player
 - 400×225 default, always-on-top, frameless, remembers position/size.
 - Hover: play/pause, seek bar, restore (↗), close.

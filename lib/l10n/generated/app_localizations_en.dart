@@ -511,4 +511,118 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onlineSearch => 'Search';
+
+  @override
+  String get settingsAccounts => 'Accounts';
+
+  @override
+  String get osAccountTitle => 'OpenSubtitles';
+
+  @override
+  String get osSignedOutHint =>
+      'Sign in to download more subtitles: 20 a day with a free account, 5 without one.';
+
+  @override
+  String get osExpired =>
+      'Your sign-in expired. Sign in again to keep your download limit.';
+
+  @override
+  String get osUsername => 'Username';
+
+  @override
+  String get osPassword => 'Password';
+
+  @override
+  String get osShowPassword => 'Show password';
+
+  @override
+  String get osHidePassword => 'Hide password';
+
+  @override
+  String get osSignIn => 'Sign in';
+
+  @override
+  String get osSignOut => 'Sign out';
+
+  @override
+  String get osNoAccount =>
+      'No account yet? Make a free one at opensubtitles.com.';
+
+  @override
+  String osSignedInAs(String username) {
+    return 'Signed in as $username';
+  }
+
+  @override
+  String get osVip => 'VIP';
+
+  @override
+  String osDownloadsLeft(int remaining, int allowed) {
+    final intl.NumberFormat remainingNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String remainingString = remainingNumberFormat.format(remaining);
+    final intl.NumberFormat allowedNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String allowedString = allowedNumberFormat.format(allowed);
+
+    return '$remainingString of $allowedString downloads left today';
+  }
+
+  @override
+  String get osCheckingDownloads => 'Checking your downloads…';
+
+  @override
+  String get osDownloadsFailed => 'Couldn\'t check your downloads.';
+
+  @override
+  String get osWrongPassword => 'Wrong username or password.';
+
+  @override
+  String get osFillBoth => 'Enter your username and password.';
+
+  @override
+  String get osNeedsKeyToSignIn =>
+      'Add an API key under Advanced before you sign in.';
+
+  @override
+  String get osSignInFailed => 'Couldn\'t sign in. Try again in a moment.';
+
+  @override
+  String get osKeychainMissing =>
+      'Lume couldn\'t save this on your computer. It needs a keychain, like GNOME Keyring or KWallet.';
+
+  @override
+  String get osAdvanced => 'Advanced';
+
+  @override
+  String get osOwnKeyTitle => 'Use my own API key';
+
+  @override
+  String get osKeyBuiltIn => 'Online search uses the key built into Lume.';
+
+  @override
+  String osKeyOwn(String ending) {
+    return 'Using your own key ending in $ending.';
+  }
+
+  @override
+  String get osKeyNone =>
+      'There\'s no API key, so online subtitles won\'t work until you add one.';
+
+  @override
+  String get osKeyHint => 'API key';
+
+  @override
+  String get osKeyHelp =>
+      'You can make a key in your OpenSubtitles profile, under API consumers.';
+
+  @override
+  String get osSaveKey => 'Save key';
+
+  @override
+  String get osRemoveKey => 'Remove my key';
+
+  @override
+  String get osKeyInvalid =>
+      'That doesn\'t look like an OpenSubtitles API key.';
 }
