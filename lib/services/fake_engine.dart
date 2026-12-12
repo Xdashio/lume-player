@@ -61,6 +61,12 @@ class FakeEngine implements PlayerEngine {
   @override
   Stream<EngineEvent> get events => _eventsController.stream;
 
+  /// Values [getProperty] answers with; tests fill it in.
+  final Map<String, String> properties = {};
+
+  @override
+  Future<String> getProperty(String name) async => properties[name] ?? '';
+
   /// All recorded calls in order.
   List<RecordedCall> get calls => List.unmodifiable(_calls);
 

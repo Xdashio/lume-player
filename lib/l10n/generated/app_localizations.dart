@@ -606,6 +606,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Reset'**
   String get panelReset;
+
+  /// Audio delay page: scope for the current audio output (speakers, headphones).
+  ///
+  /// In en, this message translates to:
+  /// **'This output'**
+  String get panelThisOutput;
+
+  /// Audio delay page: scope for this video only.
+  ///
+  /// In en, this message translates to:
+  /// **'This video'**
+  String get panelThisVideo;
+
+  /// Caption under the delay when the This video scope is chosen.
+  ///
+  /// In en, this message translates to:
+  /// **'Only this video'**
+  String get panelOnlyThisVideo;
+
+  /// Audio delay page: output delay plus video delay.
+  ///
+  /// In en, this message translates to:
+  /// **'Total {value}'**
+  String panelAudioDelayTotal(String value);
+
+  /// OSD when the sound moves to an output that has a saved delay.
+  ///
+  /// In en, this message translates to:
+  /// **'{output}: audio {value}'**
+  String osdOutputDelay(String output, String value);
+
+  /// Name for the audio output when the system does not say which device it is.
+  ///
+  /// In en, this message translates to:
+  /// **'System default'**
+  String get panelSystemDefault;
 }
 
 class _AppLocalizationsDelegate

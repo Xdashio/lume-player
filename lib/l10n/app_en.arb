@@ -502,5 +502,42 @@
   "panelReset": "Reset",
   "@panelReset": {
     "description": "Header action that resets a value to its default."
+  },
+  "panelThisOutput": "This output",
+  "@panelThisOutput": {
+    "description": "Audio delay page: scope for the current audio output (speakers, headphones)."
+  },
+  "panelThisVideo": "This video",
+  "@panelThisVideo": {
+    "description": "Audio delay page: scope for this video only."
+  },
+  "panelOnlyThisVideo": "Only this video",
+  "@panelOnlyThisVideo": {
+    "description": "Caption under the delay when the This video scope is chosen."
+  },
+  "panelAudioDelayTotal": "Total {value}",
+  "@panelAudioDelayTotal": {
+    "description": "Audio delay page: output delay plus video delay.",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "osdOutputDelay": "{output}: audio {value}",
+  "@osdOutputDelay": {
+    "description": "OSD when the sound moves to an output that has a saved delay.",
+    "placeholders": {
+      "output": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "panelSystemDefault": "System default",
+  "@panelSystemDefault": {
+    "description": "Name for the audio output when the system does not say which device it is."
   }
 }

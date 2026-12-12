@@ -105,6 +105,7 @@ first and last 64KB checksums, hex). Survives rename/move. Fallback if file < 12
 | `subs.style` | `{size:46,color:"#FFFFFF",border:2.5,bg:"#00000000",pos:95}` |
 | `subs.autoLoadSidecar` | true |
 | `audio.preferredLangs` | `["en"]` |
+| `audio.deviceDelays` | `{}` (`{outputId: {label, delayMs}}`, P2-05b) |
 | `music.gapless` | true |
 | `music.replaygain` | `"album"` (`off`/`track`/`album`) |
 | `eq.enabled` / `eq.preset` / `eq.bands` / `eq.preamp` | false / `"Flat"` / `[0×10]` / 0 |

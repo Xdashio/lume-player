@@ -1,4 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:lume/services/audio_output.dart';
 import 'package:lume/services/player_service.dart' show ZoomMode;
 import 'package:lume/services/video_colors.dart';
 import 'package:media_kit/media_kit.dart' show Tracks;
@@ -49,6 +50,12 @@ abstract class PlayerState with _$PlayerState {
     /// Audio page delay in ms (docs/04 — Audio delay); positive plays
     /// sound later.
     @Default(0) int audioDelayMs,
+
+    /// Where the sound plays now, once known (P2-05b).
+    AudioOutput? audioOutput,
+
+    /// Delay saved for audioOutput in ms; adds to audioDelayMs.
+    @Default(0) int outputDelayMs,
 
     /// Whether subtitles show (C key). Lume draws them, so this is UI state.
     @Default(true) bool subtitlesVisible,

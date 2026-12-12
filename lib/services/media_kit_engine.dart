@@ -157,6 +157,9 @@ class MediaKitEngine implements PlayerEngine {
   }
 
   @override
+  Future<String> getProperty(String name) => _native.getProperty(name);
+
+  @override
   Future<void> setProperty(String name, String value) async {
     await _native.setProperty(name, value);
   }
