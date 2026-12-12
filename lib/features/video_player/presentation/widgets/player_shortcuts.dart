@@ -238,7 +238,7 @@ class PlayerShortcuts extends ConsumerWidget {
     void run(Future<void> Function() action) => unawaited(action());
 
     Action<T> on<T extends Intent>(void Function(T intent) handle) =>
-        CallbackAction<T>(onInvoke: (intent) => handle(intent));
+        _PlayerAction<T>(handle);
 
     void seekBy(int seconds) {
       onMessage(
@@ -363,6 +363,24 @@ class PlayerShortcuts extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// A shortcut action that stands aside while a text box has focus, so
+/// typing a custom speed in the panel types digits instead of seeking.
+class _PlayerAction<T extends Intent> extends CallbackAction<T> {
+  _PlayerAction(void Function(T intent) handle)
+    : super(onInvoke: (intent) => handle(intent));
+
+  @override
+  bool isEnabled(T intent) => !isTyping();
+}
+
+/// Whether keyboard focus is in a text box.
+bool isTyping() {
+  final context = FocusManager.instance.primaryFocus?.context;
+  if (context == null) return false;
+  return context.widget is EditableText ||
+      context.findAncestorWidgetOfExactType<EditableText>() != null;
 }
 
 /// Keeps keyboard focus on the player. A control inside the settings panel

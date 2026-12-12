@@ -243,4 +243,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String panelSpeedValue(String speed) {
     return '${speed}x';
   }
+
+  @override
+  String get panelZoomFill => 'Fill';
+
+  @override
+  String get panelZoomStretch => 'Stretch';
+
+  @override
+  String get panelVolumeBoost => 'Volume boost';
+
+  @override
+  String get panelModifyColors => 'Modify colors';
+
+  @override
+  String get panelCustomSpeedHint => 'Double-click to type a speed';
+
+  @override
+  String get panelCustomSpeedLabel => 'Custom speed, 0.1 to 4';
+
+  @override
+  String panelPercent(String value) {
+    return '$value%';
+  }
 }

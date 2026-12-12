@@ -58,7 +58,7 @@ void main() {
     test('duration, playing, volume, rate, size, error, subDelay', () async {
       await emit(const EngineEvent.duration(Duration(minutes: 10)));
       await emit(const EngineEvent.playing(true));
-      await emit(const EngineEvent.volume(200));
+      await emit(const EngineEvent.volume(80));
       await emit(const EngineEvent.rate(1.5));
       await emit(const EngineEvent.size(1920, 1080));
       await emit(const EngineEvent.error('boom'));
@@ -68,7 +68,7 @@ void main() {
       expect(s.duration, const Duration(minutes: 10));
       expect(s.isLoaded, isTrue);
       expect(s.playing, isTrue);
-      expect(s.volume, 200);
+      expect(s.volume, 80);
       expect(s.speed, 1.5);
       expect((s.width, s.height), (1920, 1080));
       expect(s.error, 'boom');
@@ -224,6 +224,54 @@ void main() {
         'command([[seek, -10, relative]])',
       ]);
     });
+
+    test('volume boost: mpv volume uses the cube root of the boost', () {
+      expect(mpvVolume(80, 100), 80);
+      // 800% would be 2³: mpv volume doubles for 8× the loudness.
+      expect(mpvVolume(50, 800), closeTo(100, 1e-9));
+      expect(mpvVolume(100, 600), closeTo(181.71, 0.01));
+      expect(userVolume(mpvVolume(70, 300), 300), closeTo(70, 1e-9));
+      expect(userVolume(900, 100), 100);
+    });
+
+    test('setVolumeBoost sends the boosted volume and keeps the user '
+        'volume', () async {
+      await controller().setVolume(50);
+      engine.clearCalls();
+      await controller().setVolumeBoost(800);
+      expect(read().volumeBoost, 600);
+      await controller().setVolumeBoost(300);
+      expect(read().volumeBoost, 300);
+      expect(read().volume, 50);
+      await controller().setVolumeBoost(50);
+      expect(read().volumeBoost, 100);
+      expect(calls(), [
+        'setVolume([${mpvVolume(50, 600)}])',
+        'setVolume([${mpvVolume(50, 300)}])',
+        'setVolume([50.0])',
+      ]);
+    });
+
+    test('setVolume applies the boost; mpv volume events read back the '
+        'user volume', () async {
+      await controller().setVolumeBoost(300);
+      engine.clearCalls();
+      await controller().setVolume(40);
+      expect(calls(), ['setVolume([${mpvVolume(40, 300)}])']);
+      await emit(EngineEvent.volume(mpvVolume(40, 300)));
+      expect(read().volume, closeTo(40, 1e-9));
+    });
+
+    test(
+      'setZoom changes state only; the video widget fits the picture',
+      () async {
+        controller().setZoom(ZoomMode.fill);
+        expect(read().zoom, ZoomMode.fill);
+        controller().setZoom(ZoomMode.stretch);
+        expect(read().zoom, ZoomMode.stretch);
+        expect(calls(), isEmpty);
+      },
+    );
 
     test('setVolume clamps to 0–100', () async {
       await controller().setVolume(150);

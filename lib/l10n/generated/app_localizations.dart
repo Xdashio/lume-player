@@ -504,6 +504,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{speed}x'**
   String panelSpeedValue(String speed);
+
+  /// Zoom mode that fills the window, cropping the edges.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill'**
+  String get panelZoomFill;
+
+  /// Zoom mode that stretches the picture to the window's shape.
+  ///
+  /// In en, this message translates to:
+  /// **'Stretch'**
+  String get panelZoomStretch;
+
+  /// Playback page slider that makes audio louder than 100%.
+  ///
+  /// In en, this message translates to:
+  /// **'Volume boost'**
+  String get panelVolumeBoost;
+
+  /// Playback page row that opens brightness, contrast, saturation and hue.
+  ///
+  /// In en, this message translates to:
+  /// **'Modify colors'**
+  String get panelModifyColors;
+
+  /// Tooltip on the speed value; double-clicking it lets you type any speed.
+  ///
+  /// In en, this message translates to:
+  /// **'Double-click to type a speed'**
+  String get panelCustomSpeedHint;
+
+  /// Screen reader label of the box for typing a speed.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom speed, 0.1 to 4'**
+  String get panelCustomSpeedLabel;
+
+  /// A percentage on a panel slider, such as 300%.
+  ///
+  /// In en, this message translates to:
+  /// **'{value}%'**
+  String panelPercent(String value);
 }
 
 class _AppLocalizationsDelegate
