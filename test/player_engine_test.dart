@@ -20,6 +20,7 @@ void main() {
         'replaygain': 'album',
         'sub-auto': 'fuzzy',
         'video-timing-offset': '0',
+        'audio-delay': '0.07',
         'slang': 'en',
         'alang': 'en',
       });
@@ -29,6 +30,11 @@ void main() {
       // A non-zero offset made the UI thread wait for every frame and
       // halved smoothness (11.5 of 24 fps measured).
       expect(initOptions(const AppSettings())['video-timing-offset'], '0');
+    });
+
+    test('sound is held back to meet the picture', () {
+      // Sound led the picture by about 70 ms through Flutter's texture path.
+      expect(initOptions(const AppSettings())['audio-delay'], '0.07');
     });
 
     test('language options left out when none are set', () {

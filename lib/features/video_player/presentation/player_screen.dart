@@ -7,6 +7,7 @@ import 'package:lume/features/open_files/presentation/file_drop_target.dart';
 import 'package:lume/features/video_player/presentation/widgets/auto_hide.dart';
 import 'package:lume/features/video_player/presentation/widgets/control_bar.dart';
 import 'package:lume/features/video_player/presentation/widgets/player_top_bar.dart';
+import 'package:lume/features/video_player/presentation/widgets/subtitle_overlay.dart';
 import 'package:lume/l10n/generated/app_localizations.dart';
 import 'package:lume/services/player_controller.dart';
 import 'package:lume/services/player_service.dart';
@@ -78,6 +79,14 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
               // Layer 1: Video surface
               _buildVideoLayer(),
 
+              // Subtitles: above the video, lifted over the control bar
+              // while it shows.
+              SubtitleOverlay(
+                lines: _videoController.player.stream.subtitle,
+                initial: _videoController.player.state.subtitle,
+                aboveControls: visible,
+              ),
+
               // Layers 2-4: scrims, top bar, control bar - fade together.
               IgnorePointer(
                 ignoring: !visible,
@@ -111,7 +120,14 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
       onTap: () => unawaited(_controller.playOrPause()),
       onDoubleTap: () => unawaited(_toggleFullscreen()),
       behavior: HitTestBehavior.opaque,
-      child: Video(controller: _videoController, controls: null),
+      // Lume draws the subtitles itself (SubtitleOverlay).
+      child: Video(
+        controller: _videoController,
+        controls: null,
+        subtitleViewConfiguration: const SubtitleViewConfiguration(
+          visible: false,
+        ),
+      ),
     );
   }
 

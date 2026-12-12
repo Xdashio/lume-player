@@ -159,6 +159,10 @@ class MediaKitEngine implements PlayerEngine {
   }
 }
 
+/// Seconds to hold sound back so it meets the picture, which reaches the
+/// screen later through Flutter's texture pipeline.
+const pipelineAudioDelay = '0.07';
+
 /// mpv options set once when the engine starts (docs/04 - Init options).
 Map<String, String> initOptions(AppSettings settings) {
   final slang = settings.subsPreferredLangs.join(',');
@@ -176,6 +180,12 @@ Map<String, String> initOptions(AppSettings settings) {
     // That froze the window between frames and halved the frame rate
     // (11.5 of 24 fps); drawing when the frame is due keeps the full rate.
     'video-timing-offset': '0',
+    // The picture reaches the screen through Flutter a few frames after
+    // mpv draws it, so sound led the picture by about 70 ms (Linux,
+    // measured against a plain player on the same machine). Holding the
+    // sound back by the same amount lines them up. A user setting on top
+    // of this comes with the Audio page (P2-05).
+    'audio-delay': pipelineAudioDelay,
     if (slang.isNotEmpty) 'slang': slang,
     if (alang.isNotEmpty) 'alang': alang,
   };
