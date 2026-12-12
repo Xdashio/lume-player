@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:lume/app.dart';
+import 'package:lume/core/media_files.dart';
 import 'package:lume/core/router.dart';
 import 'package:lume/data/db/database.dart';
 import 'package:lume/features/open_files/application/open_files_controller.dart';
@@ -14,6 +15,7 @@ import 'package:lume/services/media_kit_engine.dart';
 import 'package:lume/services/player_service.dart';
 import 'package:lume/services/settings_service.dart';
 import 'package:media_kit/media_kit.dart';
+import 'package:path/path.dart' as p;
 import 'package:window_manager/window_manager.dart';
 
 /// Bootstrap for Lume (docs/02 — main.dart).
@@ -90,7 +92,8 @@ Future<void> main(List<String> args) async {
 /// Flags (anything starting with `-`) are left out.
 List<String> filesFromArgs(List<String> args) => [
   for (final arg in args)
-    if (arg.isNotEmpty && !arg.startsWith('-')) File(arg).absolute.path,
+    if (arg.isNotEmpty && !arg.startsWith('-'))
+      localPath(p.join(Directory.current.path, arg)),
 ];
 
 /// Shows and focuses the window after a second launch (docs/01 G4).

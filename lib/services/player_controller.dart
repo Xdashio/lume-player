@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:lume/core/media_files.dart';
 import 'package:lume/services/player_engine.dart';
 import 'package:lume/services/player_service.dart';
 import 'package:lume/services/player_state.dart';
@@ -84,7 +85,7 @@ class PlayerController extends _$PlayerController {
     final medias = playlist.medias;
     final index = playlist.index;
     final media = index >= 0 && index < medias.length
-        ? medias[index].uri
+        ? localPath(medias[index].uri)
         : null;
     if (media == state.media) return;
     // A new file: drop the old one's times so nothing reads them as the

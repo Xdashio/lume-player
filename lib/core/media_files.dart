@@ -37,3 +37,11 @@ MediaKind mediaKindOf(String path) {
   if (subtitleExtensions.contains(ext)) return MediaKind.subtitle;
   return MediaKind.other;
 }
+
+/// [path] in the native form of the OS: on Windows, `C:/a/b.mkv` becomes
+/// `C:\a\b.mkv`. media_kit reports Windows paths with forward slashes,
+/// which Explorer and the history table must not see. URLs are kept as-is.
+String localPath(String path, {p.Context? context}) {
+  if (path.contains('://')) return path;
+  return (context ?? p.context).normalize(path);
+}
