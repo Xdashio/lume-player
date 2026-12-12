@@ -300,4 +300,26 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get panelReset => 'Reset';
+
+  @override
+  String get panelThisOutput => 'This output';
+
+  @override
+  String get panelThisVideo => 'This video';
+
+  @override
+  String get panelOnlyThisVideo => 'Only this video';
+
+  @override
+  String panelAudioDelayTotal(String value) {
+    return 'Total $value';
+  }
+
+  @override
+  String osdOutputDelay(String output, String value) {
+    return '$output: audio $value';
+  }
+
+  @override
+  String get panelSystemDefault => 'System default';
 }

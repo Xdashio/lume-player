@@ -52,11 +52,30 @@ The engine also makes the `VideoController` right after the `Player`, before any
 | Subtitle position | 50–100 | `sub-pos` | |
 | ASS style override | bool | `sub-ass-override` = `force`/`scale` | apply style to ASS too |
 | Audio track | id | `player.setAudioTrack()` | |
-| Audio delay | ±ms | `audio-delay` | |
+| Audio delay | ±ms | `audio-delay` | pipeline 0.035 s + this output's delay + this video's delay (P2-05b) |
 | Equalizer | 10 bands ±12dB + preamp | `af` (see below) | |
 | Screenshot | — | `command(['screenshot'])` | |
 | Next/prev file | — | `player.next()/previous()` | |
 | Frame step | — | `command(['frame-step'])` / `frame-back-step` | paused only |
+
+## Audio delay per output (P2-05b)
+Bluetooth headphones and some HDMI receivers play sound 100-250 ms after
+the app sends it, and PipeWire's own latency offset does not work for A2DP
+(PipeWire issue 547), so Lume keeps a delay per output device.
+- **Which output:** mpv's `audio-device` when the user picked one (the
+  `pulse/`/`wasapi/` prefix is dropped so it matches the system id), else the
+  system default: Linux `pactl get-default-sink` + `pactl list sinks`
+  (description), then `wpctl inspect @DEFAULT_AUDIO_SINK@`; Windows the
+  default render endpoint (`IMMDeviceEnumerator`, `PKEY_Device_FriendlyName`);
+  macOS reports "System default" for now. Checked every 3 s while a file is
+  open.
+- **Saved:** settings key `audio.deviceDelays`, `{id: {label, delayMs}}`.
+- **Applied:** `audio-delay` = 0.035 + output + video, re-sent when the output
+  changes, with an OSD naming the output when its delay isn't 0.
+- **Measured:** Linux pactl path, switching between two PulseAudio null sinks
+  while playing (delay follows within 3 s). Not measured: real Bluetooth
+  latency (no Bluetooth in the build sandbox). **[verify Windows]** device
+  name and switching, **[verify macOS]**.
 
 ## Track labels
 Build labels from track metadata (`language`, `title`, codec, channels). Read

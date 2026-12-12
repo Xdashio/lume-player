@@ -71,7 +71,8 @@ class PlayerService {
 
   Future<void> setAudioTrack(int? trackId) => _engine.setAudioTrack(trackId);
 
-  /// Audio delay from the Audio page, in ms; positive plays sound later.
+  /// The user's audio delay in ms (output + video); positive plays sound
+  /// later.
   /// It adds to [pipelineAudioDelay], which lines sound up with the picture.
   Future<void> setAudioDelay(int ms) => _engine.setProperty(
     'audio-delay',

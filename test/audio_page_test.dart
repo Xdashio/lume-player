@@ -1,15 +1,19 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lume/data/db/database.dart' show AppDatabase;
 import 'package:lume/features/video_player/presentation/panel/audio_page.dart';
 import 'package:lume/features/video_player/presentation/panel/floating_panel.dart';
 import 'package:lume/features/video_player/presentation/panel/panel_home.dart';
 import 'package:lume/features/video_player/presentation/panel/panel_row.dart';
 import 'package:lume/l10n/generated/app_localizations.dart';
+import 'package:lume/services/audio_output.dart';
 import 'package:lume/services/fake_engine.dart';
+import 'package:lume/services/output_delay_store.dart';
 import 'package:lume/services/player_controller.dart';
 import 'package:lume/services/player_engine.dart';
 import 'package:lume/services/player_service.dart';
 import 'package:lume/services/player_state.dart';
+import 'package:lume/services/settings_service.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:media_kit/media_kit.dart' hide PlayerState;
 import 'package:mocktail/mocktail.dart';
@@ -32,18 +36,25 @@ void main() {
   PlayerState read() => container.read(playerControllerProvider);
   List<String> calls() => engine.calls.map((c) => c.toString()).toList();
 
+  late AppDatabase database;
+
   setUp(() {
+    database = AppDatabase.forTesting();
     final player = MockPlayer();
     when(player.dispose).thenAnswer((_) async {});
     engine = FakeEngine(player: player);
     container = ProviderContainer(
-      overrides: [playerEngineProvider.overrideWithValue(engine)],
+      overrides: [
+        playerEngineProvider.overrideWithValue(engine),
+        appDatabaseProvider.overrideWithValue(database),
+      ],
     );
   });
 
   tearDown(() async {
     container.dispose();
     await engine.dispose();
+    await database.close();
   });
 
   Future<void> pump(WidgetTester tester, {bool withTracks = true}) async {
@@ -124,8 +135,10 @@ void main() {
     await pump(tester);
     await tester.tap(find.text('Audio delay'));
     await tester.pumpAndSettle();
+    await tester.tap(find.text('This video'));
+    await tester.pump();
     expect(find.text('0 ms'), findsOneWidget);
-    expect(find.text('AUDIO DELAY'), findsOneWidget);
+    expect(find.text('Only this video'), findsOneWidget);
     final reset = find.widgetWithText(TextButton, 'Reset');
     expect(tester.widget<TextButton>(reset).onPressed, isNull);
 
@@ -151,5 +164,40 @@ void main() {
     expect(read().audioDelayMs, 0);
     expect(calls().last, 'setProperty([audio-delay, 0.035])');
     expect(tester.widget<TextButton>(reset).onPressed, isNull);
+  });
+
+  testWidgets('This output changes and saves the output delay', (tester) async {
+    await pump(tester);
+    await container
+        .read(playerControllerProvider.notifier)
+        .setAudioOutput(const AudioOutput('bt', 'Headphones'), 0);
+    await container.read(playerControllerProvider.notifier).setAudioDelay(-20);
+    await tester.tap(find.text('Audio delay'));
+    await tester.pumpAndSettle();
+    expect(find.text('Headphones'), findsOneWidget);
+    expect(find.text('0 ms'), findsOneWidget);
+
+    await tester.runAsync(() async {
+      await tester.tap(find.text('+100'));
+      await tester.pump();
+      await tester.tap(find.text('+100'));
+      await tester.pump();
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+    });
+    await tester.pump();
+    expect(read().outputDelayMs, 200);
+    expect(read().audioDelayMs, -20);
+    expect(find.text('+200 ms'), findsOneWidget);
+    expect(find.text('Total +180 ms'), findsOneWidget);
+    // 0.035 pipeline + 0.200 output - 0.020 video.
+    expect(calls().last, 'setProperty([audio-delay, 0.215])');
+    final saved = await tester.runAsync(
+      () => container.read(outputDelayStoreProvider).delayFor('bt'),
+    );
+    expect(saved, 200);
+
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pumpAndSettle();
+    expect(row(tester, 'Audio delay').value, '+180 ms');
   });
 }

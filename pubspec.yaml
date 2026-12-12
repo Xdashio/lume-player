@@ -31,6 +31,7 @@ dependencies:
   crypto: ^3.0.8
   desktop_drop: ^0.8.4
   drift: ^2.36.0
+  ffi: ^2.1.0
   file_selector: ^1.1.0
   flutter:
     sdk: flutter
@@ -50,6 +51,7 @@ dependencies:
   riverpod: ^3.5.0
   riverpod_annotation: ^4.0.8
   sqlite3_flutter_libs: ^0.6.0+eol
+  win32: ^6.4.0
   window_manager: ^0.4.2
   windows_single_instance: ^1.2.0
 

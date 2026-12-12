@@ -5,6 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/features/open_files/presentation/file_drop_target.dart';
+import 'package:lume/features/video_player/presentation/panel/audio_page.dart'
+    show formatAudioDelay, outputName;
 import 'package:lume/features/video_player/presentation/panel/floating_panel.dart';
 import 'package:lume/features/video_player/presentation/panel/panel_home.dart';
 import 'package:lume/features/video_player/presentation/widgets/auto_hide.dart';
@@ -123,6 +125,23 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
     final player = ref.watch(playerControllerProvider);
     final l10n = AppLocalizations.of(context);
     final fade = LumeMotion.durationOf(context, LumeMotion.base);
+    // The sound moved to an output with a saved delay: say so (P2-05b).
+    ref.listen(playerControllerProvider.select((s) => s.audioOutput), (
+      previous,
+      output,
+    ) {
+      final delay = ref.read(playerControllerProvider).outputDelayMs;
+      if (previous != null && output != null && output.id != previous.id) {
+        if (delay != 0) {
+          _osd.show(
+            l10n.osdOutputDelay(
+              outputName(output, l10n),
+              formatAudioDelay(delay),
+            ),
+          );
+        }
+      }
+    });
 
     return PlayerShortcuts(
       onMessage: _osd.show,

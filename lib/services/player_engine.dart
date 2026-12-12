@@ -43,6 +43,9 @@ abstract interface class PlayerEngine {
   /// Sets a raw mpv property by name.
   Future<void> setProperty(String name, String value);
 
+  /// Reads a raw mpv property as a string ('' when mpv has none).
+  Future<String> getProperty(String name);
+
   /// Sends a raw mpv command.
   Future<void> command(List<String> args);
 

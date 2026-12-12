@@ -3,6 +3,7 @@ import 'dart:ui' show AppExitResponse;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lume/core/widgets/toast.dart';
+import 'package:lume/features/video_player/application/audio_output_watcher.dart';
 import 'package:lume/features/video_player/application/watch_session.dart';
 import 'package:lume/features/video_player/presentation/time_format.dart';
 import 'package:lume/l10n/generated/app_localizations.dart';
@@ -70,6 +71,8 @@ class _WatchSessionScopeState extends ConsumerState<WatchSessionScope> {
 
   @override
   Widget build(BuildContext context) {
+    // Keeps the audio output (and its saved delay) current (P2-05b).
+    ref.watch(audioOutputWatcherProvider);
     ref.listen<ResumeOffer?>(watchSessionProvider, (previous, offer) {
       if (offer != null && offer != previous) unawaited(_ask(offer));
     });

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:lume/core/media_files.dart';
+import 'package:lume/services/audio_output.dart';
 import 'package:lume/services/player_engine.dart';
 import 'package:lume/services/player_service.dart';
 import 'package:lume/services/player_state.dart';
@@ -338,17 +339,41 @@ class PlayerController extends _$PlayerController {
     await _service.setAudioTrack(id);
   }
 
-  /// Sets the Audio page delay in ms, clamped to ±[maxAudioDelayMs].
+  /// Sets this video's audio delay in ms, clamped to ±[maxAudioDelayMs].
   Future<void> setAudioDelay(int ms) async {
-    final value = ms.clamp(-maxAudioDelayMs, maxAudioDelayMs);
+    final value = _clampDelay(ms);
     if (value == state.audioDelayMs) return;
     state = state.copyWith(audioDelayMs: value);
-    await _service.setAudioDelay(value);
+    await _applyAudioDelay();
   }
 
-  /// Moves the audio delay by [deltaMs] (the Audio delay page's buttons).
+  /// Moves this video's audio delay by [deltaMs].
   Future<void> nudgeAudioDelay(int deltaMs) =>
       setAudioDelay(state.audioDelayMs + deltaMs);
+
+  /// The sound now plays on [output], whose saved delay is [delayMs].
+  Future<void> setAudioOutput(AudioOutput output, int delayMs) async {
+    final value = _clampDelay(delayMs);
+    if (output == state.audioOutput && value == state.outputDelayMs) return;
+    final changed = value != state.outputDelayMs;
+    state = state.copyWith(audioOutput: output, outputDelayMs: value);
+    if (changed) await _applyAudioDelay();
+  }
+
+  /// Sets the delay for the current output in ms.
+  Future<void> setOutputDelay(int ms) async {
+    final value = _clampDelay(ms);
+    if (value == state.outputDelayMs) return;
+    state = state.copyWith(outputDelayMs: value);
+    await _applyAudioDelay();
+  }
+
+  static int _clampDelay(int ms) => ms.clamp(-maxAudioDelayMs, maxAudioDelayMs);
+
+  /// mpv gets the output's delay plus this video's, on top of the
+  /// pipeline offset (see [PlayerService.setAudioDelay]).
+  Future<void> _applyAudioDelay() =>
+      _service.setAudioDelay(state.outputDelayMs + state.audioDelayMs);
 
   /// Next / previous entry in the opened files (N / Shift+N).
   Future<void> next() => _service.next();
