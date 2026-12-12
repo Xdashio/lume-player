@@ -64,9 +64,7 @@ SeekBarPainter _painter(WidgetTester tester) {
 
 void main() {
   group('buttons', () {
-    testWidgets('play shows while paused, pause while playing', (
-      tester,
-    ) async {
+    testWidgets('play shows while paused, pause while playing', (tester) async {
       await _pump(tester);
       expect(find.byTooltip('Play (Space)'), findsOneWidget);
 
@@ -102,9 +100,7 @@ void main() {
       expect(find.byTooltip('Exit fullscreen (F)'), findsOneWidget);
     });
 
-    testWidgets('mini-player, CC and gear are shown but inert', (
-      tester,
-    ) async {
+    testWidgets('mini-player, CC and gear are shown but inert', (tester) async {
       final calls = await _pump(tester);
       for (final tip in ['Mini-player (P)', 'Subtitles (C)', 'Settings (G)']) {
         expect(find.byTooltip(tip), findsOneWidget);
@@ -220,9 +216,7 @@ void main() {
     });
   });
 
-  testWidgets('volume slider expands on hover and sets volume', (
-    tester,
-  ) async {
+  testWidgets('volume slider expands on hover and sets volume', (tester) async {
     final calls = await _pump(
       tester,
       state: const PlayerState(duration: _tenMinutes, volume: 20),

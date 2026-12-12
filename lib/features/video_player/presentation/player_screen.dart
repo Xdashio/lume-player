@@ -104,7 +104,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
       onTap: () => unawaited(_controller.playOrPause()),
       onDoubleTap: () => unawaited(_toggleFullscreen()),
       behavior: HitTestBehavior.opaque,
-      child: Video(controller: _videoController, controls: NoVideoControls),
+      child: Video(controller: _videoController, controls: null),
     );
   }
 
@@ -158,9 +158,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                 child: Text(
                   title,
                   textAlign: TextAlign.center,
-                  style: LumeType.title.copyWith(
-                    color: LumeColors.textPrimary,
-                  ),
+                  style: LumeType.title.copyWith(color: LumeColors.textPrimary),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),

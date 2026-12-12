@@ -48,11 +48,13 @@ class _LumeSliderState extends State<LumeSlider> {
 
   @override
   Widget build(BuildContext context) {
-    final percent = '${(_value * 100).round()}%';
+    String percent(double v) => '${(v.clamp(0.0, 1.0) * 100).round()}%';
     return Semantics(
       slider: true,
       label: widget.semanticLabel,
-      value: widget.semanticValue ?? percent,
+      value: widget.semanticValue ?? percent(_value),
+      increasedValue: percent(_value + widget.step),
+      decreasedValue: percent(_value - widget.step),
       onIncrease: () => _nudge(widget.step),
       onDecrease: () => _nudge(-widget.step),
       child: FocusableActionDetector(
@@ -113,7 +115,7 @@ class _SliderPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     const knobRadius = LumeSizes.sliderKnob / 2;
     final centerY = size.height / 2;
-    final left = knobRadius;
+    const left = knobRadius;
     final right = size.width - knobRadius;
     final usable = (right - left).clamp(0.0, double.infinity);
     final knobX = left + usable * value;

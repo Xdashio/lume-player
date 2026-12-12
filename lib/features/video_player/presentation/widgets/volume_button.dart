@@ -61,6 +61,7 @@ class _VolumeButtonState extends State<VolumeButton> {
               duration: duration,
               curve: LumeMotion.baseCurve,
               width: _expanded ? LumeSizes.volumeSlider : 0,
+              height: LumeSizes.minHit,
               child: ClipRect(
                 child: OverflowBox(
                   alignment: Alignment.centerLeft,

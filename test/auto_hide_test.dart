@@ -12,9 +12,8 @@ Widget _app({required bool active}) => Directionality(
   textDirection: TextDirection.ltr,
   child: AutoHide(
     active: active,
-    builder: (context, visible) => SizedBox.expand(
-      child: Text(visible ? 'shown' : 'hidden'),
-    ),
+    builder: (context, visible) =>
+        SizedBox.expand(child: Text(visible ? 'shown' : 'hidden')),
   ),
 );
 
@@ -39,9 +38,7 @@ void main() {
     expect(find.text('shown'), findsOneWidget);
   });
 
-  testWidgets('mouse move shows chrome and restarts the timer', (
-    tester,
-  ) async {
+  testWidgets('mouse move shows chrome and restarts the timer', (tester) async {
     final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
     addTearDown(mouse.removePointer);
     await mouse.addPointer(location: const Offset(10, 10));
