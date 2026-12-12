@@ -2,6 +2,7 @@
 library;
 
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:lume/core/theme/tokens.dart';
@@ -14,7 +15,15 @@ import 'package:lume/features/video_player/presentation/panel/panel_slider.dart'
 import 'package:lume/features/video_player/presentation/panel/panel_tile.dart';
 import 'package:lume/features/video_player/presentation/panel/panel_toggle.dart';
 import 'package:lume/l10n/generated/app_localizations.dart';
+import 'package:lume/services/fake_engine.dart';
+import 'package:lume/services/player_controller.dart';
+import 'package:lume/services/player_engine.dart';
+import 'package:lume/services/player_service.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:media_kit/media_kit.dart' hide PlayerState;
+import 'package:mocktail/mocktail.dart';
+
+class _MockPlayer extends Mock implements Player {}
 
 /// Loads Inter and Lucide so the goldens show real text and icons.
 Future<void> _loadFonts() async {
@@ -220,23 +229,57 @@ void main() {
       ..physicalSize = const Size(600, 600)
       ..devicePixelRatio = 1;
     addTearDown(tester.view.reset);
+    final player = _MockPlayer();
+    when(player.dispose).thenAnswer((_) async {});
+    final engine = FakeEngine(player: player);
+    final container = ProviderContainer(
+      overrides: [playerEngineProvider.overrideWithValue(engine)],
+    );
+    addTearDown(() async {
+      container.dispose();
+      await engine.dispose();
+    });
+    // Tracks like docs/07's example: English subtitles, English 7.1 audio.
+    container.read(playerControllerProvider);
+    engine
+      ..emit(
+        const EngineEvent.tracks(
+          Tracks(
+            audio: [
+              AudioTrack('1', null, 'eng', channels: '7.1', channelscount: 8),
+            ],
+            subtitle: [SubtitleTrack('1', null, 'eng')],
+          ),
+        ),
+      )
+      ..emit(
+        const EngineEvent.track(
+          Track(
+            audio: AudioTrack('1', null, null),
+            subtitle: SubtitleTrack('1', null, null),
+          ),
+        ),
+      );
     await tester.pumpWidget(
-      MaterialApp(
-        debugShowCheckedModeBanner: false,
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: Scaffold(
-          backgroundColor: LumeColors.bg,
-          body: Center(
-            child: RepaintBoundary(
-              key: const ValueKey('golden'),
-              child: ColoredBox(
-                color: LumeColors.surface,
-                child: Padding(
-                  padding: const EdgeInsets.all(LumeSpacing.xxxl),
-                  child: FloatingPanel(
-                    home: panelHomePage(),
-                    semanticLabel: 'Player settings',
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            backgroundColor: LumeColors.bg,
+            body: Center(
+              child: RepaintBoundary(
+                key: const ValueKey('golden'),
+                child: ColoredBox(
+                  color: LumeColors.surface,
+                  child: Padding(
+                    padding: const EdgeInsets.all(LumeSpacing.xxxl),
+                    child: FloatingPanel(
+                      home: panelHomePage(),
+                      semanticLabel: 'Player settings',
+                    ),
                   ),
                 ),
               ),

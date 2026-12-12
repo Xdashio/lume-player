@@ -1,21 +1,31 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/features/video_player/presentation/panel/floating_panel.dart';
 import 'package:lume/features/video_player/presentation/panel/panel_row.dart';
+import 'package:lume/features/video_player/presentation/panel/panel_tile.dart';
+import 'package:lume/features/video_player/presentation/panel/panel_toggle.dart';
+import 'package:lume/features/video_player/presentation/track_labels.dart';
+import 'package:lume/features/video_player/presentation/widgets/player_shortcuts.dart'
+    show formatSpeed;
 import 'package:lume/l10n/generated/app_localizations.dart';
+import 'package:lume/services/player_controller.dart';
+import 'package:lume/services/player_state.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The panel's first page. A shell for now: P2-02 adds the tiles, sleep
-/// timer and subtitles toggle (docs/07 — Panel pages → Home).
-PanelPage panelHomePage() => PanelPage(builder: (_) => const _PanelHome());
+/// The panel's first page (docs/07 — Panel pages → Home): four tiles with
+/// live values, then Sleep timer, Enable subtitles, Playback settings and
+/// Subtitle settings. Pages not built yet open a placeholder.
+PanelPage panelHomePage() => PanelPage(builder: (_) => const PanelHome());
 
-class _PanelHome extends StatelessWidget {
-  const _PanelHome();
+class PanelHome extends ConsumerWidget {
+  const PanelHome({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final navigator = PanelNavigator.of(context);
+    final player = ref.watch(playerControllerProvider);
 
     void open(String title) => navigator.push(
       PanelPage(title: title, builder: (_) => const _ComingSoon()),
@@ -23,7 +33,67 @@ class _PanelHome extends StatelessWidget {
 
     return Column(
       mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        Wrap(
+          spacing: LumeSpacing.sm,
+          runSpacing: LumeSpacing.sm,
+          children: [
+            PanelTile(
+              icon: LucideIcons.captions,
+              label: l10n.panelSubtitles,
+              value: subtitleTileValue(player) ?? l10n.panelOff,
+              onTap: () => open(l10n.panelSubtitles),
+            ),
+            PanelTile(
+              icon: LucideIcons.audioLines,
+              label: l10n.panelAudio,
+              value: audioTileValue(player) ?? l10n.panelNoAudio,
+              onTap: () => open(l10n.panelAudio),
+            ),
+            PanelTile(
+              icon: LucideIcons.gauge,
+              label: l10n.panelSpeed,
+              value: l10n.panelSpeedValue(formatSpeed(player.speed)),
+              onTap: () => open(l10n.panelPlaybackSettings),
+            ),
+            PanelTile(
+              icon: LucideIcons.scan,
+              label: l10n.panelZoom,
+              // Zoom joins PlayerState in P2-03; Original is the default.
+              value: l10n.panelZoomOriginal,
+              onTap: () => open(l10n.panelPlaybackSettings),
+            ),
+          ],
+        ),
+        const SizedBox(height: LumeSpacing.sm),
+        PanelRow(
+          icon: LucideIcons.moon,
+          label: l10n.panelSleepTimer,
+          // The timer itself arrives in P2-06.
+          value: l10n.panelOff,
+          chevron: true,
+          onTap: () => open(l10n.panelSleepTimer),
+        ),
+        const Padding(
+          padding: EdgeInsets.symmetric(vertical: LumeSpacing.xs),
+          child: ColoredBox(
+            color: LumeColors.divider,
+            child: SizedBox(height: 1),
+          ),
+        ),
+        PanelRow(
+          icon: LucideIcons.captions,
+          label: l10n.panelEnableSubtitles,
+          trailing: PanelToggle(
+            value: player.subtitlesVisible,
+            semanticLabel: l10n.panelEnableSubtitles,
+            onChanged: (_) =>
+                ref.read(playerControllerProvider.notifier).toggleSubtitles(),
+          ),
+          onTap: () =>
+              ref.read(playerControllerProvider.notifier).toggleSubtitles(),
+        ),
         PanelRow(
           icon: LucideIcons.timer,
           label: l10n.panelPlaybackSettings,
@@ -31,7 +101,7 @@ class _PanelHome extends StatelessWidget {
           onTap: () => open(l10n.panelPlaybackSettings),
         ),
         PanelRow(
-          icon: LucideIcons.captions,
+          icon: LucideIcons.type,
           label: l10n.panelSubtitleSettings,
           chevron: true,
           onTap: () => open(l10n.panelSubtitleSettings),
@@ -39,6 +109,24 @@ class _PanelHome extends StatelessWidget {
       ],
     );
   }
+}
+
+/// The Subtitles tile's value: the shown track's short label, or null when
+/// subtitles are hidden or no track is picked ("Off").
+String? subtitleTileValue(PlayerState player) {
+  if (!player.subtitlesVisible) return null;
+  final id = player.selectedSubtitleId;
+  final track = player.tracks.subtitle.where((t) => t.id == id).firstOrNull;
+  if (track == null || id == 'no' || id == 'auto') return null;
+  return subtitleTrackShortLabel(track);
+}
+
+/// The Audio tile's value: the playing track's short label, or null for none.
+String? audioTileValue(PlayerState player) {
+  final id = player.selectedAudioId;
+  final track = player.tracks.audio.where((t) => t.id == id).firstOrNull;
+  if (track == null || id == 'no' || id == 'auto') return null;
+  return audioTrackShortLabel(track);
 }
 
 class _ComingSoon extends StatelessWidget {

@@ -372,5 +372,51 @@
   "@panelComingSoon": {
     "description": "Body of panel pages not built yet.",
     "type": "text"
+  },
+  "panelSubtitles": "Subtitles",
+  "@panelSubtitles": {
+    "description": "Panel home tile and page title for subtitle tracks."
+  },
+  "panelAudio": "Audio",
+  "@panelAudio": {
+    "description": "Panel home tile and page title for audio tracks."
+  },
+  "panelSpeed": "Speed",
+  "@panelSpeed": {
+    "description": "Panel home tile showing the playback speed."
+  },
+  "panelZoom": "Zoom",
+  "@panelZoom": {
+    "description": "Panel home tile showing the zoom mode."
+  },
+  "panelOff": "Off",
+  "@panelOff": {
+    "description": "Panel value when subtitles or the sleep timer are off."
+  },
+  "panelNoAudio": "None",
+  "@panelNoAudio": {
+    "description": "Audio tile value when the video has no audio track."
+  },
+  "panelZoomOriginal": "Original",
+  "@panelZoomOriginal": {
+    "description": "Zoom mode that keeps the video's own shape."
+  },
+  "panelSleepTimer": "Sleep timer",
+  "@panelSleepTimer": {
+    "description": "Panel home row and page title for the sleep timer."
+  },
+  "panelEnableSubtitles": "Enable subtitles",
+  "@panelEnableSubtitles": {
+    "description": "Panel home row with a switch that shows or hides subtitles."
+  },
+  "panelSpeedValue": "{speed}x",
+  "@panelSpeedValue": {
+    "description": "Speed tile value, such as 1.5x.",
+    "placeholders": {
+      "speed": {
+        "type": "String",
+        "example": "1.5"
+      }
+    }
   }
 }

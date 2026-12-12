@@ -63,12 +63,18 @@ class PanelTile extends StatelessWidget {
                       ),
                     ],
                   ),
-                  Text(
-                    value,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: LumeType.bodyStrong.copyWith(
-                      color: LumeColors.textPrimary,
+                  // A value a little too wide shrinks to fit rather than
+                  // losing its end ("English 5.1", not "English …").
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Text(
+                      value,
+                      maxLines: 1,
+                      softWrap: false,
+                      style: LumeType.bodyStrong.copyWith(
+                        color: LumeColors.textPrimary,
+                      ),
                     ),
                   ),
                 ],

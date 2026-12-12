@@ -444,6 +444,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This page arrives in a later update.'**
   String get panelComingSoon;
+
+  /// Panel home tile and page title for subtitle tracks.
+  ///
+  /// In en, this message translates to:
+  /// **'Subtitles'**
+  String get panelSubtitles;
+
+  /// Panel home tile and page title for audio tracks.
+  ///
+  /// In en, this message translates to:
+  /// **'Audio'**
+  String get panelAudio;
+
+  /// Panel home tile showing the playback speed.
+  ///
+  /// In en, this message translates to:
+  /// **'Speed'**
+  String get panelSpeed;
+
+  /// Panel home tile showing the zoom mode.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom'**
+  String get panelZoom;
+
+  /// Panel value when subtitles or the sleep timer are off.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get panelOff;
+
+  /// Audio tile value when the video has no audio track.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get panelNoAudio;
+
+  /// Zoom mode that keeps the video's own shape.
+  ///
+  /// In en, this message translates to:
+  /// **'Original'**
+  String get panelZoomOriginal;
+
+  /// Panel home row and page title for the sleep timer.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep timer'**
+  String get panelSleepTimer;
+
+  /// Panel home row with a switch that shows or hides subtitles.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable subtitles'**
+  String get panelEnableSubtitles;
+
+  /// Speed tile value, such as 1.5x.
+  ///
+  /// In en, this message translates to:
+  /// **'{speed}x'**
+  String panelSpeedValue(String speed);
 }
 
 class _AppLocalizationsDelegate
