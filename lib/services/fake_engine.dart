@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:lume/services/player_engine.dart';
 import 'package:media_kit/media_kit.dart';
+import 'package:media_kit_video/media_kit_video.dart';
 import 'package:meta/meta.dart';
 
 /// A call recorded by [FakeEngine] for test verification.
@@ -38,6 +39,12 @@ class FakeEngine implements PlayerEngine {
     _player ??= _createPlayer();
     return _player!;
   }
+
+  VideoController? _videoController;
+
+  @override
+  VideoController get videoController =>
+      _videoController ??= VideoController(player);
 
   Player _createPlayer() {
     try {

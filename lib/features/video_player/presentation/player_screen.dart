@@ -38,8 +38,9 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
   @override
   void initState() {
     super.initState();
-    final service = ref.read(playerServiceProvider);
-    _videoController = VideoController(service.engine.player);
+    // The engine made the video output before the first open (see
+    // PlayerEngine.videoController); a new one here would miss that file.
+    _videoController = ref.read(playerServiceProvider).engine.videoController;
   }
 
   Future<void> _toggleFullscreen() async {

@@ -21,6 +21,8 @@ mpv property reference: https://mpv.io/manual/stable/#properties
 | `screenshot-directory` | `<Pictures>/Lume` | |
 | `screenshot-format` | `png` | |
 
+The engine also makes the `VideoController` right after the `Player`, before any open. media_kit starts the player with `vid=no` and only turns video on when a controller attaches; a file opened before that (a file passed on the command line, or the first file picked from Home) played with sound and a black picture. `Player.open` waits for an attached controller, so there is no race.
+
 ## Control mapping
 | UI control | Range / values | mpv | Notes |
 |-----------|----------------|-----|-------|

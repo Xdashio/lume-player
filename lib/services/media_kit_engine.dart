@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:lume/services/player_engine.dart';
 import 'package:lume/services/settings_service.dart';
 import 'package:media_kit/media_kit.dart';
+import 'package:media_kit_video/media_kit_video.dart';
 
 /// Real engine backed by media_kit (libmpv) — applies init options from docs/04.
 class MediaKitEngine implements PlayerEngine {
@@ -17,6 +18,7 @@ class MediaKitEngine implements PlayerEngine {
 
   late final Player _player;
   late final NativePlayer _native;
+  late final VideoController _videoController;
   final _eventsController = StreamController<EngineEvent>.broadcast();
 
   @override
@@ -26,9 +28,15 @@ class MediaKitEngine implements PlayerEngine {
   @override
   Player get player => _player;
 
+  @override
+  VideoController get videoController => _videoController;
+
   void _initPlayer() {
     _player = Player(configuration: configuration);
     _native = _player.platform! as NativePlayer;
+    // Attach the video output now, before any open: Player.open waits for
+    // it, so even a file passed on the command line gets a picture.
+    _videoController = VideoController(_player);
   }
 
   void _hookEvents() {
