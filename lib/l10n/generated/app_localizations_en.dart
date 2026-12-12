@@ -337,4 +337,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get osdSleepPaused => 'Sleep timer paused the video';
+
+  @override
+  String get panelCustomize => 'Customize';
+
+  @override
+  String get panelSubtitleStyle => 'Subtitle style';
+
+  @override
+  String get panelUploadSubtitle => 'Upload subtitle file';
+
+  @override
+  String get panelSyncSubtitle => 'Sync subtitle to audio';
+
+  @override
+  String get panelSearchOnline => 'Search online';
+
+  @override
+  String get panelNoSubtitleTracks => 'This video has no subtitles';
 }

@@ -560,5 +560,29 @@
   "osdSleepPaused": "Sleep timer paused the video",
   "@osdSleepPaused": {
     "description": "Shown when the sleep timer pauses playback."
+  },
+  "panelCustomize": "Customize",
+  "@panelCustomize": {
+    "description": "Subtitles page header action; opens Subtitle style."
+  },
+  "panelSubtitleStyle": "Subtitle style",
+  "@panelSubtitleStyle": {
+    "description": "Title of the Subtitle style page."
+  },
+  "panelUploadSubtitle": "Upload subtitle file",
+  "@panelUploadSubtitle": {
+    "description": "Subtitles page row that loads a subtitle file."
+  },
+  "panelSyncSubtitle": "Sync subtitle to audio",
+  "@panelSyncSubtitle": {
+    "description": "Subtitles page row that opens the sync page."
+  },
+  "panelSearchOnline": "Search online",
+  "@panelSearchOnline": {
+    "description": "Subtitles page row that searches for subtitles online."
+  },
+  "panelNoSubtitleTracks": "This video has no subtitles",
+  "@panelNoSubtitleTracks": {
+    "description": "Subtitles page note when the file has no subtitle tracks."
   }
 }

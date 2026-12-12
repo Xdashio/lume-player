@@ -9,6 +9,7 @@ import 'package:lume/features/video_player/presentation/panel/panel_tile.dart';
 import 'package:lume/features/video_player/presentation/panel/panel_toggle.dart';
 import 'package:lume/features/video_player/presentation/panel/playback_page.dart';
 import 'package:lume/features/video_player/presentation/panel/sleep_timer_page.dart';
+import 'package:lume/features/video_player/presentation/panel/subtitles_page.dart';
 import 'package:lume/features/video_player/presentation/track_labels.dart';
 import 'package:lume/features/video_player/presentation/widgets/player_shortcuts.dart'
     show formatSpeed;
@@ -49,7 +50,7 @@ class PanelHome extends ConsumerWidget {
               icon: LucideIcons.captions,
               label: l10n.panelSubtitles,
               value: subtitleTileValue(player) ?? l10n.panelOff,
-              onTap: () => open(l10n.panelSubtitles),
+              onTap: () => navigator.push(subtitlesPage(l10n)),
             ),
             PanelTile(
               icon: LucideIcons.audioLines,
@@ -124,11 +125,9 @@ class PanelHome extends ConsumerWidget {
 /// The Subtitles tile's value: the shown track's short label, or null when
 /// subtitles are hidden or no track is picked ("Off").
 String? subtitleTileValue(PlayerState player) {
-  if (!player.subtitlesVisible) return null;
-  final id = player.selectedSubtitleId;
+  final id = shownSubtitleId(player);
   final track = player.tracks.subtitle.where((t) => t.id == id).firstOrNull;
-  if (track == null || id == 'no' || id == 'auto') return null;
-  return subtitleTrackShortLabel(track);
+  return track == null ? null : subtitleTrackShortLabel(track);
 }
 
 /// The Audio tile's value: the playing track's short label, or null for none.

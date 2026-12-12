@@ -666,6 +666,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sleep timer paused the video'**
   String get osdSleepPaused;
+
+  /// Subtitles page header action; opens Subtitle style.
+  ///
+  /// In en, this message translates to:
+  /// **'Customize'**
+  String get panelCustomize;
+
+  /// Title of the Subtitle style page.
+  ///
+  /// In en, this message translates to:
+  /// **'Subtitle style'**
+  String get panelSubtitleStyle;
+
+  /// Subtitles page row that loads a subtitle file.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload subtitle file'**
+  String get panelUploadSubtitle;
+
+  /// Subtitles page row that opens the sync page.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync subtitle to audio'**
+  String get panelSyncSubtitle;
+
+  /// Subtitles page row that searches for subtitles online.
+  ///
+  /// In en, this message translates to:
+  /// **'Search online'**
+  String get panelSearchOnline;
+
+  /// Subtitles page note when the file has no subtitle tracks.
+  ///
+  /// In en, this message translates to:
+  /// **'This video has no subtitles'**
+  String get panelNoSubtitleTracks;
 }
 
 class _AppLocalizationsDelegate

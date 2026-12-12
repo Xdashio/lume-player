@@ -449,4 +449,79 @@ void main() {
     await tester.tap(find.text('Off'));
     await tester.pump(const Duration(milliseconds: 600));
   });
+
+  testWidgets('subtitles page', (tester) async {
+    tester.view
+      ..physicalSize = const Size(600, 640)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final player = _MockPlayer();
+    when(player.dispose).thenAnswer((_) async {});
+    final engine = FakeEngine(player: player);
+    final container = ProviderContainer(
+      overrides: [playerEngineProvider.overrideWithValue(engine)],
+    );
+    addTearDown(() async {
+      container.dispose();
+      await engine.dispose();
+    });
+    container.read(playerControllerProvider);
+    engine
+      ..emit(
+        const EngineEvent.tracks(
+          Tracks(
+            subtitle: [
+              SubtitleTrack('auto', null, null),
+              SubtitleTrack('no', null, null),
+              SubtitleTrack('1', 'SDH', 'eng'),
+              SubtitleTrack('2', null, 'jpn'),
+              SubtitleTrack('3', 'movie.fr.srt', 'fre', uri: true),
+            ],
+          ),
+        ),
+      )
+      ..emit(
+        const EngineEvent.track(
+          Track(
+            audio: AudioTrack('no', null, null),
+            subtitle: SubtitleTrack('1', null, null),
+          ),
+        ),
+      );
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            backgroundColor: LumeColors.bg,
+            body: Center(
+              child: RepaintBoundary(
+                key: const ValueKey('golden'),
+                child: ColoredBox(
+                  color: LumeColors.surface,
+                  child: Padding(
+                    padding: const EdgeInsets.all(LumeSpacing.xxxl),
+                    child: FloatingPanel(
+                      home: panelHomePage(),
+                      semanticLabel: 'Player settings',
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('SUBTITLES'));
+    await tester.pumpAndSettle();
+    await expectLater(
+      find.byKey(const ValueKey('golden')),
+      matchesGoldenFile('panel/subtitles_page.png'),
+    );
+  });
 }

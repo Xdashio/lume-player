@@ -424,4 +424,135 @@ void main() {
       expect(calls().where((c) => c.startsWith('setAudioTrack')), isEmpty);
     });
   });
+
+  group('subtitle choice', () {
+    const tracks = Tracks(
+      subtitle: [
+        SubtitleTrack('auto', null, null),
+        SubtitleTrack('no', null, null),
+        SubtitleTrack('1', null, 'eng'),
+        SubtitleTrack('2', 'SDH', 'eng'),
+      ],
+    );
+
+    Future<void> loadTracks({String selected = '1'}) async {
+      await emit(const EngineEvent.tracks(tracks));
+      await emit(
+        EngineEvent.track(
+          Track(
+            audio: const AudioTrack('no', null, null),
+            subtitle: SubtitleTrack(selected, null, null),
+          ),
+        ),
+      );
+    }
+
+    PlayerController controller() =>
+        container.read(playerControllerProvider.notifier);
+    List<String> subCalls() =>
+        calls().where((c) => c.startsWith('setSubtitleTrack')).toList();
+
+    test('rememberSubtitles saves the track, or no for off', () async {
+      await start(resume: 'never');
+      final a = video('a.mp4');
+      await open(a);
+      await loadTracks();
+      await controller().selectSubtitleTrack(2);
+      await session().rememberSubtitles();
+      expect((await db.mediaDao.getPrefs(keyOf(a)))?.subTrack, '2');
+      await controller().selectSubtitleTrack(null);
+      await session().rememberSubtitles();
+      expect((await db.mediaDao.getPrefs(keyOf(a)))?.subTrack, 'no');
+    });
+
+    test('saving subtitles keeps the saved audio choice', () async {
+      await start(resume: 'never');
+      final a = video('a.mp4');
+      await open(a);
+      await loadTracks();
+      await controller().setAudioDelay(80);
+      await session().rememberAudio();
+      await controller().selectSubtitleTrack(2);
+      await session().rememberSubtitles();
+      final prefs = await db.mediaDao.getPrefs(keyOf(a));
+      expect(prefs?.audioDelayMs, 80);
+      expect(prefs?.subTrack, '2');
+    });
+
+    test('reopening the file restores the track', () async {
+      await start(resume: 'never');
+      final a = video('a.mp4');
+      await open(a);
+      await loadTracks();
+      await controller().selectSubtitleTrack(2);
+      await session().rememberSubtitles();
+      await open(video('b.mp4'));
+      engine.clearCalls();
+      await open(a);
+      // While the file loads mpv lists no real tracks yet.
+      await emit(const EngineEvent.tracks(Tracks()));
+      await emit(const EngineEvent.track(Track()));
+      expect(subCalls(), isEmpty);
+      await loadTracks();
+      expect(subCalls(), ['setSubtitleTrack([2])']);
+      expect(container.read(playerControllerProvider).selectedSubtitleId, '2');
+    });
+
+    test('a saved off turns off the track mpv picked', () async {
+      await start(resume: 'never');
+      final a = video('a.mp4');
+      await open(a);
+      await loadTracks();
+      await controller().selectSubtitleTrack(null);
+      await session().rememberSubtitles();
+      await open(video('b.mp4'));
+      engine.clearCalls();
+      await open(a);
+      await loadTracks();
+      expect(subCalls(), ['setSubtitleTrack([null])']);
+      expect(container.read(playerControllerProvider).selectedSubtitleId, 'no');
+    });
+
+    test('restoring leaves hidden subtitles hidden', () async {
+      await start(resume: 'never');
+      final a = video('a.mp4');
+      await open(a);
+      await loadTracks();
+      await controller().selectSubtitleTrack(2);
+      await session().rememberSubtitles();
+      controller().toggleSubtitles();
+      await open(video('b.mp4'));
+      await open(a);
+      await loadTracks();
+      final state = container.read(playerControllerProvider);
+      expect(state.selectedSubtitleId, '2');
+      expect(state.subtitlesVisible, isFalse);
+    });
+
+    test("no saved choice or a missing track keeps mpv's pick", () async {
+      await start(resume: 'never');
+      final a = video('a.mp4');
+      await open(a);
+      engine.clearCalls();
+      await loadTracks();
+      expect(subCalls(), isEmpty);
+
+      await controller().selectSubtitleTrack(2);
+      await session().rememberSubtitles();
+      await open(video('b.mp4'));
+      engine.clearCalls();
+      await open(a);
+      await emit(
+        const EngineEvent.tracks(
+          Tracks(subtitle: [SubtitleTrack('1', null, 'eng')]),
+        ),
+      );
+      await emit(
+        const EngineEvent.track(
+          Track(subtitle: SubtitleTrack('1', null, null)),
+        ),
+      );
+      expect(subCalls(), isEmpty);
+    });
+  });
 }

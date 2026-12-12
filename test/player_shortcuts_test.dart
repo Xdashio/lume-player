@@ -327,9 +327,9 @@ void main() {
       expect(messages, [
         'Subtitles: Track 2',
         'Subtitles off',
-        'Subtitles: eng',
-        'Audio: Commentary',
-        'Audio: jpn',
+        'Subtitles: English',
+        'Audio: English (Commentary)',
+        'Audio: Japanese',
       ]);
     });
 
