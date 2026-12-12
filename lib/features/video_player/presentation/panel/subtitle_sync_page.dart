@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:lume/core/theme/tokens.dart';
+import 'package:lume/features/video_player/application/subtitle_sync.dart';
 import 'package:lume/features/video_player/application/watch_session.dart';
 import 'package:lume/features/video_player/presentation/panel/floating_panel.dart';
 import 'package:lume/features/video_player/presentation/panel/panel_step_button.dart';
@@ -10,6 +11,7 @@ import 'package:lume/features/video_player/presentation/widgets/player_shortcuts
     show formatOffset;
 import 'package:lume/l10n/generated/app_localizations.dart';
 import 'package:lume/services/player_controller.dart';
+import 'package:lume/services/sync_service.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Offset steps on the Sync page, in seconds (docs/07: −1s · −0.1 · +0.1 ·
@@ -36,7 +38,8 @@ Future<void> _nudge(WidgetRef ref, double step) async {
 
 /// Subtitles → Sync subtitle to audio (docs/07), the manual part: the
 /// offset in large figures, −1s/−0.1/+0.1/+1s, Reset in the header.
-/// Start sync (automatic sync, alass) is shown but does nothing yet.
+/// Start sync (quick) and Deep sync line subtitles up automatically
+/// (alass, P4-06); a spinner with Cancel shows while one runs.
 PanelPage subtitleSyncPage(AppLocalizations l10n) => PanelPage(
   title: l10n.panelSyncToAudio,
   action: const _ResetOffset(),
@@ -113,26 +116,7 @@ class SubtitleSyncPage extends ConsumerWidget {
           ],
         ),
         const SizedBox(height: LumeSpacing.md),
-        // Automatic sync (alass, docs/05) comes later; the button shows
-        // where it goes and does nothing yet.
-        Tooltip(
-          message: l10n.panelStartSyncLater,
-          child: SizedBox(
-            height: LumeSizes.minHit,
-            child: FilledButton(
-              onPressed: null,
-              style: FilledButton.styleFrom(
-                disabledBackgroundColor: LumeColors.accentMuted,
-                disabledForegroundColor: LumeColors.textSecondary,
-                textStyle: LumeType.bodyStrong,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(LumeRadius.sm),
-                ),
-              ),
-              child: Text(l10n.panelStartSync),
-            ),
-          ),
-        ),
+        const _AutoSync(),
         const SizedBox(height: LumeSpacing.sm),
         Text(
           l10n.panelSyncKeysHint,
@@ -174,4 +158,97 @@ class _ResetOffset extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// Start sync, the Deep sync link, and while one runs a spinner with
+/// Cancel (docs/07 — idle → running → done / failed).
+class _AutoSync extends ConsumerWidget {
+  const _AutoSync();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final running = ref.watch(subtitleSyncProvider.select((s) => s.running));
+    final sync = ref.read(subtitleSyncProvider.notifier);
+
+    if (running != null) {
+      return SizedBox(
+        key: const ValueKey('sync-running'),
+        height: LumeSizes.minHit + LumeSpacing.xs + LumeSizes.minHit,
+        child: Row(
+          children: [
+            const SizedBox.square(
+              dimension: LumeSizes.panelRowIcon,
+              child: CircularProgressIndicator(
+                strokeWidth: 2,
+                color: LumeColors.accentHover,
+              ),
+            ),
+            const SizedBox(width: LumeSpacing.md),
+            Expanded(
+              child: Semantics(
+                liveRegion: true,
+                child: Text(
+                  running == SyncMode.deep
+                      ? l10n.panelDeepSyncing
+                      : l10n.panelSyncing,
+                  style: LumeType.body.copyWith(color: LumeColors.textPrimary),
+                ),
+              ),
+            ),
+            TextButton(
+              key: const ValueKey('sync-cancel'),
+              onPressed: sync.cancel,
+              style: _linkStyle,
+              child: Text(l10n.panelSyncCancel),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SizedBox(
+          height: LumeSizes.minHit,
+          child: FilledButton(
+            key: const ValueKey('sync-start'),
+            onPressed: () => unawaited(sync.start(SyncMode.quick)),
+            style: FilledButton.styleFrom(
+              backgroundColor: LumeColors.accent,
+              foregroundColor: LumeColors.textPrimary,
+              textStyle: LumeType.bodyStrong,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(LumeRadius.sm),
+              ),
+            ),
+            child: Text(l10n.panelStartSync),
+          ),
+        ),
+        const SizedBox(height: LumeSpacing.xs),
+        Center(
+          child: Tooltip(
+            message: l10n.panelDeepSyncTooltip,
+            child: TextButton(
+              key: const ValueKey('sync-deep'),
+              onPressed: () => unawaited(sync.start(SyncMode.deep)),
+              style: _linkStyle,
+              child: Text(l10n.panelDeepSync),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  static final _linkStyle = TextButton.styleFrom(
+    foregroundColor: LumeColors.accentHover,
+    textStyle: LumeType.caption,
+    minimumSize: const Size(LumeSizes.minHit, LumeSizes.minHit),
+    padding: const EdgeInsets.symmetric(horizontal: LumeSpacing.sm),
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(LumeRadius.sm),
+    ),
+  );
 }

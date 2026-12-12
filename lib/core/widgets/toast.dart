@@ -7,7 +7,8 @@ typedef ToastAction = ({String label, VoidCallback onPressed});
 /// Shows [message] as a toast: bottom center, `panel` background,
 /// radius md, at most 420 wide, gone after 3 seconds (docs/06 — Toast).
 ///
-/// [actions] become `accent` buttons; pressing one closes the toast.
+/// [actions] become `accent` buttons; pressing one closes the toast. One
+/// action sits beside the message, two or more go on a row under it.
 /// A newer toast replaces the one showing. The returned future says how the
 /// toast closed (null when there is nowhere to show it).
 Future<SnackBarClosedReason?> showToast(
@@ -22,30 +23,45 @@ Future<SnackBarClosedReason?> showToast(
     message,
     style: LumeType.body.copyWith(color: LumeColors.textPrimary),
   );
+  final buttons = [
+    for (final action in actions)
+      TextButton(
+        onPressed: () {
+          messenger.hideCurrentSnackBar(reason: SnackBarClosedReason.action);
+          action.onPressed();
+        },
+        child: Text(
+          action.label,
+          style: LumeType.bodyStrong.copyWith(color: LumeColors.accent),
+        ),
+      ),
+  ];
   final controller = messenger.showSnackBar(
     SnackBar(
-      content: actions.isEmpty
-          ? text
-          : Row(
-              children: [
-                Expanded(child: text),
-                for (final action in actions)
-                  TextButton(
-                    onPressed: () {
-                      messenger.hideCurrentSnackBar(
-                        reason: SnackBarClosedReason.action,
-                      );
-                      action.onPressed();
-                    },
-                    child: Text(
-                      action.label,
-                      style: LumeType.bodyStrong.copyWith(
-                        color: LumeColors.accent,
-                      ),
-                    ),
-                  ),
-              ],
+      // One action sits beside the text; more go on a row under it so the
+      // text keeps the toast's width.
+      content: switch (buttons.length) {
+        0 => text,
+        1 => Row(
+          children: [
+            Expanded(child: text),
+            ...buttons,
+          ],
+        ),
+        _ => Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            text,
+            const SizedBox(height: LumeSpacing.xs),
+            OverflowBar(
+              alignment: MainAxisAlignment.end,
+              spacing: LumeSpacing.xs,
+              children: buttons,
             ),
+          ],
+        ),
+      },
       behavior: SnackBarBehavior.floating,
       width: LumeSizes.toastMaxWidth,
       backgroundColor: LumeColors.panel,

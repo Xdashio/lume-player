@@ -16,6 +16,15 @@ PlayerEngine playerEngine(Ref ref) {
   );
 }
 
+/// Where a subtitle track comes from, as mpv's `track-list` tells it.
+typedef MpvSubtitleSource = ({
+  bool external,
+  String? file,
+  int? ffIndex,
+  bool image,
+  String? codec,
+});
+
 /// PlayerService wraps a PlayerEngine and exposes typed playback controls.
 /// It translates UI actions to mpv calls via the engine interface.
 class PlayerService {
@@ -107,6 +116,32 @@ class PlayerService {
 
   Future<void> setSubtitleDelay(double seconds) =>
       _engine.setProperty('sub-delay', seconds.toString());
+
+  /// Where mpv's subtitle track [id] comes from (`track-list`): a file
+  /// loaded on top of the video, or a stream inside it, and whether it is
+  /// drawn from pictures (PGS, VobSub). Null when mpv lists no such track.
+  Future<MpvSubtitleSource?> subtitleSource(int id) async {
+    Future<String> prop(int i, String name) async =>
+        (await _engine.getProperty('track-list/$i/$name')).trim();
+
+    final count =
+        int.tryParse((await _engine.getProperty('track-list/count')).trim()) ??
+        0;
+    for (var i = 0; i < count; i++) {
+      if (await prop(i, 'type') != 'sub') continue;
+      if (int.tryParse(await prop(i, 'id')) != id) continue;
+      final file = await prop(i, 'external-filename');
+      final codec = await prop(i, 'codec');
+      return (
+        external: await prop(i, 'external') == 'yes',
+        file: file.isEmpty ? null : file,
+        ffIndex: int.tryParse(await prop(i, 'ff-index')),
+        image: await prop(i, 'image') == 'yes',
+        codec: codec.isEmpty ? null : codec,
+      );
+    }
+    return null;
+  }
 
   Future<void> setSubtitleSize(int size) =>
       _engine.setProperty('sub-font-size', size.toString());
