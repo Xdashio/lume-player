@@ -91,10 +91,13 @@ void main() {
 
       expect(engine.calls, hasLength(1));
       expect(engine.calls.first.method, equals('open'));
-      expect(engine.calls.first.args, equals([
-        ['/path/video.mp4', '/path/audio.mp3'],
-        1,
-      ]));
+      expect(
+        engine.calls.first.args,
+        equals([
+          ['/path/video.mp4', '/path/audio.mp3'],
+          1,
+        ]),
+      );
     });
 
     test('records setProperty call', () async {
@@ -110,9 +113,12 @@ void main() {
 
       expect(engine.calls, hasLength(1));
       expect(engine.calls.first.method, equals('command'));
-      expect(engine.calls.first.args, equals([
-        ['seek', '10', 'relative'],
-      ]));
+      expect(
+        engine.calls.first.args,
+        equals([
+          ['seek', '10', 'relative'],
+        ]),
+      );
     });
 
     test('records typed helper calls', () async {
@@ -157,7 +163,7 @@ void main() {
       ];
 
       final mockPlayer2 = MockPlayer();
-      when(() => mockPlayer2.dispose()).thenAnswer(Future.value);
+      when(mockPlayer2.dispose).thenAnswer(Future.value);
       final engine2 = FakeEngine(
         scriptedEvents: scriptedEvents,
         player: mockPlayer2,
@@ -192,7 +198,7 @@ void main() {
 
     test('dispose closes event stream', () async {
       final mockPlayer2 = MockPlayer();
-      when(() => mockPlayer2.dispose()).thenAnswer(Future.value);
+      when(mockPlayer2.dispose).thenAnswer(Future.value);
       final engine2 = FakeEngine(player: mockPlayer2);
       var closed = false;
       engine2.events.listen(null, onDone: () => closed = true);
@@ -232,16 +238,10 @@ void main() {
       );
 
       // Test buffer
-      expect(
-        bufferEvent.whenOrNullCustom(buffer: (b) => b),
-        equals(0.5),
-      );
+      expect(bufferEvent.whenOrNullCustom(buffer: (b) => b), equals(0.5));
 
       // Test playing
-      expect(
-        playingEvent.whenOrNullCustom(playing: (p) => p),
-        isTrue,
-      );
+      expect(playingEvent.whenOrNullCustom(playing: (p) => p), isTrue);
 
       // Test completed
       expect(
@@ -262,16 +262,10 @@ void main() {
       );
 
       // Test volume
-      expect(
-        volumeEvent.whenOrNullCustom(volume: (v) => v),
-        equals(100),
-      );
+      expect(volumeEvent.whenOrNullCustom(volume: (v) => v), equals(100));
 
       // Test rate
-      expect(
-        rateEvent.whenOrNullCustom(rate: (r) => r),
-        equals(1.5),
-      );
+      expect(rateEvent.whenOrNullCustom(rate: (r) => r), equals(1.5));
 
       // Test size
       expect(
@@ -292,10 +286,7 @@ void main() {
       );
 
       // Test subDelay
-      expect(
-        subDelayEvent.whenOrNullCustom(subDelay: (d) => d),
-        equals(0.5),
-      );
+      expect(subDelayEvent.whenOrNullCustom(subDelay: (d) => d), equals(0.5));
     });
 
     test('whenOrNullCustom returns null for unmatched types', () {
@@ -306,10 +297,7 @@ void main() {
         isNull,
       );
 
-      expect(
-        positionEvent.whenOrNullCustom(buffer: (b) => b),
-        isNull,
-      );
+      expect(positionEvent.whenOrNullCustom(buffer: (b) => b), isNull);
     });
   });
 }

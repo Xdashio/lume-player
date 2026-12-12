@@ -1,14 +1,12 @@
 import 'dart:async';
+
 import 'package:lume/services/player_engine.dart';
 import 'package:lume/services/settings_service.dart';
 import 'package:media_kit/media_kit.dart';
 
 /// Real engine backed by media_kit (libmpv) — applies init options from docs/04.
 class MediaKitEngine implements PlayerEngine {
-  MediaKitEngine({
-    required this.configuration,
-    required this.settings,
-  }) {
+  MediaKitEngine({required this.configuration, required this.settings}) {
     _initPlayer();
     _hookEvents();
     _applyInitOptions();
@@ -34,10 +32,12 @@ class MediaKitEngine implements PlayerEngine {
   }
 
   void _hookEvents() {
-    _player.stream.position.listen((v) =>
-        _eventsController.add(EngineEvent.position(v)));
-    _player.stream.duration.listen((v) =>
-        _eventsController.add(EngineEvent.duration(v)));
+    _player.stream.position.listen(
+      (v) => _eventsController.add(EngineEvent.position(v)),
+    );
+    _player.stream.duration.listen(
+      (v) => _eventsController.add(EngineEvent.duration(v)),
+    );
     // buffer stream emits Duration (buffered ahead),
     // convert to 0.0-1.0 fraction
     _player.stream.buffer.listen((v) {
@@ -47,24 +47,32 @@ class MediaKitEngine implements PlayerEngine {
           : 0.0;
       _eventsController.add(EngineEvent.buffer(frac.clamp(0.0, 1.0)));
     });
-    _player.stream.playing.listen((v) =>
-        _eventsController.add(EngineEvent.playing(v)));
-    _player.stream.completed.listen((_) =>
-        _eventsController.add(const EngineEvent.completed()));
-    _player.stream.tracks.listen((v) =>
-        _eventsController.add(EngineEvent.tracks(v)));
-    _player.stream.track.listen((v) =>
-        _eventsController.add(EngineEvent.track(v)));
-    _player.stream.volume.listen((v) =>
-        _eventsController.add(EngineEvent.volume(v)));
-    _player.stream.rate.listen((v) =>
-        _eventsController.add(EngineEvent.rate(v)));
-    _player.stream.error.listen((e) =>
-        _eventsController.add(EngineEvent.error(e)));
+    _player.stream.playing.listen(
+      (v) => _eventsController.add(EngineEvent.playing(v)),
+    );
+    _player.stream.completed.listen(
+      (_) => _eventsController.add(const EngineEvent.completed()),
+    );
+    _player.stream.tracks.listen(
+      (v) => _eventsController.add(EngineEvent.tracks(v)),
+    );
+    _player.stream.track.listen(
+      (v) => _eventsController.add(EngineEvent.track(v)),
+    );
+    _player.stream.volume.listen(
+      (v) => _eventsController.add(EngineEvent.volume(v)),
+    );
+    _player.stream.rate.listen(
+      (v) => _eventsController.add(EngineEvent.rate(v)),
+    );
+    _player.stream.error.listen(
+      (e) => _eventsController.add(EngineEvent.error(e)),
+    );
 
     // Playlist events (gapless, next/prev)
-    _player.stream.playlist.listen((v) =>
-        _eventsController.add(EngineEvent.playlist(v)));
+    _player.stream.playlist.listen(
+      (v) => _eventsController.add(EngineEvent.playlist(v)),
+    );
 
     // Raw sub-delay so keyboard nudges reflect in UI
     // Observe via property since subDelay stream may not be exposed.
@@ -130,9 +138,7 @@ class MediaKitEngine implements PlayerEngine {
     if (trackId == null) {
       await _player.setAudioTrack(AudioTrack.no());
     } else {
-      await _player.setAudioTrack(
-        AudioTrack(trackId.toString(), null, null),
-      );
+      await _player.setAudioTrack(AudioTrack(trackId.toString(), null, null));
     }
   }
 
