@@ -312,4 +312,85 @@ void main() {
       matchesGoldenFile('panel/colors_page.png'),
     );
   });
+
+  testWidgets('audio page and audio delay page', (tester) async {
+    tester.view
+      ..physicalSize = const Size(600, 600)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final player = _MockPlayer();
+    when(player.dispose).thenAnswer((_) async {});
+    final engine = FakeEngine(player: player);
+    final container = ProviderContainer(
+      overrides: [playerEngineProvider.overrideWithValue(engine)],
+    );
+    addTearDown(() async {
+      container.dispose();
+      await engine.dispose();
+    });
+    container.read(playerControllerProvider);
+    engine
+      ..emit(
+        const EngineEvent.tracks(
+          Tracks(
+            audio: [
+              AudioTrack('auto', null, null),
+              AudioTrack('no', null, null),
+              AudioTrack('1', null, 'eng', channelscount: 2),
+              AudioTrack('2', 'Commentary', 'jpn', channelscount: 2),
+            ],
+          ),
+        ),
+      )
+      ..emit(
+        const EngineEvent.track(
+          Track(
+            audio: AudioTrack('2', null, null),
+            subtitle: SubtitleTrack('no', null, null),
+          ),
+        ),
+      );
+    await container.read(playerControllerProvider.notifier).setAudioDelay(120);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            backgroundColor: LumeColors.bg,
+            body: Center(
+              child: RepaintBoundary(
+                key: const ValueKey('golden'),
+                child: ColoredBox(
+                  color: LumeColors.surface,
+                  child: Padding(
+                    padding: const EdgeInsets.all(LumeSpacing.xxxl),
+                    child: FloatingPanel(
+                      home: panelHomePage(),
+                      semanticLabel: 'Player settings',
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('AUDIO'));
+    await tester.pumpAndSettle();
+    await expectLater(
+      find.byKey(const ValueKey('golden')),
+      matchesGoldenFile('panel/audio_page.png'),
+    );
+    await tester.tap(find.text('Audio delay'));
+    await tester.pumpAndSettle();
+    await expectLater(
+      find.byKey(const ValueKey('golden')),
+      matchesGoldenFile('panel/audio_delay_page.png'),
+    );
+  });
 }

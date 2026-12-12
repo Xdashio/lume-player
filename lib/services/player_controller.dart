@@ -7,7 +7,7 @@ import 'package:lume/services/player_service.dart';
 import 'package:lume/services/player_state.dart';
 import 'package:lume/services/settings_service.dart';
 import 'package:lume/services/video_colors.dart';
-import 'package:media_kit/media_kit.dart' show Playlist, Track;
+import 'package:media_kit/media_kit.dart' show Playlist, Track, Tracks;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'player_controller.g.dart';
@@ -28,6 +28,9 @@ const volumeStep = 5.0;
 /// Highest volume the keys, wheel and volume slider reach. Louder than
 /// that is the Playback page's volume boost.
 const maxVolume = 100.0;
+
+/// Audio delay range on the Audio page, in ms (docs/04 — Audio delay).
+const maxAudioDelayMs = 5000;
 
 /// Volume boost range in percent (docs/04 — Volume boost).
 const minVolumeBoost = 100.0;
@@ -108,14 +111,17 @@ class PlayerController extends _$PlayerController {
         ? localPath(medias[index].uri)
         : null;
     if (media == state.media) return;
-    // A new file: drop the old one's times so nothing reads them as the
-    // new file's. mpv sends the new duration once the file loads.
+    // A new file: drop the old one's times and tracks so nothing reads them
+    // as the new file's. mpv sends the new ones once the file loads.
     _pendingPosition = null;
     state = state.copyWith(
       media: media,
       position: Duration.zero,
       duration: Duration.zero,
       buffered: 0,
+      tracks: const Tracks(),
+      selectedAudioId: null,
+      selectedSubtitleId: null,
     );
   }
 
@@ -325,6 +331,24 @@ class PlayerController extends _$PlayerController {
     await _service.setAudioTrack(next);
     return (id: next, name: _audioName(next));
   }
+
+  /// Plays audio track [id] (Audio page).
+  Future<void> selectAudioTrack(int id) async {
+    state = state.copyWith(selectedAudioId: id.toString());
+    await _service.setAudioTrack(id);
+  }
+
+  /// Sets the Audio page delay in ms, clamped to ±[maxAudioDelayMs].
+  Future<void> setAudioDelay(int ms) async {
+    final value = ms.clamp(-maxAudioDelayMs, maxAudioDelayMs);
+    if (value == state.audioDelayMs) return;
+    state = state.copyWith(audioDelayMs: value);
+    await _service.setAudioDelay(value);
+  }
+
+  /// Moves the audio delay by [deltaMs] (the Audio delay page's buttons).
+  Future<void> nudgeAudioDelay(int deltaMs) =>
+      setAudioDelay(state.audioDelayMs + deltaMs);
 
   /// Next / previous entry in the opened files (N / Shift+N).
   Future<void> next() => _service.next();

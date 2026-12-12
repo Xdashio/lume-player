@@ -582,6 +582,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{value}°'**
   String panelDegrees(String value);
+
+  /// Audio page row and page title.
+  ///
+  /// In en, this message translates to:
+  /// **'Audio delay'**
+  String get panelAudioDelay;
+
+  /// Hint under the audio delay buttons.
+  ///
+  /// In en, this message translates to:
+  /// **'Sound before the picture? Use +.'**
+  String get panelAudioDelayHint;
+
+  /// Tooltip on an audio delay step button.
+  ///
+  /// In en, this message translates to:
+  /// **'Change by {value}'**
+  String panelAudioDelayStep(String value);
+
+  /// Header action that resets a value to its default.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get panelReset;
 }
 
 class _AppLocalizationsDelegate

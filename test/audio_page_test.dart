@@ -1,0 +1,155 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lume/features/video_player/presentation/panel/audio_page.dart';
+import 'package:lume/features/video_player/presentation/panel/floating_panel.dart';
+import 'package:lume/features/video_player/presentation/panel/panel_home.dart';
+import 'package:lume/features/video_player/presentation/panel/panel_row.dart';
+import 'package:lume/l10n/generated/app_localizations.dart';
+import 'package:lume/services/fake_engine.dart';
+import 'package:lume/services/player_controller.dart';
+import 'package:lume/services/player_engine.dart';
+import 'package:lume/services/player_service.dart';
+import 'package:lume/services/player_state.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:media_kit/media_kit.dart' hide PlayerState;
+import 'package:mocktail/mocktail.dart';
+
+class MockPlayer extends Mock implements Player {}
+
+const _tracks = Tracks(
+  audio: [
+    AudioTrack('auto', null, null),
+    AudioTrack('no', null, null),
+    AudioTrack('1', null, 'eng', channelscount: 2),
+    AudioTrack('2', 'Commentary', 'jpn', channelscount: 2),
+  ],
+);
+
+void main() {
+  late FakeEngine engine;
+  late ProviderContainer container;
+
+  PlayerState read() => container.read(playerControllerProvider);
+  List<String> calls() => engine.calls.map((c) => c.toString()).toList();
+
+  setUp(() {
+    final player = MockPlayer();
+    when(player.dispose).thenAnswer((_) async {});
+    engine = FakeEngine(player: player);
+    container = ProviderContainer(
+      overrides: [playerEngineProvider.overrideWithValue(engine)],
+    );
+  });
+
+  tearDown(() async {
+    container.dispose();
+    await engine.dispose();
+  });
+
+  Future<void> pump(WidgetTester tester, {bool withTracks = true}) async {
+    tester.view
+      ..physicalSize = const Size(800, 800)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: Center(
+              child: FloatingPanel(home: panelHomePage(), semanticLabel: 'p'),
+            ),
+          ),
+        ),
+      ),
+    );
+    if (withTracks) {
+      engine
+        ..emit(const EngineEvent.tracks(_tracks))
+        ..emit(
+          const EngineEvent.track(
+            Track(
+              audio: AudioTrack('1', null, null),
+              subtitle: SubtitleTrack('no', null, null),
+            ),
+          ),
+        );
+    }
+    await tester.pump(const Duration(milliseconds: 20));
+    await tester.tap(find.text('AUDIO'));
+    await tester.pumpAndSettle();
+    engine.clearCalls();
+  }
+
+  PanelRow row(WidgetTester tester, String label) => tester.widget<PanelRow>(
+    find.ancestor(of: find.text(label), matching: find.byType(PanelRow)),
+  );
+
+  test('formatAudioDelay', () {
+    expect(formatAudioDelay(0), '0 ms');
+    expect(formatAudioDelay(120), '+120 ms');
+    expect(formatAudioDelay(-50), '-50 ms');
+  });
+
+  testWidgets('lists real tracks with ✓ on the one playing', (tester) async {
+    await pump(tester);
+    expect(find.text('Audio'), findsOneWidget);
+    expect(find.text('English 2.0'), findsOneWidget);
+    expect(find.text('Japanese 2.0 (Commentary)'), findsOneWidget);
+    expect(find.text('Track auto'), findsNothing);
+    expect(row(tester, 'English 2.0').selected, isTrue);
+    expect(row(tester, 'Japanese 2.0 (Commentary)').selected, isFalse);
+    expect(row(tester, 'Audio delay').value, '0 ms');
+  });
+
+  testWidgets('tapping a track switches to it live', (tester) async {
+    await pump(tester);
+    await tester.tap(find.text('Japanese 2.0 (Commentary)'));
+    await tester.pump();
+    expect(calls(), contains('setAudioTrack([2])'));
+    expect(read().selectedAudioId, '2');
+    expect(row(tester, 'Japanese 2.0 (Commentary)').selected, isTrue);
+    expect(row(tester, 'English 2.0').selected, isFalse);
+  });
+
+  testWidgets('says so when the file has no audio', (tester) async {
+    await pump(tester, withTracks: false);
+    expect(find.text('None'), findsOneWidget);
+    expect(find.text('Audio delay'), findsOneWidget);
+  });
+
+  testWidgets('delay page nudges, shows the value and resets', (tester) async {
+    await pump(tester);
+    await tester.tap(find.text('Audio delay'));
+    await tester.pumpAndSettle();
+    expect(find.text('0 ms'), findsOneWidget);
+    expect(find.text('AUDIO DELAY'), findsOneWidget);
+    final reset = find.widgetWithText(TextButton, 'Reset');
+    expect(tester.widget<TextButton>(reset).onPressed, isNull);
+
+    await tester.tap(find.text('+100'));
+    await tester.pump();
+    await tester.tap(find.text('+10'));
+    await tester.pump();
+    await tester.tap(find.text('+10'));
+    await tester.pump();
+    expect(read().audioDelayMs, 120);
+    expect(find.text('+120 ms'), findsOneWidget);
+    expect(calls().last, 'setProperty([audio-delay, 0.155])');
+
+    await tester.tap(find.text('-100'));
+    await tester.pump();
+    await tester.tap(find.text('-100'));
+    await tester.pump();
+    expect(read().audioDelayMs, -80);
+    expect(find.text('-80 ms'), findsOneWidget);
+
+    await tester.tap(reset);
+    await tester.pump();
+    expect(read().audioDelayMs, 0);
+    expect(calls().last, 'setProperty([audio-delay, 0.035])');
+    expect(tester.widget<TextButton>(reset).onPressed, isNull);
+  });
+}

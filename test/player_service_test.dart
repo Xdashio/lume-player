@@ -66,6 +66,18 @@ void main() {
       (s) => s.setSubtitleDelay(-0.5),
       'setProperty([sub-delay, -0.5])',
     ),
+    'audio delay 0 keeps the pipeline offset': (
+      (s) => s.setAudioDelay(0),
+      'setProperty([audio-delay, 0.035])',
+    ),
+    'audio delay -500 ms': (
+      (s) => s.setAudioDelay(-500),
+      'setProperty([audio-delay, -0.465])',
+    ),
+    'audio delay +1000 ms': (
+      (s) => s.setAudioDelay(1000),
+      'setProperty([audio-delay, 1.035])',
+    ),
     'zoom original': (
       (s) => s.setZoomMode(ZoomMode.original),
       'setProperty([keepaspect, yes]); setProperty([panscan, 0])',

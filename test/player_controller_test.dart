@@ -339,6 +339,33 @@ void main() {
       expect(calls(), ['setProperty([mute, yes])', 'setProperty([mute, no])']);
     });
 
+    test('selectAudioTrack switches and marks the track', () async {
+      await controller().selectAudioTrack(2);
+      expect(read().selectedAudioId, '2');
+      expect(calls(), ['setAudioTrack([2])']);
+    });
+
+    test('setAudioDelay clamps to ±5 s and skips no-ops', () async {
+      await controller().setAudioDelay(120);
+      expect(read().audioDelayMs, 120);
+      await controller().setAudioDelay(120);
+      await controller().setAudioDelay(9000);
+      expect(read().audioDelayMs, maxAudioDelayMs);
+      await controller().setAudioDelay(-9000);
+      expect(read().audioDelayMs, -maxAudioDelayMs);
+      expect(calls(), [
+        'setProperty([audio-delay, 0.155])',
+        'setProperty([audio-delay, 5.035])',
+        'setProperty([audio-delay, -4.965])',
+      ]);
+    });
+
+    test('nudgeAudioDelay adds to the current delay', () async {
+      await controller().nudgeAudioDelay(100);
+      await controller().nudgeAudioDelay(-10);
+      expect(read().audioDelayMs, 90);
+    });
+
     test('setRate clamps to 0.1–4', () async {
       await controller().setRate(8);
       expect(read().speed, 4);

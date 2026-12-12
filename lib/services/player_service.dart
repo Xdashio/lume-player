@@ -71,6 +71,13 @@ class PlayerService {
 
   Future<void> setAudioTrack(int? trackId) => _engine.setAudioTrack(trackId);
 
+  /// Audio delay from the Audio page, in ms; positive plays sound later.
+  /// It adds to [pipelineAudioDelay], which lines sound up with the picture.
+  Future<void> setAudioDelay(int ms) => _engine.setProperty(
+    'audio-delay',
+    _seconds(pipelineAudioDelay + ms / 1000),
+  );
+
   Future<void> setSubtitleTrack(int? trackId) =>
       _engine.setSubtitleTrack(trackId);
 
@@ -176,6 +183,12 @@ class PlayerService {
     _colorSync?.cancel();
     return _engine.dispose();
   }
+}
+
+/// `0.035`, `-0.465`: seconds to the millisecond, no trailing zeros.
+String _seconds(double value) {
+  final text = value.toStringAsFixed(3);
+  return text.replaceFirst(RegExp(r'0+$'), '').replaceFirst(RegExp(r'\.$'), '');
 }
 
 /// Color backend for this platform (docs/04): native on Windows, the
