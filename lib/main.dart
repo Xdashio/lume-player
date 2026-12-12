@@ -14,6 +14,7 @@ import 'package:lume/services/logging_service.dart';
 import 'package:lume/services/media_kit_engine.dart';
 import 'package:lume/services/player_service.dart';
 import 'package:lume/services/settings_service.dart';
+import 'package:lume/services/tool_locator.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:path/path.dart' as p;
 import 'package:window_manager/window_manager.dart';
@@ -64,6 +65,7 @@ Future<void> main(List<String> args) async {
   // Ensure services are initialized.
   await container.read(settingsServiceProvider).loadAll();
   await container.read(loggingServiceProvider).initialize();
+  _logTools(container);
 
   final openFiles = container.read(openFilesControllerProvider.notifier);
 
@@ -95,6 +97,18 @@ List<String> filesFromArgs(List<String> args) => [
     if (arg.isNotEmpty && !arg.startsWith('-'))
       localPath(p.join(Directory.current.path, arg)),
 ];
+
+/// Logs where the subtitle-sync tools were found (docs/09 — Bundled tools).
+void _logTools(ProviderContainer container) {
+  final log = container.read(loggingServiceProvider);
+  final tools = container.read(toolLocatorProvider).locateAll();
+  for (final MapEntry(key: tool, value: where) in tools.entries) {
+    final text = where == null
+        ? 'not found'
+        : '${where.source.name} ${where.path}';
+    unawaited(log.info('tools', '${tool.bundledName}: $text'));
+  }
+}
 
 /// Shows and focuses the window after a second launch (docs/01 G4).
 Future<void> _bringToFront() async {

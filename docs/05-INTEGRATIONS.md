@@ -102,7 +102,8 @@ Parse LRC in an isolate: `[mm:ss.xx]` lines, multiple stamps per line, `[offset:
 ## alass (subtitle sync to audio)
 Bundled binaries (see 09): `alass-cli`, `ffmpeg`, `ffprobe` under `<app>/tools/`.
 alass needs ffmpeg/ffprobe; pass their paths via env `ALASS_FFMPEG_PATH`,
-`ALASS_FFPROBE_PATH`.
+`ALASS_FFPROBE_PATH`. `ToolLocator` finds them: bundled `tools/` first, then `PATH`
+(dev); `alassEnvironment()` builds these variables.
 
 ### SyncService flow
 1. Requires a selected **text** subtitle. Image subs (PGS/VobSub) → "Can't auto-sync
