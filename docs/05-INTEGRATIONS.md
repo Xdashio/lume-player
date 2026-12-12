@@ -32,6 +32,8 @@ Base: `https://api.opensubtitles.com/api/v1` · Docs: https://opensubtitles.stop
 ### Flow
 1. Compute moviehash (isolate). Search by hash (no language filter) → results.
 2. If 0 results → parse filename (`Title.Year`, `SxxEyy`) → query search.
+   Parser: `parseFileName` in `lib/core/filename_parser.dart` (P4-02) → title, year,
+   season, episode; also `2x05`, `Season 2 Episode 10`, `[Group] Show - 05`, `(1968)`.
 3. Group results by language → UI list "English 125 › Arabic 44 › …"; within a language
    sort hash-matches first, then by `download_count`.
 4. User picks → `POST /download` → GET link → save to
