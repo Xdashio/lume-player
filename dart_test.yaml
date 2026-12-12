@@ -1,0 +1,5 @@
+# Test tags (docs/10-TESTING.md).
+tags:
+  # Pixel comparisons; regenerate on Linux with
+  # `flutter test --update-goldens test/goldens`.
+  golden:

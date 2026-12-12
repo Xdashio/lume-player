@@ -65,6 +65,12 @@ abstract final class LumeColors {
   /// Selected segment in a segmented control (docs/06 — Segmented control).
   static const segmentSelected = Color(0xFF3A3C48);
 
+  /// Hover circle behind control bar icons — `#FFFFFF14` (docs/06).
+  static const controlHover = Color(0x14FFFFFF);
+
+  /// Slider knob and seek bar knob.
+  static const knob = Color(0xFFFFFFFF);
+
   /// Scrim behind the top of the video controls — `#000` 0%→70%.
   static const scrimTop = LinearGradient(
     begin: Alignment.topCenter,
@@ -198,6 +204,48 @@ abstract final class LumeMotion {
   /// [duration], or zero when the user asked for reduced motion.
   static Duration durationOf(BuildContext context, Duration duration) =>
       MediaQuery.disableAnimationsOf(context) ? Duration.zero : duration;
+}
+
+/// Component sizes. See docs/06 — Principles, Slider, Seek bar, Control bar.
+abstract final class LumeSizes {
+  /// Minimum hit area for any control (36×36).
+  static const minHit = 36.0;
+
+  /// Control bar and top bar icons.
+  static const controlIcon = 22.0;
+
+  /// Scrim height behind the top bar and the control bar.
+  static const scrimHeight = 180.0;
+
+  /// Slider track thickness.
+  static const sliderTrack = 4.0;
+
+  /// Slider knob diameter.
+  static const sliderKnob = 14.0;
+
+  /// Accent ring around the slider knob.
+  static const sliderKnobRing = 2.0;
+
+  /// Width of the volume slider once it expands on hover.
+  static const volumeSlider = 88.0;
+
+  /// Seek bar track at rest.
+  static const seekBar = 3.0;
+
+  /// Seek bar track while hovered or dragged.
+  static const seekBarHover = 5.0;
+
+  /// Height of the seek bar's hit area.
+  static const seekBarHit = 20.0;
+
+  /// Gap cut into the seek bar at each chapter start.
+  static const chapterGap = 2.0;
+
+  /// Total horizontal margin around the seek bar (32 each side).
+  static const seekBarMargin = 64.0;
+
+  /// Focus ring width (docs/06 — Accessibility).
+  static const focusRing = 2.0;
 }
 
 /// Elevation. See docs/06 — Elevation.

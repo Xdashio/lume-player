@@ -1,12 +1,16 @@
 import 'dart:async';
 
-import 'package:flutter/gestures.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:lume/core/theme/tokens.dart';
+import 'package:lume/features/video_player/presentation/widgets/auto_hide.dart';
+import 'package:lume/features/video_player/presentation/widgets/control_bar.dart';
+import 'package:lume/features/video_player/presentation/widgets/control_button.dart';
 import 'package:lume/l10n/generated/app_localizations.dart';
 import 'package:lume/services/player_controller.dart';
 import 'package:lume/services/player_service.dart';
+import 'package:lume/services/player_state.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:media_kit_video/media_kit_video.dart';
 import 'package:window_manager/window_manager.dart';
@@ -14,7 +18,7 @@ import 'package:window_manager/window_manager.dart';
 /// Video player screen - full window, no rail (docs/07).
 ///
 /// Layers (bottom to top): video, scrims, top bar, control bar, panel, toasts.
-/// - Mouse idle 2.5s while playing -> hide chrome + cursor.
+/// - Mouse idle 2.5s while playing -> hide chrome + cursor ([AutoHide]).
 /// - Click video = play/pause; double-click = fullscreen; wheel = volume.
 class PlayerScreen extends ConsumerStatefulWidget {
   const PlayerScreen({super.key});
@@ -23,90 +27,36 @@ class PlayerScreen extends ConsumerStatefulWidget {
   ConsumerState<PlayerScreen> createState() => _PlayerScreenState();
 }
 
-class _PlayerScreenState extends ConsumerState<PlayerScreen>
-    with WidgetsBindingObserver {
+class _PlayerScreenState extends ConsumerState<PlayerScreen> {
   late final VideoController _videoController;
-  Timer? _hideTimer;
-  bool _chromeVisible = true;
-  bool _cursorVisible = true;
   bool _isFullscreen = false;
+
+  PlayerController get _controller =>
+      ref.read(playerControllerProvider.notifier);
 
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addObserver(this);
-
     final service = ref.read(playerServiceProvider);
     _videoController = VideoController(service.engine.player);
-
-    _startHideTimer();
-  }
-
-  @override
-  void dispose() {
-    _hideTimer?.cancel();
-    WidgetsBinding.instance.removeObserver(this);
-    super.dispose();
-  }
-
-  @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.paused ||
-        state == AppLifecycleState.detached) {
-      _hideTimer?.cancel();
-    }
-  }
-
-  void _startHideTimer() {
-    _hideTimer?.cancel();
-    const idleTimeout = Duration(milliseconds: 2500);
-    _hideTimer = Timer(idleTimeout, () {
-      if (mounted && _chromeVisible) {
-        setState(() {
-          _chromeVisible = false;
-          _cursorVisible = false;
-        });
-      }
-    });
-  }
-
-  void _showChrome() {
-    if (!_chromeVisible || !_cursorVisible) {
-      setState(() {
-        _chromeVisible = true;
-        _cursorVisible = true;
-      });
-    }
-    if (ref.read(playerControllerProvider).playing) {
-      _startHideTimer();
-    }
-  }
-
-  void _onPointerEnter(PointerEnterEvent event) => _showChrome();
-  void _onPointerHover(PointerHoverEvent event) => _showChrome();
-  void _onPointerExit(PointerExitEvent event) {
-    if (ref.read(playerControllerProvider).playing) {
-      _startHideTimer();
-    }
-  }
-
-  void _onTap() {
-    // Single click = play/pause
-    unawaited(ref.read(playerControllerProvider.notifier).playOrPause());
-  }
-
-  void _onDoubleTap() {
-    // Double click = fullscreen
-    _toggleFullscreen();
   }
 
   Future<void> _toggleFullscreen() async {
+    final next = !_isFullscreen;
     try {
-      _isFullscreen = !_isFullscreen;
-      await windowManager.setFullScreen(_isFullscreen);
-    } catch (_) {
-      _isFullscreen = !_isFullscreen; // revert on failure
+      await windowManager.setFullScreen(next);
+      if (mounted) setState(() => _isFullscreen = next);
+    } on Object catch (_) {
+      // Window manager unavailable (e.g. tests): stay as we are.
     }
+  }
+
+  void _setVolume(double volume) {
+    // Moving the slider up from muted unmutes, like an OS mixer.
+    if (ref.read(playerControllerProvider).muted && volume > 0) {
+      unawaited(_controller.toggleMute());
+    }
+    unawaited(_controller.setVolume(volume));
   }
 
   @override
@@ -114,34 +64,36 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
     final player = ref.watch(playerControllerProvider);
     final l10n = AppLocalizations.of(context);
     final title = player.isLoaded ? l10n.screenVideoPlayer : 'Lume';
+    final fade = LumeMotion.durationOf(context, LumeMotion.base);
 
-    return MouseRegion(
-      onEnter: _onPointerEnter,
-      onHover: _onPointerHover,
-      onExit: _onPointerExit,
-      cursor: _cursorVisible
-          ? SystemMouseCursors.basic
-          : SystemMouseCursors.none,
-      child: Listener(
-        onPointerDown: (_) => _showChrome(),
-        child: Scaffold(
-          backgroundColor: LumeColors.bg,
-          body: Stack(
-            fit: StackFit.expand,
-            children: [
-              // Layer 1: Video surface
-              _buildVideoLayer(),
+    return AutoHide(
+      active: player.playing,
+      builder: (context, visible) => Scaffold(
+        backgroundColor: LumeColors.bg,
+        body: Stack(
+          fit: StackFit.expand,
+          children: [
+            // Layer 1: Video surface
+            _buildVideoLayer(),
 
-              // Layer 2: Scrims (top + bottom gradients)
-              if (_chromeVisible) _buildScrims(),
-
-              // Layer 3: Top bar
-              if (_chromeVisible) _buildTopBar(context, title),
-
-              // Layer 4: Control bar (bottom) - placeholder for P1-04
-              if (_chromeVisible) _buildControlBarPlaceholder(),
-            ],
-          ),
+            // Layers 2-4: scrims, top bar, control bar - fade together.
+            IgnorePointer(
+              ignoring: !visible,
+              child: AnimatedOpacity(
+                opacity: visible ? 1 : 0,
+                duration: fade,
+                curve: LumeMotion.baseCurve,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    _buildScrims(),
+                    _buildTopBar(context, title),
+                    _buildControlBar(player),
+                  ],
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -149,32 +101,36 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
 
   Widget _buildVideoLayer() {
     return GestureDetector(
-      onTap: _onTap,
-      onDoubleTap: _onDoubleTap,
+      onTap: () => unawaited(_controller.playOrPause()),
+      onDoubleTap: () => unawaited(_toggleFullscreen()),
       behavior: HitTestBehavior.opaque,
-      child: Video(controller: _videoController),
+      child: Video(controller: _videoController, controls: NoVideoControls),
     );
   }
 
   Widget _buildScrims() {
-    return IgnorePointer(
+    return const IgnorePointer(
       child: Stack(
         fit: StackFit.expand,
         children: [
-          // Top scrim
           Align(
             alignment: Alignment.topCenter,
-            child: Container(
-              height: 180,
-              decoration: const BoxDecoration(gradient: LumeColors.scrimTop),
+            child: SizedBox(
+              height: LumeSizes.scrimHeight,
+              width: double.infinity,
+              child: DecoratedBox(
+                decoration: BoxDecoration(gradient: LumeColors.scrimTop),
+              ),
             ),
           ),
-          // Bottom scrim
           Align(
             alignment: Alignment.bottomCenter,
-            child: Container(
-              height: 180,
-              decoration: const BoxDecoration(gradient: LumeColors.scrimBottom),
+            child: SizedBox(
+              height: LumeSizes.scrimHeight,
+              width: double.infinity,
+              child: DecoratedBox(
+                decoration: BoxDecoration(gradient: LumeColors.scrimBottom),
+              ),
             ),
           ),
         ],
@@ -183,116 +139,56 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
   }
 
   Widget _buildTopBar(BuildContext context, String title) {
-    return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: LumeSpacing.lg,
-          vertical: LumeSpacing.md,
-        ),
-        child: Row(
-          children: [
-            // Back arrow
-            _TopBarButton(
-              icon: Icons.arrow_back,
-              onPressed: () => context.go('/home'),
-              tooltip: 'Back',
-            ),
-            const Spacer(),
-            // Centered title
-            Text(
-              title,
-              style: LumeType.title.copyWith(color: LumeColors.textPrimary),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-            const Spacer(),
-            // Right side — empty in v1 (no cast)
-            const SizedBox(width: 48), // balance back button
-          ],
+    return Align(
+      alignment: Alignment.topCenter,
+      child: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: LumeSpacing.lg,
+            vertical: LumeSpacing.md,
+          ),
+          child: Row(
+            children: [
+              ControlButton(
+                icon: LucideIcons.arrowLeft,
+                tooltip: AppLocalizations.of(context).playerBack,
+                onPressed: () => context.go('/home'),
+              ),
+              Expanded(
+                child: Text(
+                  title,
+                  textAlign: TextAlign.center,
+                  style: LumeType.title.copyWith(
+                    color: LumeColors.textPrimary,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              // Right side empty in v1 (no cast); balances the back button.
+              const SizedBox(width: LumeSizes.minHit),
+            ],
+          ),
         ),
       ),
     );
   }
 
-  Widget _buildControlBarPlaceholder() {
+  Widget _buildControlBar(PlayerState player) {
     return Align(
       alignment: Alignment.bottomCenter,
       child: SafeArea(
         top: false,
-        child: Padding(
-          padding: const EdgeInsets.only(bottom: LumeSpacing.lg),
-          child: Container(
-            padding: const EdgeInsets.symmetric(
-              horizontal: LumeSpacing.lg,
-              vertical: LumeSpacing.md,
-            ),
-            decoration: BoxDecoration(
-              color: LumeColors.panel,
-              borderRadius: BorderRadius.circular(LumeRadius.lg),
-              border: Border.all(color: LumeColors.panelBorder),
-              boxShadow: LumeElevation.panel,
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(
-                  Icons.play_arrow,
-                  color: LumeColors.textSecondary,
-                  size: 22,
-                ),
-                const SizedBox(width: LumeSpacing.md),
-                Text(
-                  'Control bar — P1-04',
-                  style: LumeType.body.copyWith(
-                    color: LumeColors.textSecondary,
-                  ),
-                ),
-                const SizedBox(width: LumeSpacing.md),
-                const Icon(
-                  Icons.fullscreen,
-                  color: LumeColors.textSecondary,
-                  size: 22,
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Top bar button with hover circle (docs/06 — Control bar).
-class _TopBarButton extends StatelessWidget {
-  const _TopBarButton({
-    required this.icon,
-    required this.onPressed,
-    required this.tooltip,
-  });
-
-  final IconData icon;
-  final VoidCallback onPressed;
-  final String tooltip;
-
-  @override
-  Widget build(BuildContext context) {
-    return Tooltip(
-      message: tooltip,
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: onPressed,
-          borderRadius: BorderRadius.circular(LumeRadius.pill),
-          child: AnimatedContainer(
-            duration: LumeMotion.fast,
-            curve: LumeMotion.fastCurve,
-            padding: const EdgeInsets.all(LumeSpacing.sm),
-            decoration: const BoxDecoration(
-              shape: BoxShape.circle,
-              color: Colors.transparent,
-            ),
-            child: Icon(icon, color: LumeColors.textPrimary, size: 22),
-          ),
+        child: ControlBar(
+          state: player,
+          isFullscreen: _isFullscreen,
+          onPlayPause: () => unawaited(_controller.playOrPause()),
+          onSeek: (position) => unawaited(_controller.seek(position)),
+          onSeekRelative: (seconds) =>
+              unawaited(_controller.seekRelative(seconds)),
+          onVolumeChanged: _setVolume,
+          onToggleMute: () => unawaited(_controller.toggleMute()),
+          onToggleFullscreen: () => unawaited(_toggleFullscreen()),
         ),
       ),
     );

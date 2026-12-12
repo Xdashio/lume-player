@@ -24,5 +24,75 @@
   "@screenVideoPlayer": {
     "description": "Title of the video player route (no left rail).",
     "type": "text"
+  },
+  "playerBack": "Back",
+  "@playerBack": {
+    "description": "Top bar button that leaves the video player.",
+    "type": "text"
+  },
+  "playerPlay": "Play (Space)",
+  "@playerPlay": {
+    "description": "Control bar play button tooltip, with its shortcut.",
+    "type": "text"
+  },
+  "playerPause": "Pause (Space)",
+  "@playerPause": {
+    "description": "Control bar pause button tooltip, with its shortcut.",
+    "type": "text"
+  },
+  "playerBack10": "Back 10 seconds (J)",
+  "@playerBack10": {
+    "description": "Control bar button that seeks back 10 seconds, with its shortcut.",
+    "type": "text"
+  },
+  "playerForward10": "Forward 10 seconds (L)",
+  "@playerForward10": {
+    "description": "Control bar button that seeks forward 10 seconds, with its shortcut.",
+    "type": "text"
+  },
+  "playerMute": "Mute (M)",
+  "@playerMute": {
+    "description": "Volume button tooltip when sound is on, with its shortcut.",
+    "type": "text"
+  },
+  "playerUnmute": "Unmute (M)",
+  "@playerUnmute": {
+    "description": "Volume button tooltip when muted, with its shortcut.",
+    "type": "text"
+  },
+  "playerVolume": "Volume",
+  "@playerVolume": {
+    "description": "Screen reader label of the volume slider.",
+    "type": "text"
+  },
+  "playerSeek": "Seek",
+  "@playerSeek": {
+    "description": "Screen reader label of the seek bar.",
+    "type": "text"
+  },
+  "playerMiniPlayer": "Mini-player (P)",
+  "@playerMiniPlayer": {
+    "description": "Control bar mini-player button tooltip, with its shortcut.",
+    "type": "text"
+  },
+  "playerSubtitles": "Subtitles (C)",
+  "@playerSubtitles": {
+    "description": "Control bar subtitles on/off button tooltip, with its shortcut.",
+    "type": "text"
+  },
+  "playerSettings": "Settings (G)",
+  "@playerSettings": {
+    "description": "Control bar gear button that opens the player panel, with its shortcut.",
+    "type": "text"
+  },
+  "playerFullscreen": "Fullscreen (F)",
+  "@playerFullscreen": {
+    "description": "Control bar button that enters fullscreen, with its shortcut.",
+    "type": "text"
+  },
+  "playerExitFullscreen": "Exit fullscreen (F)",
+  "@playerExitFullscreen": {
+    "description": "Control bar button that leaves fullscreen, with its shortcut.",
+    "type": "text"
   }
 }

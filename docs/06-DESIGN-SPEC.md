@@ -61,6 +61,12 @@ Respect OS "reduce motion": durations → 0, no slides (crossfade).
 ### Elevation
 Panel: shadow `0 12 32 rgba(0,0,0,.5)` + 1px `panelBorder`.
 
+### Sizes (`LumeSizes`)
+`minHit 36` · `controlIcon 22` · `sliderTrack 4` · `sliderKnob 14` (ring 2) ·
+`seekBar 3` → `seekBarHover 5` · `seekBarHit 20` · `chapterGap 2` · `seekBarMargin 64` ·
+`volumeSlider 88` (expanded width) · `focusRing 2` · `scrimHeight 180`.
+Extra colors: `controlHover` `#FFFFFF14`, `knob` `#FFFFFF`.
+
 ## Components
 
 ### Floating panel
@@ -94,10 +100,12 @@ Panel: shadow `0 12 32 rgba(0,0,0,.5)` + 1px `panelBorder`.
 ### Seek bar
 - Full width minus 64px margins, 3px, grows to 5px on hover.
 - Hover shows time bubble (and chapter name if present).
-- Chapter ticks: 2px gaps.
+- Chapter ticks: 2px gaps. `SeekBar` takes chapter start times; they show once
+  `PlayerState` carries chapters.
+- Click seeks; drag moves a local position and seeks once on release.
 
 ### Control bar (bottom)
-Left: Play · −10 · +10 · Volume (hover expands slider) · time `mono`.
+Left: Play · −10 · +10 · Volume (hover expands slider; dragging up unmutes) · time `mono`.
 Right: Mini-player · Subtitles (CC) quick toggle · Settings (gear) · Fullscreen.
 Icons 22, color `textPrimary`, hover bg circle `#FFFFFF14`.
 
