@@ -23,4 +23,46 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get screenVideoPlayer => 'Video player';
+
+  @override
+  String get playerBack => 'Back';
+
+  @override
+  String get playerPlay => 'Play (Space)';
+
+  @override
+  String get playerPause => 'Pause (Space)';
+
+  @override
+  String get playerBack10 => 'Back 10 seconds (J)';
+
+  @override
+  String get playerForward10 => 'Forward 10 seconds (L)';
+
+  @override
+  String get playerMute => 'Mute (M)';
+
+  @override
+  String get playerUnmute => 'Unmute (M)';
+
+  @override
+  String get playerVolume => 'Volume';
+
+  @override
+  String get playerSeek => 'Seek';
+
+  @override
+  String get playerMiniPlayer => 'Mini-player (P)';
+
+  @override
+  String get playerSubtitles => 'Subtitles (C)';
+
+  @override
+  String get playerSettings => 'Settings (G)';
+
+  @override
+  String get playerFullscreen => 'Fullscreen (F)';
+
+  @override
+  String get playerExitFullscreen => 'Exit fullscreen (F)';
 }

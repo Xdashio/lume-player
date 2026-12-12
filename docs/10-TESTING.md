@@ -43,8 +43,9 @@ Unit tests assert the **mpv calls** each UI action produces (table in 04 = test 
 - `album/*.flac` — 3 tagged tones for gapless/library tests.
 
 ## Goldens
-Panel home, subtitles page, sync page (idle/running/done), playback page, colors page,
-album grid, Now Playing with lyrics. Generated on Linux CI only (font rendering).
+Control bar (playing), panel home, subtitles page, sync page (idle/running/done), playback page, colors page,
+album grid, Now Playing with lyrics. Generated on Linux CI only (font rendering): `flutter test --update-goldens test/goldens`.
+Golden tests carry the `golden` tag (`dart_test.yaml`).
 
 ## Manual release checklist (each OS)
 - [ ] Opens via double-click (file association) and drag-and-drop

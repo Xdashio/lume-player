@@ -120,6 +120,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Video player'**
   String get screenVideoPlayer;
+
+  /// Top bar button that leaves the video player.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get playerBack;
+
+  /// Control bar play button tooltip, with its shortcut.
+  ///
+  /// In en, this message translates to:
+  /// **'Play (Space)'**
+  String get playerPlay;
+
+  /// Control bar pause button tooltip, with its shortcut.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause (Space)'**
+  String get playerPause;
+
+  /// Control bar button that seeks back 10 seconds, with its shortcut.
+  ///
+  /// In en, this message translates to:
+  /// **'Back 10 seconds (J)'**
+  String get playerBack10;
+
+  /// Control bar button that seeks forward 10 seconds, with its shortcut.
+  ///
+  /// In en, this message translates to:
+  /// **'Forward 10 seconds (L)'**
+  String get playerForward10;
+
+  /// Volume button tooltip when sound is on, with its shortcut.
+  ///
+  /// In en, this message translates to:
+  /// **'Mute (M)'**
+  String get playerMute;
+
+  /// Volume button tooltip when muted, with its shortcut.
+  ///
+  /// In en, this message translates to:
+  /// **'Unmute (M)'**
+  String get playerUnmute;
+
+  /// Screen reader label of the volume slider.
+  ///
+  /// In en, this message translates to:
+  /// **'Volume'**
+  String get playerVolume;
+
+  /// Screen reader label of the seek bar.
+  ///
+  /// In en, this message translates to:
+  /// **'Seek'**
+  String get playerSeek;
+
+  /// Control bar mini-player button tooltip, with its shortcut.
+  ///
+  /// In en, this message translates to:
+  /// **'Mini-player (P)'**
+  String get playerMiniPlayer;
+
+  /// Control bar subtitles on/off button tooltip, with its shortcut.
+  ///
+  /// In en, this message translates to:
+  /// **'Subtitles (C)'**
+  String get playerSubtitles;
+
+  /// Control bar gear button that opens the player panel, with its shortcut.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings (G)'**
+  String get playerSettings;
+
+  /// Control bar button that enters fullscreen, with its shortcut.
+  ///
+  /// In en, this message translates to:
+  /// **'Fullscreen (F)'**
+  String get playerFullscreen;
+
+  /// Control bar button that leaves fullscreen, with its shortcut.
+  ///
+  /// In en, this message translates to:
+  /// **'Exit fullscreen (F)'**
+  String get playerExitFullscreen;
 }
 
 class _AppLocalizationsDelegate

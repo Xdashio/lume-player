@@ -1,0 +1,149 @@
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:lume/core/theme/tokens.dart';
+import 'package:lume/features/video_player/presentation/time_format.dart';
+import 'package:lume/features/video_player/presentation/widgets/control_button.dart';
+import 'package:lume/features/video_player/presentation/widgets/seek_bar.dart';
+import 'package:lume/features/video_player/presentation/widgets/volume_button.dart';
+import 'package:lume/l10n/generated/app_localizations.dart';
+import 'package:lume/services/player_state.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// Bottom control bar of the video player (docs/06 — Control bar).
+///
+/// Seek bar on top, then:
+/// - left: Play · −10 · +10 · Volume (hover expands slider) · time `mono`
+/// - right: Mini-player · Subtitles (CC) · Settings (gear) · Fullscreen
+///
+/// Pure widget: it shows [state] and reports taps through callbacks, so the
+/// screen wires it to PlayerController and tests can pump it directly.
+/// Mini-player, CC and gear are inert until their phases (null callbacks).
+class ControlBar extends StatelessWidget {
+  const ControlBar({
+    required this.state,
+    required this.isFullscreen,
+    required this.onPlayPause,
+    required this.onSeek,
+    required this.onSeekRelative,
+    required this.onVolumeChanged,
+    required this.onToggleMute,
+    required this.onToggleFullscreen,
+    this.onMiniPlayer,
+    this.onSubtitles,
+    this.onSettings,
+    this.chapters = const [],
+    super.key,
+  });
+
+  final PlayerState state;
+  final bool isFullscreen;
+  final VoidCallback onPlayPause;
+  final ValueChanged<Duration> onSeek;
+
+  /// Seconds to seek by: −10 or +10 from the buttons.
+  final ValueChanged<int> onSeekRelative;
+
+  /// Volume 0–100.
+  final ValueChanged<double> onVolumeChanged;
+  final VoidCallback onToggleMute;
+  final VoidCallback onToggleFullscreen;
+  final VoidCallback? onMiniPlayer;
+  final VoidCallback? onSubtitles;
+  final VoidCallback? onSettings;
+  final List<Duration> chapters;
+
+  /// Seek step of the −10 / +10 buttons (docs/08).
+  static const seekStep = 10;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    const gap = SizedBox(width: LumeSpacing.xs);
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: LumeSizes.seekBarMargin / 2,
+          ),
+          child: SeekBar(
+            position: state.position,
+            duration: state.duration,
+            buffered: state.buffered,
+            chapters: chapters,
+            onSeek: onSeek,
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            LumeSpacing.xxl,
+            LumeSpacing.xs,
+            LumeSpacing.xxl,
+            LumeSpacing.lg,
+          ),
+          child: Row(
+            children: [
+              ControlButton(
+                icon: state.playing ? LucideIcons.pause : LucideIcons.play,
+                tooltip: state.playing ? l10n.playerPause : l10n.playerPlay,
+                onPressed: onPlayPause,
+              ),
+              gap,
+              ControlButton(
+                icon: LucideIcons.rotateCcw,
+                tooltip: l10n.playerBack10,
+                onPressed: () => onSeekRelative(-seekStep),
+              ),
+              gap,
+              ControlButton(
+                icon: LucideIcons.rotateCw,
+                tooltip: l10n.playerForward10,
+                onPressed: () => onSeekRelative(seekStep),
+              ),
+              gap,
+              VolumeButton(
+                volume: state.volume,
+                muted: state.muted,
+                onToggleMute: onToggleMute,
+                onVolumeChanged: onVolumeChanged,
+              ),
+              const SizedBox(width: LumeSpacing.md),
+              Text(
+                formatPlaybackProgress(state.position, state.duration),
+                style: LumeType.mono.copyWith(color: LumeColors.textPrimary),
+              ),
+              const Spacer(),
+              ControlButton(
+                icon: LucideIcons.pictureInPicture2,
+                tooltip: l10n.playerMiniPlayer,
+                onPressed: onMiniPlayer,
+              ),
+              gap,
+              ControlButton(
+                icon: LucideIcons.captions,
+                tooltip: l10n.playerSubtitles,
+                onPressed: onSubtitles,
+              ),
+              gap,
+              ControlButton(
+                icon: LucideIcons.settings,
+                tooltip: l10n.playerSettings,
+                onPressed: onSettings,
+              ),
+              gap,
+              ControlButton(
+                icon: isFullscreen
+                    ? LucideIcons.minimize
+                    : LucideIcons.maximize,
+                tooltip: isFullscreen
+                    ? l10n.playerExitFullscreen
+                    : l10n.playerFullscreen,
+                onPressed: onToggleFullscreen,
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
