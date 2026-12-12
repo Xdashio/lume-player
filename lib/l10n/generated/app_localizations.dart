@@ -960,6 +960,192 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Search'**
   String get onlineSearch;
+
+  /// Settings section with online accounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Accounts'**
+  String get settingsAccounts;
+
+  /// Name of the subtitle service in Settings → Accounts.
+  ///
+  /// In en, this message translates to:
+  /// **'OpenSubtitles'**
+  String get osAccountTitle;
+
+  /// Shown under OpenSubtitles while signed out.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to download more subtitles: 20 a day with a free account, 5 without one.'**
+  String get osSignedOutHint;
+
+  /// Shown when the server refused the stored sign-in.
+  ///
+  /// In en, this message translates to:
+  /// **'Your sign-in expired. Sign in again to keep your download limit.'**
+  String get osExpired;
+
+  /// Username field label.
+  ///
+  /// In en, this message translates to:
+  /// **'Username'**
+  String get osUsername;
+
+  /// Password field label.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get osPassword;
+
+  /// Tooltip of the eye button in a password or key field.
+  ///
+  /// In en, this message translates to:
+  /// **'Show password'**
+  String get osShowPassword;
+
+  /// Tooltip of the eye button while the password or key shows.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide password'**
+  String get osHidePassword;
+
+  /// Button that signs in to OpenSubtitles.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get osSignIn;
+
+  /// Button that signs out of OpenSubtitles.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get osSignOut;
+
+  /// Hint under the sign-in form.
+  ///
+  /// In en, this message translates to:
+  /// **'No account yet? Make a free one at opensubtitles.com.'**
+  String get osNoAccount;
+
+  /// Account line while signed in.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in as {username}'**
+  String osSignedInAs(String username);
+
+  /// Badge for a VIP account.
+  ///
+  /// In en, this message translates to:
+  /// **'VIP'**
+  String get osVip;
+
+  /// Download allowance while signed in.
+  ///
+  /// In en, this message translates to:
+  /// **'{remaining} of {allowed} downloads left today'**
+  String osDownloadsLeft(int remaining, int allowed);
+
+  /// Shown while the account details load.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking your downloads…'**
+  String get osCheckingDownloads;
+
+  /// Shown when the account details failed to load.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t check your downloads.'**
+  String get osDownloadsFailed;
+
+  /// Sign-in refused.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong username or password.'**
+  String get osWrongPassword;
+
+  /// Sign in pressed with an empty field.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your username and password.'**
+  String get osFillBoth;
+
+  /// Sign-in needs an API key and there is none.
+  ///
+  /// In en, this message translates to:
+  /// **'Add an API key under Advanced before you sign in.'**
+  String get osNeedsKeyToSignIn;
+
+  /// Any other sign-in failure.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t sign in. Try again in a moment.'**
+  String get osSignInFailed;
+
+  /// Shown when there is no keychain to store secrets in.
+  ///
+  /// In en, this message translates to:
+  /// **'Lume couldn\'t save this on your computer. It needs a keychain, like GNOME Keyring or KWallet.'**
+  String get osKeychainMissing;
+
+  /// Expandable part of the OpenSubtitles card.
+  ///
+  /// In en, this message translates to:
+  /// **'Advanced'**
+  String get osAdvanced;
+
+  /// Title of the own API key setting.
+  ///
+  /// In en, this message translates to:
+  /// **'Use my own API key'**
+  String get osOwnKeyTitle;
+
+  /// Key status: built-in key in use.
+  ///
+  /// In en, this message translates to:
+  /// **'Online search uses the key built into Lume.'**
+  String get osKeyBuiltIn;
+
+  /// Key status: the user's own key in use.
+  ///
+  /// In en, this message translates to:
+  /// **'Using your own key ending in {ending}.'**
+  String osKeyOwn(String ending);
+
+  /// Key status: no key at all.
+  ///
+  /// In en, this message translates to:
+  /// **'There\'s no API key, so online subtitles won\'t work until you add one.'**
+  String get osKeyNone;
+
+  /// Hint in the API key field.
+  ///
+  /// In en, this message translates to:
+  /// **'API key'**
+  String get osKeyHint;
+
+  /// Help under the API key field.
+  ///
+  /// In en, this message translates to:
+  /// **'You can make a key in your OpenSubtitles profile, under API consumers.'**
+  String get osKeyHelp;
+
+  /// Button that saves the own API key.
+  ///
+  /// In en, this message translates to:
+  /// **'Save key'**
+  String get osSaveKey;
+
+  /// Button that goes back to the built-in key.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove my key'**
+  String get osRemoveKey;
+
+  /// The typed key has the wrong shape.
+  ///
+  /// In en, this message translates to:
+  /// **'That doesn\'t look like an OpenSubtitles API key.'**
+  String get osKeyInvalid;
 }
 
 class _AppLocalizationsDelegate

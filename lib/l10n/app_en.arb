@@ -781,5 +781,149 @@
   "onlineSearch": "Search",
   "@onlineSearch": {
     "description": "Button that searches online by the typed title."
+  },
+  "settingsAccounts": "Accounts",
+  "@settingsAccounts": {
+    "description": "Settings section with online accounts."
+  },
+  "osAccountTitle": "OpenSubtitles",
+  "@osAccountTitle": {
+    "description": "Name of the subtitle service in Settings → Accounts."
+  },
+  "osSignedOutHint": "Sign in to download more subtitles: 20 a day with a free account, 5 without one.",
+  "@osSignedOutHint": {
+    "description": "Shown under OpenSubtitles while signed out."
+  },
+  "osExpired": "Your sign-in expired. Sign in again to keep your download limit.",
+  "@osExpired": {
+    "description": "Shown when the server refused the stored sign-in."
+  },
+  "osUsername": "Username",
+  "@osUsername": {
+    "description": "Username field label."
+  },
+  "osPassword": "Password",
+  "@osPassword": {
+    "description": "Password field label."
+  },
+  "osShowPassword": "Show password",
+  "@osShowPassword": {
+    "description": "Tooltip of the eye button in a password or key field."
+  },
+  "osHidePassword": "Hide password",
+  "@osHidePassword": {
+    "description": "Tooltip of the eye button while the password or key shows."
+  },
+  "osSignIn": "Sign in",
+  "@osSignIn": {
+    "description": "Button that signs in to OpenSubtitles."
+  },
+  "osSignOut": "Sign out",
+  "@osSignOut": {
+    "description": "Button that signs out of OpenSubtitles."
+  },
+  "osNoAccount": "No account yet? Make a free one at opensubtitles.com.",
+  "@osNoAccount": {
+    "description": "Hint under the sign-in form."
+  },
+  "osSignedInAs": "Signed in as {username}",
+  "@osSignedInAs": {
+    "description": "Account line while signed in.",
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "osVip": "VIP",
+  "@osVip": {
+    "description": "Badge for a VIP account."
+  },
+  "osDownloadsLeft": "{remaining} of {allowed} downloads left today",
+  "@osDownloadsLeft": {
+    "description": "Download allowance while signed in.",
+    "placeholders": {
+      "remaining": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "allowed": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "osCheckingDownloads": "Checking your downloads…",
+  "@osCheckingDownloads": {
+    "description": "Shown while the account details load."
+  },
+  "osDownloadsFailed": "Couldn't check your downloads.",
+  "@osDownloadsFailed": {
+    "description": "Shown when the account details failed to load."
+  },
+  "osWrongPassword": "Wrong username or password.",
+  "@osWrongPassword": {
+    "description": "Sign-in refused."
+  },
+  "osFillBoth": "Enter your username and password.",
+  "@osFillBoth": {
+    "description": "Sign in pressed with an empty field."
+  },
+  "osNeedsKeyToSignIn": "Add an API key under Advanced before you sign in.",
+  "@osNeedsKeyToSignIn": {
+    "description": "Sign-in needs an API key and there is none."
+  },
+  "osSignInFailed": "Couldn't sign in. Try again in a moment.",
+  "@osSignInFailed": {
+    "description": "Any other sign-in failure."
+  },
+  "osKeychainMissing": "Lume couldn't save this on your computer. It needs a keychain, like GNOME Keyring or KWallet.",
+  "@osKeychainMissing": {
+    "description": "Shown when there is no keychain to store secrets in."
+  },
+  "osAdvanced": "Advanced",
+  "@osAdvanced": {
+    "description": "Expandable part of the OpenSubtitles card."
+  },
+  "osOwnKeyTitle": "Use my own API key",
+  "@osOwnKeyTitle": {
+    "description": "Title of the own API key setting."
+  },
+  "osKeyBuiltIn": "Online search uses the key built into Lume.",
+  "@osKeyBuiltIn": {
+    "description": "Key status: built-in key in use."
+  },
+  "osKeyOwn": "Using your own key ending in {ending}.",
+  "@osKeyOwn": {
+    "description": "Key status: the user's own key in use.",
+    "placeholders": {
+      "ending": {
+        "type": "String"
+      }
+    }
+  },
+  "osKeyNone": "There's no API key, so online subtitles won't work until you add one.",
+  "@osKeyNone": {
+    "description": "Key status: no key at all."
+  },
+  "osKeyHint": "API key",
+  "@osKeyHint": {
+    "description": "Hint in the API key field."
+  },
+  "osKeyHelp": "You can make a key in your OpenSubtitles profile, under API consumers.",
+  "@osKeyHelp": {
+    "description": "Help under the API key field."
+  },
+  "osSaveKey": "Save key",
+  "@osSaveKey": {
+    "description": "Button that saves the own API key."
+  },
+  "osRemoveKey": "Remove my key",
+  "@osRemoveKey": {
+    "description": "Button that goes back to the built-in key."
+  },
+  "osKeyInvalid": "That doesn't look like an OpenSubtitles API key.",
+  "@osKeyInvalid": {
+    "description": "The typed key has the wrong shape."
   }
 }

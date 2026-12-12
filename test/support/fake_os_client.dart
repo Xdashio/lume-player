@@ -30,6 +30,85 @@ class FakeOsClient implements OpenSubtitlesClient {
   final queries = <String>[];
   final downloads = <int>[];
 
+  // Account (Settings → Accounts).
+  bool signedIn = false;
+  String? username;
+  String? ownKey;
+  String builtInKey = 'built-in-key';
+
+  /// Error the next login gives; null signs in.
+  LumeError? loginError;
+  Result<OsUserInfo, LumeError> infoResult = const Result.success(
+    OsUserInfo(
+      allowedDownloads: 20,
+      downloadsCount: 2,
+      remainingDownloads: 18,
+      level: 'Sub leecher',
+    ),
+  );
+
+  /// Error the next key save gives; null saves.
+  LumeError? keyError;
+  final logins = <String>[];
+  int logouts = 0;
+  int infoCalls = 0;
+
+  @override
+  Future<bool> isSignedIn() async => signedIn;
+
+  @override
+  Future<String?> storedUsername() async => username;
+
+  @override
+  Future<Result<OsAccount, LumeError>> login(
+    String username,
+    String password,
+  ) async {
+    logins.add('$username|$password');
+    final error = loginError;
+    if (error != null) return Result.failure(error);
+    signedIn = true;
+    this.username = username;
+    return Result.success(OsAccount(username: username, allowedDownloads: 20));
+  }
+
+  @override
+  Future<Result<void, LumeError>> logout() async {
+    logouts++;
+    signedIn = false;
+    username = null;
+    return const Result.success(null);
+  }
+
+  @override
+  Future<Result<OsUserInfo, LumeError>> userInfo() async {
+    infoCalls++;
+    return infoResult;
+  }
+
+  @override
+  Future<String?> ownApiKey() async => ownKey;
+
+  @override
+  Future<OsKeySource> keySource() async {
+    if (ownKey != null) return OsKeySource.own;
+    return builtInKey.isEmpty ? OsKeySource.none : OsKeySource.builtIn;
+  }
+
+  @override
+  Future<Result<void, LumeError>> setOwnApiKey(String key) async {
+    final error = keyError;
+    if (error != null) return Result.failure(error);
+    ownKey = key.trim();
+    return const Result.success(null);
+  }
+
+  @override
+  Future<Result<void, LumeError>> removeOwnApiKey() async {
+    ownKey = null;
+    return const Result.success(null);
+  }
+
   @override
   Future<Result<OsSearchPage, LumeError>> searchByHash(
     String moviehash, {
