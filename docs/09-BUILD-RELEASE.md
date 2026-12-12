@@ -32,11 +32,43 @@ Flutter cannot cross-compile desktop: each OS builds on its own runner.
 **`release.yml`** — on tag `v*`: build all 3 → fetch tools → package → upload to a draft GitHub Release with SHA256 sums.
 
 ## Bundled tools (`tools/fetch_tools.dart`)
-Downloads pinned versions per OS into `build/.../tools/`:
-- `alass-cli` (GPL-3.0) — from alass GitHub releases (Linux/Windows); macOS: build from source in CI (`cargo install alass-cli`).
-- `ffmpeg` + `ffprobe` (LGPL build preferred) — pinned static builds.
-Verify checksums. `SyncService` resolves tools relative to the executable; dev
-fallback = `PATH`.
+Run after `flutter build <os>` (`--mode debug` for `flutter run`, `--out` for
+any folder, `--target` for another OS):
+
+    dart run tools/fetch_tools.dart
+
+It downloads the pinned files below into `build/tools-cache/`, checks each
+SHA-256 (a mismatch stops it before anything is placed), unpacks them and
+puts them in the build's `tools/` folder with a `TOOLS.txt` notice (versions,
+licences, sources, checksums):
+
+| OS | Tools folder |
+|---|---|
+| Linux | `build/linux/<arch>/<mode>/bundle/tools/` |
+| Windows | `build/windows/x64/runner/<Mode>/tools/` |
+| macOS | `<app>.app/Contents/MacOS/tools/` |
+
+Pinned versions (update the URLs, checksums and this table together):
+
+| Tool | Version | Licence | Source |
+|---|---|---|---|
+| `alass-cli` | 2.0.0 | GPL-3.0 | alass GitHub release `v2.0.0`: `alass-linux64`, `alass-windows64.zip` (`alass-windows64/bin/alass-cli.exe`) |
+| `alass-cli` (macOS, Linux arm64) | 2.0.0 | GPL-3.0 | no release binary: `cargo install alass-cli --version 2.0.0 --locked` (needs Rust; not checksummed) |
+| `ffmpeg`, `ffprobe` | 6.1.1 | GPL-3.0 | ffmpeg-static GitHub release `b6.1.1`: `<tool>-<linux-x64, linux-arm64, win32-x64, darwin-x64, darwin-arm64>.gz` |
+
+SHA-256 of each download is in `tools/fetch_tools.dart` (`manifest`).
+
+The ffmpeg builds are GPL (`--enable-gpl --enable-version3`), which fits Lume's
+GPL-3.0-or-later licence. An LGPL build is still preferred (ADR 0003), but no
+LGPL build has a pinned release that stays up: BtbN/FFmpeg-Builds keeps only a
+few days of autobuilds. The Windows alass zip also ships an older ffmpeg 4.2;
+only `alass-cli.exe` is taken from it.
+
+`ToolLocator` (`lib/services/tool_locator.dart`) finds each tool in
+`<executable dir>/tools/` first, then on `PATH` (dev fallback; alass may be
+named `alass-cli` or `alass` there). `alassEnvironment()` gives alass the
+`ALASS_FFMPEG_PATH` / `ALASS_FFPROBE_PATH` it needs (docs/05). The app logs
+where each tool was found at startup (`[tools]` lines in `lume.log`).
 
 ## Packaging
 | OS | Artifact | Tool | Notes |
