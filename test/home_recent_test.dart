@@ -1,0 +1,237 @@
+import 'dart:io';
+
+import 'package:flutter/gestures.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:lume/app.dart';
+import 'package:lume/core/errors.dart';
+import 'package:lume/core/result.dart';
+import 'package:lume/features/home/application/recent_controller.dart';
+import 'package:lume/features/home/data/file_manager.dart';
+import 'package:lume/features/home/presentation/home_screen.dart';
+import 'package:lume/features/home/presentation/recent_videos.dart';
+import 'package:lume/services/fake_engine.dart';
+import 'package:lume/services/player_service.dart';
+import 'package:material_ui/material_ui.dart';
+
+class FakeRecent extends RecentController {
+  FakeRecent(this.videos);
+
+  final List<RecentVideo> videos;
+  final removed = <String>[];
+
+  @override
+  Stream<List<RecentVideo>> build() => Stream.value(videos);
+
+  @override
+  Future<Result<void, LumeError>> remove(String mediaKey) async {
+    removed.add(mediaKey);
+    return const Result.success(null);
+  }
+}
+
+class FakeFileManager implements FileManager {
+  bool works = true;
+  final revealed = <String>[];
+
+  @override
+  Future<bool> reveal(String path) async {
+    revealed.add(path);
+    return works;
+  }
+}
+
+class PlayerStandIn extends StatelessWidget {
+  const PlayerStandIn({super.key});
+
+  @override
+  Widget build(BuildContext context) => const Scaffold(body: Text('player'));
+}
+
+void main() {
+  late Directory dir;
+  late FakeEngine engine;
+  late FakeFileManager files;
+  late FakeRecent recent;
+  late GoRouter router;
+
+  RecentVideo videoAt(
+    String name, {
+    Duration position = Duration.zero,
+    Duration duration = Duration.zero,
+    bool completed = false,
+  }) {
+    final file = File('${dir.path}/$name.mkv')..writeAsStringSync('x');
+    return RecentVideo(
+      mediaKey: 'key-$name',
+      path: file.path,
+      title: name,
+      position: position,
+      duration: duration,
+      completed: completed,
+    );
+  }
+
+  Future<void> pumpHome(WidgetTester tester, List<RecentVideo> videos) async {
+    recent = FakeRecent(videos);
+    final container = ProviderContainer(
+      overrides: [
+        playerEngineProvider.overrideWithValue(engine),
+        fileManagerProvider.overrideWithValue(files),
+        recentControllerProvider.overrideWith(() => recent),
+      ],
+    );
+    addTearDown(container.dispose);
+    await tester.binding.setSurfaceSize(const Size(1280, 800));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: LumeApp(router: router),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  setUp(() {
+    dir = Directory.systemTemp.createTempSync('lume_recent_');
+    engine = FakeEngine();
+    files = FakeFileManager();
+    router = GoRouter(
+      initialLocation: '/home',
+      routes: [
+        GoRoute(path: '/home', builder: (_, _) => const HomeScreen()),
+        GoRoute(path: '/player', builder: (_, _) => const PlayerStandIn()),
+      ],
+    );
+  });
+
+  tearDown(() {
+    router.dispose();
+    dir.deleteSync(recursive: true);
+  });
+
+  testWidgets('with nothing played, Home is the drop zone', (tester) async {
+    await pumpHome(tester, const []);
+
+    expect(find.byType(HomeDropZone), findsOneWidget);
+    expect(find.byType(RecentVideoCard), findsNothing);
+  });
+
+  testWidgets('Recent shows a card per video with where it resumes', (
+    tester,
+  ) async {
+    await pumpHome(tester, [
+      videoAt(
+        'Arrival',
+        position: const Duration(hours: 1, minutes: 2, seconds: 13),
+        duration: const Duration(hours: 2),
+      ),
+      videoAt(
+        'Heat',
+        position: const Duration(minutes: 170),
+        duration: const Duration(minutes: 170),
+        completed: true,
+      ),
+      videoAt('Brand new'),
+    ]);
+
+    expect(find.text('Recent'), findsOneWidget);
+    expect(find.byType(RecentVideoCard), findsNWidgets(3));
+    expect(find.text('Resume 1:02:13'), findsOneWidget);
+    expect(find.text('Watched'), findsOneWidget);
+    expect(find.text('Play'), findsOneWidget);
+    expect(find.textContaining('Open file'), findsOneWidget);
+    expect(find.byType(HomeDropZone), findsNothing);
+  });
+
+  testWidgets('clicking a card opens the video in the player', (tester) async {
+    final video = videoAt(
+      'Arrival',
+      position: const Duration(minutes: 5),
+      duration: const Duration(hours: 2),
+    );
+    await pumpHome(tester, [video]);
+
+    await tester.tap(find.text('Arrival'));
+    await tester.pumpAndSettle();
+
+    expect(
+      engine.calls.map((c) => c.toString()),
+      contains('open([[${video.path}], 0])'),
+    );
+    expect(find.text('player'), findsOneWidget);
+  });
+
+  testWidgets('right-click → Remove from recent', (tester) async {
+    await pumpHome(tester, [videoAt('Arrival')]);
+
+    await tester.tap(find.text('Arrival'), buttons: kSecondaryButton);
+    await tester.pumpAndSettle();
+    expect(find.text('Show in folder'), findsOneWidget);
+
+    await tester.tap(find.text('Remove from recent'));
+    await tester.pumpAndSettle();
+    expect(recent.removed, ['key-Arrival']);
+  });
+
+  testWidgets('right-click → Show in folder, and a toast when it fails', (
+    tester,
+  ) async {
+    final video = videoAt('Arrival');
+    await pumpHome(tester, [video]);
+
+    await tester.tap(find.text('Arrival'), buttons: kSecondaryButton);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Show in folder'));
+    await tester.pumpAndSettle();
+    expect(files.revealed, [video.path]);
+    expect(find.text("The folder couldn't be opened."), findsNothing);
+
+    files.works = false;
+    await tester.tap(find.text('Arrival'), buttons: kSecondaryButton);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Show in folder'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.text("The folder couldn't be opened."), findsOneWidget);
+  });
+
+  testWidgets('a missing file says so instead of opening', (tester) async {
+    final video = videoAt('Gone');
+    File(video.path).deleteSync();
+    await pumpHome(tester, [video]);
+
+    await tester.tap(find.text('Gone'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(find.text("That file can't be found."), findsOneWidget);
+    expect(engine.calls, isEmpty);
+  });
+
+  test('progress and resume point of a recent video', () {
+    const half = RecentVideo(
+      mediaKey: 'k',
+      path: '/a.mkv',
+      title: 'a',
+      position: Duration(minutes: 30),
+      duration: Duration(hours: 1),
+      completed: false,
+    );
+    expect(half.progress, 0.5);
+    expect(half.resumeAt, const Duration(minutes: 30));
+
+    const unknown = RecentVideo(
+      mediaKey: 'k',
+      path: '/a.mkv',
+      title: 'a',
+      position: Duration.zero,
+      duration: Duration.zero,
+      completed: false,
+    );
+    expect(unknown.progress, 0);
+    expect(unknown.resumeAt, isNull);
+  });
+}

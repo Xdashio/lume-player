@@ -137,3 +137,16 @@ App-side `Timer`. At T−10s ramp `volume` to 0 over 10s, then pause and restore
 On open: look up `media_files` by media key. If `last_position` > 30s and < 95% of
 duration → prompt (or auto per setting) → `seek`. Save position every 5s, on pause,
 on close. Mark `completed` at ≥95%.
+
+Built in `MediaHistoryService` (`services/media_history_service.dart`) and the
+`WatchSession` controller (`features/video_player/application/`):
+- Every open hashes the file (`file_hash.dart`, isolate) and upserts its row: new path,
+  size, title, `last_played_at` = now; a known key keeps its position.
+- `player.resume`: `ask` → toast "Resume from 1:02:13?" [Resume] [Start over]; the toast
+  going away by itself resumes. `always` seeks at once; `never` starts at 0.
+- "Every 5s" is 5s of media time while playing. Nothing is saved while the toast asks,
+  so the offered position isn't overwritten. Close = `AppLifecycleListener.onExitRequested`.
+- `completed` follows the latest save: watching again from the start clears it.
+- Home thumbnail: `screenshot-to-file <appSupport>/thumbnails/<mediaKey>.jpg video`
+  once, when playback is between 10% and 95%.
+- Remove from recent clears `last_played_at`; the row (position, prefs) stays.

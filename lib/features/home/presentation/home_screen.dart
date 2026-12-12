@@ -3,37 +3,70 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:lume/core/theme/tokens.dart';
+import 'package:lume/features/home/application/recent_controller.dart';
+import 'package:lume/features/home/presentation/recent_videos.dart';
 import 'package:lume/features/open_files/presentation/file_drop_target.dart';
 import 'package:lume/features/open_files/presentation/open_files_scope.dart';
 import 'package:lume/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Home: drop zone and "Open file" (docs/07 — Home empty state).
+/// Home: Recent videos, "Open file" and a drop zone (docs/07 — Home).
 ///
-/// The whole screen takes dropped files. Recent videos arrive in P1-06.
-class HomeScreen extends StatelessWidget {
+/// With nothing played yet, Home is the big drop zone. The whole screen
+/// takes dropped files either way.
+class HomeScreen extends ConsumerWidget {
   /// Creates the Home screen.
   const HomeScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final recent = ref.watch(recentControllerProvider);
+    final videos = recent.value ?? const <RecentVideo>[];
     return Scaffold(
       body: FileDropTarget(
-        builder: (context, dragging) => Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
+        builder: (context, dragging) {
+          if (!recent.hasValue && recent.isLoading) {
+            return const SizedBox.shrink();
+          }
+          if (videos.isEmpty) return _EmptyHome(dragging: dragging);
+          return Stack(
             children: [
-              HomeDropZone(dragging: dragging),
-              if (kDebugMode) ...[
-                const SizedBox(height: LumeSpacing.lg),
-                OutlinedButton(
-                  onPressed: () => context.go('/spike'),
-                  child: const Text('Open /spike (P0-04)'),
+              RecentVideos(videos: videos),
+              if (dragging)
+                Positioned.fill(
+                  child: ColoredBox(
+                    color: LumeColors.surface,
+                    child: Center(child: HomeDropZone(dragging: dragging)),
+                  ),
                 ),
-              ],
             ],
-          ),
-        ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _EmptyHome extends StatelessWidget {
+  const _EmptyHome({required this.dragging});
+
+  final bool dragging;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          HomeDropZone(dragging: dragging),
+          if (kDebugMode) ...[
+            const SizedBox(height: LumeSpacing.lg),
+            OutlinedButton(
+              onPressed: () => context.go('/spike'),
+              child: const Text('Open /spike (P0-04)'),
+            ),
+          ],
+        ],
       ),
     );
   }

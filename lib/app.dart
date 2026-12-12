@@ -3,6 +3,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:lume/core/theme/theme.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/features/open_files/presentation/open_files_scope.dart';
+import 'package:lume/features/video_player/presentation/watch_session_scope.dart';
 import 'package:lume/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -21,7 +22,7 @@ class LumeApp extends StatelessWidget {
       routerConfig: router,
       builder: (context, child) => OpenFilesScope(
         router: router,
-        child: child ?? const SizedBox.shrink(),
+        child: WatchSessionScope(child: child ?? const SizedBox.shrink()),
       ),
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
       debugShowCheckedModeBanner: false,

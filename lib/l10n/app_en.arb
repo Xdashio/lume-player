@@ -155,5 +155,67 @@
         "example": "Ctrl+O"
       }
     }
+  },
+  "resumePrompt": "Resume from {time}?",
+  "@resumePrompt": {
+    "description": "Toast when a video opens that was stopped partway.",
+    "type": "text",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "1:02:13"
+      }
+    }
+  },
+  "resumeAction": "Resume",
+  "@resumeAction": {
+    "description": "Toast button that jumps to the saved position.",
+    "type": "text"
+  },
+  "resumeStartOver": "Start over",
+  "@resumeStartOver": {
+    "description": "Toast button that keeps playing from the start.",
+    "type": "text"
+  },
+  "homeRecent": "Recent",
+  "@homeRecent": {
+    "description": "Heading above the recent videos on Home.",
+    "type": "text"
+  },
+  "recentResume": "Resume {time}",
+  "@recentResume": {
+    "description": "Recent video card: where the video will continue.",
+    "type": "text",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "1:02:13"
+      }
+    }
+  },
+  "recentWatched": "Watched",
+  "@recentWatched": {
+    "description": "Recent video card: the video was watched to the end.",
+    "type": "text"
+  },
+  "recentPlay": "Play",
+  "@recentPlay": {
+    "description": "Recent video card: the video has no saved position yet.",
+    "type": "text"
+  },
+  "recentRemove": "Remove from recent",
+  "@recentRemove": {
+    "description": "Recent video card menu item.",
+    "type": "text"
+  },
+  "recentShowInFolder": "Show in folder",
+  "@recentShowInFolder": {
+    "description": "Recent video card menu item.",
+    "type": "text"
+  },
+  "recentRevealFailed": "The folder couldn't be opened.",
+  "@recentRevealFailed": {
+    "description": "Toast when Show in folder fails.",
+    "type": "text"
   }
 }

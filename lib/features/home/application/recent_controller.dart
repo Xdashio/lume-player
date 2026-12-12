@@ -1,0 +1,102 @@
+import 'dart:io';
+
+import 'package:lume/core/errors.dart';
+import 'package:lume/core/result.dart';
+import 'package:lume/features/home/data/file_manager.dart';
+import 'package:lume/services/media_history_service.dart';
+import 'package:path/path.dart' as p;
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+
+part 'recent_controller.g.dart';
+
+/// One card under Recent on Home (docs/07).
+class RecentVideo {
+  /// Creates a recent video.
+  const RecentVideo({
+    required this.mediaKey,
+    required this.path,
+    required this.title,
+    required this.position,
+    required this.duration,
+    required this.completed,
+    this.thumbnail,
+  });
+
+  /// The media key (docs/03).
+  final String mediaKey;
+
+  /// Where the file was last opened from.
+  final String path;
+
+  /// File name without the extension.
+  final String title;
+
+  /// The saved position.
+  final Duration position;
+
+  /// The duration, zero until the file has played.
+  final Duration duration;
+
+  /// Whether it was watched to 95%.
+  final bool completed;
+
+  /// The thumbnail taken at 10%, when there is one.
+  final File? thumbnail;
+
+  /// Watched share 0.0–1.0 for the progress bar.
+  double get progress {
+    if (completed) return 1;
+    if (duration <= Duration.zero) return 0;
+    return (position.inMilliseconds / duration.inMilliseconds).clamp(0.0, 1.0);
+  }
+
+  /// Where it would resume, or null when it would start at the beginning.
+  Duration? get resumeAt => resumePoint(position, duration);
+}
+
+/// Shows the system file manager; tests override it.
+@Riverpod(keepAlive: true)
+FileManager fileManager(Ref ref) => const SystemFileManager();
+
+/// Home's Recent list, newest first, kept up to date.
+@riverpod
+class RecentController extends _$RecentController {
+  @override
+  Stream<List<RecentVideo>> build() async* {
+    final service = ref.watch(mediaHistoryServiceProvider);
+    Directory? thumbnails;
+    try {
+      thumbnails = await ref.watch(thumbnailsDirProvider.future);
+    } on Object {
+      thumbnails = null;
+    }
+    yield* service.watchRecent().map(
+      (rows) => [
+        for (final row in rows)
+          RecentVideo(
+            mediaKey: row.mediaKey,
+            path: row.path,
+            title: row.title ?? p.basenameWithoutExtension(row.path),
+            position: Duration(milliseconds: row.lastPositionMs),
+            duration: Duration(milliseconds: row.durationMs ?? 0),
+            completed: row.completed,
+            thumbnail: _thumbnail(thumbnails, row.mediaKey),
+          ),
+      ],
+    );
+  }
+
+  File? _thumbnail(Directory? dir, String mediaKey) {
+    if (dir == null) return null;
+    final file = File(p.join(dir.path, '$mediaKey.jpg'));
+    return file.existsSync() ? file : null;
+  }
+
+  /// Takes [mediaKey] off Recent (right-click → Remove from recent).
+  Future<Result<void, LumeError>> remove(String mediaKey) =>
+      ref.read(mediaHistoryServiceProvider).removeFromRecent(mediaKey);
+
+  /// Shows [path] in its folder (right-click → Show in folder).
+  Future<bool> showInFolder(String path) =>
+      ref.read(fileManagerProvider).reveal(path);
+}
