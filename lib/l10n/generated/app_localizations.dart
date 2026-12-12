@@ -94,7 +94,7 @@ abstract class AppLocalizations {
   /// Application title shown in the window title bar and task switcher.
   ///
   /// In en, this message translates to:
-  /// **'Lume'**
+  /// **'Lume Video Player'**
   String get appTitle;
 
   /// Left rail navigation item and Home screen title.
@@ -114,12 +114,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Settings'**
   String get navSettings;
-
-  /// Title of the video player route (no left rail).
-  ///
-  /// In en, this message translates to:
-  /// **'Lume Video Player'**
-  String get screenVideoPlayer;
 
   /// Top bar button that leaves the video player.
   ///

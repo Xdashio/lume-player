@@ -1,6 +1,6 @@
 {
   "@@locale": "en",
-  "appTitle": "Lume",
+  "appTitle": "Lume Video Player",
   "@appTitle": {
     "description": "Application title shown in the window title bar and task switcher.",
     "type": "text"
@@ -18,11 +18,6 @@
   "navSettings": "Settings",
   "@navSettings": {
     "description": "Left rail navigation item and Settings screen title.",
-    "type": "text"
-  },
-  "screenVideoPlayer": "Lume Video Player",
-  "@screenVideoPlayer": {
-    "description": "Title of the video player route (no left rail).",
     "type": "text"
   },
   "playerBack": "Back",

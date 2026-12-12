@@ -10,7 +10,7 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appTitle => 'Lume';
+  String get appTitle => 'Lume Video Player';
 
   @override
   String get navHome => 'Home';
@@ -20,9 +20,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get navSettings => 'Settings';
-
-  @override
-  String get screenVideoPlayer => 'Lume Video Player';
 
   @override
   String get playerBack => 'Back';

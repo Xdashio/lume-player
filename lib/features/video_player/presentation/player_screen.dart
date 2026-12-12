@@ -2,12 +2,11 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/features/open_files/presentation/file_drop_target.dart';
 import 'package:lume/features/video_player/presentation/widgets/auto_hide.dart';
 import 'package:lume/features/video_player/presentation/widgets/control_bar.dart';
-import 'package:lume/features/video_player/presentation/widgets/control_button.dart';
+import 'package:lume/features/video_player/presentation/widgets/player_top_bar.dart';
 import 'package:lume/l10n/generated/app_localizations.dart';
 import 'package:lume/services/player_controller.dart';
 import 'package:lume/services/player_service.dart';
@@ -65,7 +64,6 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
   Widget build(BuildContext context) {
     final player = ref.watch(playerControllerProvider);
     final l10n = AppLocalizations.of(context);
-    final title = player.isLoaded ? l10n.screenVideoPlayer : 'Lume';
     final fade = LumeMotion.durationOf(context, LumeMotion.base);
 
     return AutoHide(
@@ -91,7 +89,11 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                     fit: StackFit.expand,
                     children: [
                       _buildScrims(),
-                      _buildTopBar(context, title),
+                      PlayerTopBar(
+                        backTooltip: l10n.playerBack,
+                        onBack: () => context.go('/home'),
+                        title: pausedTitle(player),
+                      ),
                       _buildControlBar(player),
                     ],
                   ),
@@ -139,40 +141,6 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
             ),
           ),
         ],
-      ),
-    );
-  }
-
-  Widget _buildTopBar(BuildContext context, String title) {
-    return Align(
-      alignment: Alignment.topCenter,
-      child: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: LumeSpacing.lg,
-            vertical: LumeSpacing.md,
-          ),
-          child: Row(
-            children: [
-              ControlButton(
-                icon: LucideIcons.arrowLeft,
-                tooltip: AppLocalizations.of(context).playerBack,
-                onPressed: () => context.go('/home'),
-              ),
-              Expanded(
-                child: Text(
-                  title,
-                  textAlign: TextAlign.center,
-                  style: LumeType.title.copyWith(color: LumeColors.textPrimary),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-              // Right side empty in v1 (no cast); balances the back button.
-              const SizedBox(width: LumeSizes.minHit),
-            ],
-          ),
-        ),
       ),
     );
   }
