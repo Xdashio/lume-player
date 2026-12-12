@@ -22,6 +22,7 @@ void main() {
   late ProviderContainer container;
   late List<String> messages;
   late int fullscreen;
+  late int panelToggles;
 
   PlayerState read() => container.read(playerControllerProvider);
   List<String> calls() => engine.calls.map((c) => c.toString()).toList();
@@ -35,6 +36,7 @@ void main() {
     );
     messages = [];
     fullscreen = 0;
+    panelToggles = 0;
   });
 
   tearDown(() async {
@@ -42,7 +44,11 @@ void main() {
     await engine.dispose();
   });
 
-  Future<void> pump(WidgetTester tester, {bool isFullscreen = false}) async {
+  Future<void> pump(
+    WidgetTester tester, {
+    bool isFullscreen = false,
+    bool isPanelOpen = false,
+  }) async {
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: container,
@@ -53,6 +59,8 @@ void main() {
             onMessage: messages.add,
             onToggleFullscreen: () => fullscreen++,
             isFullscreen: isFullscreen,
+            isPanelOpen: isPanelOpen,
+            onTogglePanel: () => panelToggles++,
             child: const SizedBox.expand(),
           ),
         ),
@@ -346,15 +354,65 @@ void main() {
     testWidgets('keys for later phases do nothing yet', (tester) async {
       await pump(tester);
       await load(tester);
-      for (final key in [
-        LogicalKeyboardKey.keyS,
-        LogicalKeyboardKey.keyP,
-        LogicalKeyboardKey.keyG,
-      ]) {
+      for (final key in [LogicalKeyboardKey.keyS, LogicalKeyboardKey.keyP]) {
         await press(tester, key);
       }
       expect(calls(), isEmpty);
       expect(messages, isEmpty);
+    });
+
+    testWidgets('G opens and closes the settings panel', (tester) async {
+      await pump(tester);
+      await press(tester, LogicalKeyboardKey.keyG);
+      expect(panelToggles, 1);
+      expect(calls(), isEmpty);
+    });
+
+    testWidgets('Esc closes the panel before leaving fullscreen', (
+      tester,
+    ) async {
+      await pump(tester, isFullscreen: true, isPanelOpen: true);
+      await press(tester, LogicalKeyboardKey.escape);
+      expect(panelToggles, 1);
+      expect(fullscreen, 0);
+    });
+
+    testWidgets('keys work again after a panel control had focus', (
+      tester,
+    ) async {
+      final control = FocusNode();
+      addTearDown(control.dispose);
+      Widget screen({required bool open}) => UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: PlayerShortcuts(
+            onMessage: messages.add,
+            onToggleFullscreen: () => fullscreen++,
+            isFullscreen: false,
+            isPanelOpen: open,
+            onTogglePanel: () => panelToggles++,
+            child: open
+                ? Focus(focusNode: control, child: const SizedBox.expand())
+                : const SizedBox.expand(),
+          ),
+        ),
+      );
+      await tester.pumpWidget(screen(open: true));
+      control.requestFocus();
+      await tester.pump();
+      await tester.pumpWidget(screen(open: false));
+      await tester.pump();
+      await press(tester, LogicalKeyboardKey.keyG);
+      expect(panelToggles, 1);
+    });
+
+    testWidgets('Esc with the panel closed leaves fullscreen', (tester) async {
+      await pump(tester, isFullscreen: true);
+      await press(tester, LogicalKeyboardKey.escape);
+      expect(panelToggles, 0);
+      expect(fullscreen, 1);
     });
   });
 

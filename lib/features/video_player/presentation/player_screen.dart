@@ -5,6 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/features/open_files/presentation/file_drop_target.dart';
+import 'package:lume/features/video_player/presentation/panel/floating_panel.dart';
+import 'package:lume/features/video_player/presentation/panel/panel_home.dart';
 import 'package:lume/features/video_player/presentation/widgets/auto_hide.dart';
 import 'package:lume/features/video_player/presentation/widgets/control_bar.dart';
 import 'package:lume/features/video_player/presentation/widgets/player_osd.dart';
@@ -25,6 +27,8 @@ import 'package:window_manager/window_manager.dart';
 /// - Mouse idle 2.5s while playing -> hide chrome + cursor ([AutoHide]).
 /// - Click video = play/pause; double-click = fullscreen; wheel = volume.
 /// - Keys and the top-left note: [PlayerShortcuts], [PlayerOsd] (docs/08).
+/// - Gear button or G opens the [FloatingPanel]; Esc, a click outside it or
+///   the gear again closes it (docs/06).
 class PlayerScreen extends ConsumerStatefulWidget {
   const PlayerScreen({super.key});
 
@@ -36,6 +40,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
   late final VideoController _videoController;
   final _osd = OsdController();
   bool _isFullscreen = false;
+  bool _panelOpen = false;
 
   PlayerController get _controller =>
       ref.read(playerControllerProvider.notifier);
@@ -62,6 +67,12 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
     } on Object catch (_) {
       // Window manager unavailable (e.g. tests): stay as we are.
     }
+  }
+
+  void _togglePanel() => setState(() => _panelOpen = !_panelOpen);
+
+  void _closePanel() {
+    if (_panelOpen) setState(() => _panelOpen = false);
   }
 
   void _setVolume(double volume) {
@@ -117,6 +128,8 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
       onMessage: _osd.show,
       onToggleFullscreen: () => unawaited(_toggleFullscreen()),
       isFullscreen: _isFullscreen,
+      isPanelOpen: _panelOpen,
+      onTogglePanel: _togglePanel,
       child: _buildScreen(player, l10n, fade),
     );
   }
@@ -127,7 +140,8 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
     Duration fade,
   ) {
     return AutoHide(
-      active: player.playing,
+      // Controls stay up while the panel is open.
+      active: player.playing && !_panelOpen,
       builder: (context, visible) => Scaffold(
         backgroundColor: LumeColors.bg,
         // Drop a video to replace it, a subtitle to load it (docs/07).
@@ -168,6 +182,24 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                   ),
                 ),
               ),
+
+              // Layer 5: floating panel. A click anywhere outside closes it
+              // (and doesn't reach the video or controls under it).
+              if (_panelOpen) ...[
+                GestureDetector(
+                  key: const ValueKey('panel-barrier'),
+                  behavior: HitTestBehavior.opaque,
+                  onTap: _closePanel,
+                ),
+                Positioned(
+                  right: LumeSizes.panelRight,
+                  bottom: LumeSizes.controlBar + LumeSizes.panelAboveControls,
+                  child: FloatingPanel(
+                    home: panelHomePage(),
+                    semanticLabel: l10n.panelTitle,
+                  ),
+                ),
+              ],
 
               // Key press notes, top-left (docs/08).
               PlayerOsd(controller: _osd),
@@ -241,6 +273,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
           onVolumeChanged: _setVolume,
           onToggleMute: () => unawaited(_controller.toggleMute()),
           onToggleFullscreen: () => unawaited(_toggleFullscreen()),
+          onSettings: _togglePanel,
         ),
       ),
     );

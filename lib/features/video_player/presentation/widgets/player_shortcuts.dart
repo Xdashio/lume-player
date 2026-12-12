@@ -111,8 +111,7 @@ class MiniPlayerIntent extends Intent {
   const MiniPlayerIntent();
 }
 
-// TODO(P2): Settings panel (docs/07).
-/// Settings panel on/off (G). Not wired yet.
+/// Settings panel on/off (G).
 class SettingsPanelIntent extends Intent {
   const SettingsPanelIntent();
 }
@@ -214,6 +213,8 @@ class PlayerShortcuts extends ConsumerWidget {
     required this.onMessage,
     required this.onToggleFullscreen,
     required this.isFullscreen,
+    this.isPanelOpen = false,
+    this.onTogglePanel,
     super.key,
   });
 
@@ -221,6 +222,12 @@ class PlayerShortcuts extends ConsumerWidget {
   final ValueChanged<String> onMessage;
   final VoidCallback onToggleFullscreen;
   final bool isFullscreen;
+
+  /// Whether the settings panel is open: Esc closes it first.
+  final bool isPanelOpen;
+
+  /// G key: open or close the settings panel.
+  final VoidCallback? onTogglePanel;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -287,7 +294,11 @@ class PlayerShortcuts extends ConsumerWidget {
       ),
       FullscreenIntent: on<FullscreenIntent>((_) => onToggleFullscreen()),
       EscapeIntent: on<EscapeIntent>((_) {
-        if (isFullscreen) onToggleFullscreen();
+        if (isPanelOpen) {
+          onTogglePanel?.call();
+        } else if (isFullscreen) {
+          onToggleFullscreen();
+        }
       }),
       ToggleSubtitlesIntent: on<ToggleSubtitlesIntent>((_) {
         controller.toggleSubtitles();
@@ -339,17 +350,56 @@ class PlayerShortcuts extends ConsumerWidget {
       // else, and do nothing until their phase.
       ScreenshotIntent: DoNothingAction(),
       MiniPlayerIntent: DoNothingAction(),
-      SettingsPanelIntent: DoNothingAction(),
+      SettingsPanelIntent: on<SettingsPanelIntent>(
+        (_) => onTogglePanel?.call(),
+      ),
     };
 
     return Shortcuts(
       shortcuts: playerShortcuts,
       child: Actions(
         actions: actions,
-        child: Focus(autofocus: true, child: child),
+        child: _PlayerFocus(panelOpen: isPanelOpen, child: child),
       ),
     );
   }
+}
+
+/// Keeps keyboard focus on the player. A control inside the settings panel
+/// can take focus; when the panel closes that control goes away, so focus
+/// comes back here and the keys keep working.
+class _PlayerFocus extends StatefulWidget {
+  const _PlayerFocus({required this.panelOpen, required this.child});
+
+  final bool panelOpen;
+  final Widget child;
+
+  @override
+  State<_PlayerFocus> createState() => _PlayerFocusState();
+}
+
+class _PlayerFocusState extends State<_PlayerFocus> {
+  final _node = FocusNode(debugLabel: 'player');
+
+  @override
+  void didUpdateWidget(_PlayerFocus oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.panelOpen && !widget.panelOpen) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _node.requestFocus();
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _node.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      Focus(focusNode: _node, autofocus: true, child: widget.child);
 }
 
 /// `+0.3`, `-1.0`, `0.0`: the subtitle offset as the note shows it.
