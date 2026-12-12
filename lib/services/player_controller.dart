@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:lume/services/player_engine.dart';
 import 'package:lume/services/player_service.dart';
 import 'package:lume/services/player_state.dart';
+import 'package:lume/services/settings_service.dart';
 import 'package:media_kit/media_kit.dart' show Playlist, Track;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -14,6 +15,15 @@ const positionThrottle = Duration(milliseconds: 250);
 /// Lowest and highest playback rate (docs/04 — Speed).
 const minRate = 0.1;
 const maxRate = 4.0;
+
+/// Speeds the `[` and `]` keys step through (docs/08).
+const speedSteps = [0.25, 0.5, 0.75, 1.0, 1.25, 1.5, 1.75, 2.0, 3.0, 4.0];
+
+/// Volume change for ↑/↓ and the mouse wheel, in percent (docs/08).
+const volumeStep = 5.0;
+
+/// Highest volume the keys and wheel reach until boost arrives (phase 2).
+const maxVolume = 100.0;
 
 /// Owns [PlayerState] for the UI (docs/02 — State flow).
 ///
@@ -175,6 +185,137 @@ class PlayerController extends _$PlayerController {
     await _service.setRate(value);
   }
 
+  /// Seeks one seek step (settings, 10s by default) forward (+1) or back
+  /// (-1). Returns the step in seconds.
+  Future<int> seekStep(int direction) async {
+    final step = await _seekStepSeconds();
+    await seekRelative(step * direction.sign);
+    return step;
+  }
+
+  /// Jumps to [fraction] (0.0–1.0) of the video: the 0–9 keys.
+  Future<void> seekToFraction(double fraction) async {
+    if (!state.isLoaded) return;
+    final ms = state.duration.inMilliseconds * fraction.clamp(0.0, 1.0);
+    await seek(Duration(milliseconds: ms.round()));
+  }
+
+  /// Changes volume by [delta] percent, within 0–[maxVolume].
+  /// Turning it up while muted unmutes, like an OS mixer.
+  Future<void> changeVolume(double delta) async {
+    if (delta > 0 && state.muted) await toggleMute();
+    await setVolume((state.volume + delta).clamp(0.0, maxVolume));
+  }
+
+  /// Moves one step up (+1) or down (-1) through [speedSteps].
+  Future<void> stepSpeed(int direction) async {
+    final current = state.speed;
+    const epsilon = 0.001;
+    final next = direction > 0
+        ? speedSteps.firstWhere(
+            (s) => s > current + epsilon,
+            orElse: () => speedSteps.last,
+          )
+        : speedSteps.lastWhere(
+            (s) => s < current - epsilon,
+            orElse: () => speedSteps.first,
+          );
+    await setRate(next);
+  }
+
+  /// Back to normal speed (Backspace).
+  Future<void> resetSpeed() => setRate(1);
+
+  /// Steps one frame forward or back. Only while paused (docs/08).
+  Future<void> frameStep({required bool forward}) async {
+    if (state.playing || !state.isLoaded) return;
+    await (forward ? _service.frameStep() : _service.frameBackStep());
+  }
+
+  /// Shifts subtitles by [delta] seconds (Z/X keys). Positive shows them
+  /// later. Rounded to 0.1s so repeated presses don't drift.
+  Future<void> nudgeSubtitleDelay(double delta) async {
+    final value = ((state.subDelay + delta) * 10).round() / 10;
+    state = state.copyWith(subDelay: value);
+    await _service.setSubtitleDelay(value);
+  }
+
+  /// Shows or hides subtitles (C key).
+  void toggleSubtitles() {
+    state = state.copyWith(subtitlesVisible: !state.subtitlesVisible);
+  }
+
+  /// Moves to the next subtitle track, then to none, then round again
+  /// (V key). Returns the track now shown, or null for none.
+  Future<SubtitleChoice> cycleSubtitleTrack() async {
+    final ids = _trackIds(state.tracks.subtitle.map((t) => t.id));
+    if (ids.isEmpty) return const SubtitleChoice.none();
+    final current = int.tryParse(state.selectedSubtitleId ?? '');
+    final index = current == null ? -1 : ids.indexOf(current);
+    final next = index + 1 < ids.length ? ids[index + 1] : null;
+    state = state.copyWith(
+      selectedSubtitleId: next?.toString() ?? 'no',
+      subtitlesVisible: true,
+    );
+    await _service.setSubtitleTrack(next);
+    return next == null
+        ? const SubtitleChoice.off()
+        : SubtitleChoice.track(next, _subtitleName(next));
+  }
+
+  /// Moves to the next audio track, round again after the last (B key).
+  /// Returns the track now playing, or null when there is only one or none.
+  Future<({int id, String? name})?> cycleAudioTrack() async {
+    final ids = _trackIds(state.tracks.audio.map((t) => t.id));
+    if (ids.length < 2) return null;
+    final current = int.tryParse(state.selectedAudioId ?? '');
+    final index = current == null ? -1 : ids.indexOf(current);
+    final next = ids[(index + 1) % ids.length];
+    state = state.copyWith(selectedAudioId: next.toString());
+    await _service.setAudioTrack(next);
+    return (id: next, name: _audioName(next));
+  }
+
+  /// Next / previous entry in the opened files (N / Shift+N).
+  Future<void> next() => _service.next();
+  Future<void> previous() => _service.previous();
+
+  Future<int> _seekStepSeconds() async {
+    try {
+      final settings = await ref.read(appSettingsControllerProvider.future);
+      return settings.seekStepS;
+    } on Object {
+      return const AppSettings().seekStepS;
+    }
+  }
+
+  /// Real track ids in order; mpv's "auto" and "no" entries are left out.
+  List<int> _trackIds(Iterable<String> ids) => [
+    for (final id in ids)
+      if (int.tryParse(id) case final int value) value,
+  ];
+
+  String? _subtitleName(int id) {
+    final track = state.tracks.subtitle
+        .where((t) => t.id == id.toString())
+        .firstOrNull;
+    return _name(track?.title, track?.language);
+  }
+
+  String? _audioName(int id) {
+    final track = state.tracks.audio
+        .where((t) => t.id == id.toString())
+        .firstOrNull;
+    return _name(track?.title, track?.language);
+  }
+
+  String? _name(String? title, String? language) {
+    for (final value in [title, language]) {
+      if (value != null && value.trim().isNotEmpty) return value.trim();
+    }
+    return null;
+  }
+
   /// Drops any queued position so a stale mpv update can't undo the seek.
   void _showPosition(Duration position) {
     _pendingPosition = null;
@@ -188,4 +329,33 @@ class PlayerController extends _$PlayerController {
     }
     return position;
   }
+}
+
+/// What the V key switched to.
+sealed class SubtitleChoice {
+  const SubtitleChoice();
+
+  /// The video has no subtitle tracks.
+  const factory SubtitleChoice.none() = NoSubtitles;
+
+  /// Subtitles turned off.
+  const factory SubtitleChoice.off() = SubtitlesOff;
+
+  /// Track [id] is shown; [name] is its title or language, if it has one.
+  const factory SubtitleChoice.track(int id, String? name) =
+      SubtitleTrackChoice;
+}
+
+final class NoSubtitles extends SubtitleChoice {
+  const NoSubtitles();
+}
+
+final class SubtitlesOff extends SubtitleChoice {
+  const SubtitlesOff();
+}
+
+final class SubtitleTrackChoice extends SubtitleChoice {
+  const SubtitleTrackChoice(this.id, this.name);
+  final int id;
+  final String? name;
 }

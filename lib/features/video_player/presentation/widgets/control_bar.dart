@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/features/video_player/presentation/time_format.dart';
@@ -54,6 +55,9 @@ class ControlBar extends StatelessWidget {
   /// Seek step of the −10 / +10 buttons (docs/08).
   static const seekStep = 10;
 
+  /// Seconds one wheel notch over the seek bar moves (docs/08 — Mouse).
+  static const wheelSeek = 5;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -66,12 +70,24 @@ class ControlBar extends StatelessWidget {
           padding: const EdgeInsets.symmetric(
             horizontal: LumeSizes.seekBarMargin / 2,
           ),
-          child: SeekBar(
-            position: state.position,
-            duration: state.duration,
-            buffered: state.buffered,
-            chapters: chapters,
-            onSeek: onSeek,
+          // Wheel over the seek bar: ±5s per notch (docs/08 — Mouse).
+          child: Listener(
+            onPointerSignal: (event) {
+              if (event is! PointerScrollEvent) return;
+              final dy = event.scrollDelta.dy;
+              if (dy == 0 || !state.isLoaded) return;
+              GestureBinding.instance.pointerSignalResolver.register(
+                event,
+                (_) => onSeekRelative(dy < 0 ? wheelSeek : -wheelSeek),
+              );
+            },
+            child: SeekBar(
+              position: state.position,
+              duration: state.duration,
+              buffered: state.buffered,
+              chapters: chapters,
+              onSeek: onSeek,
+            ),
           ),
         ),
         Padding(

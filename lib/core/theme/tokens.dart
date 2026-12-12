@@ -198,6 +198,9 @@ abstract final class LumeMotion {
   /// How long a toast stays before it dismisses (docs/06 — Toast).
   static const toast = Duration(seconds: 3);
 
+  /// How long the player's on-screen note stays (docs/08).
+  static const osd = Duration(seconds: 1);
+
   /// Curve for [fast].
   static const fastCurve = Curves.easeOut;
 
@@ -276,6 +279,9 @@ abstract final class LumeSizes {
 
   /// Most a Recent card's text block takes under the thumbnail.
   static const recentCardText = 56.0;
+
+  /// Distance of the player's on-screen note from the top, below the top bar.
+  static const osdTop = 72.0;
 }
 
 /// Elevation. See docs/06 — Elevation.

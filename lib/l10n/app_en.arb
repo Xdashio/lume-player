@@ -212,5 +212,129 @@
   "@recentRevealFailed": {
     "description": "Toast when Show in folder fails.",
     "type": "text"
+  },
+  "osdVolume": "Volume {percent}%",
+  "@osdVolume": {
+    "description": "On-screen note after a volume change.",
+    "type": "text",
+    "placeholders": {
+      "percent": {
+        "type": "String",
+        "example": "80"
+      }
+    }
+  },
+  "osdMuted": "Muted",
+  "@osdMuted": {
+    "description": "On-screen note after muting.",
+    "type": "text"
+  },
+  "osdSpeed": "Speed {speed}x",
+  "@osdSpeed": {
+    "description": "On-screen note after a speed change.",
+    "type": "text",
+    "placeholders": {
+      "speed": {
+        "type": "String",
+        "example": "1.5"
+      }
+    }
+  },
+  "osdForward": "Forward {seconds}s",
+  "@osdForward": {
+    "description": "On-screen note after seeking forward.",
+    "type": "text",
+    "placeholders": {
+      "seconds": {
+        "type": "String",
+        "example": "10"
+      }
+    }
+  },
+  "osdBack": "Back {seconds}s",
+  "@osdBack": {
+    "description": "On-screen note after seeking back.",
+    "type": "text",
+    "placeholders": {
+      "seconds": {
+        "type": "String",
+        "example": "10"
+      }
+    }
+  },
+  "osdJump": "Jump to {time}",
+  "@osdJump": {
+    "description": "On-screen note after jumping with the number keys.",
+    "type": "text",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "4:12"
+      }
+    }
+  },
+  "osdSubtitleOffset": "Subtitle offset {offset}s",
+  "@osdSubtitleOffset": {
+    "description": "On-screen note after shifting subtitles.",
+    "type": "text",
+    "placeholders": {
+      "offset": {
+        "type": "String",
+        "example": "+0.3"
+      }
+    }
+  },
+  "osdSubtitlesOn": "Subtitles on",
+  "@osdSubtitlesOn": {
+    "description": "On-screen note after turning subtitles on.",
+    "type": "text"
+  },
+  "osdSubtitlesOff": "Subtitles off",
+  "@osdSubtitlesOff": {
+    "description": "On-screen note after turning subtitles off.",
+    "type": "text"
+  },
+  "osdNoSubtitles": "No subtitles",
+  "@osdNoSubtitles": {
+    "description": "On-screen note when the video has no subtitle tracks.",
+    "type": "text"
+  },
+  "osdSubtitleTrack": "Subtitles: {name}",
+  "@osdSubtitleTrack": {
+    "description": "On-screen note after switching subtitle track.",
+    "type": "text",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "English"
+      }
+    }
+  },
+  "osdAudioTrack": "Audio: {name}",
+  "@osdAudioTrack": {
+    "description": "On-screen note after switching audio track.",
+    "type": "text",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "English"
+      }
+    }
+  },
+  "osdTrackUnnamed": "Track {number}",
+  "@osdTrackUnnamed": {
+    "description": "Name for a track that has no title or language.",
+    "type": "text",
+    "placeholders": {
+      "number": {
+        "type": "String",
+        "example": "2"
+      }
+    }
+  },
+  "osdFrameStep": "Frame step",
+  "@osdFrameStep": {
+    "description": "On-screen note after stepping one frame.",
+    "type": "text"
   }
 }

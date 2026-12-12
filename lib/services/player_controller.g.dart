@@ -56,7 +56,7 @@ final class PlayerControllerProvider
   }
 }
 
-String _$playerControllerHash() => r'4242ddeef63254b2039cd4884b038526e78edcb7';
+String _$playerControllerHash() => r'0526d1979871751d7949483c1e2d10465a6fe804';
 
 /// Owns [PlayerState] for the UI (docs/02 — State flow).
 ///
