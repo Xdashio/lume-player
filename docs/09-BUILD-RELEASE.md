@@ -23,6 +23,7 @@ Build-time secrets via `--dart-define`:
 | Job | Runner | Steps |
 |-----|--------|-------|
 | analyze-test | ubuntu-22.04 | install libmpv-dev · `flutter pub get` · `dart format --set-exit-if-changed .` · `flutter analyze` · `flutter test` |
+| test-windows | windows-latest | `flutter pub get` · `flutter test --exclude-tags golden` (goldens are made on Linux) |
 | build-linux | ubuntu-22.04 | `flutter build linux --release` |
 | build-windows | windows-latest | `flutter build windows --release` |
 | build-macos | macos-14 | `flutter build macos --release` |
