@@ -2,6 +2,7 @@ import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:lume/core/theme/theme.dart';
 import 'package:lume/core/theme/tokens.dart';
+import 'package:lume/features/open_files/presentation/open_files_scope.dart';
 import 'package:lume/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -18,6 +19,10 @@ class LumeApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp.router(
       routerConfig: router,
+      builder: (context, child) => OpenFilesScope(
+        router: router,
+        child: child ?? const SizedBox.shrink(),
+      ),
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
       debugShowCheckedModeBanner: false,
       theme: lumeTheme(),

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:lume/core/theme/tokens.dart';
+import 'package:lume/features/open_files/presentation/file_drop_target.dart';
 import 'package:lume/features/video_player/presentation/widgets/auto_hide.dart';
 import 'package:lume/features/video_player/presentation/widgets/control_bar.dart';
 import 'package:lume/features/video_player/presentation/widgets/control_button.dart';
@@ -70,30 +71,33 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
       active: player.playing,
       builder: (context, visible) => Scaffold(
         backgroundColor: LumeColors.bg,
-        body: Stack(
-          fit: StackFit.expand,
-          children: [
-            // Layer 1: Video surface
-            _buildVideoLayer(),
+        // Drop a video to replace it, a subtitle to load it (docs/07).
+        body: FileDropTarget(
+          builder: (context, _) => Stack(
+            fit: StackFit.expand,
+            children: [
+              // Layer 1: Video surface
+              _buildVideoLayer(),
 
-            // Layers 2-4: scrims, top bar, control bar - fade together.
-            IgnorePointer(
-              ignoring: !visible,
-              child: AnimatedOpacity(
-                opacity: visible ? 1 : 0,
-                duration: fade,
-                curve: LumeMotion.baseCurve,
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    _buildScrims(),
-                    _buildTopBar(context, title),
-                    _buildControlBar(player),
-                  ],
+              // Layers 2-4: scrims, top bar, control bar - fade together.
+              IgnorePointer(
+                ignoring: !visible,
+                child: AnimatedOpacity(
+                  opacity: visible ? 1 : 0,
+                  duration: fade,
+                  curve: LumeMotion.baseCurve,
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      _buildScrims(),
+                      _buildTopBar(context, title),
+                      _buildControlBar(player),
+                    ],
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

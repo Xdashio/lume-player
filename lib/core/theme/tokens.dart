@@ -195,6 +195,9 @@ abstract final class LumeMotion {
   /// Now Playing open.
   static const slow = Duration(milliseconds: 320);
 
+  /// How long a toast stays before it dismisses (docs/06 — Toast).
+  static const toast = Duration(seconds: 3);
+
   /// Curve for [fast].
   static const fastCurve = Curves.easeOut;
 
@@ -246,6 +249,21 @@ abstract final class LumeSizes {
 
   /// Focus ring width (docs/06 — Accessibility).
   static const focusRing = 2.0;
+
+  /// Most a toast grows to (docs/06 — Toast).
+  static const toastMaxWidth = 420.0;
+
+  /// Home drop zone (docs/07 — Home empty state).
+  static const dropZoneWidth = 560.0;
+
+  /// Height of the Home drop zone.
+  static const dropZoneHeight = 280.0;
+
+  /// Icon in the Home drop zone.
+  static const dropZoneIcon = 40.0;
+
+  /// Border of the Home drop zone.
+  static const dropZoneBorder = 1.5;
 }
 
 /// Elevation. See docs/06 — Elevation.
