@@ -22,7 +22,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navSettings => 'Settings';
 
   @override
-  String get screenVideoPlayer => 'Video player';
+  String get screenVideoPlayer => 'Lume Video Player';
 
   @override
   String get playerBack => 'Back';

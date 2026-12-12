@@ -20,7 +20,7 @@
     "description": "Left rail navigation item and Settings screen title.",
     "type": "text"
   },
-  "screenVideoPlayer": "Video player",
+  "screenVideoPlayer": "Lume Video Player",
   "@screenVideoPlayer": {
     "description": "Title of the video player route (no left rail).",
     "type": "text"
