@@ -17,6 +17,9 @@ const positionSaveInterval = Duration(seconds: 5);
 /// Share of the duration at which Home's thumbnail is taken (docs/07).
 const thumbnailRatio = 0.10;
 
+/// The saved subtitle choice for "off" (`media_prefs.sub_track`).
+const noSubtitleTrack = 'no';
+
 /// An offer to resume `path` at `position`, shown as a toast.
 typedef ResumeOffer = ({String path, Duration position});
 
@@ -79,6 +82,23 @@ class WatchSession extends _$WatchSession {
         );
   }
 
+  /// Remembers the subtitle track now selected for this file (`media_prefs`,
+  /// a track id or `no` for off), so it comes back when the file is opened
+  /// again. Called after the Subtitles page and the V key.
+  Future<void> rememberSubtitles() async {
+    final session = _session;
+    final key = session?.key;
+    if (session == null || key == null) return;
+    final id = ref.read(playerControllerProvider).selectedSubtitleId;
+    session.subtitlesRestored = true;
+    await ref
+        .read(mediaHistoryServiceProvider)
+        .saveSubtitlePrefs(
+          key,
+          subTrack: int.tryParse(id ?? '')?.toString() ?? noSubtitleTrack,
+        );
+  }
+
   /// Saves the current file's position now (the app is closing).
   Future<void> flush() async {
     final session = _session;
@@ -118,6 +138,7 @@ class WatchSession extends _$WatchSession {
     }
     unawaited(_decide(session));
     unawaited(_restoreAudio(session, next));
+    unawaited(_restoreSubtitles(session, next));
     unawaited(_thumbnail(session));
   }
 
@@ -138,13 +159,18 @@ class WatchSession extends _$WatchSession {
         if (prefs case Success(value: final row?)) {
           session
             ..audioTrack = row.audioTrack
-            ..audioDelayMs = row.audioDelayMs;
+            ..audioDelayMs = row.audioDelayMs
+            ..subTrack = row.subTrack;
+          if (row.subTrack == null) session.subtitlesRestored = true;
         } else {
-          session.audioRestored = true;
+          session
+            ..audioRestored = true
+            ..subtitlesRestored = true;
         }
         session.prefsLoaded = true;
         await _decide(session);
         await _restoreAudio(session, ref.read(playerControllerProvider));
+        await _restoreSubtitles(session, ref.read(playerControllerProvider));
       case Failure():
         // Not in history: no resume and nothing to save.
         session.decided = true;
@@ -201,6 +227,30 @@ class WatchSession extends _$WatchSession {
     if (session.audioDelayMs != 0) {
       await controller.setAudioDelay(session.audioDelayMs);
     }
+  }
+
+  /// Puts back the subtitle choice saved for this file, once mpv has
+  /// listed the file's subtitle tracks (sidecars included) and made its own
+  /// pick from `slang`, so that pick can't land after ours.
+  Future<void> _restoreSubtitles(_Session session, PlayerState player) async {
+    if (session.subtitlesRestored || !session.prefsLoaded) return;
+    final saved = session.subTrack;
+    if (saved == null) return;
+    final ids = [for (final t in player.tracks.subtitle) ?int.tryParse(t.id)];
+    final selected = player.selectedSubtitleId;
+    if (ids.isEmpty || selected == null || selected == 'auto') return;
+    session.subtitlesRestored = true;
+    final controller = ref.read(playerControllerProvider.notifier);
+    if (saved == noSubtitleTrack) {
+      if (selected != noSubtitleTrack) {
+        await controller.selectSubtitleTrack(null, show: false);
+      }
+      return;
+    }
+    final id = int.tryParse(saved);
+    // A track that is gone (a sidecar moved away) leaves mpv's pick.
+    if (id == null || !ids.contains(id) || selected == saved) return;
+    await controller.selectSubtitleTrack(id, show: false);
   }
 
   Future<String> _resumeMode() async {
@@ -270,6 +320,10 @@ class _Session {
   int? audioTrack;
   int audioDelayMs = 0;
   bool audioRestored = false;
+
+  /// Saved subtitle choice: a track id or [noSubtitleTrack].
+  String? subTrack;
+  bool subtitlesRestored = false;
 
   Duration position = Duration.zero;
   Duration duration = Duration.zero;

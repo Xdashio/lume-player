@@ -129,6 +129,24 @@ class MediaHistoryService {
     }
   }
 
+  /// Saves the subtitle choice for [mediaKey]: a track id, or `no` for off.
+  Future<Result<void, LumeError>> saveSubtitlePrefs(
+    String mediaKey, {
+    required String subTrack,
+  }) async {
+    try {
+      await _db.mediaDao.upsertPrefs(
+        MediaPrefsCompanion(
+          mediaKey: Value(mediaKey),
+          subTrack: Value(subTrack),
+        ),
+      );
+      return const Result.success(null);
+    } on Object catch (e) {
+      return Result.failure(_dbError(e));
+    }
+  }
+
   /// Saves [position] for [mediaKey]; at 95% of [duration] it is watched.
   Future<Result<void, LumeError>> savePosition(
     String mediaKey,

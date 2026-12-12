@@ -297,9 +297,22 @@ class PlayerController extends _$PlayerController {
     await _service.setSubtitleDelay(value);
   }
 
-  /// Shows or hides subtitles (C key).
+  /// Shows or hides subtitles (C key, Enable subtitles). Keeps the
+  /// selected track: Lume draws subtitles itself from mpv's `sub-text`, so
+  /// this hides that layer and leaves mpv's `sub-visibility` at `no`.
   void toggleSubtitles() {
     state = state.copyWith(subtitlesVisible: !state.subtitlesVisible);
+  }
+
+  /// Shows subtitle track [id], or none for null (the Subtitles page).
+  /// Picking on the page also turns subtitles on; a restored choice
+  /// ([show] false) leaves them as they are.
+  Future<void> selectSubtitleTrack(int? id, {bool show = true}) async {
+    state = state.copyWith(
+      selectedSubtitleId: id?.toString() ?? 'no',
+      subtitlesVisible: show || state.subtitlesVisible,
+    );
+    await _service.setSubtitleTrack(id);
   }
 
   /// Moves to the next subtitle track, then to none, then round again

@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lume/features/video_player/application/watch_session.dart';
 import 'package:lume/features/video_player/presentation/time_format.dart';
+import 'package:lume/features/video_player/presentation/track_labels.dart';
 import 'package:lume/l10n/generated/app_localizations.dart';
 import 'package:lume/services/player_controller.dart';
 import 'package:lume/services/player_state.dart';
@@ -258,6 +259,18 @@ class PlayerShortcuts extends ConsumerWidget {
 
     String trackName(int id, String? name) =>
         name ?? l10n.osdTrackUnnamed('$id');
+    // The same labels as the panel's pages (docs/04 — Track labels).
+    String subtitleName(int id, String? name) {
+      final track = read().tracks.subtitle.where((t) => t.id == '$id');
+      return track.isEmpty
+          ? trackName(id, name)
+          : subtitleTrackLabel(track.first);
+    }
+
+    String audioName(int id, String? name) {
+      final track = read().tracks.audio.where((t) => t.id == '$id');
+      return track.isEmpty ? trackName(id, name) : audioTrackLabel(track.first);
+    }
 
     final actions = <Type, Action<Intent>>{
       PlayPauseIntent: on<PlayPauseIntent>((_) => run(controller.playOrPause)),
@@ -314,15 +327,18 @@ class PlayerShortcuts extends ConsumerWidget {
             NoSubtitles() => l10n.osdNoSubtitles,
             SubtitlesOff() => l10n.osdSubtitlesOff,
             SubtitleTrackChoice(:final id, :final name) =>
-              l10n.osdSubtitleTrack(trackName(id, name)),
+              l10n.osdSubtitleTrack(subtitleName(id, name)),
           });
+          if (choice is! NoSubtitles) {
+            await ref.read(watchSessionProvider.notifier).rememberSubtitles();
+          }
         }),
       ),
       CycleAudioIntent: on<CycleAudioIntent>(
         (_) => run(() async {
           final track = await controller.cycleAudioTrack();
           if (track != null) {
-            onMessage(l10n.osdAudioTrack(trackName(track.id, track.name)));
+            onMessage(l10n.osdAudioTrack(audioName(track.id, track.name)));
             await ref.read(watchSessionProvider.notifier).rememberAudio();
           }
         }),

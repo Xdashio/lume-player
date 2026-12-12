@@ -37,6 +37,14 @@ void main() {
       expect(initOptions(const AppSettings())['audio-delay'], '0.035');
     });
 
+    test('sidecar subtitles load only when the setting is on', () {
+      expect(initOptions(const AppSettings())['sub-auto'], 'fuzzy');
+      expect(
+        initOptions(const AppSettings(subsAutoLoadSidecar: false))['sub-auto'],
+        'no',
+      );
+    });
+
     test('language options left out when none are set', () {
       final options = initOptions(
         const AppSettings(subsPreferredLangs: [], audioPreferredLangs: []),

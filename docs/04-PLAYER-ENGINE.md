@@ -16,7 +16,7 @@ mpv property reference: https://mpv.io/manual/stable/#properties
 | `gapless-audio` | `weak` | gapless music |
 | `prefetch-playlist` | `yes` | gapless music |
 | `replaygain` | `album` (setting) | music loudness |
-| `sub-auto` | `fuzzy` | auto-load sidecar subs |
+| `sub-auto` | `fuzzy` (`no` when `subs.autoLoadSidecar` is off) | auto-load sidecar subs |
 | `audio-delay` | `0.035` | Flutter puts each frame on screen after mpv hands it over, once its own frame is drawn: about 25 ms later at 960x540 and 48 ms full window on a machine with no graphics card, while mpv's own `avsync` reads 0. Measured with a flash/beep clip, Lume and mpv side by side in one recording (so the recorder's error cancels): `0` = sound 25-48 ms early, `0.05` = up to 29 ms late, `0.035` = +11 ms at 960x540 and -12 ms full window, within one 60 Hz refresh. Subtitles land on the same frame as the picture (0 ms), so `sub-delay` stays 0. The Audio page's own delay (P2-05) adds to this |
 | `video-timing-offset` | `0` | media_kit draws frames on the UI thread; the default 50 ms makes that thread wait for each frame and halved the frame rate (11.5 of 24 fps on Linux S/W rendering, full rate with `0`) |
 | `slang` / `alang` | from settings, e.g. `en,eng` | default track choice |
@@ -42,7 +42,7 @@ The engine also makes the `VideoController` right after the `Player`, before any
 | Saturation | 0–200% | native `saturation` (Windows); `vf=lavfi=[eq=saturation=…]` (Linux) | **Linux: native no-op / fallback: `vf=lavfi=[eq=…]`** — use `saturation=value/100` (neutral `1.0`); **Windows: native works (H/W rendering)** — map UI 0–200% to native `saturation=UI−100` (neutral `0`); `vf` unavailable (same missing `eq`); **[verify macOS]** |
 | Hue | −180…180° | native `hue` (Windows); `vf=lavfi=[…,hue=h=…]` (Linux) | **Linux: native no-op / fallback: `vf=lavfi=[…,hue=h=value]`** — `eq` has no hue parameter, chain `,hue=h=<deg>` in `lavfi`; **Windows: native works (H/W rendering)** — map degrees directly to native `hue`; the bundled libmpv has no `hue` filter; **[verify macOS]** |
 | Subtitle track | id / off | `player.setSubtitleTrack()` | `SubtitleTrack.no()` for off |
-| Subtitles on/off | bool | `sub-visibility` | keeps selected track |
+| Subtitles on/off | bool | Lume's overlay (not `sub-visibility`) | keeps selected track; Lume draws subtitles from `sub-text`, so mpv's `sub-visibility` stays `no` (yes would draw them twice) |
 | Load subtitle file | path | `command(['sub-add', path, 'select'])` | |
 | Subtitle offset | ±ms | `sub-delay` (seconds, float) | saved per file |
 | Subtitle size | 20–100 | `sub-font-size` | |

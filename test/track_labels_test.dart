@@ -88,6 +88,16 @@ void main() {
       );
     });
 
+    test('a sidecar mpv loaded itself counts as external', () {
+      expect(
+        subtitleTrackLabel(const SubtitleTrack('2', 'bunny.fr.srt', 'fr')),
+        'French — external',
+      );
+      expect(isSubtitleFileName('Movie.ASS'), isTrue);
+      expect(isSubtitleFileName('SDH'), isFalse);
+      expect(isSubtitleFileName(null), isFalse);
+    });
+
     test('external file with no language uses its name', () {
       expect(
         subtitleTrackLabel(

@@ -1,3 +1,4 @@
+import 'package:lume/core/media_files.dart' show subtitleExtensions;
 import 'package:media_kit/media_kit.dart' show AudioTrack, SubtitleTrack;
 
 /// Track labels (docs/04 — Track labels).
@@ -21,7 +22,7 @@ String audioTrackLabel(AudioTrack track) {
 String subtitleTrackLabel(SubtitleTrack track) {
   final language = languageName(track.language);
   final title = _clean(track.title);
-  final external = track.uri || track.data;
+  final external = track.uri || track.data || isSubtitleFileName(track.title);
   final format = _imageFormat(track.codec);
 
   var label = language ?? title ?? 'Track ${track.id}';
@@ -32,6 +33,14 @@ String subtitleTrackLabel(SubtitleTrack track) {
   if (format != null) label = '[$format] $label';
   if (external) label = '$label — external';
   return label;
+}
+
+/// Whether [title] is a subtitle file name, as mpv titles a sidecar it
+/// loaded itself (`movie.fr.srt`); media_kit doesn't pass mpv's `external`.
+bool isSubtitleFileName(String? title) {
+  final name = title?.trim().toLowerCase();
+  if (name == null) return false;
+  return subtitleExtensions.any((ext) => name.endsWith('.$ext'));
 }
 
 /// Short audio label for a panel tile: `English 7.1`, without the title.

@@ -224,7 +224,8 @@ Map<String, String> initOptions(AppSettings settings) {
     'gapless-audio': settings.musicGapless ? 'weak' : 'no',
     'prefetch-playlist': 'yes',
     'replaygain': settings.musicReplayGain,
-    'sub-auto': 'fuzzy',
+    // Sidecar subtitles next to the video (same name, any language tag).
+    'sub-auto': settings.subsAutoLoadSidecar ? 'fuzzy' : 'no',
     // media_kit draws each frame on the UI thread, and libmpv's render call
     // waits there until the frame's display time (by default 50 ms ahead).
     // That froze the window between frames and halved the frame rate

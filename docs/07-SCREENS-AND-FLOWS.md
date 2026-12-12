@@ -43,6 +43,7 @@ Tт Subtitle settings                    ›
 - Search box (filters list below)
 - Loaded/embedded tracks first (✓ on selected), then online languages with counts.
 - Tap a language → list of results (release name, hash-match badge, downloads) → tap downloads + selects.
+- Picking a track (or Off) is saved per file in `media_prefs.sub_track` (track id or `no`) and restored on reopen once mpv lists the tracks; V saves too. C and Enable subtitles only hide/show and keep the track.
 
 **Sync to audio**
 - Waveform icon, text "Subtitles out of sync? We'll line them up for you."
