@@ -61,6 +61,24 @@ Future<void> pickAndOpenFiles(BuildContext context, WidgetRef ref) async {
   }
 }
 
+/// Shows the subtitle file dialog (Subtitles page → Upload subtitle file)
+/// and loads the pick onto the playing video, with a toast either way.
+Future<void> pickAndLoadSubtitles(BuildContext context, WidgetRef ref) async {
+  final l10n = AppLocalizations.of(context);
+  final result = await ref
+      .read(openFilesControllerProvider.notifier)
+      .pickSubtitles(label: l10n.openFileFilterSubtitles);
+  if (!context.mounted) return;
+  switch (result) {
+    case Success(value: OpenOutcome.subtitle):
+      unawaited(showToast(context, l10n.openSubtitleLoaded));
+    case Success():
+      break;
+    case Failure(:final error):
+      unawaited(showToast(context, openErrorMessage(l10n, error)));
+  }
+}
+
 /// Opens dropped [paths]; tells the user about loaded subtitles and
 /// about failures.
 Future<void> openDroppedFiles(

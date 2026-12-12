@@ -44,6 +44,7 @@ Tт Subtitle settings                    ›
 - Loaded/embedded tracks first (✓ on selected), then online languages with counts.
 - Tap a language → list of results (release name, hash-match badge, downloads) → tap downloads + selects.
 - Picking a track (or Off) is saved per file in `media_prefs.sub_track` (track id or `no`) and restored on reopen once mpv lists the tracks; V saves too. C and Enable subtitles only hide/show and keep the track.
+- Upload subtitle file opens the file dialog (srt, ass, ssa, vtt, sub); dropping a subtitle file on the video does the same. The file is loaded with `sub-add … select`, listed in `external_subtitles` (source `upload`) and saved as the choice `file:<path>` (track ids of added files change between plays). On reopen each listed file that still exists is added again after mpv loads the video, the chosen one with `select`, the rest with `auto`.
 
 **Sync to audio**
 - Waveform icon, text "Subtitles out of sync? We'll line them up for you."

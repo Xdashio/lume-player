@@ -20,7 +20,7 @@ String audioTrackLabel(AudioTrack track) {
 
 /// Label for a subtitle track; see [audioTrackLabel].
 String subtitleTrackLabel(SubtitleTrack track) {
-  final language = languageName(track.language);
+  final language = _subtitleLanguage(track);
   final title = _clean(track.title);
   final external = track.uri || track.data || isSubtitleFileName(track.title);
   final format = _imageFormat(track.codec);
@@ -43,6 +43,23 @@ bool isSubtitleFileName(String? title) {
   return subtitleExtensions.any((ext) => name.endsWith('.$ext'));
 }
 
+/// The track's language, or for a file loaded by hand (mpv gives no
+/// language then) the code in its name: `talk.en.srt` → English.
+String? _subtitleLanguage(SubtitleTrack track) =>
+    languageName(track.language) ?? languageFromFileName(track.title);
+
+/// Language named by a known code in a subtitle file name, looking from
+/// the end: `movie.pt.forced.srt` → Portuguese. Null when none is known.
+String? languageFromFileName(String? name) {
+  if (!isSubtitleFileName(name)) return null;
+  final parts = name!.trim().toLowerCase().split('.');
+  for (final part in parts.sublist(1, parts.length - 1).reversed) {
+    final language = _languages[part];
+    if (language != null) return language;
+  }
+  return null;
+}
+
 /// Short audio label for a panel tile: `English 7.1`, without the title.
 String audioTrackShortLabel(AudioTrack track) {
   final name =
@@ -55,7 +72,7 @@ String audioTrackShortLabel(AudioTrack track) {
 
 /// Short subtitle label for a panel tile: just the language (`English`).
 String subtitleTrackShortLabel(SubtitleTrack track) =>
-    languageName(track.language) ??
+    _subtitleLanguage(track) ??
     _shorten(_clean(track.title)) ??
     'Track ${track.id}';
 

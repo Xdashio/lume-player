@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:lume/core/theme/tokens.dart';
+import 'package:lume/features/open_files/presentation/open_files_scope.dart';
 import 'package:lume/features/video_player/application/watch_session.dart';
 import 'package:lume/features/video_player/presentation/panel/floating_panel.dart';
 import 'package:lume/features/video_player/presentation/panel/panel_home.dart'
@@ -83,13 +84,13 @@ class SubtitlesPage extends ConsumerWidget {
           thickness: 1,
           color: LumeColors.divider,
         ),
-        // Upload (P3-02), Sync (P3-03) and Search online come in later
-        // tasks; until then each opens a placeholder page.
         PanelRow(
           icon: LucideIcons.upload,
           label: l10n.panelUploadSubtitle,
-          onTap: () => later(l10n.panelUploadSubtitle),
+          onTap: () => unawaited(pickAndLoadSubtitles(context, ref)),
         ),
+        // Sync (P3-03) and Search online come in later tasks; until then
+        // each opens a placeholder page.
         PanelRow(
           icon: LucideIcons.audioWaveform,
           label: l10n.panelSyncSubtitle,

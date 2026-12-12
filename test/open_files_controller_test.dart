@@ -19,10 +19,20 @@ class FakePicker implements FilePicker {
   List<String> result = const [];
   Exception? error;
   String? lastLabel;
+  String? lastKind;
 
   @override
   Future<List<String>> pickVideos({required String label}) async {
     lastLabel = label;
+    lastKind = 'videos';
+    if (error != null) throw error!;
+    return result;
+  }
+
+  @override
+  Future<List<String>> pickSubtitles({required String label}) async {
+    lastLabel = label;
+    lastKind = 'subtitles';
     if (error != null) throw error!;
     return result;
   }
@@ -192,5 +202,39 @@ void main() {
     await opener().openPaths([file('film.mkv')]);
 
     expect(container.read(playerControllerProvider).error, isNull);
+  });
+
+  group('pickSubtitles', () {
+    test('loads the picked subtitle onto the playing video', () async {
+      engine
+        ..properties['sid'] = '3'
+        ..emit(const EngineEvent.duration(Duration(minutes: 20)));
+      await Future<void>.delayed(Duration.zero);
+      final srt = file('film.en.srt');
+      picker.result = [srt];
+
+      final result = await opener().pickSubtitles(label: 'Subtitles');
+
+      expect(picker.lastKind, 'subtitles');
+      expect(picker.lastLabel, 'Subtitles');
+      expect(result.valueOrNull, OpenOutcome.subtitle);
+      expect(calls(), ['command([[sub-add, $srt, select]])']);
+      final state = container.read(playerControllerProvider);
+      expect(state.selectedSubtitleId, '3');
+      expect(state.subtitlesVisible, isTrue);
+    });
+
+    test('cancelling loads nothing', () async {
+      final result = await opener().pickSubtitles(label: 'Subtitles');
+      expect(result.isSuccess, isTrue);
+      expect(result.valueOrNull, isNull);
+      expect(calls(), isEmpty);
+    });
+
+    test('a failing dialog is an error', () async {
+      picker.error = Exception('no portal');
+      final result = await opener().pickSubtitles(label: 'Subtitles');
+      expect(result.errorOrNull?.code, LumeErrorCode.unknown);
+    });
   });
 }

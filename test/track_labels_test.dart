@@ -106,6 +106,20 @@ void main() {
         'movie.srt — external',
       );
     });
+
+    test('a file loaded by hand takes its language from its name', () {
+      expect(
+        subtitleTrackLabel(const SubtitleTrack('3', 'talk.es.srt', null)),
+        'Spanish — external',
+      );
+      expect(
+        subtitleTrackShortLabel(const SubtitleTrack('3', 'talk.es.srt', null)),
+        'Spanish',
+      );
+      expect(languageFromFileName('movie.pt.forced.srt'), 'Portuguese');
+      expect(languageFromFileName('my.movie.srt'), isNull);
+      expect(languageFromFileName('SDH'), isNull);
+    });
   });
 
   test('short labels for the panel tiles', () {

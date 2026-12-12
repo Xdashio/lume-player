@@ -168,9 +168,21 @@ class PlayerController extends _$PlayerController {
     await _service.open(paths);
   }
 
-  /// Loads the subtitle file at [path] on top of the current video and
-  /// selects it (docs/07 — drag a subtitle onto the video).
-  Future<void> addSubtitle(String path) => _service.addSubtitleFile(path);
+  /// Loads the subtitle file at [path] on top of the current video
+  /// (docs/07 — Upload subtitle file, drop a subtitle onto the video).
+  /// With [select] it is shown now and subtitles turn on; otherwise it is
+  /// only added to the list (restoring a file loaded earlier).
+  Future<void> addSubtitle(String path, {bool select = true}) async {
+    await _service.addSubtitleFile(path, select: select);
+    if (!select) return;
+    // media_kit doesn't report a track picked by `sub-add`, so ask mpv.
+    final id = await _service.currentSubtitleTrack();
+    if (!ref.mounted || id == null) return;
+    state = state.copyWith(
+      selectedSubtitleId: id.toString(),
+      subtitlesVisible: true,
+    );
+  }
 
   /// Saves the current video frame to [path] (Home thumbnails, docs/07).
   Future<void> saveFrame(String path) => _service.screenshotToFile(path);

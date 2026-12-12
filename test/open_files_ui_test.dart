@@ -21,6 +21,12 @@ class FakePicker implements FilePicker {
     calls++;
     return result;
   }
+
+  @override
+  Future<List<String>> pickSubtitles({required String label}) async {
+    calls++;
+    return result;
+  }
 }
 
 /// Stands in for the player route: the real one needs libmpv.

@@ -555,4 +555,103 @@ void main() {
       expect(subCalls(), isEmpty);
     });
   });
+
+  group('loaded subtitle files', () {
+    PlayerController controller() =>
+        container.read(playerControllerProvider.notifier);
+    List<String> subAdds() =>
+        calls().where((c) => c.contains('sub-add')).toList();
+
+    test('a loaded file is remembered and chosen for the video', () async {
+      await start(resume: 'never');
+      final a = video('a.mp4');
+      await open(a);
+      final srt = video('a.fr.srt');
+      engine.properties['sid'] = '2';
+      await session().addSubtitleFile(srt);
+      // The same file loaded twice is listed once.
+      await session().addSubtitleFile(srt);
+
+      expect(container.read(playerControllerProvider).selectedSubtitleId, '2');
+      final rows = await db.mediaDao.listExternalSubtitles(keyOf(a));
+      expect(rows.map((r) => (r.path, r.source)), [(srt, 'upload')]);
+      expect((await db.mediaDao.getPrefs(keyOf(a)))?.subTrack, 'file:$srt');
+    });
+
+    test('reopening loads the files again, the chosen one shown', () async {
+      await start(resume: 'never');
+      final a = video('a.mp4');
+      await open(a);
+      final first = video('first.srt');
+      final second = video('second.srt');
+      await session().addSubtitleFile(first);
+      await session().addSubtitleFile(second);
+      await open(video('b.mp4'));
+      engine.clearCalls();
+
+      await open(a);
+      expect(subAdds(), [
+        'command([[sub-add, $first, auto]])',
+        'command([[sub-add, $second, select]])',
+      ]);
+    });
+
+    test('a file picked by its track is saved as that file', () async {
+      await start(resume: 'never');
+      final a = video('a.mp4');
+      await open(a);
+      final srt = video('extra.srt');
+      await session().addSubtitleFile(srt);
+      await emit(
+        const EngineEvent.tracks(
+          Tracks(
+            subtitle: [
+              SubtitleTrack('1', null, 'eng'),
+              SubtitleTrack('2', 'extra.srt', null),
+            ],
+          ),
+        ),
+      );
+      await controller().selectSubtitleTrack(1);
+      await session().rememberSubtitles();
+      expect((await db.mediaDao.getPrefs(keyOf(a)))?.subTrack, '1');
+      await controller().selectSubtitleTrack(2);
+      await session().rememberSubtitles();
+      expect((await db.mediaDao.getPrefs(keyOf(a)))?.subTrack, 'file:$srt');
+    });
+
+    test('a file that is gone is skipped, a chosen track still wins', () async {
+      await start(resume: 'never');
+      final a = video('a.mp4');
+      await open(a);
+      final gone = video('gone.srt');
+      final kept = video('kept.srt');
+      await session().addSubtitleFile(gone);
+      await session().addSubtitleFile(kept);
+      await controller().selectSubtitleTrack(null);
+      await session().rememberSubtitles();
+      File(gone).deleteSync();
+      await open(video('b.mp4'));
+      engine.clearCalls();
+
+      await open(a);
+      expect(subAdds(), ['command([[sub-add, $kept, auto]])']);
+    });
+
+    test('waits for mpv to load the video first', () async {
+      await start(resume: 'never');
+      final a = video('a.mp4');
+      await open(a);
+      final srt = video('a.srt');
+      await session().addSubtitleFile(srt);
+      await open(video('b.mp4'));
+      engine.clearCalls();
+      await container.read(playerControllerProvider.notifier).open([a]);
+      await emit(EngineEvent.playlist(Playlist([Media(a)])));
+      await emit(const EngineEvent.tracks(Tracks()));
+      expect(subAdds(), isEmpty, reason: 'no duration yet');
+      await emit(const EngineEvent.duration(_duration));
+      expect(subAdds(), ['command([[sub-add, $srt, select]])']);
+    });
+  });
 }

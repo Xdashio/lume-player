@@ -235,6 +235,12 @@ abstract class AppLocalizations {
   /// **'Videos'**
   String get openFileFilterVideos;
 
+  /// Name of the subtitle file filter in the system file dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Subtitles'**
+  String get openFileFilterSubtitles;
+
   /// Toast when a file to open doesn't exist.
   ///
   /// In en, this message translates to:
@@ -253,7 +259,7 @@ abstract class AppLocalizations {
   /// **'That file couldn\'t be opened.'**
   String get openErrorFailed;
 
-  /// Toast after a subtitle file is dropped onto the playing video.
+  /// Toast after a subtitle file is uploaded or dropped onto the playing video.
   ///
   /// In en, this message translates to:
   /// **'Subtitles loaded'**
