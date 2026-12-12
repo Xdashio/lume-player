@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -9,6 +10,7 @@ import 'package:lume/services/player_service.dart';
 import 'package:lume/services/player_state.dart';
 import 'package:media_kit/media_kit.dart' hide PlayerState;
 import 'package:mocktail/mocktail.dart';
+import 'package:path/path.dart' as p;
 
 class MockPlayer extends Mock implements Player {}
 
@@ -92,13 +94,15 @@ void main() {
       expect(read().selectedSubtitleId, 'no');
     });
 
-    test('playlist event sets the current media', () async {
+    test('playlist event sets the current media, in native form', () async {
+      // On Windows media_kit reports `D:/b.mkv`; the state keeps `D:\b.mkv`.
+      final root = p.rootPrefix(Directory.current.path);
+      final a = p.join(root, 'a.mkv');
+      final b = p.join(root, 'b.mkv');
       await emit(
-        EngineEvent.playlist(
-          Playlist([Media('/a.mkv'), Media('/b.mkv')], index: 1),
-        ),
+        EngineEvent.playlist(Playlist([Media(a), Media(b)], index: 1)),
       );
-      expect(read().media, '/b.mkv');
+      expect(read().media, b);
 
       await emit(const EngineEvent.playlist(Playlist([])));
       expect(read().media, isNull);
