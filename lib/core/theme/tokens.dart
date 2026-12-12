@@ -264,6 +264,18 @@ abstract final class LumeSizes {
 
   /// Border of the Home drop zone.
   static const dropZoneBorder = 1.5;
+
+  /// Widest a Recent card on Home gets.
+  static const recentCardMaxWidth = 280.0;
+
+  /// Height of the progress bar on a Recent card's thumbnail.
+  static const recentProgress = 3.0;
+
+  /// Width thumbnails are decoded at.
+  static const recentThumbnailDecode = 560;
+
+  /// Most a Recent card's text block takes under the thumbnail.
+  static const recentCardText = 56.0;
 }
 
 /// Elevation. See docs/06 — Elevation.

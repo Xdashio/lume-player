@@ -57,7 +57,7 @@ Future<void> pickAndOpenFiles(BuildContext context, WidgetRef ref) async {
       .pickAndOpen(label: l10n.openFileFilterVideos);
   if (!context.mounted) return;
   if (result case Failure(:final error)) {
-    showToast(context, openErrorMessage(l10n, error));
+    unawaited(showToast(context, openErrorMessage(l10n, error)));
   }
 }
 
@@ -75,11 +75,11 @@ Future<void> openDroppedFiles(
   if (!context.mounted) return;
   switch (result) {
     case Success(value: OpenOutcome.subtitle):
-      showToast(context, l10n.openSubtitleLoaded);
+      unawaited(showToast(context, l10n.openSubtitleLoaded));
     case Success():
       break;
     case Failure(:final error):
-      showToast(context, openErrorMessage(l10n, error));
+      unawaited(showToast(context, openErrorMessage(l10n, error)));
   }
 }
 

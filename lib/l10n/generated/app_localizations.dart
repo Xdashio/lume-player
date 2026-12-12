@@ -94,7 +94,7 @@ abstract class AppLocalizations {
   /// Application title shown in the window title bar and task switcher.
   ///
   /// In en, this message translates to:
-  /// **'Lume'**
+  /// **'Lume Video Player'**
   String get appTitle;
 
   /// Left rail navigation item and Home screen title.
@@ -114,12 +114,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Settings'**
   String get navSettings;
-
-  /// Title of the video player route (no left rail).
-  ///
-  /// In en, this message translates to:
-  /// **'Video player'**
-  String get screenVideoPlayer;
 
   /// Top bar button that leaves the video player.
   ///
@@ -270,6 +264,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'({shortcut})'**
   String homeOpenShortcut(String shortcut);
+
+  /// Toast when a video opens that was stopped partway.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume from {time}?'**
+  String resumePrompt(String time);
+
+  /// Toast button that jumps to the saved position.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume'**
+  String get resumeAction;
+
+  /// Toast button that keeps playing from the start.
+  ///
+  /// In en, this message translates to:
+  /// **'Start over'**
+  String get resumeStartOver;
+
+  /// Heading above the recent videos on Home.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent'**
+  String get homeRecent;
+
+  /// Recent video card: where the video will continue.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume {time}'**
+  String recentResume(String time);
+
+  /// Recent video card: the video was watched to the end.
+  ///
+  /// In en, this message translates to:
+  /// **'Watched'**
+  String get recentWatched;
+
+  /// Recent video card: the video has no saved position yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Play'**
+  String get recentPlay;
+
+  /// Recent video card menu item.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from recent'**
+  String get recentRemove;
+
+  /// Recent video card menu item.
+  ///
+  /// In en, this message translates to:
+  /// **'Show in folder'**
+  String get recentShowInFolder;
+
+  /// Toast when Show in folder fails.
+  ///
+  /// In en, this message translates to:
+  /// **'The folder couldn\'t be opened.'**
+  String get recentRevealFailed;
 }
 
 class _AppLocalizationsDelegate

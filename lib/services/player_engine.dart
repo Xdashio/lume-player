@@ -1,5 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:media_kit/media_kit.dart';
+import 'package:media_kit_video/media_kit_video.dart';
 
 part 'player_engine.freezed.dart';
 
@@ -28,6 +29,13 @@ abstract interface class PlayerEngine {
 
   /// The underlying media_kit Player (for VideoController).
   Player get player;
+
+  /// The video output for [player].
+  ///
+  /// Made with the engine, before the first open: media_kit starts the
+  /// player with `vid=no`, and a file opened before any VideoController
+  /// exists plays with no picture (sound only).
+  VideoController get videoController;
 
   /// Opens a list of media paths at [index].
   Future<void> open(List<String> paths, {int index = 0});

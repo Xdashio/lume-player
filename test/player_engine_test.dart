@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lume/services/fake_engine.dart';
+import 'package:lume/services/media_kit_engine.dart';
 import 'package:lume/services/player_engine.dart';
 import 'package:lume/services/settings_service.dart';
 import 'package:media_kit/media_kit.dart';
@@ -10,11 +11,7 @@ class MockPlayer extends Mock implements Player {}
 void main() {
   group('MediaKitEngine', () {
     test('init options match docs/04 spec', () {
-      // This test verifies the list of init options applied by MediaKitEngine
-      // matches the table in docs/04. We do this by checking the expected
-      // property names and values that _applyInitOptions would set.
-
-      final expectedOptions = <String, String>{
+      expect(initOptions(const AppSettings()), {
         'hwdec': 'auto-safe',
         'keep-open': 'yes',
         'volume-max': '600',
@@ -22,19 +19,24 @@ void main() {
         'prefetch-playlist': 'yes',
         'replaygain': 'album',
         'sub-auto': 'fuzzy',
-      };
+        'video-timing-offset': '0',
+        'slang': 'en',
+        'alang': 'en',
+      });
+    });
 
-      // Verify all expected options are present
-      expect(expectedOptions.length, equals(7));
+    test('frames are drawn when due, not waited for on the UI thread', () {
+      // A non-zero offset made the UI thread wait for every frame and
+      // halved smoothness (11.5 of 24 fps measured).
+      expect(initOptions(const AppSettings())['video-timing-offset'], '0');
+    });
 
-      // Verify specific values from docs/04
-      expect(expectedOptions['hwdec'], equals('auto-safe'));
-      expect(expectedOptions['keep-open'], equals('yes'));
-      expect(expectedOptions['volume-max'], equals('600'));
-      expect(expectedOptions['gapless-audio'], equals('weak'));
-      expect(expectedOptions['prefetch-playlist'], equals('yes'));
-      expect(expectedOptions['replaygain'], equals('album'));
-      expect(expectedOptions['sub-auto'], equals('fuzzy'));
+    test('language options left out when none are set', () {
+      final options = initOptions(
+        const AppSettings(subsPreferredLangs: [], audioPreferredLangs: []),
+      );
+      expect(options.containsKey('slang'), isFalse);
+      expect(options.containsKey('alang'), isFalse);
     });
 
     test('language options derived from settings', () {

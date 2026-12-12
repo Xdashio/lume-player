@@ -133,6 +133,7 @@ UI; seek bar uses its own local drag state.
 | Downloaded subtitles | `<appSupport>/subtitles/<mediaKey>/` |
 | Synced subtitles | same folder, suffix `.synced.srt` |
 | Cover art cache | `<appCache>/art/<sha1>.jpg` |
+| Video thumbnails (Home) | `<appSupport>/thumbnails/<mediaKey>.jpg` |
 | Lyrics cache | db table `lyrics` |
 | Screenshots | `<Pictures>/Lume/` |
 | Logs | `<appSupport>/logs/lume.log` (rotating 5×1MB) |

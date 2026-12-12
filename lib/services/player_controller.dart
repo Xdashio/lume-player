@@ -76,7 +76,16 @@ class PlayerController extends _$PlayerController {
     final media = index >= 0 && index < medias.length
         ? medias[index].uri
         : null;
-    state = state.copyWith(media: media);
+    if (media == state.media) return;
+    // A new file: drop the old one's times so nothing reads them as the
+    // new file's. mpv sends the new duration once the file loads.
+    _pendingPosition = null;
+    state = state.copyWith(
+      media: media,
+      position: Duration.zero,
+      duration: Duration.zero,
+      buffered: 0,
+    );
   }
 
   /// Holds the newest position/buffer and flushes both together, so the UI
@@ -108,13 +117,25 @@ class PlayerController extends _$PlayerController {
   /// Clears any earlier error so the new file starts clean.
   Future<void> open(List<String> paths) async {
     if (paths.isEmpty) return;
-    state = state.copyWith(error: null);
+    // Start clean, so reopening the file already loaded still reads as a
+    // new open (resume, history).
+    _pendingPosition = null;
+    state = state.copyWith(
+      error: null,
+      media: null,
+      position: Duration.zero,
+      duration: Duration.zero,
+      buffered: 0,
+    );
     await _service.open(paths);
   }
 
   /// Loads the subtitle file at [path] on top of the current video and
   /// selects it (docs/07 — drag a subtitle onto the video).
   Future<void> addSubtitle(String path) => _service.addSubtitleFile(path);
+
+  /// Saves the current video frame to [path] (Home thumbnails, docs/07).
+  Future<void> saveFrame(String path) => _service.screenshotToFile(path);
 
   /// Toggles playback from the current state (docs/04 — Play / pause).
   Future<void> playOrPause() =>

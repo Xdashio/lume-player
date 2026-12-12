@@ -118,6 +118,11 @@ class PlayerService {
 
   Future<void> screenshot() => _engine.command(['screenshot']);
 
+  /// Saves the current video frame, without subtitles or OSD, to [path].
+  /// mpv picks the image format from the file extension.
+  Future<void> screenshotToFile(String path) =>
+      _engine.command(['screenshot-to-file', path, 'video']);
+
   Future<void> frameStep() => _engine.command(['frame-step']);
   Future<void> frameBackStep() => _engine.command(['frame-back-step']);
 

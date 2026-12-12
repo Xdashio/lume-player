@@ -1,0 +1,316 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lume/data/db/database.dart' show AppDatabase, MediaFile;
+import 'package:lume/features/video_player/application/watch_session.dart';
+import 'package:lume/services/fake_engine.dart';
+import 'package:lume/services/media_history_service.dart';
+import 'package:lume/services/player_controller.dart';
+import 'package:lume/services/player_engine.dart';
+import 'package:lume/services/player_service.dart';
+import 'package:lume/services/settings_service.dart';
+import 'package:media_kit/media_kit.dart' hide PlayerState;
+import 'package:mocktail/mocktail.dart';
+import 'package:path/path.dart' as p;
+
+class MockPlayer extends Mock implements Player {}
+
+/// Settings that load only when the test says so.
+class SlowSettings extends AppSettingsController {
+  SlowSettings(this.loaded);
+
+  final Completer<AppSettings> loaded;
+
+  @override
+  Future<AppSettings> build() => loaded.future;
+}
+
+/// Comfortably past the controller's 250ms position throttle.
+const _afterThrottle = Duration(milliseconds: 300);
+const _tick = Duration(milliseconds: 30);
+const _duration = Duration(minutes: 3);
+
+void main() {
+  late Directory dir;
+  late Directory thumbs;
+  late AppDatabase db;
+  late FakeEngine engine;
+  late ProviderContainer container;
+
+  String video(String name) {
+    final file = File(p.join(dir.path, name))..writeAsStringSync('x');
+    return file.path;
+  }
+
+  String keyOf(String path) => 'key-${p.basename(path)}';
+
+  ResumeOffer? offer() => container.read(watchSessionProvider);
+  WatchSession session() => container.read(watchSessionProvider.notifier);
+  List<String> calls() => engine.calls.map((c) => c.toString()).toList();
+  Future<MediaFile?> row(String path) => db.mediaDao.getByKey(keyOf(path));
+
+  Future<void> emit(EngineEvent event, {Duration wait = _tick}) async {
+    engine.emit(event);
+    await Future<void>.delayed(wait);
+  }
+
+  /// Opens [path] the way the app does, then loads it with [duration].
+  Future<void> open(String path, {Duration duration = _duration}) async {
+    await container.read(playerControllerProvider.notifier).open([path]);
+    await emit(EngineEvent.playlist(Playlist([Media(path)])));
+    await emit(EngineEvent.duration(duration));
+  }
+
+  Future<void> position(Duration at) =>
+      emit(EngineEvent.position(at), wait: _afterThrottle);
+
+  /// Saves a position for [path] as an earlier watch would have.
+  Future<void> watchedBefore(String path, Duration at) async {
+    final service = container.read(mediaHistoryServiceProvider);
+    await service.register(path);
+    await service.savePosition(keyOf(path), at, _duration);
+  }
+
+  Future<void> start({
+    String resume = 'ask',
+    Completer<AppSettings>? settings,
+  }) async {
+    await SettingsService(db).setResume(resume);
+    container = ProviderContainer(
+      overrides: [
+        if (settings != null)
+          appSettingsControllerProvider.overrideWith(
+            () => SlowSettings(settings),
+          ),
+        playerEngineProvider.overrideWithValue(engine),
+        appDatabaseProvider.overrideWithValue(db),
+        mediaKeyHasherProvider.overrideWithValue((path) async => keyOf(path)),
+        thumbnailsDirProvider.overrideWith((ref) async => thumbs),
+      ],
+    )..read(watchSessionProvider);
+  }
+
+  setUp(() {
+    dir = Directory.systemTemp.createTempSync('lume_watch_');
+    thumbs = Directory(p.join(dir.path, 'thumbnails'));
+    db = AppDatabase.forTesting();
+    final player = MockPlayer();
+    when(player.dispose).thenAnswer((_) async {});
+    engine = FakeEngine(player: player);
+  });
+
+  tearDown(() async {
+    container.dispose();
+    await engine.dispose();
+    await db.close();
+    dir.deleteSync(recursive: true);
+  });
+
+  group('resume', () {
+    test('a new file is registered and starts at the beginning', () async {
+      await start();
+      final a = video('a.mkv');
+      await open(a);
+
+      expect(offer(), isNull);
+      final saved = await row(a);
+      expect(saved?.path, a);
+      expect(saved?.lastPlayedAt, isNotNull);
+      expect(calls().where((c) => c.startsWith('seek')), isEmpty);
+    });
+
+    test('ask: a file stopped partway offers to resume', () async {
+      await start();
+      final a = video('a.mkv');
+      await watchedBefore(a, const Duration(seconds: 65));
+      await open(a);
+
+      expect(offer(), (path: a, position: const Duration(seconds: 65)));
+
+      await session().resume();
+      expect(offer(), isNull);
+      expect(calls(), contains('seek([0:01:05.000000])'));
+    });
+
+    test('ask: Start over keeps playing from the start', () async {
+      await start();
+      final a = video('a.mkv');
+      await watchedBefore(a, const Duration(seconds: 65));
+      await open(a);
+
+      session().startOver();
+      expect(offer(), isNull);
+      expect(calls().where((c) => c.startsWith('seek')), isEmpty);
+    });
+
+    test('always: seeks without asking', () async {
+      await start(resume: 'always');
+      final a = video('a.mkv');
+      await watchedBefore(a, const Duration(seconds: 65));
+      await open(a);
+
+      expect(offer(), isNull);
+      expect(calls(), contains('seek([0:01:05.000000])'));
+    });
+
+    test('never: starts at the beginning', () async {
+      await start(resume: 'never');
+      final a = video('a.mkv');
+      await watchedBefore(a, const Duration(seconds: 65));
+      await open(a);
+
+      expect(offer(), isNull);
+      expect(calls().where((c) => c.startsWith('seek')), isEmpty);
+    });
+
+    test('no offer under 30s or at 95%', () async {
+      await start();
+      final early = video('early.mkv');
+      final done = video('done.mkv');
+      await watchedBefore(early, const Duration(seconds: 20));
+      await watchedBefore(done, const Duration(seconds: 172));
+
+      await open(early);
+      expect(offer(), isNull);
+      await open(done);
+      expect(offer(), isNull);
+    });
+
+    test('opening the same file again asks again', () async {
+      await start();
+      final a = video('a.mkv');
+      await watchedBefore(a, const Duration(seconds: 65));
+      await open(a);
+      await session().resume();
+
+      await open(a);
+      expect(offer(), (path: a, position: const Duration(seconds: 65)));
+    });
+  });
+
+  group('saving the position', () {
+    test('every 5s of playback', () async {
+      await start();
+      final a = video('a.mkv');
+      await open(a);
+      await emit(const EngineEvent.playing(true));
+
+      await position(const Duration(seconds: 3));
+      expect((await row(a))!.lastPositionMs, 0);
+
+      await position(const Duration(seconds: 6));
+      expect((await row(a))!.lastPositionMs, 6000);
+      expect((await row(a))!.durationMs, _duration.inMilliseconds);
+
+      await position(const Duration(seconds: 9));
+      expect((await row(a))!.lastPositionMs, 6000);
+
+      await position(const Duration(seconds: 12));
+      expect((await row(a))!.lastPositionMs, 12000);
+    });
+
+    test('on pause', () async {
+      await start();
+      final a = video('a.mkv');
+      await open(a);
+      await emit(const EngineEvent.playing(true));
+      await position(const Duration(seconds: 3));
+
+      await emit(const EngineEvent.playing(false));
+      expect((await row(a))!.lastPositionMs, 3000);
+    });
+
+    test('when another file opens, and on close (flush)', () async {
+      await start();
+      final a = video('a.mkv');
+      final b = video('b.mkv');
+      await open(a);
+      await position(const Duration(seconds: 42));
+
+      await open(b);
+      expect((await row(a))!.lastPositionMs, 42000);
+
+      await position(const Duration(seconds: 7));
+      await session().flush();
+      expect((await row(b))!.lastPositionMs, 7000);
+    });
+
+    test('marks the file completed at 95%', () async {
+      await start();
+      final a = video('a.mkv');
+      await open(a);
+      await position(const Duration(seconds: 175));
+      await session().flush();
+
+      expect((await row(a))!.completed, isTrue);
+    });
+
+    test('nothing is saved before the resume choice is made', () async {
+      final settings = Completer<AppSettings>();
+      await start(settings: settings);
+      final a = video('a.mkv');
+      await watchedBefore(a, const Duration(seconds: 65));
+      await open(a);
+      await emit(const EngineEvent.playing(true));
+      await position(const Duration(seconds: 6));
+      await emit(const EngineEvent.playing(false));
+      expect((await row(a))!.lastPositionMs, 65000);
+
+      settings.complete(const AppSettings(resume: 'always'));
+      await Future<void>.delayed(_tick);
+      await session().flush();
+      expect((await row(a))!.lastPositionMs, 65000);
+      expect(calls(), contains('seek([0:01:05.000000])'));
+    });
+
+    test('nothing is saved while the resume toast asks', () async {
+      await start();
+      final a = video('a.mkv');
+      await watchedBefore(a, const Duration(seconds: 65));
+      await open(a);
+      await emit(const EngineEvent.playing(true));
+      await position(const Duration(seconds: 6));
+      await emit(const EngineEvent.playing(false));
+      await session().flush();
+
+      expect((await row(a))!.lastPositionMs, 65000);
+    });
+  });
+
+  group('thumbnail', () {
+    test('saved once at 10% into the thumbnails folder', () async {
+      await start();
+      final a = video('a.mkv');
+      await open(a);
+
+      await position(const Duration(seconds: 10));
+      expect(calls().where((c) => c.contains('screenshot')), isEmpty);
+
+      await position(const Duration(seconds: 20));
+      await Future<void>.delayed(_tick);
+      final target = p.join(thumbs.path, '${keyOf(a)}.jpg');
+      expect(
+        calls(),
+        contains('command([[screenshot-to-file, $target, video]])'),
+      );
+      expect(thumbs.existsSync(), isTrue);
+
+      await position(const Duration(seconds: 30));
+      expect(calls().where((c) => c.contains('screenshot')), hasLength(1));
+    });
+
+    test('an existing thumbnail is kept', () async {
+      await start();
+      final a = video('a.mkv');
+      thumbs.createSync();
+      File(p.join(thumbs.path, '${keyOf(a)}.jpg')).writeAsStringSync('jpg');
+      await open(a);
+
+      await position(const Duration(seconds: 20));
+      await Future<void>.delayed(_tick);
+      expect(calls().where((c) => c.contains('screenshot')), isEmpty);
+    });
+  });
+}

@@ -10,7 +10,7 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appTitle => 'Lume';
+  String get appTitle => 'Lume Video Player';
 
   @override
   String get navHome => 'Home';
@@ -20,9 +20,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get navSettings => 'Settings';
-
-  @override
-  String get screenVideoPlayer => 'Video player';
 
   @override
   String get playerBack => 'Back';
@@ -100,4 +97,38 @@ class AppLocalizationsEn extends AppLocalizations {
   String homeOpenShortcut(String shortcut) {
     return '($shortcut)';
   }
+
+  @override
+  String resumePrompt(String time) {
+    return 'Resume from $time?';
+  }
+
+  @override
+  String get resumeAction => 'Resume';
+
+  @override
+  String get resumeStartOver => 'Start over';
+
+  @override
+  String get homeRecent => 'Recent';
+
+  @override
+  String recentResume(String time) {
+    return 'Resume $time';
+  }
+
+  @override
+  String get recentWatched => 'Watched';
+
+  @override
+  String get recentPlay => 'Play';
+
+  @override
+  String get recentRemove => 'Remove from recent';
+
+  @override
+  String get recentShowInFolder => 'Show in folder';
+
+  @override
+  String get recentRevealFailed => 'The folder couldn\'t be opened.';
 }
