@@ -56,7 +56,7 @@ OpenSubtitles key for local runs: `flutter run -d windows --dart-define=OS_API_K
 | When | Task | Output |
 |------|------|--------|
 | After P0-04 lands | Re-run the engine spike on Windows | Windows result for every `[verify P0]` item in docs/04 |
-| P0-03 onward | Keep the `build-windows` CI job green | |
+| P0-03 onward | Keep the `test-windows` and `build-windows` CI jobs green | |
 | Every phase | Windows pass on each merged phase: run docs/10's manual checklist on Windows | Issues tagged `windows` |
 | P6-06 | Windows media keys / SMTC via `flutter_media_session` | |
 | P9-01 | `.ico` icon and Windows runner metadata | |
