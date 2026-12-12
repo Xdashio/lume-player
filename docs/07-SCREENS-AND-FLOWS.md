@@ -66,7 +66,11 @@ Tт Subtitle settings                    ›
 Brightness −100…100 · Contrast 0–200% · Saturation 0–200% · Hue −180…180°.
 
 **Subtitle style** — size, color swatches, outline, background on/off + opacity,
-position; live preview line on the video.
+position; live preview line on the video. Header: Reset. Last row: Override
+ASS styles (off: styled ASS subtitles keep their own look). Every change shows
+at once and is saved as the default for all videos (`subs.style`) half a
+second after the last one. While the page is open and no subtitle is on
+screen, the video shows "This is how subtitles will look".
 
 **Sleep timer** — Off · 15 · 30 · 45 · 60 · 90 min · End of file. Active shows countdown on Home row.
 

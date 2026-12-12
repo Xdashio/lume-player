@@ -42,15 +42,15 @@ The engine also makes the `VideoController` right after the `Player`, before any
 | Saturation | 0–200% | native `saturation` (Windows); `vf=lavfi=[eq=saturation=…]` (Linux) | **Linux: native no-op / fallback: `vf=lavfi=[eq=…]`** — use `saturation=value/100` (neutral `1.0`); **Windows: native works (H/W rendering)** — map UI 0–200% to native `saturation=UI−100` (neutral `0`); `vf` unavailable (same missing `eq`); **[verify macOS]** |
 | Hue | −180…180° | native `hue` (Windows); `vf=lavfi=[…,hue=h=…]` (Linux) | **Linux: native no-op / fallback: `vf=lavfi=[…,hue=h=value]`** — `eq` has no hue parameter, chain `,hue=h=<deg>` in `lavfi`; **Windows: native works (H/W rendering)** — map degrees directly to native `hue`; the bundled libmpv has no `hue` filter; **[verify macOS]** |
 | Subtitle track | id / off | `player.setSubtitleTrack()` | `SubtitleTrack.no()` for off |
-| Subtitles on/off | bool | Lume's overlay (not `sub-visibility`) | keeps selected track; Lume draws subtitles from `sub-text`, so mpv's `sub-visibility` stays `no` (yes would draw them twice) |
+| Subtitles on/off | bool | Lume's overlay (not `sub-visibility`) | keeps selected track; Lume draws text subtitles from `sub-text`, so mpv's `sub-visibility` stays `no` (yes would draw them twice), except for tracks mpv draws (ASS style override row) |
 | Load subtitle file | path | `command(['sub-add', path, 'select'])` | |
 | Subtitle offset | ±ms | `sub-delay` (seconds, float; observed, since media_kit has no stream for it) | saved per file (`sub_delay_ms`); a new file starts at 0 because mpv keeps it across files |
-| Subtitle size | 20–100 | `sub-font-size` | |
-| Subtitle color | hex | `sub-color` | `#RRGGBB` |
-| Subtitle outline | 0–5 | `sub-border-size` | |
-| Subtitle background | hex+alpha | `sub-back-color`, `sub-border-style=opaque-box` | |
-| Subtitle position | 50–100 | `sub-pos` | |
-| ASS style override | bool | `sub-ass-override` = `force`/`scale` | apply style to ASS too |
+| Subtitle size | 50–200% (style size 23–92, 46 = 100%) | Lume's overlay (P3-04) | Lume draws text subtitles itself, so the style goes to its overlay, not mpv's `sub-font-size`; saved in `subs.style` for every video |
+| Subtitle color | hex | Lume's overlay | `#RRGGBB`; swatches White, Yellow, Cyan, Green, Pink |
+| Subtitle outline | 0–5 | Lume's overlay | black outline under the text; 0 = none |
+| Subtitle background | on/off + opacity 0–100% | Lume's overlay | `bg` is `#AARRGGBB`, its alpha is the opacity; default on at 70% black (the box shipped in Phase 1) |
+| Subtitle position | 50–100 | Lume's overlay | like mpv `sub-pos`: 95 is the usual place, 100 the bottom edge, 50 the middle |
+| ASS style override | bool | who draws: Lume or mpv | off (default): styled ASS/SSA tracks are drawn by mpv with their own look (`sub-ass=yes`, `sub-visibility=yes`) and Lume's overlay hides; on: Lume draws them in this style. Image subtitles (PGS, VobSub, DVB) are always drawn by mpv, since they have no text. C still hides either |
 | Audio track | id | `player.setAudioTrack()` | |
 | Audio delay | ±ms | `audio-delay` | pipeline 0.035 s + this output's delay + this video's delay (P2-05b) |
 | Equalizer | 10 bands ±12dB + preamp | `af` (see below) | |

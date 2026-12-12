@@ -228,6 +228,10 @@ Map<String, String> initOptions(AppSettings settings) {
     'replaygain': settings.musicReplayGain,
     // Sidecar subtitles next to the video (same name, any language tag).
     'sub-auto': settings.subsAutoLoadSidecar ? 'fuzzy' : 'no',
+    // Styled ASS keeps its look when mpv draws it (P3-04). media_kit turns
+    // this off, and changing it while a file plays drops the subtitles.
+    // Lume's own overlay reads plain `sub-text`, which this doesn't change.
+    'sub-ass': 'yes',
     // media_kit draws each frame on the UI thread, and libmpv's render call
     // waits there until the frame's display time (by default 50 ms ahead).
     // That froze the window between frames and halved the frame rate

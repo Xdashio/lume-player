@@ -37,26 +37,38 @@ abstract final class SettingKeys {
   static const openSubtitlesUsername = 'opensubtitles.username';
 }
 
-/// Subtitle rendering defaults and user overrides (`subs.style`).
+/// Subtitle rendering defaults and user overrides (`subs.style`, P3-04).
+///
+/// The style Lume draws text subtitles with: [size] 23–92 (46 is the
+/// standard size, shown as 100%), [color] `#RRGGBB`, outline [border] 0–5,
+/// the box behind the text ([box] on/off, [bg] `#AARRGGBB` whose alpha is
+/// its opacity) and [pos] 50–100 (95 is the usual place near the bottom).
+/// With [assOverride] off, styled ASS/SSA tracks keep their own look and
+/// mpv draws them.
 @freezed
 abstract class SubtitleStyleSetting with _$SubtitleStyleSetting {
   const factory SubtitleStyleSetting({
     @Default(46) int size,
     @Default('#FFFFFF') String color,
-    @Default(2.5) double border,
-    @Default('#00000000') String bg,
+    @Default(0.0) double border,
+    @Default(true) bool box,
+    @Default('#B3000000') String bg,
     @Default(95) int pos,
+    @Default(false) bool assOverride,
   }) = _SubtitleStyleSetting;
 
   const SubtitleStyleSetting._();
 
   factory SubtitleStyleSetting.fromJson(Map<String, dynamic> json) {
+    const d = SubtitleStyleSetting();
     return SubtitleStyleSetting(
-      size: (json['size'] as num?)?.toInt() ?? 46,
-      color: json['color'] as String? ?? '#FFFFFF',
-      border: (json['border'] as num?)?.toDouble() ?? 2.5,
-      bg: json['bg'] as String? ?? '#00000000',
-      pos: (json['pos'] as num?)?.toInt() ?? 95,
+      size: (json['size'] as num?)?.toInt() ?? d.size,
+      color: json['color'] as String? ?? d.color,
+      border: (json['border'] as num?)?.toDouble() ?? d.border,
+      box: json['box'] as bool? ?? d.box,
+      bg: json['bg'] as String? ?? d.bg,
+      pos: (json['pos'] as num?)?.toInt() ?? d.pos,
+      assOverride: json['assOverride'] as bool? ?? d.assOverride,
     );
   }
 
@@ -64,8 +76,10 @@ abstract class SubtitleStyleSetting with _$SubtitleStyleSetting {
     'size': size,
     'color': color,
     'border': border,
+    'box': box,
     'bg': bg,
     'pos': pos,
+    'assOverride': assOverride,
   };
 }
 

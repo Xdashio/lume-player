@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/features/open_files/presentation/file_drop_target.dart';
 import 'package:lume/features/video_player/application/sleep_timer.dart';
+import 'package:lume/features/video_player/application/subtitle_style.dart';
 import 'package:lume/features/video_player/presentation/panel/audio_page.dart'
     show formatAudioDelay, outputName;
 import 'package:lume/features/video_player/presentation/panel/floating_panel.dart';
@@ -126,6 +127,8 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
     final player = ref.watch(playerControllerProvider);
     final l10n = AppLocalizations.of(context);
     final fade = LumeMotion.durationOf(context, LumeMotion.base);
+    // Lets mpv draw styled ASS and image subtitles (P3-04).
+    ref.watch(subtitleRendererProvider);
     ref.listen(sleepTimerProvider, (_, timer) {
       if (timer.fired) _osd.show(l10n.osdSleepPaused);
     });
@@ -157,6 +160,31 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
     );
   }
 
+  /// Lume's subtitle layer in the user's style (P3-04). Hidden by the C
+  /// key and while mpv draws the track itself (styled ASS, image
+  /// subtitles), when the style doesn't apply to it. The style page's
+  /// sample line shows while no subtitle is on screen.
+  Widget _buildSubtitles(
+    PlayerState player,
+    AppLocalizations l10n, {
+    required bool aboveControls,
+  }) {
+    final mpvDraws = ref.watch(subtitlesDrawnByMpvProvider);
+    final preview =
+        ref.watch(subtitleStylePreviewProvider) &&
+        !(mpvDraws && player.subtitlesVisible);
+    final lumeDraws = player.subtitlesVisible && !mpvDraws;
+    if (!lumeDraws && !preview) return const SizedBox.shrink();
+    final subtitles = _videoController.player;
+    return SubtitleOverlay(
+      lines: lumeDraws ? subtitles.stream.subtitle : const Stream.empty(),
+      initial: lumeDraws ? subtitles.state.subtitle : const [],
+      aboveControls: aboveControls,
+      style: ref.watch(subtitleStyleControllerProvider),
+      sample: preview ? l10n.panelSubtitleSample : null,
+    );
+  }
+
   Widget _buildScreen(
     PlayerState player,
     AppLocalizations l10n,
@@ -177,12 +205,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
 
               // Subtitles: above the video, lifted over the control bar
               // while it shows. C key hides them.
-              if (player.subtitlesVisible)
-                SubtitleOverlay(
-                  lines: _videoController.player.stream.subtitle,
-                  initial: _videoController.player.state.subtitle,
-                  aboveControls: visible,
-                ),
+              _buildSubtitles(player, l10n, aboveControls: visible),
 
               // Layers 2-4: scrims, top bar, control bar - fade together.
               IgnorePointer(

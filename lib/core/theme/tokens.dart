@@ -74,6 +74,9 @@ abstract final class LumeColors {
   /// Box behind subtitle text.
   static const subtitleBox = Color(0xB3000000);
 
+  /// Outline drawn around subtitle text (Subtitle style page).
+  static const subtitleOutline = Color(0xFF000000);
+
   /// Scrim behind the top of the video controls — `#000` 0%→70%.
   static const scrimTop = LinearGradient(
     begin: Alignment.topCenter,

@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lume/data/db/database.dart' show AppDatabase;
 import 'package:lume/features/open_files/application/open_files_controller.dart';
 import 'package:lume/features/open_files/data/file_picker.dart';
+import 'package:lume/features/video_player/application/subtitle_style.dart';
 import 'package:lume/features/video_player/presentation/panel/floating_panel.dart';
 import 'package:lume/features/video_player/presentation/panel/panel_home.dart';
 import 'package:lume/features/video_player/presentation/panel/panel_row.dart';
@@ -189,24 +190,100 @@ void main() {
     await tester.pumpAndSettle(const Duration(seconds: 5));
   });
 
-  testWidgets('Customize and Search online open their pages', (tester) async {
+  testWidgets('Search online opens its page', (tester) async {
     await pump(tester);
-    for (final (tap, title) in [
-      ('Customize', 'Subtitle style'),
-      ('Search online', 'Search online'),
-    ]) {
-      await tester.tap(find.text(tap));
+    await tester.tap(find.text('Search online'));
+    await tester.pumpAndSettle();
+    expect(find.text('This page arrives in a later update.'), findsOneWidget);
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pumpAndSettle();
+    expect(find.text('Off'), findsOneWidget);
+  });
+
+  group('Subtitle style page', () {
+    SubtitleStyleSetting style() =>
+        container.read(subtitleStyleControllerProvider);
+
+    Future<void> tap(WidgetTester tester, Finder finder) async {
+      await tester.ensureVisible(finder);
       await tester.pumpAndSettle();
-      expect(find.text(title), findsWidgets, reason: tap);
-      expect(
-        find.text('This page arrives in a later update.'),
-        findsOneWidget,
-        reason: tap,
+      await tester.tap(finder);
+      await tester.pump();
+    }
+
+    Future<void> open(WidgetTester tester) async {
+      await pump(tester);
+      await tester.tap(find.text('Customize'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('Customize opens it with every control', (tester) async {
+      await open(tester);
+      expect(find.text('Subtitle style'), findsOneWidget);
+      for (final label in [
+        'Size',
+        'Color',
+        'Outline',
+        'Background',
+        'Background opacity',
+        'Position',
+        'Override ASS styles',
+      ]) {
+        expect(find.text(label), findsOneWidget, reason: label);
+      }
+      expect(find.text('100%'), findsWidgets); // size 46, opacity max
+      expect(find.text('70%'), findsOneWidget); // box opacity
+      expect(find.text('95'), findsOneWidget);
+      expect(container.read(subtitleStylePreviewProvider), isTrue);
+    });
+
+    testWidgets('changes apply at once, then save as the default', (
+      tester,
+    ) async {
+      await open(tester);
+      await tap(tester, find.byTooltip('Yellow'));
+      expect(style().color, '#FFE14D');
+
+      // Background off hides its opacity.
+      await tap(tester, find.text('Background'));
+      await tester.pumpAndSettle();
+      expect(style().box, isFalse);
+      expect(find.text('Background opacity'), findsNothing);
+
+      await tap(tester, find.text('Override ASS styles'));
+      expect(style().assOverride, isTrue);
+
+      // Saved once the changes stop.
+      await tester.pump(subtitleStyleSaveDelay);
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 300)),
       );
+      await tester.pump();
+      final saved = await tester.runAsync(
+        () => SettingsService(database).loadAll(),
+      );
+      final value = saved!.valueOrNull!.subsStyle;
+      expect(value.color, '#FFE14D');
+      expect(value.box, isFalse);
+      expect(value.assOverride, isTrue);
+    });
+
+    testWidgets('Reset brings the standard look back', (tester) async {
+      await open(tester);
+      final reset = find.widgetWithText(TextButton, 'Reset');
+      expect(tester.widget<TextButton>(reset).onPressed, isNull);
+      await tap(tester, find.byTooltip('Cyan'));
+      expect(tester.widget<TextButton>(reset).onPressed, isNotNull);
+      await tap(tester, reset);
+      expect(style(), const SubtitleStyleSetting());
+    });
+
+    testWidgets('leaving the page ends the preview line', (tester) async {
+      await open(tester);
       await tester.tap(find.byTooltip('Back'));
       await tester.pumpAndSettle();
-      expect(find.text('Off'), findsOneWidget, reason: tap);
-    }
+      expect(container.read(subtitleStylePreviewProvider), isFalse);
+    });
   });
 
   testWidgets('Sync page shifts subtitles by its steps and resets', (

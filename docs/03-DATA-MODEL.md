@@ -102,7 +102,7 @@ first and last 64KB checksums, hex). Survives rename/move. Fallback if file < 12
 | `player.resume` | `"ask"` (`ask`/`always`/`never`) |
 | `subs.enabled` | true |
 | `subs.preferredLangs` | `["en"]` |
-| `subs.style` | `{size:46,color:"#FFFFFF",border:2.5,bg:"#00000000",pos:95}` |
+| `subs.style` | `{size:46,color:"#FFFFFF",border:0,box:true,bg:"#B3000000",pos:95,assOverride:false}` (P3-04; `bg` is `#AARRGGBB`) |
 | `subs.autoLoadSidecar` | true |
 | `audio.preferredLangs` | `["en"]` |
 | `audio.deviceDelays` | `{}` (`{outputId: {label, delayMs}}`, P2-05b) |

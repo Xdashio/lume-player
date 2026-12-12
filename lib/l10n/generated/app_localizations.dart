@@ -685,6 +685,90 @@ abstract class AppLocalizations {
   /// **'Subtitle style'**
   String get panelSubtitleStyle;
 
+  /// Sample line shown on the video while the Subtitle style page is open.
+  ///
+  /// In en, this message translates to:
+  /// **'This is how subtitles will look'**
+  String get panelSubtitleSample;
+
+  /// Subtitle style page: text size slider.
+  ///
+  /// In en, this message translates to:
+  /// **'Size'**
+  String get panelSubtitleSize;
+
+  /// Subtitle style page: text color swatches.
+  ///
+  /// In en, this message translates to:
+  /// **'Color'**
+  String get panelSubtitleColor;
+
+  /// Subtitle style page: outline thickness slider.
+  ///
+  /// In en, this message translates to:
+  /// **'Outline'**
+  String get panelSubtitleOutline;
+
+  /// Subtitle style page: box behind the text, on or off.
+  ///
+  /// In en, this message translates to:
+  /// **'Background'**
+  String get panelSubtitleBackground;
+
+  /// Subtitle style page: how see-through the box is.
+  ///
+  /// In en, this message translates to:
+  /// **'Background opacity'**
+  String get panelSubtitleOpacity;
+
+  /// Subtitle style page: height on the video, 100 is the bottom edge.
+  ///
+  /// In en, this message translates to:
+  /// **'Position'**
+  String get panelSubtitlePosition;
+
+  /// Subtitle style page: use this style for styled ASS/SSA subtitles too.
+  ///
+  /// In en, this message translates to:
+  /// **'Override ASS styles'**
+  String get panelAssOverride;
+
+  /// Caption under Override ASS styles.
+  ///
+  /// In en, this message translates to:
+  /// **'Off: styled (ASS) subtitles keep their own look.'**
+  String get panelAssOverrideHint;
+
+  /// Subtitle color swatch.
+  ///
+  /// In en, this message translates to:
+  /// **'White'**
+  String get colorWhite;
+
+  /// Subtitle color swatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Yellow'**
+  String get colorYellow;
+
+  /// Subtitle color swatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Cyan'**
+  String get colorCyan;
+
+  /// Subtitle color swatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Green'**
+  String get colorGreen;
+
+  /// Subtitle color swatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Pink'**
+  String get colorPink;
+
   /// Subtitles page row that loads a subtitle file.
   ///
   /// In en, this message translates to:
