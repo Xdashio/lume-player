@@ -6,6 +6,7 @@ import 'package:lume/services/player_engine.dart';
 import 'package:lume/services/player_service.dart';
 import 'package:lume/services/player_state.dart';
 import 'package:lume/services/settings_service.dart';
+import 'package:lume/services/video_colors.dart';
 import 'package:media_kit/media_kit.dart' show Playlist, Track;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -203,6 +204,22 @@ class PlayerController extends _$PlayerController {
   /// `panscan`/`keepaspect` act inside media_kit's frame, which already has
   /// the video's own shape, so they change nothing on screen.
   void setZoom(ZoomMode mode) => state = state.copyWith(zoom: mode);
+
+  /// Sets the Modify colors values; each is clamped to its range.
+  Future<void> setColors(VideoColors colors) async {
+    final value = const VideoColors().copyWith(
+      brightness: colors.brightness,
+      contrast: colors.contrast,
+      saturation: colors.saturation,
+      hue: colors.hue,
+    );
+    if (value == state.colors) return;
+    state = state.copyWith(colors: value);
+    await _service.setColors(value);
+  }
+
+  /// Puts all four colors back to their defaults ("Reset all").
+  Future<void> resetColors() => setColors(const VideoColors());
 
   /// Flips mute. mpv's `mute` has no event, so the state is set here.
   Future<void> toggleMute() async {

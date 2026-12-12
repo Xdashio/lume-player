@@ -8,6 +8,7 @@ import 'package:lume/services/player_controller.dart';
 import 'package:lume/services/player_engine.dart';
 import 'package:lume/services/player_service.dart';
 import 'package:lume/services/player_state.dart';
+import 'package:lume/services/video_colors.dart';
 import 'package:media_kit/media_kit.dart' hide PlayerState;
 import 'package:mocktail/mocktail.dart';
 import 'package:path/path.dart' as p;
@@ -37,7 +38,17 @@ void main() {
     when(player.dispose).thenAnswer((_) async {});
     engine = FakeEngine(player: player);
     container = ProviderContainer(
-      overrides: [playerEngineProvider.overrideWithValue(engine)],
+      overrides: [
+        playerEngineProvider.overrideWithValue(engine),
+        // Pin the Linux color path so the calls are the same on every OS.
+        playerServiceProvider.overrideWith(
+          (ref) => PlayerService(
+            engine,
+            colorBackend: ColorBackend.filter,
+            colorSyncDelay: const Duration(hours: 1),
+          ),
+        ),
+      ],
     );
     // Build the controller so it subscribes before any event is emitted.
     read();
@@ -272,6 +283,45 @@ void main() {
         expect(calls(), isEmpty);
       },
     );
+
+    test('setColors sends the vf filter and clamps each value', () async {
+      const filter =
+          '@lumecolors:lavfi=[eq=brightness=0.5:contrast=1.5:saturation=1,'
+          'hue=h=0]';
+      await controller().setColors(
+        const VideoColors(brightness: 50, contrast: 150),
+      );
+      expect(read().colors, const VideoColors(brightness: 50, contrast: 150));
+      await controller().setColors(
+        const VideoColors(brightness: 500, saturation: -20, hue: 400),
+      );
+      expect(
+        read().colors,
+        const VideoColors(brightness: 100, saturation: 0, hue: 180),
+      );
+      expect(calls(), [
+        'setProperty([vf, $filter])',
+        'command([[vf-command, lumecolors, brightness, 1, eq]])',
+        'command([[vf-command, lumecolors, contrast, 1, eq]])',
+        'command([[vf-command, lumecolors, saturation, 0, eq]])',
+        'command([[vf-command, lumecolors, h, 180, hue]])',
+      ]);
+    });
+
+    test('setColors with unchanged values sends nothing', () async {
+      await controller().setColors(const VideoColors(hue: 30));
+      engine.clearCalls();
+      await controller().setColors(const VideoColors(hue: 30));
+      expect(calls(), isEmpty);
+    });
+
+    test('resetColors removes the filter', () async {
+      await controller().setColors(const VideoColors(saturation: 120));
+      engine.clearCalls();
+      await controller().resetColors();
+      expect(read().colors.isDefault, isTrue);
+      expect(calls(), ['setProperty([vf, ])']);
+    });
 
     test('setVolume clamps to 0–100', () async {
       await controller().setVolume(150);

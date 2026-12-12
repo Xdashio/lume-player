@@ -266,4 +266,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String panelPercent(String value) {
     return '$value%';
   }
+
+  @override
+  String get panelBrightness => 'Brightness';
+
+  @override
+  String get panelContrast => 'Contrast';
+
+  @override
+  String get panelSaturation => 'Saturation';
+
+  @override
+  String get panelHue => 'Hue';
+
+  @override
+  String get panelResetAll => 'Reset all';
+
+  @override
+  String panelDegrees(String value) {
+    return '$value°';
+  }
 }

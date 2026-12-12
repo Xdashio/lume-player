@@ -452,5 +452,34 @@
         "example": "300"
       }
     }
+  },
+  "panelBrightness": "Brightness",
+  "@panelBrightness": {
+    "description": "Modify colors slider label."
+  },
+  "panelContrast": "Contrast",
+  "@panelContrast": {
+    "description": "Modify colors slider label."
+  },
+  "panelSaturation": "Saturation",
+  "@panelSaturation": {
+    "description": "Modify colors slider label."
+  },
+  "panelHue": "Hue",
+  "@panelHue": {
+    "description": "Modify colors slider label."
+  },
+  "panelResetAll": "Reset all",
+  "@panelResetAll": {
+    "description": "Modify colors header action that resets all four colors."
+  },
+  "panelDegrees": "{value}°",
+  "@panelDegrees": {
+    "description": "A hue in degrees, e.g. 90°.",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
   }
 }

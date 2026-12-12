@@ -1,4 +1,8 @@
+import 'dart:async';
+import 'dart:io' show Platform;
+
 import 'package:lume/services/player_engine.dart';
+import 'package:lume/services/video_colors.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'player_service.g.dart';
@@ -15,9 +19,30 @@ PlayerEngine playerEngine(Ref ref) {
 /// PlayerService wraps a PlayerEngine and exposes typed playback controls.
 /// It translates UI actions to mpv calls via the engine interface.
 class PlayerService {
-  PlayerService(this._engine);
+  PlayerService(
+    this._engine, {
+    ColorBackend? colorBackend,
+    this.colorSyncDelay = const Duration(seconds: 1),
+  }) : colorBackend = colorBackend ?? defaultColorBackend();
 
   final PlayerEngine _engine;
+
+  /// How [setColors] reaches mpv on this platform.
+  final ColorBackend colorBackend;
+
+  /// Colors the running filter shows now (Linux).
+  VideoColors _applied = const VideoColors();
+
+  /// Colors written into the `vf` option string. `vf-command` changes the
+  /// running filter but not the option, and mpv rebuilds filters from the
+  /// option (e.g. for the next file), so the option is brought up to date
+  /// once the sliders have been still for [colorSyncDelay].
+  VideoColors _inOption = const VideoColors();
+  Timer? _colorSync;
+
+  /// How long the color sliders stay still before the `vf` option is
+  /// rewritten with the latest values.
+  final Duration colorSyncDelay;
 
   /// The underlying engine (for VideoController access).
   PlayerEngine get engine => _engine;
@@ -92,18 +117,39 @@ class PlayerService {
     }
   }
 
-  Future<void> setBrightness(int value) => _applyColorFilter();
-  Future<void> setContrast(int value) => _applyColorFilter();
-  Future<void> setSaturation(int value) => _applyColorFilter();
-  Future<void> setHue(int value) => _applyColorFilter();
+  /// Applies the Modify colors values (docs/04). Native properties on
+  /// Windows; on Linux a `vf` filter that is attached only while a value
+  /// differs from its default and removed (`vf=""`) once all are reset.
+  Future<void> setColors(VideoColors colors) async {
+    switch (colorBackend) {
+      case ColorBackend.native:
+        for (final MapEntry(:key, :value) in nativeColorProperties(
+          colors,
+        ).entries) {
+          await _engine.setProperty(key, value);
+        }
+      case ColorBackend.filter:
+        final from = _applied;
+        if (colors == from) return;
+        _applied = colors;
+        _colorSync?.cancel();
+        if (colors.isDefault || from.isDefault) {
+          // Attach or remove the whole filter.
+          _inOption = colors;
+          await _engine.setProperty('vf', colorFilter(colors));
+          return;
+        }
+        for (final command in colorFilterCommands(from, colors)) {
+          await _engine.command(command);
+        }
+        _colorSync = Timer(colorSyncDelay, _syncColorOption);
+    }
+  }
 
-  Future<void> _applyColorFilter() async {
-    // docs/04: cross-platform colors via vf=lavfi=[eq=...]
-    // Only attach when at least one value differs from default.
-    // Defaults: brightness=0, contrast=100, saturation=100, hue=0
-    // This is a placeholder — actual values come from settings/controller.
-    // The controller will call setProperty('vf', ...) with the composed filter.
-    // Here we just expose the capability.
+  Future<void> _syncColorOption() async {
+    if (_applied == _inOption) return;
+    _inOption = _applied;
+    await _engine.setProperty('vf', colorFilter(_applied));
   }
 
   Future<void> setEqualizer(List<double> bands, double preamp) async {
@@ -126,8 +172,16 @@ class PlayerService {
   Future<void> frameStep() => _engine.command(['frame-step']);
   Future<void> frameBackStep() => _engine.command(['frame-back-step']);
 
-  Future<void> dispose() => _engine.dispose();
+  Future<void> dispose() {
+    _colorSync?.cancel();
+    return _engine.dispose();
+  }
 }
+
+/// Color backend for this platform (docs/04): native on Windows, the
+/// `vf` filter elsewhere. macOS is not verified yet and uses the filter.
+ColorBackend defaultColorBackend() =>
+    Platform.isWindows ? ColorBackend.native : ColorBackend.filter;
 
 /// Zoom mode for the video (docs/04 — Zoom).
 enum ZoomMode { original, fill, stretch }

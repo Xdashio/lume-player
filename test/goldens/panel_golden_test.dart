@@ -19,6 +19,7 @@ import 'package:lume/services/fake_engine.dart';
 import 'package:lume/services/player_controller.dart';
 import 'package:lume/services/player_engine.dart';
 import 'package:lume/services/player_service.dart';
+import 'package:lume/services/video_colors.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:media_kit/media_kit.dart' hide PlayerState;
 import 'package:mocktail/mocktail.dart';
@@ -298,6 +299,17 @@ void main() {
     await expectLater(
       find.byKey(const ValueKey('golden')),
       matchesGoldenFile('panel/playback_page.png'),
+    );
+    await container
+        .read(playerControllerProvider.notifier)
+        .setColors(const VideoColors(brightness: 20, hue: 90));
+    // Taller window so the whole colors page fits without scrolling.
+    tester.view.physicalSize = const Size(600, 760);
+    await tester.tap(find.text('Modify colors'));
+    await tester.pumpAndSettle();
+    await expectLater(
+      find.byKey(const ValueKey('golden')),
+      matchesGoldenFile('panel/colors_page.png'),
     );
   });
 }
