@@ -347,6 +347,7 @@ class PlayerShortcuts extends ConsumerWidget {
         (i) => run(() async {
           await controller.nudgeSubtitleDelay(i.seconds);
           onMessage(l10n.osdSubtitleOffset(formatOffset(read().subDelay)));
+          await ref.read(watchSessionProvider.notifier).rememberSubtitleDelay();
         }),
       ),
       SpeedStepIntent: on<SpeedStepIntent>(

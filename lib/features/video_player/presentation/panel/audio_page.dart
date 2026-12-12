@@ -8,6 +8,7 @@ import 'package:lume/features/video_player/application/watch_session.dart';
 import 'package:lume/features/video_player/presentation/panel/floating_panel.dart';
 import 'package:lume/features/video_player/presentation/panel/panel_row.dart';
 import 'package:lume/features/video_player/presentation/panel/panel_segmented.dart';
+import 'package:lume/features/video_player/presentation/panel/panel_step_button.dart';
 import 'package:lume/features/video_player/presentation/track_labels.dart';
 import 'package:lume/l10n/generated/app_localizations.dart';
 import 'package:lume/services/audio_output.dart';
@@ -179,7 +180,7 @@ class AudioDelayPage extends ConsumerWidget {
             for (final (i, step) in audioDelaySteps.indexed) ...[
               if (i > 0) const SizedBox(width: LumeSpacing.xs),
               Expanded(
-                child: _StepButton(
+                child: PanelStepButton(
                   label: step > 0 ? '+$step' : '$step',
                   tooltip: l10n.panelAudioDelayStep(formatAudioDelay(step)),
                   onPressed: () => unawaited(
@@ -205,48 +206,6 @@ class AudioDelayPage extends ConsumerWidget {
         ),
         const SizedBox(height: LumeSpacing.sm),
       ],
-    );
-  }
-}
-
-/// A ±ms button: `tile` fill, radius sm, label in `body`.
-class _StepButton extends StatelessWidget {
-  const _StepButton({
-    required this.label,
-    required this.tooltip,
-    required this.onPressed,
-  });
-
-  final String label;
-  final String tooltip;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    return Tooltip(
-      message: tooltip,
-      child: Material(
-        color: LumeColors.tile,
-        borderRadius: BorderRadius.circular(LumeRadius.sm),
-        child: InkWell(
-          onTap: onPressed,
-          borderRadius: BorderRadius.circular(LumeRadius.sm),
-          hoverColor: LumeColors.tileHover,
-          splashFactory: NoSplash.splashFactory,
-          child: SizedBox(
-            height: LumeSizes.minHit,
-            child: Center(
-              child: Text(
-                label,
-                style: LumeType.body.copyWith(
-                  color: LumeColors.textPrimary,
-                  fontFeatures: const [FontFeature.tabularFigures()],
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
     );
   }
 }

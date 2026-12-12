@@ -697,6 +697,48 @@ abstract class AppLocalizations {
   /// **'Sync subtitle to audio'**
   String get panelSyncSubtitle;
 
+  /// Title of the page that shifts subtitles to match the audio.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync to audio'**
+  String get panelSyncToAudio;
+
+  /// Line under the waveform icon on the Sync subtitle to audio page.
+  ///
+  /// In en, this message translates to:
+  /// **'Subtitles out of sync? We\'ll line them up for you.'**
+  String get panelSyncIntro;
+
+  /// Caption under the big offset figure on the Sync page (shown in capitals), and its screen-reader label.
+  ///
+  /// In en, this message translates to:
+  /// **'Subtitle offset'**
+  String get panelSubtitleOffset;
+
+  /// Tooltip of an offset step button, e.g. 'Shift subtitles +0.1s'.
+  ///
+  /// In en, this message translates to:
+  /// **'Shift subtitles {step}s'**
+  String panelSubtitleOffsetStep(String step);
+
+  /// Primary button on the Sync page that lines subtitles up with the audio automatically.
+  ///
+  /// In en, this message translates to:
+  /// **'Start sync'**
+  String get panelStartSync;
+
+  /// Tooltip of Start sync while automatic sync isn't built yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic sync arrives in a later update.'**
+  String get panelStartSyncLater;
+
+  /// Hint at the bottom of the Sync page about the keyboard shortcuts.
+  ///
+  /// In en, this message translates to:
+  /// **'Z / X move subtitles 0.1s, Shift + Z / X move 1s. Saved for this video.'**
+  String get panelSyncKeysHint;
+
   /// Subtitles page row that searches for subtitles online.
   ///
   /// In en, this message translates to:

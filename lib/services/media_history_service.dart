@@ -129,6 +129,25 @@ class MediaHistoryService {
     }
   }
 
+  /// Saves the subtitle offset chosen for [mediaKey] (`sub_delay_ms`);
+  /// other saved choices stay as they are.
+  Future<Result<void, LumeError>> saveSubtitleDelay(
+    String mediaKey, {
+    required int subDelayMs,
+  }) async {
+    try {
+      await _db.mediaDao.upsertPrefs(
+        MediaPrefsCompanion(
+          mediaKey: Value(mediaKey),
+          subDelayMs: Value(subDelayMs),
+        ),
+      );
+      return const Result.success(null);
+    } on Object catch (e) {
+      return Result.failure(_dbError(e));
+    }
+  }
+
   /// Subtitle files the user loaded for [mediaKey], oldest first.
   Future<Result<List<String>, LumeError>> externalSubtitles(
     String mediaKey,

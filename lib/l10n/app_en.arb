@@ -582,6 +582,39 @@
   "@panelSyncSubtitle": {
     "description": "Subtitles page row that opens the sync page."
   },
+  "panelSyncToAudio": "Sync to audio",
+  "@panelSyncToAudio": {
+    "description": "Title of the page that shifts subtitles to match the audio."
+  },
+  "panelSyncIntro": "Subtitles out of sync? We'll line them up for you.",
+  "@panelSyncIntro": {
+    "description": "Line under the waveform icon on the Sync subtitle to audio page."
+  },
+  "panelSubtitleOffset": "Subtitle offset",
+  "@panelSubtitleOffset": {
+    "description": "Caption under the big offset figure on the Sync page (shown in capitals), and its screen-reader label."
+  },
+  "panelSubtitleOffsetStep": "Shift subtitles {step}s",
+  "@panelSubtitleOffsetStep": {
+    "description": "Tooltip of an offset step button, e.g. 'Shift subtitles +0.1s'.",
+    "placeholders": {
+      "step": {
+        "type": "String"
+      }
+    }
+  },
+  "panelStartSync": "Start sync",
+  "@panelStartSync": {
+    "description": "Primary button on the Sync page that lines subtitles up with the audio automatically."
+  },
+  "panelStartSyncLater": "Automatic sync arrives in a later update.",
+  "@panelStartSyncLater": {
+    "description": "Tooltip of Start sync while automatic sync isn't built yet."
+  },
+  "panelSyncKeysHint": "Z / X move subtitles 0.1s, Shift + Z / X move 1s. Saved for this video.",
+  "@panelSyncKeysHint": {
+    "description": "Hint at the bottom of the Sync page about the keyboard shortcuts."
+  },
   "panelSearchOnline": "Search online",
   "@panelSearchOnline": {
     "description": "Subtitles page row that searches for subtitles online."

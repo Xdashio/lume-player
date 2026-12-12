@@ -44,7 +44,7 @@ The engine also makes the `VideoController` right after the `Player`, before any
 | Subtitle track | id / off | `player.setSubtitleTrack()` | `SubtitleTrack.no()` for off |
 | Subtitles on/off | bool | Lume's overlay (not `sub-visibility`) | keeps selected track; Lume draws subtitles from `sub-text`, so mpv's `sub-visibility` stays `no` (yes would draw them twice) |
 | Load subtitle file | path | `command(['sub-add', path, 'select'])` | |
-| Subtitle offset | ±ms | `sub-delay` (seconds, float) | saved per file |
+| Subtitle offset | ±ms | `sub-delay` (seconds, float; observed, since media_kit has no stream for it) | saved per file (`sub_delay_ms`); a new file starts at 0 because mpv keeps it across files |
 | Subtitle size | 20–100 | `sub-font-size` | |
 | Subtitle color | hex | `sub-color` | `#RRGGBB` |
 | Subtitle outline | 0–5 | `sub-border-size` | |

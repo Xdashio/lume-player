@@ -301,10 +301,16 @@ class PlayerController extends _$PlayerController {
     await (forward ? _service.frameStep() : _service.frameBackStep());
   }
 
-  /// Shifts subtitles by [delta] seconds (Z/X keys). Positive shows them
-  /// later. Rounded to 0.1s so repeated presses don't drift.
-  Future<void> nudgeSubtitleDelay(double delta) async {
-    final value = ((state.subDelay + delta) * 10).round() / 10;
+  /// Shifts subtitles by [delta] seconds (Z/X keys, the Sync page's
+  /// buttons). Positive shows them later. Rounded to 0.1s so repeated
+  /// presses don't drift.
+  Future<void> nudgeSubtitleDelay(double delta) =>
+      setSubtitleDelay(((state.subDelay + delta) * 10).round() / 10);
+
+  /// Sets the subtitle offset to [seconds] (mpv `sub-delay`), to the ms.
+  /// mpv's own report of `sub-delay` comes back as the same value.
+  Future<void> setSubtitleDelay(double seconds) async {
+    final value = (seconds * 1000).round() / 1000;
     state = state.copyWith(subDelay: value);
     await _service.setSubtitleDelay(value);
   }

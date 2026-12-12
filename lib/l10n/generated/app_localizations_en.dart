@@ -354,6 +354,31 @@ class AppLocalizationsEn extends AppLocalizations {
   String get panelSyncSubtitle => 'Sync subtitle to audio';
 
   @override
+  String get panelSyncToAudio => 'Sync to audio';
+
+  @override
+  String get panelSyncIntro =>
+      'Subtitles out of sync? We\'ll line them up for you.';
+
+  @override
+  String get panelSubtitleOffset => 'Subtitle offset';
+
+  @override
+  String panelSubtitleOffsetStep(String step) {
+    return 'Shift subtitles ${step}s';
+  }
+
+  @override
+  String get panelStartSync => 'Start sync';
+
+  @override
+  String get panelStartSyncLater => 'Automatic sync arrives in a later update.';
+
+  @override
+  String get panelSyncKeysHint =>
+      'Z / X move subtitles 0.1s, Shift + Z / X move 1s. Saved for this video.';
+
+  @override
   String get panelSearchOnline => 'Search online';
 
   @override
