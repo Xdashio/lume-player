@@ -82,6 +82,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get openFileFilterVideos => 'Videos';
 
   @override
+  String get openFileFilterSubtitles => 'Subtitles';
+
+  @override
   String get openErrorNotFound => 'That file can\'t be found.';
 
   @override

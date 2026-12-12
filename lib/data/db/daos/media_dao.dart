@@ -30,8 +30,28 @@ class MediaDao extends DatabaseAccessor<AppDatabase> with _$MediaDaoMixin {
   }
 
   Future<List<ExternalSubtitle>> listExternalSubtitles(String mediaKey) {
-    return (select(
-      externalSubtitles,
-    )..where((t) => t.mediaKey.equals(mediaKey))).get();
+    return (select(externalSubtitles)
+          ..where((t) => t.mediaKey.equals(mediaKey))
+          ..orderBy([(t) => OrderingTerm.asc(t.id)]))
+        .get();
   }
+
+  /// Adds [path] for [mediaKey] unless that file is already listed.
+  Future<void> addExternalSubtitle(
+    String mediaKey,
+    String path, {
+    required String source,
+  }) => transaction(() async {
+    final existing = await (select(
+      externalSubtitles,
+    )..where((t) => t.mediaKey.equals(mediaKey) & t.path.equals(path))).get();
+    if (existing.isNotEmpty) return;
+    await into(externalSubtitles).insert(
+      ExternalSubtitlesCompanion.insert(
+        mediaKey: mediaKey,
+        path: path,
+        source: source,
+      ),
+    );
+  });
 }

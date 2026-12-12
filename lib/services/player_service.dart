@@ -90,8 +90,14 @@ class PlayerService {
   Future<void> setSubtitleVisibility(bool visible) =>
       _engine.setProperty('sub-visibility', visible ? 'yes' : 'no');
 
-  Future<void> addSubtitleFile(String path) =>
-      _engine.command(['sub-add', path, 'select']);
+  /// Loads the subtitle file at [path]; [select] shows it now, otherwise
+  /// it is only listed.
+  Future<void> addSubtitleFile(String path, {bool select = true}) =>
+      _engine.command(['sub-add', path, if (select) 'select' else 'auto']);
+
+  /// The subtitle track mpv shows now (`sid`), or null for none.
+  Future<int?> currentSubtitleTrack() async =>
+      int.tryParse((await _engine.getProperty('sid')).trim());
 
   Future<void> setSubtitleDelay(double seconds) =>
       _engine.setProperty('sub-delay', seconds.toString());

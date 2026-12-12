@@ -20,6 +20,10 @@ const thumbnailRatio = 0.10;
 /// The saved subtitle choice for "off" (`media_prefs.sub_track`).
 const noSubtitleTrack = 'no';
 
+/// Starts a saved subtitle choice that is a file the user loaded
+/// (`file:/path/movie.srt`), since its track id changes between plays.
+const subtitleFilePrefix = 'file:';
+
 /// An offer to resume `path` at `position`, shown as a toast.
 typedef ResumeOffer = ({String path, Duration position});
 
@@ -87,16 +91,51 @@ class WatchSession extends _$WatchSession {
   /// again. Called after the Subtitles page and the V key.
   Future<void> rememberSubtitles() async {
     final session = _session;
+    if (session == null) return;
+    final player = ref.read(playerControllerProvider);
+    final id = player.selectedSubtitleId;
+    final track = player.tracks.subtitle.where((t) => t.id == id).firstOrNull;
+    final file = track == null ? null : _loadedFileOf(session, track.title);
+    await _saveSubtitleChoice(
+      session,
+      file != null
+          ? '$subtitleFilePrefix$file'
+          : int.tryParse(id ?? '')?.toString() ?? noSubtitleTrack,
+    );
+  }
+
+  /// Loads the subtitle file at [path] onto the video playing and shows it
+  /// (Upload subtitle file, or a subtitle dropped on the video). The file
+  /// is remembered for this video (`external_subtitles`) and loaded again,
+  /// still selected, when the video is opened again.
+  Future<void> addSubtitleFile(String path) async {
+    await ref.read(playerControllerProvider.notifier).addSubtitle(path);
+    final session = _session;
     final key = session?.key;
     if (session == null || key == null) return;
-    final id = ref.read(playerControllerProvider).selectedSubtitleId;
+    session.loaded.add(path);
+    await ref.read(mediaHistoryServiceProvider).addExternalSubtitle(key, path);
+    await _saveSubtitleChoice(session, '$subtitleFilePrefix$path');
+  }
+
+  Future<void> _saveSubtitleChoice(_Session session, String value) async {
+    final key = session.key;
+    if (key == null) return;
+    // A choice made now wins over one still waiting to be restored.
     session.subtitlesRestored = true;
     await ref
         .read(mediaHistoryServiceProvider)
-        .saveSubtitlePrefs(
-          key,
-          subTrack: int.tryParse(id ?? '')?.toString() ?? noSubtitleTrack,
-        );
+        .saveSubtitlePrefs(key, subTrack: value);
+  }
+
+  /// The loaded file that mpv titled [title] (it titles a file it loads
+  /// with the file's name), if any.
+  static String? _loadedFileOf(_Session session, String? title) {
+    if (title == null) return null;
+    for (final path in session.loaded.toList().reversed) {
+      if (p.basename(path) == title) return path;
+    }
+    return null;
   }
 
   /// Saves the current file's position now (the app is closing).
@@ -139,6 +178,7 @@ class WatchSession extends _$WatchSession {
     unawaited(_decide(session));
     unawaited(_restoreAudio(session, next));
     unawaited(_restoreSubtitles(session, next));
+    unawaited(_restoreFiles(session, next));
     unawaited(_thumbnail(session));
   }
 
@@ -167,10 +207,16 @@ class WatchSession extends _$WatchSession {
             ..audioRestored = true
             ..subtitlesRestored = true;
         }
+        final files = await ref
+            .read(mediaHistoryServiceProvider)
+            .externalSubtitles(value.mediaKey);
+        if (!ref.mounted || _session != session) return;
+        if (files case Success(value: final paths)) session.files = paths;
         session.prefsLoaded = true;
         await _decide(session);
         await _restoreAudio(session, ref.read(playerControllerProvider));
         await _restoreSubtitles(session, ref.read(playerControllerProvider));
+        await _restoreFiles(session, ref.read(playerControllerProvider));
       case Failure():
         // Not in history: no resume and nothing to save.
         session.decided = true;
@@ -253,6 +299,34 @@ class WatchSession extends _$WatchSession {
     await controller.selectSubtitleTrack(id, show: false);
   }
 
+  /// Loads again the subtitle files the user loaded for this video before,
+  /// once mpv has loaded the video and made its own pick; the one that was
+  /// last chosen is shown. A file that is gone is skipped.
+  Future<void> _restoreFiles(_Session session, PlayerState player) async {
+    if (session.filesRestored || !session.prefsLoaded) return;
+    if (session.files.isEmpty) {
+      session.filesRestored = true;
+      return;
+    }
+    final hasSubtitles = player.tracks.subtitle.any(
+      (t) => int.tryParse(t.id) != null,
+    );
+    final selected = player.selectedSubtitleId;
+    if (!player.isLoaded ||
+        (hasSubtitles && (selected == null || selected == 'auto'))) {
+      return;
+    }
+    session.filesRestored = true;
+    final controller = ref.read(playerControllerProvider.notifier);
+    for (final path in session.files) {
+      if (session.loaded.contains(path) || !File(path).existsSync()) continue;
+      session.loaded.add(path);
+      final chosen = session.subTrack == '$subtitleFilePrefix$path';
+      await controller.addSubtitle(path, select: chosen);
+      if (!ref.mounted || _session != session) return;
+    }
+  }
+
   Future<String> _resumeMode() async {
     try {
       final settings = await ref.read(appSettingsControllerProvider.future);
@@ -321,9 +395,17 @@ class _Session {
   int audioDelayMs = 0;
   bool audioRestored = false;
 
-  /// Saved subtitle choice: a track id or [noSubtitleTrack].
+  /// Saved subtitle choice: a track id, [noSubtitleTrack] or a loaded
+  /// file ([subtitleFilePrefix]).
   String? subTrack;
   bool subtitlesRestored = false;
+
+  /// Subtitle files loaded for this video in earlier plays.
+  List<String> files = const [];
+  bool filesRestored = false;
+
+  /// Subtitle files loaded in this play.
+  final Set<String> loaded = {};
 
   Duration position = Duration.zero;
   Duration duration = Duration.zero;

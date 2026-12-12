@@ -1,6 +1,10 @@
+import 'dart:io';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lume/data/db/database.dart' show AppDatabase;
+import 'package:lume/features/open_files/application/open_files_controller.dart';
+import 'package:lume/features/open_files/data/file_picker.dart';
 import 'package:lume/features/video_player/presentation/panel/floating_panel.dart';
 import 'package:lume/features/video_player/presentation/panel/panel_home.dart';
 import 'package:lume/features/video_player/presentation/panel/panel_row.dart';
@@ -18,6 +22,20 @@ import 'package:mocktail/mocktail.dart';
 
 class MockPlayer extends Mock implements Player {}
 
+class FakePicker implements FilePicker {
+  List<String> result = const [];
+  int calls = 0;
+
+  @override
+  Future<List<String>> pickVideos({required String label}) async => const [];
+
+  @override
+  Future<List<String>> pickSubtitles({required String label}) async {
+    calls++;
+    return result;
+  }
+}
+
 const _tracks = Tracks(
   subtitle: [
     SubtitleTrack('auto', null, null),
@@ -32,12 +50,18 @@ void main() {
   late FakeEngine engine;
   late ProviderContainer container;
   late AppDatabase database;
+  late FakePicker picker;
+  late Directory dir;
+  late String srtPath;
 
   PlayerState read() => container.read(playerControllerProvider);
   List<String> calls() => engine.calls.map((c) => c.toString()).toList();
 
   setUp(() {
     database = AppDatabase.forTesting();
+    picker = FakePicker();
+    dir = Directory.systemTemp.createTempSync('lume_subs_');
+    srtPath = (File('${dir.path}/film.srt')..writeAsStringSync('x')).path;
     final player = MockPlayer();
     when(player.dispose).thenAnswer((_) async {});
     engine = FakeEngine(player: player);
@@ -45,6 +69,7 @@ void main() {
       overrides: [
         playerEngineProvider.overrideWithValue(engine),
         appDatabaseProvider.overrideWithValue(database),
+        filePickerProvider.overrideWithValue(picker),
       ],
     );
   });
@@ -53,6 +78,7 @@ void main() {
     container.dispose();
     await engine.dispose();
     await database.close();
+    dir.deleteSync(recursive: true);
   });
 
   Future<void> pump(
@@ -79,6 +105,7 @@ void main() {
       ),
     );
     engine
+      ..emit(const EngineEvent.duration(Duration(minutes: 1)))
       ..emit(EngineEvent.tracks(tracks))
       ..emit(
         EngineEvent.track(
@@ -145,11 +172,26 @@ void main() {
     expect(row(tester, 'Off').selected, isTrue);
   });
 
+  testWidgets('Upload subtitle file loads the picked file', (tester) async {
+    await pump(tester);
+    engine.properties['sid'] = '3';
+    picker.result = [srtPath];
+    await tester.tap(find.text('Upload subtitle file'));
+    // The open checks the file on disk, which fake time doesn't wait for.
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 100)),
+    );
+    await tester.pump();
+    expect(picker.calls, 1);
+    expect(calls(), contains('command([[sub-add, $srtPath, select]])'));
+    expect(read().selectedSubtitleId, '3');
+    await tester.pumpAndSettle(const Duration(seconds: 5));
+  });
+
   testWidgets('Customize and the later rows open their pages', (tester) async {
     await pump(tester);
     for (final (tap, title) in [
       ('Customize', 'Subtitle style'),
-      ('Upload subtitle file', 'Upload subtitle file'),
       ('Sync subtitle to audio', 'Sync subtitle to audio'),
       ('Search online', 'Search online'),
     ]) {
