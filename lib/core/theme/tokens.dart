@@ -71,6 +71,9 @@ abstract final class LumeColors {
   /// Slider knob and seek bar knob.
   static const knob = Color(0xFFFFFFFF);
 
+  /// Box behind subtitle text.
+  static const subtitleBox = Color(0xB3000000);
+
   /// Scrim behind the top of the video controls — `#000` 0%→70%.
   static const scrimTop = LinearGradient(
     begin: Alignment.topCenter,
@@ -219,6 +222,18 @@ abstract final class LumeSizes {
 
   /// Scrim height behind the top bar and the control bar.
   static const scrimHeight = 180.0;
+
+  /// Space under subtitles with the controls hidden.
+  static const subtitleBottom = 48.0;
+
+  /// Space under subtitles while the control bar shows, so they sit above
+  /// the seek bar and buttons.
+  static const subtitleAboveControls = 112.0;
+
+  /// Subtitle text size as a share of the player's height, and its limits.
+  static const subtitleFontRatio = 0.042;
+  static const subtitleFontMin = 16.0;
+  static const subtitleFontMax = 44.0;
 
   /// Slider track thickness.
   static const sliderTrack = 4.0;

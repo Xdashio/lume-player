@@ -17,6 +17,7 @@ mpv property reference: https://mpv.io/manual/stable/#properties
 | `prefetch-playlist` | `yes` | gapless music |
 | `replaygain` | `album` (setting) | music loudness |
 | `sub-auto` | `fuzzy` | auto-load sidecar subs |
+| `audio-delay` | `0.035` | Flutter puts each frame on screen after mpv hands it over, once its own frame is drawn: about 25 ms later at 960x540 and 48 ms full window on a machine with no graphics card, while mpv's own `avsync` reads 0. Measured with a flash/beep clip, Lume and mpv side by side in one recording (so the recorder's error cancels): `0` = sound 25-48 ms early, `0.05` = up to 29 ms late, `0.035` = +11 ms at 960x540 and -12 ms full window, within one 60 Hz refresh. Subtitles land on the same frame as the picture (0 ms), so `sub-delay` stays 0. The Audio page's own delay (P2-05) adds to this |
 | `video-timing-offset` | `0` | media_kit draws frames on the UI thread; the default 50 ms makes that thread wait for each frame and halved the frame rate (11.5 of 24 fps on Linux S/W rendering, full rate with `0`) |
 | `slang` / `alang` | from settings, e.g. `en,eng` | default track choice |
 | `screenshot-directory` | `<Pictures>/Lume` | |
