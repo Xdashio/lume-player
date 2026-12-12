@@ -330,9 +330,11 @@ class OnlineResultRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final name = subtitle.release.isNotEmpty
-        ? subtitle.release
-        : subtitle.fileName;
+    // Release names are dotted runs with no spaces; let them wrap at the
+    // dots, dashes and underscores rather than mid-word.
+    final name =
+        (subtitle.release.isNotEmpty ? subtitle.release : subtitle.fileName)
+            .replaceAllMapped(RegExp('[._-]'), (m) => '${m[0]}\u200B');
     final caption = LumeType.caption.copyWith(color: LumeColors.textSecondary);
     return Semantics(
       button: true,
@@ -353,7 +355,7 @@ class OnlineResultRow extends StatelessWidget {
                   children: [
                     Text(
                       name,
-                      maxLines: 1,
+                      maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: LumeType.body.copyWith(
                         color: LumeColors.textPrimary,
@@ -429,6 +431,7 @@ class SearchOnlinePage extends ConsumerStatefulWidget {
 
 class _SearchOnlinePageState extends ConsumerState<SearchOnlinePage> {
   late final TextEditingController _text;
+  final _focus = FocusNode(debugLabel: 'online-title');
   ParsedName? _parsed;
   bool _loading = false;
   OnlineSearch? _search;
@@ -440,10 +443,16 @@ class _SearchOnlinePageState extends ConsumerState<SearchOnlinePage> {
     final media = ref.read(playerControllerProvider).media;
     _parsed = media == null ? null : parseFileName(media);
     _text = TextEditingController(text: _parsed?.title ?? '');
+    // The row that opened this page still holds focus, so autofocus alone
+    // doesn't move it; ask once the page is built.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _focus.requestFocus();
+    });
   }
 
   @override
   void dispose() {
+    _focus.dispose();
     _text.dispose();
     super.dispose();
   }
@@ -492,8 +501,8 @@ class _SearchOnlinePageState extends ConsumerState<SearchOnlinePage> {
           child: PanelSearchField(
             key: const ValueKey('online-title'),
             controller: _text,
+            focusNode: _focus,
             hint: l10n.onlineTitleHint,
-            autofocus: true,
             onSubmitted: (_) => unawaited(_run()),
             trailing: IconButton(
               onPressed: () => unawaited(_run()),
@@ -526,7 +535,7 @@ class PanelSearchField extends StatelessWidget {
     this.onChanged,
     this.onSubmitted,
     this.trailing,
-    this.autofocus = false,
+    this.focusNode,
     super.key,
   });
 
@@ -535,12 +544,12 @@ class PanelSearchField extends StatelessWidget {
   final ValueChanged<String>? onChanged;
   final ValueChanged<String>? onSubmitted;
   final Widget? trailing;
-  final bool autofocus;
+  final FocusNode? focusNode;
 
   @override
   Widget build(BuildContext context) => TextField(
     controller: controller,
-    autofocus: autofocus,
+    focusNode: focusNode,
     onChanged: onChanged,
     onSubmitted: onSubmitted,
     style: LumeType.body.copyWith(color: LumeColors.textPrimary),

@@ -765,7 +765,8 @@
     "placeholders": {
       "count": {
         "type": "int",
-        "example": "1200"
+        "example": "1200",
+        "format": "decimalPattern"
       }
     }
   },

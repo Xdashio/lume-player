@@ -490,10 +490,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String onlineDownloads(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count downloads',
+      other: '$countString downloads',
       one: '1 download',
     );
     return '$_temp0';

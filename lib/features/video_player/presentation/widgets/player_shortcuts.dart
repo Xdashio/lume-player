@@ -366,9 +366,10 @@ class PlayerShortcuts extends ConsumerWidget {
         (i) => run(i.next ? controller.next : controller.previous),
       ),
       // Not wired yet: the keys are claimed so they don't reach anything
-      // else, and do nothing until their phase.
-      ScreenshotIntent: DoNothingAction(),
-      MiniPlayerIntent: DoNothingAction(),
+      // else, and do nothing until their phase. Like the others they stand
+      // aside while a text box has focus, so S and P can be typed.
+      ScreenshotIntent: on<ScreenshotIntent>((_) {}),
+      MiniPlayerIntent: on<MiniPlayerIntent>((_) {}),
       SettingsPanelIntent: on<SettingsPanelIntent>(
         (_) => onTogglePanel?.call(),
       ),
