@@ -211,4 +211,36 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get panelComingSoon => 'This page arrives in a later update.';
+
+  @override
+  String get panelSubtitles => 'Subtitles';
+
+  @override
+  String get panelAudio => 'Audio';
+
+  @override
+  String get panelSpeed => 'Speed';
+
+  @override
+  String get panelZoom => 'Zoom';
+
+  @override
+  String get panelOff => 'Off';
+
+  @override
+  String get panelNoAudio => 'None';
+
+  @override
+  String get panelZoomOriginal => 'Original';
+
+  @override
+  String get panelSleepTimer => 'Sleep timer';
+
+  @override
+  String get panelEnableSubtitles => 'Enable subtitles';
+
+  @override
+  String panelSpeedValue(String speed) {
+    return '${speed}x';
+  }
 }

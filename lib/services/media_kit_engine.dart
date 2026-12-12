@@ -61,12 +61,18 @@ class MediaKitEngine implements PlayerEngine {
     _player.stream.completed.listen(
       (_) => _eventsController.add(const EngineEvent.completed()),
     );
-    _player.stream.tracks.listen(
-      (v) => _eventsController.add(EngineEvent.tracks(v)),
-    );
-    _player.stream.track.listen(
-      (v) => _eventsController.add(EngineEvent.track(v)),
-    );
+    _player.stream.tracks.listen((v) {
+      _eventsController.add(EngineEvent.tracks(v));
+      unawaited(_resolveAutoTracks(_player.state.track));
+    });
+    _player.stream.track.listen((v) {
+      // Picking one track by hand reports the other as `auto` again.
+      if (v.audio.id == 'auto' || v.subtitle.id == 'auto') {
+        unawaited(_resolveAutoTracks(v));
+      } else {
+        _eventsController.add(EngineEvent.track(v));
+      }
+    });
     _player.stream.volume.listen(
       (v) => _eventsController.add(EngineEvent.volume(v)),
     );
@@ -90,6 +96,28 @@ class MediaKitEngine implements PlayerEngine {
         _eventsController.add(EngineEvent.subDelay(double.tryParse(v) ?? 0));
       }
     });
+  }
+
+  /// media_kit reports `auto` until a track is picked by hand, so the UI
+  /// can't name what mpv chose. Read mpv's `aid`/`sid` (the real ids once
+  /// the file is loaded) and report those instead.
+  Future<void> _resolveAutoTracks(Track now) async {
+    if (now.audio.id != 'auto' && now.subtitle.id != 'auto') return;
+    final aid = (await _native.getProperty('aid')).trim();
+    final sid = (await _native.getProperty('sid')).trim();
+    if (_eventsController.isClosed) return;
+    _eventsController.add(
+      EngineEvent.track(
+        now.copyWith(
+          audio: now.audio.id == 'auto' && aid.isNotEmpty && aid != 'auto'
+              ? AudioTrack(aid, null, null)
+              : now.audio,
+          subtitle: now.subtitle.id == 'auto' && sid.isNotEmpty && sid != 'auto'
+              ? SubtitleTrack(sid, null, null)
+              : now.subtitle,
+        ),
+      ),
+    );
   }
 
   void _applyInitOptions() {
