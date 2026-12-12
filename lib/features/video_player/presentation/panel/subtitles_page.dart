@@ -9,6 +9,7 @@ import 'package:lume/features/video_player/presentation/panel/floating_panel.dar
 import 'package:lume/features/video_player/presentation/panel/panel_home.dart'
     show PanelComingSoon;
 import 'package:lume/features/video_player/presentation/panel/panel_row.dart';
+import 'package:lume/features/video_player/presentation/panel/subtitle_style_page.dart';
 import 'package:lume/features/video_player/presentation/panel/subtitle_sync_page.dart';
 import 'package:lume/features/video_player/presentation/track_labels.dart';
 import 'package:lume/features/video_player/presentation/widgets/player_shortcuts.dart'
@@ -124,12 +125,8 @@ class _CustomizeAction extends StatelessWidget {
     return Padding(
       padding: const EdgeInsetsDirectional.only(end: LumeSpacing.xs),
       child: TextButton(
-        onPressed: () => PanelNavigator.of(context).push(
-          PanelPage(
-            title: l10n.panelSubtitleStyle,
-            builder: (_) => const PanelComingSoon(),
-          ),
-        ),
+        onPressed: () =>
+            PanelNavigator.of(context).push(subtitleStylePage(l10n)),
         style: TextButton.styleFrom(
           foregroundColor: LumeColors.accentHover,
           textStyle: LumeType.caption,

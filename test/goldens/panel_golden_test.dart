@@ -6,6 +6,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:lume/core/theme/tokens.dart';
+import 'package:lume/data/db/database.dart' show AppDatabase;
+import 'package:lume/features/video_player/application/subtitle_style.dart';
 import 'package:lume/features/video_player/presentation/panel/floating_panel.dart';
 import 'package:lume/features/video_player/presentation/panel/panel_header.dart';
 import 'package:lume/features/video_player/presentation/panel/panel_home.dart';
@@ -14,11 +16,13 @@ import 'package:lume/features/video_player/presentation/panel/panel_segmented.da
 import 'package:lume/features/video_player/presentation/panel/panel_slider.dart';
 import 'package:lume/features/video_player/presentation/panel/panel_tile.dart';
 import 'package:lume/features/video_player/presentation/panel/panel_toggle.dart';
+import 'package:lume/features/video_player/presentation/panel/subtitle_style_page.dart';
 import 'package:lume/l10n/generated/app_localizations.dart';
 import 'package:lume/services/fake_engine.dart';
 import 'package:lume/services/player_controller.dart';
 import 'package:lume/services/player_engine.dart';
 import 'package:lume/services/player_service.dart';
+import 'package:lume/services/settings_service.dart';
 import 'package:lume/services/video_colors.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:media_kit/media_kit.dart' hide PlayerState;
@@ -532,6 +536,68 @@ void main() {
     await expectLater(
       find.byKey(const ValueKey('golden')),
       matchesGoldenFile('panel/subtitle_sync_page.png'),
+    );
+  });
+
+  testWidgets('subtitle style page', (tester) async {
+    tester.view
+      ..physicalSize = const Size(600, 900)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final player = _MockPlayer();
+    when(player.dispose).thenAnswer((_) async {});
+    final engine = FakeEngine(player: player);
+    final database = AppDatabase.forTesting();
+    final container = ProviderContainer(
+      overrides: [
+        playerEngineProvider.overrideWithValue(engine),
+        appDatabaseProvider.overrideWithValue(database),
+      ],
+    );
+    addTearDown(() async {
+      container.dispose();
+      await engine.dispose();
+      await database.close();
+    });
+    container
+        .read(subtitleStyleControllerProvider.notifier)
+        .update(
+          const SubtitleStyleSetting(size: 52, color: '#FFE14D', border: 1.5),
+        );
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            backgroundColor: LumeColors.bg,
+            body: Center(
+              child: RepaintBoundary(
+                key: const ValueKey('golden'),
+                child: ColoredBox(
+                  color: LumeColors.bg,
+                  child: Padding(
+                    padding: const EdgeInsets.all(LumeSpacing.xxxl),
+                    child: FloatingPanel(
+                      home: subtitleStylePage(
+                        lookupAppLocalizations(const Locale('en')),
+                      ),
+                      semanticLabel: 'Player settings',
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await expectLater(
+      find.byKey(const ValueKey('golden')),
+      matchesGoldenFile('panel/subtitle_style_page.png'),
     );
   });
 }

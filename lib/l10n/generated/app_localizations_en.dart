@@ -348,6 +348,49 @@ class AppLocalizationsEn extends AppLocalizations {
   String get panelSubtitleStyle => 'Subtitle style';
 
   @override
+  String get panelSubtitleSample => 'This is how subtitles will look';
+
+  @override
+  String get panelSubtitleSize => 'Size';
+
+  @override
+  String get panelSubtitleColor => 'Color';
+
+  @override
+  String get panelSubtitleOutline => 'Outline';
+
+  @override
+  String get panelSubtitleBackground => 'Background';
+
+  @override
+  String get panelSubtitleOpacity => 'Background opacity';
+
+  @override
+  String get panelSubtitlePosition => 'Position';
+
+  @override
+  String get panelAssOverride => 'Override ASS styles';
+
+  @override
+  String get panelAssOverrideHint =>
+      'Off: styled (ASS) subtitles keep their own look.';
+
+  @override
+  String get colorWhite => 'White';
+
+  @override
+  String get colorYellow => 'Yellow';
+
+  @override
+  String get colorCyan => 'Cyan';
+
+  @override
+  String get colorGreen => 'Green';
+
+  @override
+  String get colorPink => 'Pink';
+
+  @override
   String get panelUploadSubtitle => 'Upload subtitle file';
 
   @override

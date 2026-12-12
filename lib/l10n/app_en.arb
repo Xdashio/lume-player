@@ -574,6 +574,62 @@
   "@panelSubtitleStyle": {
     "description": "Title of the Subtitle style page."
   },
+  "panelSubtitleSample": "This is how subtitles will look",
+  "@panelSubtitleSample": {
+    "description": "Sample line shown on the video while the Subtitle style page is open."
+  },
+  "panelSubtitleSize": "Size",
+  "@panelSubtitleSize": {
+    "description": "Subtitle style page: text size slider."
+  },
+  "panelSubtitleColor": "Color",
+  "@panelSubtitleColor": {
+    "description": "Subtitle style page: text color swatches."
+  },
+  "panelSubtitleOutline": "Outline",
+  "@panelSubtitleOutline": {
+    "description": "Subtitle style page: outline thickness slider."
+  },
+  "panelSubtitleBackground": "Background",
+  "@panelSubtitleBackground": {
+    "description": "Subtitle style page: box behind the text, on or off."
+  },
+  "panelSubtitleOpacity": "Background opacity",
+  "@panelSubtitleOpacity": {
+    "description": "Subtitle style page: how see-through the box is."
+  },
+  "panelSubtitlePosition": "Position",
+  "@panelSubtitlePosition": {
+    "description": "Subtitle style page: height on the video, 100 is the bottom edge."
+  },
+  "panelAssOverride": "Override ASS styles",
+  "@panelAssOverride": {
+    "description": "Subtitle style page: use this style for styled ASS/SSA subtitles too."
+  },
+  "panelAssOverrideHint": "Off: styled (ASS) subtitles keep their own look.",
+  "@panelAssOverrideHint": {
+    "description": "Caption under Override ASS styles."
+  },
+  "colorWhite": "White",
+  "@colorWhite": {
+    "description": "Subtitle color swatch."
+  },
+  "colorYellow": "Yellow",
+  "@colorYellow": {
+    "description": "Subtitle color swatch."
+  },
+  "colorCyan": "Cyan",
+  "@colorCyan": {
+    "description": "Subtitle color swatch."
+  },
+  "colorGreen": "Green",
+  "@colorGreen": {
+    "description": "Subtitle color swatch."
+  },
+  "colorPink": "Pink",
+  "@colorPink": {
+    "description": "Subtitle color swatch."
+  },
   "panelUploadSubtitle": "Upload subtitle file",
   "@panelUploadSubtitle": {
     "description": "Subtitles page row that loads a subtitle file."

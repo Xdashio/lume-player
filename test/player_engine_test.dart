@@ -19,6 +19,7 @@ void main() {
         'prefetch-playlist': 'yes',
         'replaygain': 'album',
         'sub-auto': 'fuzzy',
+        'sub-ass': 'yes',
         'video-timing-offset': '0',
         'audio-delay': '0.035',
         'slang': 'en',

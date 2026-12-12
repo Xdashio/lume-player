@@ -90,6 +90,12 @@ class PlayerService {
   Future<void> setSubtitleVisibility(bool visible) =>
       _engine.setProperty('sub-visibility', visible ? 'yes' : 'no');
 
+  /// Lets mpv draw subtitles into the picture ([show]), in their own ASS
+  /// styling (`sub-ass` is on from the start, see initOptions), or leaves
+  /// the drawing to Lume's overlay (P3-04).
+  Future<void> setMpvSubtitles({required bool show}) =>
+      _engine.setProperty('sub-visibility', show ? 'yes' : 'no');
+
   /// Loads the subtitle file at [path]; [select] shows it now, otherwise
   /// it is only listed.
   Future<void> addSubtitleFile(String path, {bool select = true}) =>
