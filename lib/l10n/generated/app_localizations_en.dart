@@ -286,4 +286,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String panelDegrees(String value) {
     return '$value°';
   }
+
+  @override
+  String get panelAudioDelay => 'Audio delay';
+
+  @override
+  String get panelAudioDelayHint => 'Sound before the picture? Use +.';
+
+  @override
+  String panelAudioDelayStep(String value) {
+    return 'Change by $value';
+  }
+
+  @override
+  String get panelReset => 'Reset';
 }

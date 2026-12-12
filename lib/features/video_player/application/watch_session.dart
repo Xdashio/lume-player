@@ -59,6 +59,26 @@ class WatchSession extends _$WatchSession {
     if (session != null && session.path == offer?.path) session.settled = true;
   }
 
+  /// Remembers the audio track and delay now playing for this file
+  /// (`media_prefs`), so they come back when it is opened again. Called
+  /// after the person picks them: the Audio page and the B key.
+  Future<void> rememberAudio() async {
+    final session = _session;
+    final key = session?.key;
+    if (session == null || key == null) return;
+    final player = ref.read(playerControllerProvider);
+    final track = int.tryParse(player.selectedAudioId ?? '');
+    // A choice made now wins over one still waiting to be restored.
+    session.audioRestored = true;
+    await ref
+        .read(mediaHistoryServiceProvider)
+        .saveAudioPrefs(
+          key,
+          audioTrack: track,
+          audioDelayMs: player.audioDelayMs,
+        );
+  }
+
   /// Saves the current file's position now (the app is closing).
   Future<void> flush() async {
     final session = _session;
@@ -75,6 +95,11 @@ class WatchSession extends _$WatchSession {
       final media = next.media;
       _session = media == null ? null : _Session(media);
       if (_session case final session?) unawaited(_register(session));
+      // The audio delay is per file: a new file starts at 0 until its
+      // saved delay, if any, is restored.
+      if (media != null && next.audioDelayMs != 0) {
+        unawaited(ref.read(playerControllerProvider.notifier).setAudioDelay(0));
+      }
     }
     final session = _session;
     if (session == null) return;
@@ -92,6 +117,7 @@ class WatchSession extends _$WatchSession {
       unawaited(_save(session));
     }
     unawaited(_decide(session));
+    unawaited(_restoreAudio(session, next));
     unawaited(_thumbnail(session));
   }
 
@@ -105,7 +131,20 @@ class WatchSession extends _$WatchSession {
         session
           ..key = value.mediaKey
           ..saved = Duration(milliseconds: value.lastPositionMs);
+        final prefs = await ref
+            .read(mediaHistoryServiceProvider)
+            .prefs(value.mediaKey);
+        if (!ref.mounted || _session != session) return;
+        if (prefs case Success(value: final row?)) {
+          session
+            ..audioTrack = row.audioTrack
+            ..audioDelayMs = row.audioDelayMs;
+        } else {
+          session.audioRestored = true;
+        }
+        session.prefsLoaded = true;
         await _decide(session);
+        await _restoreAudio(session, ref.read(playerControllerProvider));
       case Failure():
         // Not in history: no resume and nothing to save.
         session.decided = true;
@@ -134,6 +173,33 @@ class WatchSession extends _$WatchSession {
       default:
         // Settled by the toast: resume() or startOver().
         state = (path: session.path, position: point);
+    }
+  }
+
+  /// Puts back the saved audio track and delay once the saved prefs are
+  /// read and the file's audio tracks are known.
+  Future<void> _restoreAudio(_Session session, PlayerState player) async {
+    if (session.audioRestored || !session.prefsLoaded) return;
+    final track = session.audioTrack;
+    final hasTrack =
+        track != null &&
+        player.tracks.audio.any((t) => t.id == track.toString());
+    // Wait for the file's real tracks and mpv's own pick, so that pick
+    // can't land after ours and undo it. While a file loads mpv lists only
+    // `auto`/`no` and reports `auto`. Only a saved delay needs neither.
+    if (track != null &&
+        (!player.tracks.audio.any((t) => int.tryParse(t.id) != null) ||
+            player.selectedAudioId == null ||
+            player.selectedAudioId == 'auto')) {
+      return;
+    }
+    session.audioRestored = true;
+    final controller = ref.read(playerControllerProvider.notifier);
+    if (hasTrack && player.selectedAudioId != track.toString()) {
+      await controller.selectAudioTrack(track);
+    }
+    if (session.audioDelayMs != 0) {
+      await controller.setAudioDelay(session.audioDelayMs);
     }
   }
 
@@ -196,6 +262,14 @@ class _Session {
   /// the position saved.
   bool settled = false;
   bool thumbnailTried = false;
+
+  /// Whether `media_prefs` was read for this file.
+  bool prefsLoaded = false;
+
+  /// Saved audio track and delay, put back by `_restoreAudio`.
+  int? audioTrack;
+  int audioDelayMs = 0;
+  bool audioRestored = false;
 
   Duration position = Duration.zero;
   Duration duration = Duration.zero;

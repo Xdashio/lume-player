@@ -313,4 +313,115 @@ void main() {
       expect(calls().where((c) => c.contains('screenshot')), isEmpty);
     });
   });
+
+  group('audio choice', () {
+    const tracks = Tracks(
+      audio: [
+        AudioTrack('auto', null, null),
+        AudioTrack('no', null, null),
+        AudioTrack('1', null, 'eng'),
+        AudioTrack('2', 'Commentary', 'jpn'),
+      ],
+    );
+
+    Future<void> loadTracks({String selected = '1'}) async {
+      await emit(const EngineEvent.tracks(tracks));
+      await emit(
+        EngineEvent.track(
+          Track(
+            audio: AudioTrack(selected, null, null),
+            subtitle: const SubtitleTrack('no', null, null),
+          ),
+        ),
+      );
+    }
+
+    PlayerController controller() =>
+        container.read(playerControllerProvider.notifier);
+
+    test('rememberAudio saves the track and delay for the file', () async {
+      await start(resume: 'never');
+      final a = video('a.mp4');
+      await open(a);
+      await loadTracks();
+      await controller().selectAudioTrack(2);
+      await controller().setAudioDelay(-120);
+      await session().rememberAudio();
+      final prefs = await db.mediaDao.getPrefs(keyOf(a));
+      expect(prefs?.audioTrack, 2);
+      expect(prefs?.audioDelayMs, -120);
+    });
+
+    test('reopening the file restores the track and delay', () async {
+      await start(resume: 'never');
+      final a = video('a.mp4');
+      await open(a);
+      await loadTracks();
+      await controller().selectAudioTrack(2);
+      await controller().setAudioDelay(200);
+      await session().rememberAudio();
+
+      final b = video('b.mp4');
+      await open(b);
+      expect(
+        container.read(playerControllerProvider).audioDelayMs,
+        0,
+        reason: 'a new file starts with no audio delay',
+      );
+
+      engine.clearCalls();
+      await open(a);
+      await loadTracks();
+      final state = container.read(playerControllerProvider);
+      expect(state.selectedAudioId, '2');
+      expect(state.audioDelayMs, 200);
+      expect(calls(), contains('setAudioTrack([2])'));
+      expect(calls(), contains('setProperty([audio-delay, 0.235])'));
+    });
+
+    test('waits past the loading track list before restoring', () async {
+      await start(resume: 'never');
+      final a = video('a.mp4');
+      await open(a);
+      await loadTracks();
+      await controller().selectAudioTrack(2);
+      await session().rememberAudio();
+      await open(video('b.mp4'));
+      engine.clearCalls();
+      await open(a);
+      // What mpv reports while the file loads: no real tracks yet.
+      await emit(const EngineEvent.tracks(Tracks()));
+      await emit(const EngineEvent.track(Track()));
+      expect(calls().where((c) => c.startsWith('setAudioTrack')), isEmpty);
+      await loadTracks();
+      expect(calls(), contains('setAudioTrack([2])'));
+      expect(container.read(playerControllerProvider).selectedAudioId, '2');
+    });
+
+    test('a file with no saved choice keeps what mpv picked', () async {
+      await start(resume: 'never');
+      final a = video('a.mp4');
+      await open(a);
+      engine.clearCalls();
+      await loadTracks();
+      expect(calls().where((c) => c.startsWith('setAudioTrack')), isEmpty);
+      expect(await db.mediaDao.getPrefs(keyOf(a)), isNull);
+    });
+
+    test('a saved track missing from the file is ignored', () async {
+      await start(resume: 'never');
+      final a = video('a.mp4');
+      await open(a);
+      await loadTracks();
+      await controller().selectAudioTrack(2);
+      await session().rememberAudio();
+      await open(video('b.mp4'));
+      engine.clearCalls();
+      await open(a);
+      await emit(
+        const EngineEvent.tracks(Tracks(audio: [AudioTrack('1', null, 'eng')])),
+      );
+      expect(calls().where((c) => c.startsWith('setAudioTrack')), isEmpty);
+    });
+  });
 }

@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:lume/core/theme/tokens.dart';
+import 'package:lume/features/video_player/presentation/panel/audio_page.dart';
 import 'package:lume/features/video_player/presentation/panel/floating_panel.dart';
 import 'package:lume/features/video_player/presentation/panel/panel_row.dart';
 import 'package:lume/features/video_player/presentation/panel/panel_tile.dart';
@@ -52,7 +53,7 @@ class PanelHome extends ConsumerWidget {
               icon: LucideIcons.audioLines,
               label: l10n.panelAudio,
               value: audioTileValue(player) ?? l10n.panelNoAudio,
-              onTap: () => open(l10n.panelAudio),
+              onTap: () => navigator.push(audioPage(l10n)),
             ),
             PanelTile(
               icon: LucideIcons.gauge,

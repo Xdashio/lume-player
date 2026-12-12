@@ -99,6 +99,36 @@ class MediaHistoryService {
     }
   }
 
+  /// The saved per-file choices for [mediaKey] (`media_prefs`), or null.
+  Future<Result<MediaPref?, LumeError>> prefs(String mediaKey) async {
+    try {
+      return Result.success(await _db.mediaDao.getPrefs(mediaKey));
+    } on Object catch (e) {
+      return Result.failure(_dbError(e));
+    }
+  }
+
+  /// Saves the audio track and audio delay chosen for [mediaKey]; other
+  /// saved choices (subtitles, speed) stay as they are.
+  Future<Result<void, LumeError>> saveAudioPrefs(
+    String mediaKey, {
+    required int? audioTrack,
+    required int audioDelayMs,
+  }) async {
+    try {
+      await _db.mediaDao.upsertPrefs(
+        MediaPrefsCompanion(
+          mediaKey: Value(mediaKey),
+          audioTrack: Value(audioTrack),
+          audioDelayMs: Value(audioDelayMs),
+        ),
+      );
+      return const Result.success(null);
+    } on Object catch (e) {
+      return Result.failure(_dbError(e));
+    }
+  }
+
   /// Saves [position] for [mediaKey]; at 95% of [duration] it is watched.
   Future<Result<void, LumeError>> savePosition(
     String mediaKey,

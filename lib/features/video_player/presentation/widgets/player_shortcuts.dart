@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lume/features/video_player/application/watch_session.dart';
 import 'package:lume/features/video_player/presentation/time_format.dart';
 import 'package:lume/l10n/generated/app_localizations.dart';
 import 'package:lume/services/player_controller.dart';
@@ -322,6 +323,7 @@ class PlayerShortcuts extends ConsumerWidget {
           final track = await controller.cycleAudioTrack();
           if (track != null) {
             onMessage(l10n.osdAudioTrack(trackName(track.id, track.name)));
+            await ref.read(watchSessionProvider.notifier).rememberAudio();
           }
         }),
       ),

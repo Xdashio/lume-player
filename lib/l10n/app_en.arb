@@ -481,5 +481,26 @@
         "type": "String"
       }
     }
+  },
+  "panelAudioDelay": "Audio delay",
+  "@panelAudioDelay": {
+    "description": "Audio page row and page title."
+  },
+  "panelAudioDelayHint": "Sound before the picture? Use +.",
+  "@panelAudioDelayHint": {
+    "description": "Hint under the audio delay buttons."
+  },
+  "panelAudioDelayStep": "Change by {value}",
+  "@panelAudioDelayStep": {
+    "description": "Tooltip on an audio delay step button.",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "panelReset": "Reset",
+  "@panelReset": {
+    "description": "Header action that resets a value to its default."
   }
 }

@@ -70,6 +70,7 @@ class MediaKitEngine implements PlayerEngine {
       if (v.audio.id == 'auto' || v.subtitle.id == 'auto') {
         unawaited(_resolveAutoTracks(v));
       } else {
+        _resolveGen++;
         _eventsController.add(EngineEvent.track(v));
       }
     });
@@ -100,24 +101,44 @@ class MediaKitEngine implements PlayerEngine {
 
   /// media_kit reports `auto` until a track is picked by hand, so the UI
   /// can't name what mpv chose. Read mpv's `aid`/`sid` (the real ids once
-  /// the file is loaded) and report those instead.
+  /// the file is loaded) and report those instead. Right after the track
+  /// list arrives mpv may not have chosen yet, so ask again a few times.
   Future<void> _resolveAutoTracks(Track now) async {
     if (now.audio.id != 'auto' && now.subtitle.id != 'auto') return;
-    final aid = (await _native.getProperty('aid')).trim();
-    final sid = (await _native.getProperty('sid')).trim();
-    if (_eventsController.isClosed) return;
-    _eventsController.add(
-      EngineEvent.track(
-        now.copyWith(
-          audio: now.audio.id == 'auto' && aid.isNotEmpty && aid != 'auto'
-              ? AudioTrack(aid, null, null)
-              : now.audio,
-          subtitle: now.subtitle.id == 'auto' && sid.isNotEmpty && sid != 'auto'
-              ? SubtitleTrack(sid, null, null)
-              : now.subtitle,
-        ),
-      ),
-    );
+    final gen = ++_resolveGen;
+    var resolved = now;
+    for (var attempt = 0; attempt < _resolveAttempts; attempt++) {
+      if (attempt > 0) await Future<void>.delayed(_resolveRetry);
+      if (_eventsController.isClosed || gen != _resolveGen) return;
+      final aid = (await _native.getProperty('aid')).trim();
+      final sid = (await _native.getProperty('sid')).trim();
+      if (_eventsController.isClosed || gen != _resolveGen) return;
+      resolved = now.copyWith(
+        audio: now.audio.id == 'auto' && _chosen(aid)
+            ? AudioTrack(aid, null, null)
+            : now.audio,
+        subtitle: now.subtitle.id == 'auto' && _chosen(sid)
+            ? SubtitleTrack(sid, null, null)
+            : now.subtitle,
+      );
+      if (!_waitingForMpv(resolved)) break;
+    }
+    _eventsController.add(EngineEvent.track(resolved));
+  }
+
+  int _resolveGen = 0;
+  static const _resolveAttempts = 20;
+  static const _resolveRetry = Duration(milliseconds: 100);
+
+  static bool _chosen(String id) => id.isNotEmpty && id != 'auto';
+
+  /// Still `auto` for a kind of track the file has, so mpv hasn't chosen.
+  bool _waitingForMpv(Track t) {
+    final tracks = _player.state.tracks;
+    bool has(Iterable<String> ids) =>
+        ids.any((id) => id != 'auto' && id != 'no');
+    return (t.audio.id == 'auto' && has(tracks.audio.map((a) => a.id))) ||
+        (t.subtitle.id == 'auto' && has(tracks.subtitle.map((s) => s.id)));
   }
 
   void _applyInitOptions() {
@@ -187,19 +208,6 @@ class MediaKitEngine implements PlayerEngine {
   }
 }
 
-/// Seconds to hold sound back so it meets the picture.
-///
-/// mpv times each frame for the moment it hands it over, but Flutter puts
-/// it on screen a little later, once its own frame is drawn. mpv's own sync
-/// stat reads 0 ms the whole time, so the gap is only on the screen, and it
-/// grows with how long the machine takes to draw a frame (about 25 ms at
-/// 960x540 and 48 ms full window on a machine with no graphics card).
-/// Measured with a flash-and-beep clip, Lume and mpv playing side by side in
-/// one screen recording so the recorder's own error cancels: 0 left sound
-/// 25-48 ms early, 0.05 left it up to 29 ms late, and 0.035 keeps it within
-/// one 60 Hz screen refresh (+11 / -12 ms) at both sizes.
-const pipelineAudioDelay = '0.035';
-
 /// mpv options set once when the engine starts (docs/04 - Init options).
 Map<String, String> initOptions(AppSettings settings) {
   final slang = settings.subsPreferredLangs.join(',');
@@ -221,7 +229,7 @@ Map<String, String> initOptions(AppSettings settings) {
     // over; hold sound back by the same time (see [pipelineAudioDelay]).
     // Subtitles are drawn by Flutter on the same frame as the picture, so
     // they need no shift. The Audio page's own delay (P2-05) adds to this.
-    'audio-delay': pipelineAudioDelay,
+    'audio-delay': '$pipelineAudioDelay',
     if (slang.isNotEmpty) 'slang': slang,
     if (alang.isNotEmpty) 'alang': alang,
   };
