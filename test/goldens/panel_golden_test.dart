@@ -393,4 +393,60 @@ void main() {
       matchesGoldenFile('panel/audio_delay_page.png'),
     );
   });
+
+  testWidgets('sleep timer page', (tester) async {
+    tester.view
+      ..physicalSize = const Size(600, 640)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final player = _MockPlayer();
+    when(player.dispose).thenAnswer((_) async {});
+    final engine = FakeEngine(player: player);
+    final container = ProviderContainer(
+      overrides: [playerEngineProvider.overrideWithValue(engine)],
+    );
+    addTearDown(() async {
+      container.dispose();
+      await engine.dispose();
+    });
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            backgroundColor: LumeColors.bg,
+            body: Center(
+              child: RepaintBoundary(
+                key: const ValueKey('golden'),
+                child: ColoredBox(
+                  color: LumeColors.surface,
+                  child: Padding(
+                    padding: const EdgeInsets.all(LumeSpacing.xxxl),
+                    child: FloatingPanel(
+                      home: panelHomePage(),
+                      semanticLabel: 'Player settings',
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Sleep timer'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('30 min'));
+    await tester.pump(const Duration(milliseconds: 600));
+    await expectLater(
+      find.byKey(const ValueKey('golden')),
+      matchesGoldenFile('panel/sleep_timer_page.png'),
+    );
+    await tester.tap(find.text('Off'));
+    await tester.pump(const Duration(milliseconds: 600));
+  });
 }

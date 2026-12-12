@@ -539,5 +539,26 @@
   "panelSystemDefault": "System default",
   "@panelSystemDefault": {
     "description": "Name for the audio output when the system does not say which device it is."
+  },
+  "panelSleepMinutes": "{minutes} min",
+  "@panelSleepMinutes": {
+    "description": "Sleep timer choice, e.g. \"30 min\".",
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "panelSleepEndOfFile": "End of file",
+  "@panelSleepEndOfFile": {
+    "description": "Sleep timer choice: pause when this video ends."
+  },
+  "panelSleepHint": "The sound fades out over the last 10 seconds, then the video pauses.",
+  "@panelSleepHint": {
+    "description": "Note under the sleep timer choices."
+  },
+  "osdSleepPaused": "Sleep timer paused the video",
+  "@osdSleepPaused": {
+    "description": "Shown when the sleep timer pauses playback."
   }
 }

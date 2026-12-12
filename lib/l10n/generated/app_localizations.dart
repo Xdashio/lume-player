@@ -642,6 +642,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'System default'**
   String get panelSystemDefault;
+
+  /// Sleep timer choice, e.g. "30 min".
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min'**
+  String panelSleepMinutes(String minutes);
+
+  /// Sleep timer choice: pause when this video ends.
+  ///
+  /// In en, this message translates to:
+  /// **'End of file'**
+  String get panelSleepEndOfFile;
+
+  /// Note under the sleep timer choices.
+  ///
+  /// In en, this message translates to:
+  /// **'The sound fades out over the last 10 seconds, then the video pauses.'**
+  String get panelSleepHint;
+
+  /// Shown when the sleep timer pauses playback.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep timer paused the video'**
+  String get osdSleepPaused;
 }
 
 class _AppLocalizationsDelegate

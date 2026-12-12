@@ -66,6 +66,11 @@ class PlayerService {
 
   Future<void> setVolume(double volume) => _engine.setVolume(volume);
 
+  /// With [always], mpv stops at the end of every file instead of moving to
+  /// the next one (sleep timer "End of file"); otherwise only after the last.
+  Future<void> setStopAtEndOfFile({required bool always}) =>
+      _engine.setProperty('keep-open', always ? 'always' : 'yes');
+
   Future<void> setMute(bool mute) =>
       _engine.setProperty('mute', mute ? 'yes' : 'no');
 

@@ -153,8 +153,12 @@ Windows; Linux can keep the full chain.
 (so keyboard nudges reflect in UI).
 
 ## Sleep timer
-App-side `Timer`. At T−10s ramp `volume` to 0 over 10s, then pause and restore volume.
-"End of file" mode pauses on `completed`.
+App-side `Timer` (`SleepTimer`, `features/video_player/application/`), stepping every
+250 ms. At T−10s ramp `volume` to 0 over 10s, then pause and restore volume.
+"End of file" mode sets `keep-open=always` so mpv stops at the end of the current file
+instead of moving to the next, and pauses on `completed`; any other choice puts
+`keep-open=yes` back. The engine reports `completed` only when a file ends (media_kit
+also sends `false` when the next one starts). Not saved: closing the video turns it off.
 
 ## Resume logic
 On open: look up `media_files` by media key. If `last_position` > 30s and < 95% of
