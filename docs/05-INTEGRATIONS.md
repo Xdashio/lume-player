@@ -49,6 +49,18 @@ Base: `https://api.opensubtitles.com/api/v1` · Docs: https://opensubtitles.stop
 
 Cache search results per mediaKey for 24h (in memory + table optional).
 
+### Client (`lib/data/api/opensubtitles_client.dart`, P4-01)
+- Methods: `login`, `logout`, `searchByHash`, `searchByQuery`, `download` (link +
+  remaining) and `fetch` (gets the file behind the link, sending no key or token).
+- Key: the user's own key in secure storage, else `OS_API_KEY`. No key →
+  `missingApiKey`, no request sent.
+- Secure storage holds token, username, password and the login `base_url`
+  (accepted only for `*.opensubtitles.com`). Nothing logs requests; errors carry no headers.
+- Search params are sent sorted and lowercase, without empty values.
+- A 401 with a saved token signs in again once with the saved password and retries;
+  if that fails the session is cleared ("Sign in again"), username kept.
+- 403 without a quota message → `unauthorized`; other non-2xx → `unknown`.
+
 ---
 
 ## LRCLIB (synced lyrics)

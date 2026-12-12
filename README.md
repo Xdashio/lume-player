@@ -20,7 +20,7 @@ See [docs/09-BUILD-RELEASE.md](docs/09-BUILD-RELEASE.md) (Windows contributors: 
 
 ### Linux system packages (Ubuntu / Debian)
 ```bash
-sudo apt install clang cmake ninja-build pkg-config libgtk-3-dev libmpv-dev mpv \
+sudo apt install clang cmake ninja-build pkg-config libgtk-3-dev libmpv-dev libsecret-1-dev mpv \
   libegl1 libgl1 libgles2 mesa-va-drivers
 ```
 (For Intel VA-API hardware decoding, also ensure `i965-va-driver` or `intel-media-va-driver` is installed.)

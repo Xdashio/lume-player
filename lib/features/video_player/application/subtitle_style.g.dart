@@ -51,7 +51,7 @@ final class SubtitleStyleControllerProvider
 }
 
 String _$subtitleStyleControllerHash() =>
-    r'091887871038e67c774b52f80b824ceae597f80b';
+    r'18d4e4c5e4bd12f6b80828a5fb33608a5618ba9d';
 
 /// The subtitle style in use: Lume's overlay draws with it, and the style
 /// page changes it live. Each change is saved to `subs.style` as the
@@ -116,7 +116,7 @@ final class SubtitleStylePreviewProvider
 }
 
 String _$subtitleStylePreviewHash() =>
-    r'0cb605552d2dc336e4a3470bd1e68f1932d77aeb';
+    r'e9efe02ad2b3032283ef4b583e2d89de22bc460e';
 
 /// True while the style page is open: the overlay then shows a sample
 /// line when no subtitle is on screen, so changes can be seen.
@@ -187,7 +187,7 @@ final class SubtitlesDrawnByMpvProvider
 }
 
 String _$subtitlesDrawnByMpvHash() =>
-    r'3ebfc8d020e770105da77db98157b7ce8f5281e7';
+    r'bee009ae8fc1845902f439890ad7284d1f81cb04';
 
 /// Keeps mpv's own subtitle drawing in step with [subtitlesDrawnByMpv] and
 /// the C key: mpv shows subtitles only when it is the one drawing them and
@@ -231,7 +231,7 @@ final class SubtitleRendererProvider
   }
 }
 
-String _$subtitleRendererHash() => r'66eb59af9782acab669b1b54806e682d29e70b8e';
+String _$subtitleRendererHash() => r'800d1968340b4b939130ce0a9ae46b81d5cbfc98';
 
 /// Keeps mpv's own subtitle drawing in step with [subtitlesDrawnByMpv] and
 /// the C key: mpv shows subtitles only when it is the one drawing them and
