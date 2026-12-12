@@ -116,6 +116,14 @@ Open file → hash (isolate) → known? → position in range? → toast "Resume
 
 ### Find online subtitles
 Panel → Subtitles → languages load (spinner) → pick English (125) → pick result → downloading → loaded + selected → toast "Loaded · 18 downloads left today".
+The search box at the top of the Subtitles page filters tracks and languages. Under the
+"Online" caption ("Online, matched by name" when the file's hash found nothing): a
+spinner while searching, "No subtitles found online", "You're offline" with Retry, or
+"Online search needs an OpenSubtitles API key". Results show the release name, an
+"Exact match" badge for hash matches, SDH and the download count. A full download
+limit shows "Download limit reached. Resets at <time>. Sign in for more." and stays on
+the results. Search online › opens a title box (filled from the file name) that lists
+languages the same way. No flags for now.
 
 ### Fix out-of-sync subtitles
 Panel → Subtitles → Sync to audio → Start sync → running → "Shifted by +1.2s" → still off? nudge ±0.1 → offset saved for this file.

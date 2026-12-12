@@ -119,17 +119,37 @@ class WatchSession extends _$WatchSession {
         .saveSubtitleDelay(key, subDelayMs: ms);
   }
 
+  /// The video playing now and its media key (null until it is known).
+  ({String path, String? key})? get current => switch (_session) {
+    final session? => (path: session.path, key: session.key),
+    null => null,
+  };
+
   /// Loads the subtitle file at [path] onto the video playing and shows it
-  /// (Upload subtitle file, or a subtitle dropped on the video). The file
-  /// is remembered for this video (`external_subtitles`) and loaded again,
+  /// (Upload subtitle file, a subtitle dropped on the video, or one
+  /// downloaded online with [source] `opensubtitles`). The file is
+  /// remembered for this video (`external_subtitles`) and loaded again,
   /// still selected, when the video is opened again.
-  Future<void> addSubtitleFile(String path) async {
+  Future<void> addSubtitleFile(
+    String path, {
+    String source = 'upload',
+    String? language,
+    int? osFileId,
+  }) async {
     await ref.read(playerControllerProvider.notifier).addSubtitle(path);
     final session = _session;
     final key = session?.key;
     if (session == null || key == null) return;
     session.loaded.add(path);
-    await ref.read(mediaHistoryServiceProvider).addExternalSubtitle(key, path);
+    await ref
+        .read(mediaHistoryServiceProvider)
+        .addExternalSubtitle(
+          key,
+          path,
+          source: source,
+          language: language,
+          osFileId: osFileId,
+        );
     await _saveSubtitleChoice(session, '$subtitleFilePrefix$path');
   }
 

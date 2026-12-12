@@ -834,6 +834,132 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This video has no subtitles'**
   String get panelNoSubtitleTracks;
+
+  /// Hint in the Subtitles page search box, which filters the list.
+  ///
+  /// In en, this message translates to:
+  /// **'Search subtitles'**
+  String get panelSearchSubtitles;
+
+  /// Caption above online subtitle languages.
+  ///
+  /// In en, this message translates to:
+  /// **'Online'**
+  String get onlineHeader;
+
+  /// Caption above online languages found by the title in the file name rather than the file itself.
+  ///
+  /// In en, this message translates to:
+  /// **'Online, matched by name'**
+  String get onlineHeaderByName;
+
+  /// Row while the online subtitle search runs.
+  ///
+  /// In en, this message translates to:
+  /// **'Searching online…'**
+  String get onlineSearching;
+
+  /// Row when the online search found nothing.
+  ///
+  /// In en, this message translates to:
+  /// **'No subtitles found online'**
+  String get onlineNone;
+
+  /// Row or toast when the network is unreachable.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re offline'**
+  String get onlineOffline;
+
+  /// Row when no OpenSubtitles API key is set.
+  ///
+  /// In en, this message translates to:
+  /// **'Online search needs an OpenSubtitles API key'**
+  String get onlineNeedsKey;
+
+  /// Row or toast when OpenSubtitles refuses the sign-in or key.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to OpenSubtitles again'**
+  String get onlineSignInAgain;
+
+  /// Row or toast when OpenSubtitles rate-limits.
+  ///
+  /// In en, this message translates to:
+  /// **'OpenSubtitles is busy. Try again in a moment.'**
+  String get onlineBusy;
+
+  /// Row when the online search failed for another reason.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t search online'**
+  String get onlineFailed;
+
+  /// Button that runs the online search again.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get onlineRetry;
+
+  /// Toast when the daily download quota is used.
+  ///
+  /// In en, this message translates to:
+  /// **'Download limit reached. Resets at {time}. Sign in for more.'**
+  String onlineQuota(String time);
+
+  /// Toast when the daily download quota is used and no reset time is known.
+  ///
+  /// In en, this message translates to:
+  /// **'Download limit reached. Sign in for more.'**
+  String get onlineQuotaNoTime;
+
+  /// Toast after an online subtitle was loaded from a file saved earlier.
+  ///
+  /// In en, this message translates to:
+  /// **'Loaded'**
+  String get onlineLoaded;
+
+  /// Toast after downloading an online subtitle, with the downloads left today.
+  ///
+  /// In en, this message translates to:
+  /// **'Loaded · {count, plural, =1{1 download left today} other{{count} downloads left today}}'**
+  String onlineLoadedLeft(int count);
+
+  /// Toast when a download failed for another reason.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t download subtitles'**
+  String get onlineDownloadFailed;
+
+  /// Badge on a result that matched the file itself.
+  ///
+  /// In en, this message translates to:
+  /// **'Exact match'**
+  String get onlineExactMatch;
+
+  /// How many times a result was downloaded.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 download} other{{count} downloads}}'**
+  String onlineDownloads(int count);
+
+  /// Badge on a result for deaf and hard-of-hearing viewers.
+  ///
+  /// In en, this message translates to:
+  /// **'SDH'**
+  String get onlineHearingImpaired;
+
+  /// Hint in the Search online page title box.
+  ///
+  /// In en, this message translates to:
+  /// **'Movie or show title'**
+  String get onlineTitleHint;
+
+  /// Button that searches online by the typed title.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get onlineSearch;
 }
 
 class _AppLocalizationsDelegate

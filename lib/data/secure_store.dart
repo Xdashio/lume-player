@@ -1,3 +1,7 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:dbus/dbus.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -29,17 +33,65 @@ abstract interface class SecureStore {
   Future<void> delete(String key);
 }
 
+/// Thrown by [KeychainSecureStore.write] when there is no keychain.
+class KeychainUnavailable implements Exception {
+  const KeychainUnavailable();
+
+  @override
+  String toString() => 'No keychain is available.';
+}
+
+/// Whether a Secret Service (GNOME Keyring, KWallet, KeePassXC) is running
+/// or can be started on the session bus.
+///
+/// libsecret aborts the whole app when there is none (no session bus, or
+/// a desktop with no keyring), so Lume asks D-Bus first.
+Future<bool> linuxSecretServiceAvailable() async {
+  const name = 'org.freedesktop.secrets';
+  DBusClient? client;
+  try {
+    client = DBusClient.session();
+    final running = await client.listNames().timeout(
+      const Duration(seconds: 2),
+    );
+    if (running.contains(name)) return true;
+    final startable = await client.listActivatableNames().timeout(
+      const Duration(seconds: 2),
+    );
+    return startable.contains(name);
+  } on Object {
+    return false;
+  } finally {
+    unawaited(client?.close().catchError((Object _) {}));
+  }
+}
+
 /// [SecureStore] backed by the OS keychain (libsecret, Windows Credential
 /// Manager, macOS Keychain).
+///
+/// On Linux it first checks that a keychain exists. Without one, reads give
+/// null, deletes do nothing and writes throw [KeychainUnavailable].
 class KeychainSecureStore implements SecureStore {
-  KeychainSecureStore([FlutterSecureStorage? storage])
-    : _storage = storage ?? const FlutterSecureStorage();
+  KeychainSecureStore({
+    FlutterSecureStorage? storage,
+    Future<bool> Function()? available,
+  }) : _storage = storage ?? const FlutterSecureStorage(),
+       _availableCheck =
+           available ??
+           (Platform.isLinux ? linuxSecretServiceAvailable : _always);
+
+  static Future<bool> _always() async => true;
 
   final FlutterSecureStorage _storage;
+  final Future<bool> Function() _availableCheck;
+  Future<bool>? _available;
+
+  Future<bool> get _isAvailable => _available ??= _availableCheck();
 
   /// Null when the key is missing or the keychain can't be reached.
   @override
   Future<String?> read(String key) async {
+    if (!await _isAvailable) return null;
     try {
       return await _storage.read(key: key);
     } on Exception {
@@ -48,11 +100,16 @@ class KeychainSecureStore implements SecureStore {
   }
 
   @override
-  Future<void> write(String key, String value) =>
-      _storage.write(key: key, value: value);
+  Future<void> write(String key, String value) async {
+    if (!await _isAvailable) throw const KeychainUnavailable();
+    await _storage.write(key: key, value: value);
+  }
 
   @override
-  Future<void> delete(String key) => _storage.delete(key: key);
+  Future<void> delete(String key) async {
+    if (!await _isAvailable) return;
+    await _storage.delete(key: key);
+  }
 }
 
 /// In-memory [SecureStore] for tests.

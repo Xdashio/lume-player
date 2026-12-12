@@ -41,6 +41,8 @@ class MediaDao extends DatabaseAccessor<AppDatabase> with _$MediaDaoMixin {
     String mediaKey,
     String path, {
     required String source,
+    String? language,
+    int? osFileId,
   }) => transaction(() async {
     final existing = await (select(
       externalSubtitles,
@@ -51,6 +53,8 @@ class MediaDao extends DatabaseAccessor<AppDatabase> with _$MediaDaoMixin {
         mediaKey: mediaKey,
         path: path,
         source: source,
+        language: Value(language),
+        osFileId: Value(osFileId),
       ),
     );
   });
