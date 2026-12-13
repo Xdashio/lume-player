@@ -92,7 +92,12 @@ class MediaKitEngine implements PlayerEngine {
       // index for a moment; [_edit] sends the right one when it's done.
       if (_editing > 0) return;
       _eventsController.add(EngineEvent.playlist(v));
-      unawaited(_reportDuration());
+      final at = v.index;
+      unawaited(
+        _reportDuration(
+          at >= 0 && at < v.medias.length ? v.medias[at].uri : null,
+        ),
+      );
     });
 
     // media_kit has no sub-delay stream: observe mpv's property, so the
@@ -141,11 +146,22 @@ class MediaKitEngine implements PlayerEngine {
   /// two songs as long as each other (an album of equal tracks, episodes)
   /// would never count as loaded. So read mpv's `duration` once the file
   /// has loaded (it is empty until then) and send it again.
-  Future<void> _reportDuration() async {
+  ///
+  /// Right after an open, mpv still holds the file before (a video the
+  /// music replaces): its `path` and `duration` are that file's until the
+  /// new one loads. A length read then would make the new file count as
+  /// loaded too early, and a seek sent on it (resume) would be lost. So
+  /// the length counts only once mpv's `path` is [uri].
+  Future<void> _reportDuration(String? uri) async {
     final gen = ++_durationGen;
-    for (var attempt = 0; attempt < _resolveAttempts; attempt++) {
+    for (var attempt = 0; attempt < _durationAttempts; attempt++) {
       if (attempt > 0) await Future<void>.delayed(_resolveRetry);
       if (_eventsController.isClosed || gen != _durationGen) return;
+      if (uri != null) {
+        final path = (await _native.getProperty('path')).trim();
+        if (_eventsController.isClosed || gen != _durationGen) return;
+        if (!samePath(path, uri)) continue;
+      }
       final seconds = double.tryParse(
         (await _native.getProperty('duration')).trim(),
       );
@@ -162,6 +178,7 @@ class MediaKitEngine implements PlayerEngine {
   int _durationGen = 0;
   int _resolveGen = 0;
   static const _resolveAttempts = 20;
+  static const _durationAttempts = 50;
   static const _resolveRetry = Duration(milliseconds: 100);
 
   static bool _chosen(String id) => id.isNotEmpty && id != 'auto';
@@ -286,6 +303,19 @@ class MediaKitEngine implements PlayerEngine {
   Future<void> dispose() async {
     await _player.dispose();
     await _eventsController.close();
+  }
+}
+
+/// Whether mpv's `path` and a playlist entry's URI name the same file:
+/// one may be a `file://` URI and the other a plain path.
+bool samePath(String a, String b) => _plainPath(a) == _plainPath(b);
+
+String _plainPath(String path) {
+  if (!path.startsWith('file://')) return path;
+  try {
+    return Uri.parse(path).toFilePath();
+  } on Object {
+    return path;
   }
 }
 

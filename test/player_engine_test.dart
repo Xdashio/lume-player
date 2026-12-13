@@ -317,4 +317,11 @@ void main() {
       expect(positionEvent.whenOrNullCustom(buffer: (b) => b), isNull);
     });
   });
+
+  test('samePath matches a plain path and a file URI of one file', () {
+    expect(samePath('/music/a b.mp3', '/music/a b.mp3'), isTrue);
+    expect(samePath('file:///music/a%20b.mp3', '/music/a b.mp3'), isTrue);
+    expect(samePath('/music/a.mp3', '/videos/a.mkv'), isFalse);
+    expect(samePath('', '/music/a.mp3'), isFalse);
+  });
 }
