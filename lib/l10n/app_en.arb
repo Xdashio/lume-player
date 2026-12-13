@@ -1217,5 +1217,49 @@
         "type": "String"
       }
     }
+  },
+  "miniBarLabel": "Music player",
+  "@miniBarLabel": {
+    "description": "Semantics label of the mini bar at the bottom."
+  },
+  "miniBarPlay": "Play (Space)",
+  "@miniBarPlay": {
+    "description": "Mini bar play button tooltip."
+  },
+  "miniBarPause": "Pause (Space)",
+  "@miniBarPause": {
+    "description": "Mini bar pause button tooltip."
+  },
+  "miniBarPrevious": "Previous ({mod}+←)",
+  "@miniBarPrevious": {
+    "description": "Mini bar previous button tooltip; mod is Ctrl or ⌘.",
+    "placeholders": {
+      "mod": {
+        "type": "String",
+        "example": "Ctrl"
+      }
+    }
+  },
+  "miniBarNext": "Next ({mod}+→)",
+  "@miniBarNext": {
+    "description": "Mini bar next button tooltip; mod is Ctrl or ⌘.",
+    "placeholders": {
+      "mod": {
+        "type": "String",
+        "example": "Ctrl"
+      }
+    }
+  },
+  "miniBarLyrics": "Lyrics · Coming soon",
+  "@miniBarLyrics": {
+    "description": "Mini bar lyrics button tooltip; lyrics arrive in a later phase."
+  },
+  "miniBarQueue": "Queue",
+  "@miniBarQueue": {
+    "description": "Mini bar queue button tooltip."
+  },
+  "miniBarCloseQueue": "Close queue",
+  "@miniBarCloseQueue": {
+    "description": "Mini bar queue button tooltip while the queue page shows."
   }
 }

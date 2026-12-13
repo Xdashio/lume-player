@@ -377,4 +377,76 @@ void main() {
     await queue().restore();
     expect(music().tracks, [songs[3]]);
   });
+
+  group('next and previous', () {
+    test('next goes on, and at the end only with repeat-all', () async {
+      await playThree();
+      expect(music().hasNext, isTrue);
+      await queue().next();
+      expect(calls(), ['jump([2])']);
+      await nowAt(2);
+      engine.clearCalls();
+
+      expect(music().hasNext, isFalse);
+      await queue().next();
+      expect(calls(), isEmpty);
+
+      await queue().setRepeat(QueueRepeat.all);
+      engine.clearCalls();
+      expect(music().hasNext, isTrue);
+      await queue().next();
+      expect(calls(), ['jump([0])']);
+    });
+
+    test(
+      'previous starts the song again past 3 seconds, else goes back',
+      () async {
+        await playThree();
+        await emit(const EngineEvent.duration(Duration(minutes: 3)));
+        await emit(const EngineEvent.position(Duration(seconds: 20)));
+        await Future<void>.delayed(const Duration(milliseconds: 300));
+        engine.clearCalls();
+        await queue().previous();
+        expect(calls(), ['seek([0:00:00.000000])']);
+
+        await emit(const EngineEvent.position(Duration(seconds: 1)));
+        await Future<void>.delayed(const Duration(milliseconds: 300));
+        engine.clearCalls();
+        await queue().previous();
+        expect(calls(), ['jump([0])']);
+        await nowAt(0);
+        engine.clearCalls();
+
+        // The first song: back to its start, or the last with repeat-all.
+        await queue().previous();
+        expect(calls(), ['seek([0:00:00.000000])']);
+        await queue().setRepeat(QueueRepeat.all);
+        engine.clearCalls();
+        await queue().previous();
+        expect(calls(), ['jump([2])']);
+      },
+    );
+
+    test('while the music waits, seek keeps the place for later', () async {
+      await QueueStore(
+        db,
+      ).save(QueueSnapshot(trackIds: [for (final t in songs) t.id], index: 1));
+      await queue().restore();
+      engine.clearCalls();
+
+      await queue().seek(const Duration(seconds: 30));
+      expect(calls(), isEmpty);
+      expect(music().resumeAt, const Duration(seconds: 30));
+
+      // Previous past 3 seconds goes back to the start, still waiting.
+      await queue().previous();
+      expect(music().resumeAt, Duration.zero);
+      expect(calls(), isEmpty);
+
+      // Next opens the next song.
+      await queue().next();
+      expect(music().index, 2);
+      expect(calls().last, startsWith('open('));
+    });
+  });
 }

@@ -1,0 +1,265 @@
+import 'dart:math' as math;
+
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:lume/app.dart';
+import 'package:lume/core/theme/theme.dart';
+import 'package:lume/data/db/database.dart' hide Playlist;
+import 'package:lume/features/music_library/application/music_playback.dart';
+import 'package:lume/features/music_library/presentation/mini_bar.dart';
+import 'package:lume/features/video_player/presentation/widgets/seek_bar.dart';
+import 'package:lume/l10n/generated/app_localizations.dart';
+import 'package:lume/services/fake_engine.dart';
+import 'package:lume/services/player_service.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:media_kit/media_kit.dart' hide PlayerState, Track;
+import 'package:mocktail/mocktail.dart';
+
+class MockPlayer extends Mock implements Player {}
+
+Track song(int id, String title, {int seconds = 180}) => Track(
+  id: id,
+  path: '/music/$title.mp3',
+  folderId: 1,
+  mtime: 1,
+  title: title,
+  artist: 'Ada North',
+  albumArtist: 'Ada North',
+  album: 'Night Lines',
+  albumId: 1,
+  artistId: 1,
+  durationMs: seconds * 1000,
+  hasEmbeddedLyrics: false,
+  playCount: 0,
+);
+
+/// Keeps the music in memory and records what the bar asks for.
+class RecordingMusic extends MusicPlaybackController {
+  RecordingMusic(this.initial);
+
+  final MusicPlayback initial;
+  final asked = <String>[];
+
+  @override
+  MusicPlayback build() => initial;
+
+  @override
+  Future<void> toggle() async => asked.add('toggle');
+
+  @override
+  Future<void> next() async => asked.add('next');
+
+  @override
+  Future<void> previous() async => asked.add('previous');
+
+  @override
+  Future<void> seek(Duration position) async =>
+      asked.add('seek ${position.inSeconds}');
+
+  @override
+  Future<void> toggleShuffle({math.Random? random}) async =>
+      asked.add('shuffle');
+
+  @override
+  Future<void> cycleRepeat() async => asked.add('repeat');
+}
+
+void main() {
+  final songs = [song(1, 'Blue Hour'), song(2, 'Amber'), song(3, 'Coastline')];
+  late FakeEngine engine;
+
+  setUp(() {
+    final player = MockPlayer();
+    when(player.dispose).thenAnswer((_) async {});
+    engine = FakeEngine(player: player);
+  });
+
+  tearDown(() => engine.dispose());
+
+  Future<(RecordingMusic, GoRouter)> pump(
+    WidgetTester tester,
+    MusicPlayback music, {
+    String at = '/home',
+  }) async {
+    tester.view
+      ..physicalSize = const Size(1280, 720)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final recording = RecordingMusic(music);
+    final router = GoRouter(
+      initialLocation: at,
+      routes: [
+        ShellRoute(
+          builder: (context, state, child) =>
+              AppShell(currentPath: state.uri.path, child: child),
+          routes: [
+            GoRoute(
+              path: '/home',
+              builder: (_, _) => const Scaffold(
+                body: Center(child: SizedBox(width: 200, child: TextField())),
+              ),
+            ),
+            GoRoute(
+              path: '/music',
+              builder: (_, _) => const Scaffold(body: Text('Music page')),
+              routes: [
+                GoRoute(
+                  path: 'queue',
+                  builder: (_, _) => const Scaffold(body: Text('Queue page')),
+                ),
+              ],
+            ),
+            GoRoute(
+              path: '/settings',
+              builder: (_, _) => const Scaffold(body: Text('Settings')),
+            ),
+          ],
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          playerEngineProvider.overrideWithValue(engine),
+          musicPlaybackProvider.overrideWith(() => recording),
+        ],
+        child: MaterialApp.router(
+          routerConfig: router,
+          theme: lumeTheme(),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    engine.clearCalls();
+    return (recording, router);
+  }
+
+  MusicPlayback waiting({
+    int index = 0,
+    QueueRepeat repeat = QueueRepeat.off,
+  }) => MusicPlayback(
+    tracks: songs,
+    index: index,
+    resumeAt: const Duration(seconds: 30),
+    repeat: repeat,
+  );
+
+  testWidgets('with nothing in the queue there is no bar', (tester) async {
+    await pump(tester, const MusicPlayback());
+    expect(find.byType(SeekBar), findsNothing);
+    expect(find.byTooltip('Queue'), findsNothing);
+  });
+
+  testWidgets('shows the song, where it waits and its length', (tester) async {
+    await pump(tester, waiting());
+    expect(tester.getSize(find.byType(MiniBar)).height, 72);
+    expect(find.text('Blue Hour'), findsOneWidget);
+    expect(find.text('Ada North'), findsOneWidget);
+    expect(find.text('0:30'), findsOneWidget);
+    expect(find.text('3:00'), findsOneWidget);
+    expect(find.byTooltip('Play (Space)'), findsOneWidget);
+    // Lyrics come with Now Playing.
+    final lyrics = tester.widget<IconButton>(
+      find.widgetWithIcon(IconButton, LucideIcons.micVocal),
+    );
+    expect(lyrics.onPressed, isNull);
+  });
+
+  testWidgets('previous, play and next reach the music', (tester) async {
+    final (music, _) = await pump(tester, waiting());
+    await tester.tap(find.byTooltip('Previous (Ctrl+←)'));
+    await tester.tap(find.byTooltip('Play (Space)'));
+    await tester.tap(find.byTooltip('Next (Ctrl+→)'));
+    await tester.pump();
+    expect(music.asked, ['previous', 'toggle', 'next']);
+  });
+
+  testWidgets('Next is off on the last song unless repeating the queue', (
+    tester,
+  ) async {
+    await pump(tester, waiting(index: 2));
+    IconButton nextButton() => tester.widget<IconButton>(
+      find.widgetWithIcon(IconButton, LucideIcons.skipForward),
+    );
+    expect(nextButton().onPressed, isNull);
+
+    await tester.pumpWidget(const SizedBox());
+    await pump(tester, waiting(index: 2, repeat: QueueRepeat.all));
+    expect(nextButton().onPressed, isNotNull);
+  });
+
+  testWidgets('clicking the seek bar moves within the song', (tester) async {
+    final (music, _) = await pump(tester, waiting());
+    final bar = tester.getRect(find.byType(SeekBar));
+    await tester.tapAt(Offset(bar.left + bar.width / 2, bar.center.dy));
+    await tester.pump();
+    expect(music.asked, ['seek 90']);
+  });
+
+  testWidgets('the queue button opens the queue and closes it again', (
+    tester,
+  ) async {
+    final (_, router) = await pump(tester, waiting(), at: '/music');
+    await tester.tap(find.byTooltip('Queue'));
+    await tester.pumpAndSettle();
+    expect(find.text('Queue page'), findsOneWidget);
+    expect(find.byTooltip('Close queue'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Close queue'));
+    await tester.pumpAndSettle();
+    expect(router.state.uri.path, '/music');
+    expect(find.text('Music page'), findsOneWidget);
+  });
+
+  testWidgets('the bar shows on Settings too', (tester) async {
+    await pump(tester, waiting(), at: '/settings');
+    expect(find.byType(SeekBar), findsOneWidget);
+  });
+
+  testWidgets('music keys work with nothing clicked', (tester) async {
+    final (music, _) = await pump(tester, waiting(), at: '/settings');
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.space);
+    Future<void> ctrl(LogicalKeyboardKey key) async {
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+      await tester.sendKeyEvent(key);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+    }
+
+    await ctrl(LogicalKeyboardKey.arrowRight);
+    await ctrl(LogicalKeyboardKey.arrowLeft);
+    await ctrl(LogicalKeyboardKey.keyS);
+    await ctrl(LogicalKeyboardKey.keyR);
+    await ctrl(LogicalKeyboardKey.arrowDown);
+    await tester.pump();
+
+    expect(music.asked, ['toggle', 'next', 'previous', 'shuffle', 'repeat']);
+    expect(
+      engine.calls.map((c) => c.toString()),
+      contains('setVolume([95.0])'),
+    );
+  });
+
+  testWidgets('a space typed in a text box stays in the box', (tester) async {
+    final (music, _) = await pump(tester, waiting());
+    await tester.tap(find.byType(TextField));
+    await tester.pump();
+    await tester.enterText(find.byType(TextField), 'a');
+    await tester.sendKeyEvent(LogicalKeyboardKey.space);
+    await tester.pump();
+    expect(music.asked, isEmpty);
+  });
+
+  testWidgets('without music the keys do nothing', (tester) async {
+    final (music, _) = await pump(tester, const MusicPlayback());
+    await tester.sendKeyEvent(LogicalKeyboardKey.space);
+    await tester.pump();
+    expect(music.asked, isEmpty);
+  });
+}

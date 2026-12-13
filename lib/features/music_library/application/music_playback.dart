@@ -67,6 +67,11 @@ class MusicPlayback {
   Track? get current =>
       index >= 0 && index < tracks.length ? tracks[index] : null;
 
+  /// Whether Next has a song to go to.
+  bool get hasNext =>
+      current != null &&
+      (index + 1 < tracks.length || repeat == QueueRepeat.all);
+
   /// How many songs come after the current one.
   int get upNextCount => current == null ? 0 : tracks.length - index - 1;
 
@@ -239,6 +244,45 @@ class MusicPlaybackController extends Notifier<MusicPlayback> {
     _seekOnLoad = at != null && at > Duration.zero ? at : null;
     state = state.copyWith(resumeAt: () => null);
     await _open(state.index);
+  }
+
+  /// Plays the next song. After the last one, repeat-all starts the queue
+  /// over; otherwise nothing happens.
+  Future<void> next() async {
+    final n = state.tracks.length;
+    if (state.current == null) return;
+    if (state.index + 1 < n) return playAt(state.index + 1);
+    if (state.repeat == QueueRepeat.all) return playAt(0);
+  }
+
+  /// Past the first few seconds, starts the song again; before that,
+  /// plays the song before it (the last one with repeat-all on).
+  Future<void> previous() async {
+    if (state.current == null) return;
+    final at = state.loaded ? _position : (state.resumeAt ?? Duration.zero);
+    if (at > restartAfter) return seek(Duration.zero);
+    if (state.index > 0) return playAt(state.index - 1);
+    if (state.repeat == QueueRepeat.all && state.tracks.length > 1) {
+      return playAt(state.tracks.length - 1);
+    }
+    await seek(Duration.zero);
+  }
+
+  /// How far into a song Previous starts it again instead of going back.
+  static const restartAfter = Duration(seconds: 3);
+
+  /// Moves within the current song. While the music waits (after a video
+  /// or a launch) the place is kept for when it plays again.
+  Future<void> seek(Duration position) async {
+    if (state.current == null) return;
+    final at = position < Duration.zero ? Duration.zero : position;
+    if (state.loaded) {
+      _position = at;
+      await _player.seek(at);
+    } else {
+      state = state.copyWith(resumeAt: () => at);
+    }
+    _scheduleSave();
   }
 
   // ------------------------------------------------------- queue edits
