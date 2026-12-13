@@ -239,6 +239,23 @@ void main() {
     expect(music().index, 1);
   });
 
+  test('shuffle still works after songs are taken out or moved', () async {
+    await queue().play(songs);
+    await nowAt(0);
+    await queue().toggleShuffle(random: math.Random(1));
+    await queue().toggleShuffle();
+    await queue().remove(1);
+    await nowAt(0);
+    await queue().move(3, 1);
+    await nowAt(0);
+
+    await queue().toggleShuffle(random: math.Random(2));
+    expect(music().shuffle, isTrue);
+    await queue().toggleShuffle();
+    expect(music().shuffle, isFalse);
+    expect(music().tracks.length, 4);
+  });
+
   test('the Shuffle button turns shuffle on; with it on, a picked song '
       'plays first', () async {
     await queue().play(songs, shuffle: true, random: math.Random(1));

@@ -309,7 +309,8 @@ class MusicPlaybackController extends Notifier<MusicPlayback> {
     if (index == state.index && state.loaded) return;
     final tracks = [...state.tracks]..removeAt(index);
     final keys = [...state.keys];
-    _unshuffled?.remove(keys.removeAt(index));
+    final key = keys.removeAt(index);
+    _unshuffled?.remove(key);
     if (tracks.isEmpty) {
       _unshuffled = null;
       state = MusicPlayback(shuffle: state.shuffle, repeat: state.repeat);
