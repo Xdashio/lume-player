@@ -111,12 +111,18 @@ class PlayerController extends _$PlayerController {
     final media = index >= 0 && index < medias.length
         ? localPath(medias[index].uri)
         : null;
-    if (media == state.media) return;
+    if (media == state.media) {
+      if (index != state.playlistIndex) {
+        state = state.copyWith(playlistIndex: index);
+      }
+      return;
+    }
     // A new file: drop the old one's times and tracks so nothing reads them
     // as the new file's. mpv sends the new ones once the file loads.
     _pendingPosition = null;
     state = state.copyWith(
       media: media,
+      playlistIndex: index,
       position: Duration.zero,
       duration: Duration.zero,
       buffered: 0,
@@ -175,6 +181,7 @@ class PlayerController extends _$PlayerController {
     state = state.copyWith(
       error: null,
       media: null,
+      playlistIndex: -1,
       mode: mode,
       position: Duration.zero,
       duration: Duration.zero,
@@ -184,6 +191,8 @@ class PlayerController extends _$PlayerController {
     // mode. The picture starts on (the video output attaches at start).
     if (switching) {
       await _service.setVideoOutput(on: mode == PlaybackMode.video);
+      // The queue's repeat is for music; a video plays once.
+      if (mode == PlaybackMode.video) await _service.setRepeat(QueueRepeat.off);
     }
     await _service.open(paths, index: index);
   }

@@ -858,4 +858,60 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsGaplessHint =>
       'Plays songs back to back with no silence between them.';
+
+  @override
+  String get queueTitle => 'Queue';
+
+  @override
+  String get queueOpen => 'Queue';
+
+  @override
+  String get queueNowPlaying => 'Now playing';
+
+  @override
+  String get queueUpNext => 'Up next';
+
+  @override
+  String get queueEmpty => 'Nothing in the queue';
+
+  @override
+  String get queueEmptyHint =>
+      'Play a song, or pick Add to queue in a song\'s menu.';
+
+  @override
+  String get queueNothingNext => 'Nothing after this song.';
+
+  @override
+  String get queueClear => 'Clear';
+
+  @override
+  String get queueRemove => 'Remove from queue';
+
+  @override
+  String get queueShuffleOn => 'Shuffle is on';
+
+  @override
+  String get queueShuffleOff => 'Shuffle is off';
+
+  @override
+  String get queueRepeatOff => 'Repeat is off';
+
+  @override
+  String get queueRepeatAll => 'Repeating the queue';
+
+  @override
+  String get queueRepeatOne => 'Repeating this song';
+
+  @override
+  String get queueDrag => 'Drag to move';
+
+  @override
+  String queueAddedNext(String title) {
+    return '$title plays next';
+  }
+
+  @override
+  String queueAdded(String title) {
+    return 'Added $title to the queue';
+  }
 }

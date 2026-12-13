@@ -229,9 +229,9 @@ class _TrackRowState extends ConsumerState<TrackRow> {
         Offset.zero & overlay.size,
       ),
       items: [
-        // The queue arrives in P6-02 and playlists in P6-04.
-        item(TrackMenuAction.playNext, l10n.musicPlayNext, enabled: false),
-        item(TrackMenuAction.addToQueue, l10n.musicAddToQueue, enabled: false),
+        item(TrackMenuAction.playNext, l10n.musicPlayNext),
+        item(TrackMenuAction.addToQueue, l10n.musicAddToQueue),
+        // Playlists arrive in P6-04.
         item(
           TrackMenuAction.addToPlaylist,
           l10n.musicAddToPlaylist,
@@ -260,7 +260,19 @@ class _TrackRowState extends ConsumerState<TrackRow> {
           unawaited(showToast(context, l10n.recentRevealFailed));
         }
       case TrackMenuAction.playNext:
+        final music = ref.read(musicPlaybackProvider.notifier);
+        final first = ref.read(musicPlaybackProvider).current == null;
+        await music.playNext([track]);
+        if (!first && mounted) {
+          unawaited(showToast(context, l10n.queueAddedNext(track.title)));
+        }
       case TrackMenuAction.addToQueue:
+        final music = ref.read(musicPlaybackProvider.notifier);
+        final first = ref.read(musicPlaybackProvider).current == null;
+        await music.addToQueue([track]);
+        if (!first && mounted) {
+          unawaited(showToast(context, l10n.queueAdded(track.title)));
+        }
       case TrackMenuAction.addToPlaylist:
         break;
     }

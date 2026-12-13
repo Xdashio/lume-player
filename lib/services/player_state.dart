@@ -20,6 +20,10 @@ abstract class PlayerState with _$PlayerState {
     /// Path or URI of the current playlist entry, null when nothing is open.
     String? media,
 
+    /// Which playlist entry plays now (-1 when none). The same song can be
+    /// in a queue twice, so the path alone doesn't say which.
+    @Default(-1) int playlistIndex,
+
     /// Whether the player holds a video or music (docs/02 — One player,
     /// two modes).
     @Default(PlaybackMode.video) PlaybackMode mode,

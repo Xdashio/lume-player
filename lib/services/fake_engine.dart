@@ -101,6 +101,22 @@ class FakeEngine implements PlayerEngine {
   }
 
   @override
+  Future<void> add(String path) async => _record('add', [path]);
+
+  @override
+  Future<void> move(int from, int to) async => _record('move', [from, to]);
+
+  @override
+  Future<void> remove(int index) async => _record('remove', [index]);
+
+  @override
+  Future<void> jump(int index) async => _record('jump', [index]);
+
+  @override
+  Future<void> setRepeat(QueueRepeat mode) async =>
+      _record('setRepeat', [mode.name]);
+
+  @override
   Future<void> setProperty(String name, String value) async {
     _record('setProperty', [name, value]);
   }

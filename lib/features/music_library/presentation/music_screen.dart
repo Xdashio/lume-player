@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/core/widgets/toast.dart';
@@ -268,8 +269,15 @@ class _Header extends ConsumerWidget {
             const SizedBox(width: LumeSpacing.lg),
             search,
           ],
+          const SizedBox(width: LumeSpacing.md),
+          IconButton(
+            tooltip: l10n.queueOpen,
+            color: LumeColors.textSecondary,
+            icon: const Icon(LucideIcons.listMusic, size: 20),
+            onPressed: () => unawaited(context.push('/music/queue')),
+          ),
           if (showAdd) ...[
-            const SizedBox(width: LumeSpacing.lg),
+            const SizedBox(width: LumeSpacing.sm),
             TextButton.icon(
               onPressed: () => addFolder(context, ref),
               icon: const Icon(LucideIcons.folderPlus, size: 18),

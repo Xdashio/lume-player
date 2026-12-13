@@ -1524,6 +1524,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Plays songs back to back with no silence between them.'**
   String get settingsGaplessHint;
+
+  /// No description provided for @queueTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Queue'**
+  String get queueTitle;
+
+  /// No description provided for @queueOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Queue'**
+  String get queueOpen;
+
+  /// No description provided for @queueNowPlaying.
+  ///
+  /// In en, this message translates to:
+  /// **'Now playing'**
+  String get queueNowPlaying;
+
+  /// No description provided for @queueUpNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Up next'**
+  String get queueUpNext;
+
+  /// No description provided for @queueEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing in the queue'**
+  String get queueEmpty;
+
+  /// No description provided for @queueEmptyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Play a song, or pick Add to queue in a song\'s menu.'**
+  String get queueEmptyHint;
+
+  /// No description provided for @queueNothingNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing after this song.'**
+  String get queueNothingNext;
+
+  /// No description provided for @queueClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get queueClear;
+
+  /// No description provided for @queueRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from queue'**
+  String get queueRemove;
+
+  /// No description provided for @queueShuffleOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Shuffle is on'**
+  String get queueShuffleOn;
+
+  /// No description provided for @queueShuffleOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Shuffle is off'**
+  String get queueShuffleOff;
+
+  /// No description provided for @queueRepeatOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat is off'**
+  String get queueRepeatOff;
+
+  /// No description provided for @queueRepeatAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeating the queue'**
+  String get queueRepeatAll;
+
+  /// No description provided for @queueRepeatOne.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeating this song'**
+  String get queueRepeatOne;
+
+  /// No description provided for @queueDrag.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag to move'**
+  String get queueDrag;
+
+  /// No description provided for @queueAddedNext.
+  ///
+  /// In en, this message translates to:
+  /// **'{title} plays next'**
+  String queueAddedNext(String title);
+
+  /// No description provided for @queueAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Added {title} to the queue'**
+  String queueAdded(String title);
 }
 
 class _AppLocalizationsDelegate

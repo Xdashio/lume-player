@@ -4,6 +4,7 @@ import 'package:lume/app.dart' show AppShell;
 import 'package:lume/features/home/presentation/home_screen.dart';
 import 'package:lume/features/music_library/presentation/detail_pages.dart';
 import 'package:lume/features/music_library/presentation/music_screen.dart';
+import 'package:lume/features/queue/presentation/queue_screen.dart';
 import 'package:lume/features/settings/presentation/settings_screen.dart';
 import 'package:lume/features/video_player/presentation/player_screen.dart';
 import 'package:lume/features/video_player/presentation/spike_screen.dart';
@@ -36,6 +37,10 @@ GoRouter createRouter() {
                 builder: (context, state) => AlbumPage(
                   albumId: int.tryParse(state.pathParameters['id']!) ?? -1,
                 ),
+              ),
+              GoRoute(
+                path: 'queue',
+                builder: (context, state) => const QueueScreen(),
               ),
               GoRoute(
                 path: 'artist/:id',
