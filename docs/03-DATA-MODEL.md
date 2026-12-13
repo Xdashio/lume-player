@@ -110,6 +110,7 @@ first and last 64KB checksums, hex). Survives rename/move. Fallback if file < 12
 | `music.replaygain` | `"album"` (`off`/`track`/`album`) |
 | `eq.enabled` / `eq.preset` / `eq.bands` / `eq.preamp` | false / `"Flat"` / `[0×10]` / 0 |
 | `ui.miniPlayerBounds` | null |
+| `ui.themeMode` | `"system"` (`system`/`dark`/`light`, P8-07, ADR 0005) |
 | `opensubtitles.username` | null (password/token → secure storage) |
 
 ## Secrets

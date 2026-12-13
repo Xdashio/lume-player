@@ -1,7 +1,9 @@
 # 06 — Design spec
 
 Inspired by the reference streaming player: dark, cinematic, content-first, with one
-floating panel for settings. Dark theme only in v1.
+floating panel for settings. Dark by default; from P8-07 the app follows the system
+light/dark setting, and the video player stays dark in both (ADR 0005). The light
+palette is added to this doc in P8-07, before any code.
 
 ## Principles
 1. **Video first.** Chrome fades out after 2.5s of no mouse movement while playing.
@@ -106,7 +108,9 @@ Extra colors: `controlHover` `#FFFFFF14`, `knob` `#FFFFFF`.
 
 ### Control bar (bottom)
 Left: Play · −10 · +10 · Volume (hover expands slider; dragging up unmutes) · time `mono`.
-Right: Mini-player · Subtitles (CC) quick toggle · Settings (gear) · Fullscreen.
+Right: Mini-player · Subtitles (CC) · Settings (gear) · Fullscreen. From P8-08 the CC
+button opens the panel on the Subtitles page; the C key stays the quick show/hide.
+A button whose feature isn't built yet is hidden, not shown dead.
 Icons 22, color `textPrimary`, hover bg circle `#FFFFFF14`.
 
 ### Top bar
@@ -139,13 +143,27 @@ Lucide (via `lucide_icons_flutter`) — consistent 1.75 stroke. Custom: 10s back
 - Contrast: text ≥ 4.5:1 on `panel`.
 - Subtitles style is user-adjustable (size up to 100).
 
+## Planned polish (Phase 8)
+Found while testing on Linux (2026-12-13); details are designed in each task:
+- **Layout (P8-09):** Settings is a narrow left column that leaves most of a wide window
+  empty; content needs a max width with sensible centering or a second column, and the
+  same page padding and header style on Home, Music and Settings.
+- **Artwork (P8-10):** songs and albums with no cover (web downloads, DJ mixes) show a
+  plain grey square today. Replace it with branded art built from the Lume mark: an
+  album-disc style for albums and songs, an artist style for artists. "Unknown Artist"
+  and "Unknown Album" read as missing data; show them quieter, and let very long mix
+  titles wrap or truncate cleanly in rows, the mini bar and Now Playing.
+- **Mark:** a signature Lume mark (the "light through a lens" idea below) used in the
+  rail, empty states and placeholder art; P9-01 exports it as the app icon.
+
 ## App icon
 Abstract "light through a lens": a rounded square, deep indigo→periwinkle gradient,
 with a soft play-shaped light beam. No text. Export 16–1024px, .ico, .icns.
 
 ## Platform notes
 - **Linux title bar:** GTK dark theme preference is set in `linux/runner/my_application.cc`
-  via `gtk-application-prefer-dark-theme = TRUE`.
+  via `gtk-application-prefer-dark-theme = TRUE`. P8-07 replaces this hard-coded
+  preference so the title bar follows `ui.themeMode` (ADR 0005).
 - **Windows/macOS title bars:** Need equivalent dark-mode handling (tracked for v1).
   On Windows, use `window_manager` with `WindowManager.setTitleBarStyle(TitleBarStyle.hidden)`
   + custom title bar, or DWM API for dark mode. On macOS, use `NSWindow.appearance`

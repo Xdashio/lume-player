@@ -46,3 +46,54 @@ Task P8-06, branch p8/06-states.
 - Audit every screen/panel for loading, empty, error, offline states; consistent toasts
   (docs/06); unsupported/corrupt file handling; missing-file handling for recent items.
 ```
+
+## P8-07 · Follow the system light/dark theme
+```
+Task P8-07, branch p8/07-system-theme.
+Read docs/adr/0005-system-theme.md, docs/06 (Tokens, Platform notes), docs/03 (ui.themeMode),
+docs/07 (Settings · General).
+- First, in docs/06: a light palette for every color token, text at WCAG AA contrast.
+  Get it reviewed before writing code.
+- Theme-aware tokens: a ThemeExtension with dark + light values read from context;
+  replace direct LumeColors.* use in widgets. Sizes, spacing and type stay as they are.
+- ui.themeMode (system/dark/light, default system) in SettingsService; MaterialApp
+  themeMode follows it and switches live when the OS setting changes. Theme picker in
+  Settings · General.
+- The video player (/player, panel, OSD, subtitles) stays dark in both modes.
+- Native title bars follow the mode (Linux: replace the hard-coded GTK dark preference;
+  Windows/macOS: note what is unverified).
+- Light variants of the golden tests for screens that follow the theme; tests for the
+  setting and the live switch.
+```
+
+## P8-08 · Player controls polish
+```
+Task P8-08, branch p8/08-player-controls.
+Read docs/06 (Control bar), docs/07 (Subtitles page), docs/08 (C key).
+- CC button opens the floating panel straight on the Subtitles page (tracks, Off, upload,
+  sync, search online); pressing it again closes the panel. C key keeps show/hide.
+- Hide control-bar buttons whose feature isn't built (mini-player until P8-01 is merged).
+- Widget tests for both.
+```
+
+## P8-09 · Layout pass
+```
+Task P8-09, branch p8/09-layout.
+Read docs/06 (Planned polish · Layout, Tokens).
+- Settings: max content width and a layout that uses wide windows (centered column or two
+  columns), consistent section cards. Same page padding and header style on Home, Music,
+  Settings, Queue and detail pages. Check 1280×800, 1920×1080 and a narrow 900px window.
+- Music list: column widths that keep title, album and length aligned; mini bar spacing.
+- New layout tokens go in tokens.dart; update goldens. Screenshots before/after in the PR.
+```
+
+## P8-10 · Artwork & identity
+```
+Task P8-10, branch p8/10-artwork.
+Read docs/06 (Planned polish · Artwork, Mark; App icon).
+- Design the Lume mark (SVG in assets/branding) and use it in the rail logo and empty states.
+- Branded placeholder art for songs/albums without covers (album-disc style) and artists,
+  replacing AlbumArtPlaceholder; deterministic variation per album so lists aren't uniform.
+- "Unknown Artist"/"Unknown Album": quieter styling; long titles wrap/truncate cleanly in
+  rows, mini bar and detail pages. Goldens for each.
+```

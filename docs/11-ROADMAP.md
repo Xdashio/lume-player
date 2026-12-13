@@ -94,6 +94,10 @@ A phase ends with a **demo** that must work on Linux `--release`.
 | P8-04 | Accessibility pass (focus, semantics, reduce motion) |
 | P8-05 | Performance pass (startup, scan, memory targets in 01) |
 | P8-06 | Error/empty states + toasts everywhere |
+| P8-07 | Follow system light/dark theme: light palette in 06, theme-aware tokens, `ui.themeMode`, player stays dark (ADR 0005) |
+| P8-08 | Player controls polish: CC button opens the Subtitles page (C key stays the quick toggle); no dead buttons (mini-player hidden until P8-01 is in) |
+| P8-09 | Layout pass: Settings content width and sections on wide windows, consistent page padding and headers across Home/Music/Settings, list column widths, mini bar spacing |
+| P8-10 | Artwork & identity: signature Lume mark, branded art for songs/albums with no cover (album disc), friendlier "Unknown artist/album" display, long mix titles |
 
 ## Known risks
 | Area | Risk | Mitigation / Revisit |
@@ -112,4 +116,4 @@ A phase ends with a **demo** that must work on Linux `--release`.
 
 ## v2 (later, not now)
 Watch Party (relay server + sync protocol) · Casting (Chromecast/DLNA) · Flatpak/Flathub ·
-crossfade · light theme · plugins.
+crossfade · plugins.

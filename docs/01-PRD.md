@@ -54,10 +54,11 @@ Linux (x64), Windows 10/11 (x64), macOS 12+ (Apple Silicon + Intel). No mobile, 
 | G3 | Recent files | Home shows recent videos with progress |
 | G4 | Single instance | Opening a file while running sends it to the existing window |
 | G5 | Accessibility | Full keyboard navigation, focus rings, screen-reader labels |
+| G6 | Theme | Follows the system light/dark setting live; override System/Dark/Light; video player stays dark (P8-07, ADR 0005) |
 
 ## Out of scope (v1)
 Quality/server selectors · Watch Party (v2) · Casting (v2) · Network streams/URLs ·
-DVD/Blu-ray menus · Tag editing · Light theme · Mobile · Plugins · Telemetry.
+DVD/Blu-ray menus · Tag editing · Mobile · Plugins · Telemetry.
 
 ## Non-functional requirements
 | Area | Target |
