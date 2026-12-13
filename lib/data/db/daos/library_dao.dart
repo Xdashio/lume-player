@@ -87,6 +87,35 @@ class LibraryDao extends DatabaseAccessor<AppDatabase> with _$LibraryDaoMixin {
   Future<int> deleteTracksAt(Iterable<String> paths) =>
       (delete(tracks)..where((t) => t.path.isIn(paths))).go();
 
+  /// Cover keys of albums [ids] (null where no cover is known yet).
+  Future<Map<int, String?>> albumArt(Iterable<int> ids) async {
+    final rows = await (select(albums)..where((a) => a.id.isIn(ids))).get();
+    return {for (final a in rows) a.id: a.artHash};
+  }
+
+  /// Paths of album [albumId]'s tracks, in track order.
+  Future<List<String>> albumTrackPaths(int albumId) async {
+    final query = selectOnly(tracks)
+      ..addColumns([tracks.path])
+      ..where(tracks.albumId.equals(albumId))
+      ..orderBy([
+        OrderingTerm.asc(tracks.discNo),
+        OrderingTerm.asc(tracks.trackNo),
+        OrderingTerm.asc(tracks.path),
+      ]);
+    return [for (final row in await query.get()) row.read(tracks.path)!];
+  }
+
+  /// Sets album [albumId]'s cover key, and its tracks' that have none.
+  Future<void> setAlbumArt(int albumId, String hash) async {
+    await (update(albums)..where((a) => a.id.equals(albumId))).write(
+      AlbumsCompanion(artHash: Value(hash)),
+    );
+    await (update(tracks)
+          ..where((t) => t.albumId.equals(albumId) & t.artHash.isNull()))
+        .write(TracksCompanion(artHash: Value(hash)));
+  }
+
   /// Removes albums and artists no track points to any more.
   Future<void> deleteOrphans() async {
     await customStatement(

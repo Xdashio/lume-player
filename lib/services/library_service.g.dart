@@ -48,7 +48,45 @@ final class LibraryServiceProvider
   }
 }
 
-String _$libraryServiceHash() => r'1eea7a0c1d3c9deac0181222ef51d94adfb26e8f';
+String _$libraryServiceHash() => r'ae17a9647831b0d9cbe05bf7f4998deddf2b92ac';
+
+/// `<appCache>/art`, where album covers are cached (P5-02).
+
+@ProviderFor(coverArtDir)
+final coverArtDirProvider = CoverArtDirProvider._();
+
+/// `<appCache>/art`, where album covers are cached (P5-02).
+
+final class CoverArtDirProvider
+    extends $FunctionalProvider<AsyncValue<String>, String, FutureOr<String>>
+    with $FutureModifier<String>, $FutureProvider<String> {
+  /// `<appCache>/art`, where album covers are cached (P5-02).
+  CoverArtDirProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'coverArtDirProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$coverArtDirHash();
+
+  @$internal
+  @override
+  $FutureProviderElement<String> $createElement($ProviderPointer pointer) =>
+      $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<String> create(Ref ref) {
+    return coverArtDir(ref);
+  }
+}
+
+String _$coverArtDirHash() => r'8ac442779dd875bbf87e49d53f20c89c22a12e4c';
 
 /// Scan progress for the UI.
 
