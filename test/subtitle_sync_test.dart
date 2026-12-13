@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lume/data/db/database.dart' show AppDatabase;
+import 'package:lume/data/secure_store.dart';
 import 'package:lume/features/video_player/application/subtitle_sync.dart';
 import 'package:lume/features/video_player/application/watch_session.dart';
 import 'package:lume/features/video_player/presentation/panel/floating_panel.dart';
@@ -57,6 +58,8 @@ void main() {
     engine = FakeEngine(player: player);
     container = ProviderContainer(
       overrides: [
+        // The real keychain does disk work that fake time never finishes.
+        secureStoreProvider.overrideWithValue(MemorySecureStore()),
         playerEngineProvider.overrideWithValue(engine),
         appDatabaseProvider.overrideWithValue(database),
         mediaKeyHasherProvider.overrideWithValue((path) async => _key),
@@ -282,6 +285,7 @@ void main() {
 
   testWidgets('missing tools say so', (tester) async {
     container.updateOverrides([
+      secureStoreProvider.overrideWithValue(MemorySecureStore()),
       playerEngineProvider.overrideWithValue(engine),
       appDatabaseProvider.overrideWithValue(database),
       mediaKeyHasherProvider.overrideWithValue((path) async => _key),

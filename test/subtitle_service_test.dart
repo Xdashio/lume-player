@@ -5,6 +5,7 @@ import 'package:lume/core/errors.dart';
 import 'package:lume/core/result.dart';
 import 'package:lume/data/api/opensubtitles_client.dart';
 import 'package:lume/services/subtitle_service.dart';
+import 'package:path/path.dart' as p;
 
 import 'support/fake_os_client.dart';
 
@@ -134,7 +135,7 @@ void main() {
         mediaKey: 'k1',
       );
       final saved = r.valueOrNull!;
-      expect(saved.path, '${dir.path}/k1/77.pt.ass');
+      expect(saved.path, p.join(dir.path, 'k1', '77.pt.ass'));
       expect(saved.remaining, 18);
       expect(File(saved.path).readAsStringSync(), contains('Hi'));
     });
