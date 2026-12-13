@@ -1,0 +1,346 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:lume/core/theme/tokens.dart';
+import 'package:lume/core/widgets/album_art.dart';
+import 'package:lume/features/music_library/application/music_playback.dart';
+import 'package:lume/features/video_player/presentation/time_format.dart';
+import 'package:lume/features/video_player/presentation/widgets/player_shortcuts.dart'
+    show isTyping;
+import 'package:lume/features/video_player/presentation/widgets/seek_bar.dart';
+import 'package:lume/features/video_player/presentation/widgets/volume_button.dart';
+import 'package:lume/l10n/generated/app_localizations.dart';
+import 'package:lume/services/player_controller.dart';
+import 'package:lume/services/player_state.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// Whether shortcuts use ⌘ instead of Ctrl.
+bool get _isMac => defaultTargetPlatform == TargetPlatform.macOS;
+
+/// The modifier as shown in tooltips.
+String get _mod => _isMac ? '⌘' : 'Ctrl';
+
+/// Where the queue page lives.
+const queuePath = '/music/queue';
+
+/// The song's place and length for the bar: the player's while the music
+/// is in it, otherwise where the music waits and the song's own length.
+({Duration position, Duration duration}) musicProgress(
+  MusicPlayback music,
+  PlayerState player,
+) {
+  final track = music.current;
+  final length = Duration(milliseconds: track?.durationMs ?? 0);
+  if (music.loaded) {
+    return (
+      // Until the player is back where the music stopped, show that place.
+      position: music.resumeAt ?? player.position,
+      duration: player.duration > Duration.zero ? player.duration : length,
+    );
+  }
+  return (position: music.resumeAt ?? Duration.zero, duration: length);
+}
+
+/// Music mini bar (docs/06 — Mini bar): 72 high at the bottom of every
+/// screen but the video player, while there is a song in the queue.
+///
+/// Art · title and artist · previous, play/pause, next · seek with times ·
+/// volume · lyrics (arrives with Now Playing) · queue.
+class MiniBar extends ConsumerWidget {
+  const MiniBar({required this.currentPath, super.key});
+
+  /// The route shown above the bar, so the queue button knows whether the
+  /// queue is open.
+  final String currentPath;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final music = ref.watch(musicPlaybackProvider);
+    final track = music.current;
+    if (track == null) return const SizedBox.shrink();
+    final player = ref.watch(playerControllerProvider);
+    final controller = ref.read(musicPlaybackProvider.notifier);
+    final playerController = ref.read(playerControllerProvider.notifier);
+    final l10n = AppLocalizations.of(context);
+    final progress = musicProgress(music, player);
+    final playing = music.loaded && music.playing;
+    final queueOpen = currentPath == queuePath;
+
+    void setVolume(double volume) {
+      // Moving the slider up from muted unmutes, like an OS mixer.
+      if (player.muted && volume > 0) {
+        unawaited(playerController.toggleMute());
+      }
+      unawaited(playerController.setVolume(volume));
+    }
+
+    final time = LumeType.mono.copyWith(color: LumeColors.textSecondary);
+    return Semantics(
+      container: true,
+      label: l10n.miniBarLabel,
+      child: Container(
+        height: LumeSizes.miniBar,
+        decoration: const BoxDecoration(
+          color: LumeColors.surface,
+          border: Border(top: BorderSide(color: LumeColors.divider)),
+        ),
+        padding: const EdgeInsets.symmetric(horizontal: LumeSpacing.lg),
+        child: Row(
+          children: [
+            AlbumArt(artHash: track.artHash),
+            const SizedBox(width: LumeSpacing.md),
+            SizedBox(
+              width: LumeSizes.miniBarInfo,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    track.title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: LumeType.bodyStrong.copyWith(
+                      color: LumeColors.textPrimary,
+                    ),
+                  ),
+                  Text(
+                    track.artist,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: LumeType.caption.copyWith(
+                      color: LumeColors.textSecondary,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: LumeSpacing.md),
+            _BarButton(
+              icon: LucideIcons.skipBack,
+              tooltip: l10n.miniBarPrevious(_mod),
+              onPressed: () => unawaited(controller.previous()),
+            ),
+            _BarButton(
+              icon: playing ? LucideIcons.pause : LucideIcons.play,
+              tooltip: playing ? l10n.miniBarPause : l10n.miniBarPlay,
+              filled: true,
+              onPressed: () => unawaited(controller.toggle()),
+            ),
+            _BarButton(
+              icon: LucideIcons.skipForward,
+              tooltip: l10n.miniBarNext(_mod),
+              onPressed: music.hasNext
+                  ? () => unawaited(controller.next())
+                  : null,
+            ),
+            const SizedBox(width: LumeSpacing.lg),
+            Text(formatPlaybackTime(progress.position), style: time),
+            const SizedBox(width: LumeSpacing.md),
+            Expanded(
+              child: SeekBar(
+                position: progress.position,
+                duration: progress.duration,
+                buffered: music.loaded ? player.buffered : 0,
+                onSeek: (at) => unawaited(controller.seek(at)),
+              ),
+            ),
+            const SizedBox(width: LumeSpacing.md),
+            Text(formatPlaybackTime(progress.duration), style: time),
+            const SizedBox(width: LumeSpacing.md),
+            VolumeButton(
+              volume: player.volume,
+              muted: player.muted,
+              onToggleMute: () => unawaited(playerController.toggleMute()),
+              onVolumeChanged: setVolume,
+            ),
+            _BarButton(
+              icon: LucideIcons.micVocal,
+              tooltip: l10n.miniBarLyrics,
+              onPressed: null,
+            ),
+            _BarButton(
+              icon: LucideIcons.listMusic,
+              tooltip: queueOpen ? l10n.miniBarCloseQueue : l10n.miniBarQueue,
+              selected: queueOpen,
+              onPressed: () {
+                if (!queueOpen) {
+                  unawaited(context.push(queuePath));
+                } else if (context.canPop()) {
+                  context.pop();
+                } else {
+                  context.go('/music');
+                }
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _BarButton extends StatelessWidget {
+  const _BarButton({
+    required this.icon,
+    required this.tooltip,
+    required this.onPressed,
+    this.filled = false,
+    this.selected = false,
+  });
+
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback? onPressed;
+
+  /// The play button: a white circle with a dark icon.
+  final bool filled;
+  final bool selected;
+
+  @override
+  Widget build(BuildContext context) {
+    return IconButton(
+      tooltip: tooltip,
+      isSelected: selected,
+      onPressed: onPressed,
+      color: selected
+          ? LumeColors.accent
+          : filled
+          ? LumeColors.surface
+          : LumeColors.textPrimary,
+      disabledColor: LumeColors.textTertiary,
+      style: IconButton.styleFrom(
+        backgroundColor: filled
+            ? LumeColors.textPrimary
+            : selected
+            ? LumeColors.accentMuted
+            : null,
+        hoverColor: filled ? LumeColors.textSecondary : null,
+      ),
+      icon: Icon(icon, size: filled ? 18 : 20),
+    );
+  }
+}
+
+// ---------------------------------------------------------------- shortcuts
+
+/// Music keys from docs/08, on every screen with the rail. Text fields keep
+/// their own keys, so typing a space in the search box doesn't pause.
+///
+/// Ctrl+L (lyrics) and Ctrl+E (equalizer) come with those views.
+class MusicShortcuts extends ConsumerStatefulWidget {
+  const MusicShortcuts({required this.child, super.key});
+
+  final Widget child;
+
+  @override
+  ConsumerState<MusicShortcuts> createState() => _MusicShortcutsState();
+}
+
+class _MusicShortcutsState extends ConsumerState<MusicShortcuts> {
+  final _focus = FocusNode(debugLabel: 'MusicShortcuts', skipTraversal: true);
+
+  @override
+  void dispose() {
+    _focus.dispose();
+    super.dispose();
+  }
+
+  /// With nothing focused (Home or Settings before a click), keys would go
+  /// nowhere; holding focus here lets them reach these shortcuts. Screens
+  /// that focus something of their own (Music) keep it.
+  void _claimFocus() {
+    // A screen's own autofocus settles in a microtask queued during the
+    // build, so look after it has.
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => scheduleMicrotask(() {
+        if (!mounted) return;
+        final focused = FocusManager.instance.primaryFocus;
+        if (focused == null || focused is FocusScopeNode) {
+          _focus.requestFocus();
+        }
+      }),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    _claimFocus();
+    final music = ref.read(musicPlaybackProvider.notifier);
+    final player = ref.read(playerControllerProvider.notifier);
+    SingleActivator key(LogicalKeyboardKey k) =>
+        SingleActivator(k, control: !_isMac, meta: _isMac);
+
+    return Shortcuts(
+      shortcuts: {
+        const SingleActivator(LogicalKeyboardKey.space): const _MusicKey(
+          _MusicKeyAction.playPause,
+        ),
+        key(LogicalKeyboardKey.arrowRight): const _MusicKey(
+          _MusicKeyAction.next,
+        ),
+        key(LogicalKeyboardKey.arrowLeft): const _MusicKey(
+          _MusicKeyAction.previous,
+        ),
+        key(LogicalKeyboardKey.arrowUp): const _MusicKey(
+          _MusicKeyAction.volumeUp,
+        ),
+        key(LogicalKeyboardKey.arrowDown): const _MusicKey(
+          _MusicKeyAction.volumeDown,
+        ),
+        key(LogicalKeyboardKey.keyS): const _MusicKey(_MusicKeyAction.shuffle),
+        key(LogicalKeyboardKey.keyR): const _MusicKey(_MusicKeyAction.repeat),
+      },
+      child: Actions(
+        actions: {
+          _MusicKey: _MusicKeyHandler(
+            hasMusic: () => ref.read(musicPlaybackProvider).current != null,
+            run: (action) => unawaited(switch (action) {
+              _MusicKeyAction.playPause => music.toggle(),
+              _MusicKeyAction.next => music.next(),
+              _MusicKeyAction.previous => music.previous(),
+              _MusicKeyAction.volumeUp => player.changeVolume(5),
+              _MusicKeyAction.volumeDown => player.changeVolume(-5),
+              _MusicKeyAction.shuffle => music.toggleShuffle(),
+              _MusicKeyAction.repeat => music.cycleRepeat(),
+            }),
+          ),
+        },
+        child: Focus(focusNode: _focus, child: widget.child),
+      ),
+    );
+  }
+}
+
+enum _MusicKeyAction {
+  playPause,
+  next,
+  previous,
+  volumeUp,
+  volumeDown,
+  shuffle,
+  repeat,
+}
+
+class _MusicKey extends Intent {
+  const _MusicKey(this.action);
+  final _MusicKeyAction action;
+}
+
+/// Runs a music key unless a text box has focus or nothing is queued; the
+/// key then goes on to whatever else wants it.
+class _MusicKeyHandler extends Action<_MusicKey> {
+  _MusicKeyHandler({required this.hasMusic, required this.run});
+
+  final bool Function() hasMusic;
+  final void Function(_MusicKeyAction action) run;
+
+  @override
+  bool isEnabled(_MusicKey intent) => hasMusic() && !isTyping();
+
+  @override
+  void invoke(_MusicKey intent) => run(intent.action);
+}

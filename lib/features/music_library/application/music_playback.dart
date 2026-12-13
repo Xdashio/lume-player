@@ -56,7 +56,9 @@ class MusicPlayback {
   final bool loaded;
   final bool playing;
 
-  /// Where the song was when a video took the player.
+  /// Where the song was when a video took the player. It stays set after
+  /// the music opens again until the player has got back there, so the
+  /// mini bar doesn't show 0:00 while the song loads.
   final Duration? resumeAt;
 
   /// Whether the songs after the current one play in a random order.
@@ -66,6 +68,11 @@ class MusicPlayback {
   /// The song playing now (or waiting), if any.
   Track? get current =>
       index >= 0 && index < tracks.length ? tracks[index] : null;
+
+  /// Whether Next has a song to go to.
+  bool get hasNext =>
+      current != null &&
+      (index + 1 < tracks.length || repeat == QueueRepeat.all);
 
   /// How many songs come after the current one.
   int get upNextCount => current == null ? 0 : tracks.length - index - 1;
@@ -237,8 +244,49 @@ class MusicPlaybackController extends Notifier<MusicPlayback> {
     if (state.current == null || state.loaded) return;
     final at = state.resumeAt;
     _seekOnLoad = at != null && at > Duration.zero ? at : null;
-    state = state.copyWith(resumeAt: () => null);
+    if (_seekOnLoad == null) state = state.copyWith(resumeAt: () => null);
     await _open(state.index);
+  }
+
+  /// Plays the next song. After the last one, repeat-all starts the queue
+  /// over; otherwise nothing happens.
+  Future<void> next() async {
+    final n = state.tracks.length;
+    if (state.current == null) return;
+    if (state.index + 1 < n) return playAt(state.index + 1);
+    if (state.repeat == QueueRepeat.all) return playAt(0);
+  }
+
+  /// Past the first few seconds, starts the song again; before that,
+  /// plays the song before it (the last one with repeat-all on).
+  Future<void> previous() async {
+    if (state.current == null) return;
+    final at = state.resumeAt ?? (state.loaded ? _position : Duration.zero);
+    if (at > restartAfter) return seek(Duration.zero);
+    if (state.index > 0) return playAt(state.index - 1);
+    if (state.repeat == QueueRepeat.all && state.tracks.length > 1) {
+      return playAt(state.tracks.length - 1);
+    }
+    await seek(Duration.zero);
+  }
+
+  /// How far into a song Previous starts it again instead of going back.
+  static const restartAfter = Duration(seconds: 3);
+
+  /// Moves within the current song. While the music waits (after a video
+  /// or a launch) the place is kept for when it plays again.
+  Future<void> seek(Duration position) async {
+    if (state.current == null) return;
+    final at = position < Duration.zero ? Duration.zero : position;
+    if (state.loaded) {
+      _position = at;
+      _seekOnLoad = null;
+      if (state.resumeAt != null) state = state.copyWith(resumeAt: () => null);
+      await _player.seek(at);
+    } else {
+      state = state.copyWith(resumeAt: () => at);
+    }
+    _scheduleSave();
   }
 
   // ------------------------------------------------------- queue edits
@@ -463,9 +511,8 @@ class MusicPlaybackController extends Notifier<MusicPlayback> {
     _saveTimer?.cancel();
     if (!ref.mounted) return;
     final music = state;
-    final position = music.loaded
-        ? _position
-        : (music.resumeAt ?? Duration.zero);
+    final position =
+        music.resumeAt ?? (music.loaded ? _position : Duration.zero);
     _savedPosition = position;
     try {
       await _store.save(
@@ -517,7 +564,7 @@ class MusicPlaybackController extends Notifier<MusicPlayback> {
       state = state.copyWith(
         loaded: false,
         playing: false,
-        resumeAt: () => _position,
+        resumeAt: () => state.resumeAt ?? _position,
       );
       _scheduleSave();
       return;
@@ -534,7 +581,8 @@ class MusicPlaybackController extends Notifier<MusicPlayback> {
     if (moved && at >= 0 && at < state.tracks.length && at != state.index) {
       _counted = false;
       _position = Duration.zero;
-      state = state.copyWith(index: at);
+      _seekOnLoad = null;
+      state = state.copyWith(index: at, resumeAt: () => null);
       _scheduleSave();
     }
     if (next.playing != state.playing) {
@@ -553,6 +601,13 @@ class MusicPlaybackController extends Notifier<MusicPlayback> {
       _seekOnLoad = null;
       unawaited(_player.seek(seek));
       return;
+    }
+    // Back where the music stopped: the player's position counts again.
+    final waitedAt = state.resumeAt;
+    if (seek == null &&
+        waitedAt != null &&
+        (next.position - waitedAt).abs() <= const Duration(seconds: 2)) {
+      state = state.copyWith(resumeAt: () => null);
     }
     _maybeCount(next);
   }

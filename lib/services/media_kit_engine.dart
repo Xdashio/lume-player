@@ -1,9 +1,11 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:lume/services/player_engine.dart';
 import 'package:lume/services/settings_service.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:media_kit_video/media_kit_video.dart';
+import 'package:path/path.dart' as p;
 
 /// Real engine backed by media_kit (libmpv) — applies init options from docs/04.
 class MediaKitEngine implements PlayerEngine {
@@ -92,7 +94,12 @@ class MediaKitEngine implements PlayerEngine {
       // index for a moment; [_edit] sends the right one when it's done.
       if (_editing > 0) return;
       _eventsController.add(EngineEvent.playlist(v));
-      unawaited(_reportDuration());
+      final at = v.index;
+      unawaited(
+        _reportDuration(
+          at >= 0 && at < v.medias.length ? v.medias[at].uri : null,
+        ),
+      );
     });
 
     // media_kit has no sub-delay stream: observe mpv's property, so the
@@ -141,11 +148,24 @@ class MediaKitEngine implements PlayerEngine {
   /// two songs as long as each other (an album of equal tracks, episodes)
   /// would never count as loaded. So read mpv's `duration` once the file
   /// has loaded (it is empty until then) and send it again.
-  Future<void> _reportDuration() async {
+  ///
+  /// Right after an open, mpv still holds the file before (a video the
+  /// music replaces): its `path` and `duration` are that file's until the
+  /// new one loads. A length read then would make the new file count as
+  /// loaded too early, and a seek sent on it (resume) would be lost. So
+  /// the length counts only once mpv's `path` is [uri]. If the two never
+  /// match (a path written another way), the last tries send the length
+  /// anyway: late is better than never.
+  Future<void> _reportDuration(String? uri) async {
     final gen = ++_durationGen;
-    for (var attempt = 0; attempt < _resolveAttempts; attempt++) {
+    for (var attempt = 0; attempt < _durationAttempts; attempt++) {
       if (attempt > 0) await Future<void>.delayed(_resolveRetry);
       if (_eventsController.isClosed || gen != _durationGen) return;
+      if (uri != null && attempt < _durationAttempts - _resolveAttempts) {
+        final path = (await _native.getProperty('path')).trim();
+        if (_eventsController.isClosed || gen != _durationGen) return;
+        if (!samePath(path, uri)) continue;
+      }
       final seconds = double.tryParse(
         (await _native.getProperty('duration')).trim(),
       );
@@ -162,6 +182,7 @@ class MediaKitEngine implements PlayerEngine {
   int _durationGen = 0;
   int _resolveGen = 0;
   static const _resolveAttempts = 20;
+  static const _durationAttempts = 50;
   static const _resolveRetry = Duration(milliseconds: 100);
 
   static bool _chosen(String id) => id.isNotEmpty && id != 'auto';
@@ -287,6 +308,31 @@ class MediaKitEngine implements PlayerEngine {
     await _player.dispose();
     await _eventsController.close();
   }
+}
+
+/// Whether mpv's `path` and a playlist entry's URI name the same file:
+/// one may be a `file://` URI and the other a plain path, and on Windows
+/// the slashes and letter case may differ.
+bool samePath(String a, String b, {bool? windows}) {
+  final win = windows ?? Platform.isWindows;
+  return _plainPath(a, win) == _plainPath(b, win);
+}
+
+String _plainPath(String path, bool windows) {
+  if (path.isEmpty) return path;
+  final context = windows ? p.windows : p.posix;
+  var plain = path;
+  if (path.startsWith('file://')) {
+    try {
+      plain = Uri.parse(path).toFilePath(windows: windows);
+    } on Object {
+      return path;
+    }
+  } else if (path.contains('://')) {
+    return path; // A stream URL: compared as written.
+  }
+  plain = context.normalize(plain);
+  return windows ? plain.toLowerCase() : plain;
 }
 
 /// mpv's `playlist-move` puts the entry in front of the one now at its

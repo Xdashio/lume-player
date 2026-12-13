@@ -1626,6 +1626,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Added {title} to the queue'**
   String queueAdded(String title);
+
+  /// Semantics label of the mini bar at the bottom.
+  ///
+  /// In en, this message translates to:
+  /// **'Music player'**
+  String get miniBarLabel;
+
+  /// Mini bar play button tooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Play (Space)'**
+  String get miniBarPlay;
+
+  /// Mini bar pause button tooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause (Space)'**
+  String get miniBarPause;
+
+  /// Mini bar previous button tooltip; mod is Ctrl or ⌘.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous ({mod}+←)'**
+  String miniBarPrevious(String mod);
+
+  /// Mini bar next button tooltip; mod is Ctrl or ⌘.
+  ///
+  /// In en, this message translates to:
+  /// **'Next ({mod}+→)'**
+  String miniBarNext(String mod);
+
+  /// Mini bar lyrics button tooltip; lyrics arrive in a later phase.
+  ///
+  /// In en, this message translates to:
+  /// **'Lyrics · Coming soon'**
+  String get miniBarLyrics;
+
+  /// Mini bar queue button tooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Queue'**
+  String get miniBarQueue;
+
+  /// Mini bar queue button tooltip while the queue page shows.
+  ///
+  /// In en, this message translates to:
+  /// **'Close queue'**
+  String get miniBarCloseQueue;
 }
 
 class _AppLocalizationsDelegate

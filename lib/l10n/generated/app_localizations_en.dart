@@ -914,4 +914,32 @@ class AppLocalizationsEn extends AppLocalizations {
   String queueAdded(String title) {
     return 'Added $title to the queue';
   }
+
+  @override
+  String get miniBarLabel => 'Music player';
+
+  @override
+  String get miniBarPlay => 'Play (Space)';
+
+  @override
+  String get miniBarPause => 'Pause (Space)';
+
+  @override
+  String miniBarPrevious(String mod) {
+    return 'Previous ($mod+←)';
+  }
+
+  @override
+  String miniBarNext(String mod) {
+    return 'Next ($mod+→)';
+  }
+
+  @override
+  String get miniBarLyrics => 'Lyrics · Coming soon';
+
+  @override
+  String get miniBarQueue => 'Queue';
+
+  @override
+  String get miniBarCloseQueue => 'Close queue';
 }

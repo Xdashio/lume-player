@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lume/services/fake_engine.dart';
 import 'package:lume/services/media_kit_engine.dart';
@@ -5,6 +7,7 @@ import 'package:lume/services/player_engine.dart';
 import 'package:lume/services/settings_service.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:path/path.dart' as p;
 
 class MockPlayer extends Mock implements Player {}
 
@@ -316,5 +319,43 @@ void main() {
 
       expect(positionEvent.whenOrNullCustom(buffer: (b) => b), isNull);
     });
+  });
+
+  test('samePath matches a plain path and a file URI of one file', () {
+    const posix = false;
+    expect(
+      samePath('/music/a b.mp3', '/music/a b.mp3', windows: posix),
+      isTrue,
+    );
+    expect(
+      samePath('file:///music/a%20b.mp3', '/music/a b.mp3', windows: posix),
+      isTrue,
+    );
+    expect(samePath('/music/a.mp3', '/videos/a.mkv', windows: posix), isFalse);
+    expect(samePath('', '/music/a.mp3', windows: posix), isFalse);
+  });
+
+  test('samePath on Windows ignores slashes and letter case', () {
+    expect(
+      samePath(r'C:\Music\A b.mp3', 'c:/music/a b.mp3', windows: true),
+      isTrue,
+    );
+    expect(
+      samePath(
+        'file:///C:/Music/A%20b.mp3',
+        r'C:\Music\A b.mp3',
+        windows: true,
+      ),
+      isTrue,
+    );
+    expect(
+      samePath(r'C:\Music\a.mp3', r'C:\Videos\a.mkv', windows: true),
+      isFalse,
+    );
+  });
+
+  test('samePath works for the platform it runs on', () {
+    final file = p.join(Directory.systemTemp.path, 'a b.mp3');
+    expect(samePath(Uri.file(file).toString(), file), isTrue);
   });
 }

@@ -2,6 +2,7 @@ import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:lume/core/theme/theme.dart';
 import 'package:lume/core/theme/tokens.dart';
+import 'package:lume/features/music_library/presentation/mini_bar.dart';
 import 'package:lume/features/open_files/presentation/open_files_scope.dart';
 import 'package:lume/features/video_player/presentation/watch_session_scope.dart';
 import 'package:lume/l10n/generated/app_localizations.dart';
@@ -33,7 +34,8 @@ class LumeApp extends StatelessWidget {
   }
 }
 
-/// App shell: left rail (Home · Music · Settings) + routed content.
+/// App shell: left rail (Home · Music · Settings) + routed content, with
+/// the music mini bar along the bottom and the music keys (docs/08).
 ///
 /// Rendered by the `ShellRoute` for `/home`, `/music` and `/settings`.
 /// The `/player` route sits outside the shell — the video player never
@@ -51,13 +53,23 @@ class AppShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          AppRail(currentPath: currentPath),
-          Expanded(child: child),
-        ],
+    return MusicShortcuts(
+      child: Scaffold(
+        body: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  AppRail(currentPath: currentPath),
+                  Expanded(child: child),
+                ],
+              ),
+            ),
+            MiniBar(currentPath: currentPath),
+          ],
+        ),
       ),
     );
   }

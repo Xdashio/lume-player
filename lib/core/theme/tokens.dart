@@ -223,6 +223,12 @@ abstract final class LumeSizes {
   /// Minimum hit area for any control (36×36).
   static const minHit = 36.0;
 
+  /// Height of the music mini bar (docs/06 — Mini bar).
+  static const miniBar = 72.0;
+
+  /// Width of the mini bar's song title column.
+  static const miniBarInfo = 240.0;
+
   /// Control bar and top bar icons.
   static const controlIcon = 22.0;
 
