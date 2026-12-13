@@ -12,7 +12,9 @@ built with Flutter + media_kit (libmpv). Read `docs/README.md` before any task.
 4. **No backend in v1.** Lume is local-first. The only network calls are OpenSubtitles
    and LRCLIB (see `docs/05-INTEGRATIONS.md`). Do not add servers, analytics or telemetry.
 5. **Out of scope for v1:** quality/server selectors, Watch Party, casting, Android/iOS,
-   light theme, streaming URLs beyond direct file paths. Do not build them.
+   streaming URLs beyond direct file paths. Do not build them. (Light/dark following
+   the system is planned as P8-07, see `docs/adr/0005-system-theme.md`; don't build it
+   before that task.)
 
 ## Stack (do not swap without an ADR)
 Flutter (stable) · Dart 3 · media_kit + media_kit_video + media_kit_libs_video ·
