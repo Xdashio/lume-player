@@ -14,6 +14,7 @@ import 'package:lume/features/video_player/presentation/widgets/seek_bar.dart';
 import 'package:lume/l10n/generated/app_localizations.dart';
 import 'package:lume/services/fake_engine.dart';
 import 'package:lume/services/player_service.dart';
+import 'package:lume/services/player_state.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:media_kit/media_kit.dart' hide PlayerState, Track;
 import 'package:mocktail/mocktail.dart';
@@ -261,5 +262,21 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.space);
     await tester.pump();
     expect(music.asked, isEmpty);
+  });
+
+  test('while a song loads after a video, the bar keeps its place', () {
+    const player = PlayerState(
+      mode: PlaybackMode.music,
+      duration: Duration(minutes: 3),
+    );
+    final loading = waiting().copyWith(loaded: true);
+    expect(
+      musicProgress(loading, player).position,
+      const Duration(seconds: 30),
+    );
+
+    final back = loading.copyWith(resumeAt: () => null);
+    final there = player.copyWith(position: const Duration(seconds: 31));
+    expect(musicProgress(back, there).position, const Duration(seconds: 31));
   });
 }

@@ -217,9 +217,14 @@ void main() {
     expect(calls(), contains('setProperty([vid, no])'));
     expect(calls(), contains('open([${paths()}, 1])'));
     expect(music().loaded, isTrue);
+    // Until the player is back at 0:40, that place is still the one shown.
+    expect(music().resumeAt, const Duration(seconds: 40));
 
     await nowAt(paths(), 1);
     expect(calls().last, 'seek([0:00:40.000000])');
+
+    await position(const Duration(seconds: 40));
+    expect(music().resumeAt, isNull);
   });
 
   test('shuffle plays every song once, from the first of the new '

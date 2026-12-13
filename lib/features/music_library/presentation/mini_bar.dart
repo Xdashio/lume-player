@@ -37,7 +37,8 @@ const queuePath = '/music/queue';
   final length = Duration(milliseconds: track?.durationMs ?? 0);
   if (music.loaded) {
     return (
-      position: player.position,
+      // Until the player is back where the music stopped, show that place.
+      position: music.resumeAt ?? player.position,
       duration: player.duration > Duration.zero ? player.duration : length,
     );
   }
