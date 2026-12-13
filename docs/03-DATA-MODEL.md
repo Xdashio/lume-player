@@ -102,9 +102,10 @@ first and last 64KB checksums, hex). Survives rename/move. Fallback if file < 12
 | `player.resume` | `"ask"` (`ask`/`always`/`never`) |
 | `subs.enabled` | true |
 | `subs.preferredLangs` | `["en"]` |
-| `subs.style` | `{size:46,color:"#FFFFFF",border:2.5,bg:"#00000000",pos:95}` |
+| `subs.style` | `{size:46,color:"#FFFFFF",border:0,box:true,bg:"#B3000000",pos:95,assOverride:false}` (P3-04; `bg` is `#AARRGGBB`) |
 | `subs.autoLoadSidecar` | true |
 | `audio.preferredLangs` | `["en"]` |
+| `audio.deviceDelays` | `{}` (`{outputId: {label, delayMs}}`, P2-05b) |
 | `music.gapless` | true |
 | `music.replaygain` | `"album"` (`off`/`track`/`album`) |
 | `eq.enabled` / `eq.preset` / `eq.bands` / `eq.preamp` | false / `"Flat"` / `[0×10]` / 0 |
@@ -121,3 +122,12 @@ OpenSubtitles JWT + password in `flutter_secure_storage`. Never in SQLite or log
 4. Extract cover once per album → `<appCache>/art`.
 5. Delete tracks whose files vanished.
 6. Emit progress to UI (`scanned / total`).
+
+Notes (P5-01, `LibraryService` + `library_scanner.dart`):
+- Runs on launch in the background and after a folder is added; a scan asked for during a scan runs once more after it.
+- A folder that is missing (unplugged drive) is skipped and its tracks are kept; only files gone from a folder that was walked are deleted.
+- Albums group by (album, album artist); album artist falls back to artist, then `Unknown Artist` / `Unknown Album`. Untagged files are titled by file name.
+- MP3 tags are mapped from ID3 directly (TPE1 artist, TPE2 album artist), because the package's common view swaps them.
+- Removing a folder deletes its tracks (cascade); albums and artists with no tracks left are removed. Play counts survive a rescan.
+- Covers (P5-02, `cover_art.dart`): after a scan, each album whose tracks changed and that has no `art_hash` gets one look: the first embedded picture of its first tracks (front cover preferred), else `cover`/`folder`/`front`/`album` .jpg/.jpeg/.png in its folder. Saved as `<appCache>/art/<sha1 of source>.jpg`, longest side 512 px, in an isolate; album and its tracks get the sha1. An album that has a cover keeps it; new tracks inherit it. `AlbumArt` widget shows it, or a placeholder.
+- Known package limit: durations of low-rate MP3s (MPEG-2, 22/24 kHz) can be short; 44.1/48 kHz files are right.

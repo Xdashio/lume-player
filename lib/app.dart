@@ -99,7 +99,9 @@ class AppRail extends StatelessWidget {
               _RailItem(
                 icon: item.icon,
                 label: item.label,
-                selected: currentPath == item.path,
+                selected:
+                    currentPath == item.path ||
+                    currentPath.startsWith('${item.path}/'),
                 onTap: () => context.go(item.path),
               ),
             const Spacer(),

@@ -58,15 +58,24 @@ class MediaKitEngine implements PlayerEngine {
     _player.stream.playing.listen(
       (v) => _eventsController.add(EngineEvent.playing(v)),
     );
-    _player.stream.completed.listen(
-      (_) => _eventsController.add(const EngineEvent.completed()),
-    );
-    _player.stream.tracks.listen(
-      (v) => _eventsController.add(EngineEvent.tracks(v)),
-    );
-    _player.stream.track.listen(
-      (v) => _eventsController.add(EngineEvent.track(v)),
-    );
+    // media_kit also reports `false` when the next file starts; only the
+    // end of a file is a completion.
+    _player.stream.completed
+        .where((done) => done)
+        .listen((_) => _eventsController.add(const EngineEvent.completed()));
+    _player.stream.tracks.listen((v) {
+      _eventsController.add(EngineEvent.tracks(v));
+      unawaited(_resolveAutoTracks(_player.state.track));
+    });
+    _player.stream.track.listen((v) {
+      // Picking one track by hand reports the other as `auto` again.
+      if (v.audio.id == 'auto' || v.subtitle.id == 'auto') {
+        unawaited(_resolveAutoTracks(v));
+      } else {
+        _resolveGen++;
+        _eventsController.add(EngineEvent.track(v));
+      }
+    });
     _player.stream.volume.listen(
       (v) => _eventsController.add(EngineEvent.volume(v)),
     );
@@ -78,18 +87,92 @@ class MediaKitEngine implements PlayerEngine {
     );
 
     // Playlist events (gapless, next/prev)
-    _player.stream.playlist.listen(
-      (v) => _eventsController.add(EngineEvent.playlist(v)),
-    );
-
-    // Raw sub-delay so keyboard nudges reflect in UI
-    // Observe via property since subDelay stream may not be exposed.
-    _native.getProperty('sub-delay').then((v) {
-      if (!_eventsController.isClosed) {
-        // mpv returns properties as strings ("0.000000").
-        _eventsController.add(EngineEvent.subDelay(double.tryParse(v) ?? 0));
-      }
+    _player.stream.playlist.listen((v) {
+      // During a queue edit media_kit reports the new list with the old
+      // index for a moment; [_edit] sends the right one when it's done.
+      if (_editing > 0) return;
+      _eventsController.add(EngineEvent.playlist(v));
+      unawaited(_reportDuration());
     });
+
+    // media_kit has no sub-delay stream: observe mpv's property, so the
+    // Sync page, Z/X and a restored offset all show the same value
+    // whichever set it. mpv sends it as a string ("0.000000").
+    unawaited(
+      _native.observeProperty('sub-delay', (v) async {
+        if (!_eventsController.isClosed) {
+          _eventsController.add(EngineEvent.subDelay(double.tryParse(v) ?? 0));
+        }
+      }),
+    );
+  }
+
+  /// media_kit reports `auto` until a track is picked by hand, so the UI
+  /// can't name what mpv chose. Read mpv's `aid`/`sid` (the real ids once
+  /// the file is loaded) and report those instead. Right after the track
+  /// list arrives mpv may not have chosen yet, so ask again a few times.
+  Future<void> _resolveAutoTracks(Track now) async {
+    if (now.audio.id != 'auto' && now.subtitle.id != 'auto') return;
+    final gen = ++_resolveGen;
+    var resolved = now;
+    for (var attempt = 0; attempt < _resolveAttempts; attempt++) {
+      if (attempt > 0) await Future<void>.delayed(_resolveRetry);
+      if (_eventsController.isClosed || gen != _resolveGen) return;
+      final aid = (await _native.getProperty('aid')).trim();
+      final sid = (await _native.getProperty('sid')).trim();
+      if (_eventsController.isClosed || gen != _resolveGen) return;
+      resolved = now.copyWith(
+        audio: now.audio.id == 'auto' && _chosen(aid)
+            ? AudioTrack(aid, null, null)
+            : now.audio,
+        subtitle: now.subtitle.id == 'auto' && _chosen(sid)
+            ? SubtitleTrack(sid, null, null)
+            : now.subtitle,
+      );
+      if (!_waitingForMpv(resolved)) break;
+    }
+    _eventsController.add(EngineEvent.track(resolved));
+  }
+
+  /// Sends the length of the file now playing, after the playlist event.
+  ///
+  /// The controller clears the length when the player moves to the next
+  /// file, but mpv reports a new length only when it differs: the next of
+  /// two songs as long as each other (an album of equal tracks, episodes)
+  /// would never count as loaded. So read mpv's `duration` once the file
+  /// has loaded (it is empty until then) and send it again.
+  Future<void> _reportDuration() async {
+    final gen = ++_durationGen;
+    for (var attempt = 0; attempt < _resolveAttempts; attempt++) {
+      if (attempt > 0) await Future<void>.delayed(_resolveRetry);
+      if (_eventsController.isClosed || gen != _durationGen) return;
+      final seconds = double.tryParse(
+        (await _native.getProperty('duration')).trim(),
+      );
+      if (_eventsController.isClosed || gen != _durationGen) return;
+      if (seconds != null && seconds > 0) {
+        _eventsController.add(
+          EngineEvent.duration(Duration(microseconds: (seconds * 1e6).round())),
+        );
+        return;
+      }
+    }
+  }
+
+  int _durationGen = 0;
+  int _resolveGen = 0;
+  static const _resolveAttempts = 20;
+  static const _resolveRetry = Duration(milliseconds: 100);
+
+  static bool _chosen(String id) => id.isNotEmpty && id != 'auto';
+
+  /// Still `auto` for a kind of track the file has, so mpv hasn't chosen.
+  bool _waitingForMpv(Track t) {
+    final tracks = _player.state.tracks;
+    bool has(Iterable<String> ids) =>
+        ids.any((id) => id != 'auto' && id != 'no');
+    return (t.audio.id == 'auto' && has(tracks.audio.map((a) => a.id))) ||
+        (t.subtitle.id == 'auto' && has(tracks.subtitle.map((s) => s.id)));
   }
 
   void _applyInitOptions() {
@@ -101,11 +184,58 @@ class MediaKitEngine implements PlayerEngine {
   @override
   Future<void> open(List<String> paths, {int index = 0}) async {
     final media = paths.map(Media.new).toList();
-    await _player.open(Playlist(media));
-    if (index > 0) {
-      await _player.jump(index);
-    }
+    // Start at [index] directly: opening at 0 and jumping would start the
+    // first file for a moment.
+    await _player.open(Playlist(media, index: index));
   }
+
+  @override
+  Future<void> add(String path) => _edit(() => _player.add(Media(path)));
+
+  @override
+  Future<void> move(int from, int to) =>
+      _edit(() => _player.move(from, mpvMoveTarget(from, to)));
+
+  @override
+  Future<void> remove(int index) => _edit(() => _player.remove(index));
+
+  @override
+  Future<void> jump(int index) => _player.jump(index);
+
+  @override
+  Future<void> setRepeat(QueueRepeat mode) =>
+      _player.setPlaylistMode(switch (mode) {
+        QueueRepeat.off => PlaylistMode.none,
+        QueueRepeat.all => PlaylistMode.loop,
+        QueueRepeat.one => PlaylistMode.single,
+      });
+
+  int _editing = 0;
+
+  /// Runs a queue edit and then reports the playlist once, with the index
+  /// mpv plays now: media_kit moves its list at once but the index only
+  /// when mpv says so, and in between the playing entry looks like another
+  /// song (docs/04 — never reopen the playlist while playing).
+  Future<void> _edit(Future<void> Function() change) async {
+    _editing++;
+    try {
+      await change();
+    } finally {
+      _editing--;
+    }
+    if (_editing > 0 || _eventsController.isClosed) return;
+    final pos = int.tryParse(
+      (await _native.getProperty('playlist-pos')).trim(),
+    );
+    if (_eventsController.isClosed) return;
+    final medias = _player.state.playlist.medias;
+    _eventsController.add(
+      EngineEvent.playlist(Playlist(medias, index: pos ?? -1)),
+    );
+  }
+
+  @override
+  Future<String> getProperty(String name) => _native.getProperty(name);
 
   @override
   Future<void> setProperty(String name, String value) async {
@@ -159,18 +289,9 @@ class MediaKitEngine implements PlayerEngine {
   }
 }
 
-/// Seconds to hold sound back so it meets the picture.
-///
-/// mpv times each frame for the moment it hands it over, but Flutter puts
-/// it on screen a little later, once its own frame is drawn. mpv's own sync
-/// stat reads 0 ms the whole time, so the gap is only on the screen, and it
-/// grows with how long the machine takes to draw a frame (about 25 ms at
-/// 960x540 and 48 ms full window on a machine with no graphics card).
-/// Measured with a flash-and-beep clip, Lume and mpv playing side by side in
-/// one screen recording so the recorder's own error cancels: 0 left sound
-/// 25-48 ms early, 0.05 left it up to 29 ms late, and 0.035 keeps it within
-/// one 60 Hz screen refresh (+11 / -12 ms) at both sizes.
-const pipelineAudioDelay = '0.035';
+/// mpv's `playlist-move` puts the entry in front of the one now at its
+/// second argument. Moving down, that is one past where it should end up.
+int mpvMoveTarget(int from, int to) => from < to ? to + 1 : to;
 
 /// mpv options set once when the engine starts (docs/04 - Init options).
 Map<String, String> initOptions(AppSettings settings) {
@@ -183,7 +304,12 @@ Map<String, String> initOptions(AppSettings settings) {
     'gapless-audio': settings.musicGapless ? 'weak' : 'no',
     'prefetch-playlist': 'yes',
     'replaygain': settings.musicReplayGain,
-    'sub-auto': 'fuzzy',
+    // Sidecar subtitles next to the video (same name, any language tag).
+    'sub-auto': settings.subsAutoLoadSidecar ? 'fuzzy' : 'no',
+    // Styled ASS keeps its look when mpv draws it (P3-04). media_kit turns
+    // this off, and changing it while a file plays drops the subtitles.
+    // Lume's own overlay reads plain `sub-text`, which this doesn't change.
+    'sub-ass': 'yes',
     // media_kit draws each frame on the UI thread, and libmpv's render call
     // waits there until the frame's display time (by default 50 ms ahead).
     // That froze the window between frames and halved the frame rate
@@ -193,7 +319,7 @@ Map<String, String> initOptions(AppSettings settings) {
     // over; hold sound back by the same time (see [pipelineAudioDelay]).
     // Subtitles are drawn by Flutter on the same frame as the picture, so
     // they need no shift. The Audio page's own delay (P2-05) adds to this.
-    'audio-delay': pipelineAudioDelay,
+    'audio-delay': '$pipelineAudioDelay',
     if (slang.isNotEmpty) 'slang': slang,
     if (alang.isNotEmpty) 'alang': alang,
   };

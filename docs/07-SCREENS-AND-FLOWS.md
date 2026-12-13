@@ -43,6 +43,8 @@ Tт Subtitle settings                    ›
 - Search box (filters list below)
 - Loaded/embedded tracks first (✓ on selected), then online languages with counts.
 - Tap a language → list of results (release name, hash-match badge, downloads) → tap downloads + selects.
+- Picking a track (or Off) is saved per file in `media_prefs.sub_track` (track id or `no`) and restored on reopen once mpv lists the tracks; V saves too. C and Enable subtitles only hide/show and keep the track.
+- Upload subtitle file opens the file dialog (srt, ass, ssa, vtt, sub); dropping a subtitle file on the video does the same. The file is loaded with `sub-add … select`, listed in `external_subtitles` (source `upload`) and saved as the choice `file:<path>` (track ids of added files change between plays). On reopen each listed file that still exists is added again after mpv loads the video, the chosen one with `select`, the rest with `auto`.
 
 **Sync to audio**
 - Waveform icon, text "Subtitles out of sync? We'll line them up for you."
@@ -50,6 +52,8 @@ Tт Subtitle settings                    ›
 - Buttons: −1s · −0.1 · +0.1 · +1s (manual)
 - Primary: **Start sync** (Quick) · link: Deep sync.
 - States: idle → running (spinner, Cancel) → done (toast + new offset) / failed.
+- Automatic part (P4-06): **Start sync** runs alass Quick, **Deep sync** runs it with splits (docs/05 — SyncService flow). While it runs the two buttons become a spinner, "Lining up subtitles…" (or "Deep sync running…") and **Cancel**; the offset buttons stay usable. Done → the synced file is loaded and selected, the offset goes to 0 and the toast says "Subtitles shifted by −2.0s". Failed → "Couldn't sync these subtitles." with **Try Deep sync** (after a Quick sync) and **Adjust manually** (keeps the page open for the offset buttons). Image subtitles, no subtitle selected and missing tools each get their own toast. Cancel leaves no toast.
+- Manual part (P3-03): the steps set mpv `sub-delay` (positive shows subtitles later) and match Shift+Z, Z, X and Shift+X; header **Reset** puts it back to 0; the Subtitles page's Sync row shows the offset when it isn't 0. The figure follows mpv's observed `sub-delay`, so the page, the keys and a restored offset always agree. Each change is saved per file in `media_prefs.sub_delay_ms` and put back on reopen; any other file starts at 0.
 
 **Audio** — list of tracks (label rules in 04), ✓ selected. Audio delay row ›.
 
@@ -63,7 +67,11 @@ Tт Subtitle settings                    ›
 Brightness −100…100 · Contrast 0–200% · Saturation 0–200% · Hue −180…180°.
 
 **Subtitle style** — size, color swatches, outline, background on/off + opacity,
-position; live preview line on the video.
+position; live preview line on the video. Header: Reset. Last row: Override
+ASS styles (off: styled ASS subtitles keep their own look). Every change shows
+at once and is saved as the default for all videos (`subs.style`) half a
+second after the last one. While the page is open and no subtitle is on
+screen, the video shows "This is how subtitles will look".
 
 **Sleep timer** — Off · 15 · 30 · 45 · 60 · 90 min · End of file. Active shows countdown on Home row.
 
@@ -97,6 +105,22 @@ On/off toggle · preset dropdown · preamp · 10 vertical sliders ±12dB · Rese
 | Accounts | OpenSubtitles sign-in, own API key (advanced), remaining downloads |
 | About | Version, licenses (`showLicensePage` + bundled tools), GitHub link |
 
+### Accounts (P4-04)
+Only this section exists until P8-02. One OpenSubtitles card:
+- **Signed out:** "Sign in to download more subtitles: 20 a day with a free account,
+  5 without one.", Username and Password fields (eye button shows the password),
+  **Sign in**. Errors under the fields: empty field, wrong username or password,
+  no API key ("Add an API key under Advanced before you sign in."), offline, busy,
+  no keychain. When the server refused the stored sign-in: "Your sign-in expired…",
+  username filled in.
+- **Signed in:** "Signed in as <name>", level, VIP badge, "18 of 20 downloads left
+  today" with a bar (from `/infos/user`, read each time Settings opens; offline →
+  Retry), **Sign out**.
+- **Advanced** (opens by itself when there is no key at all): "Use my own API key",
+  status (built-in key / "Using your own key ending in 1a2b." / no key, in warning
+  color), hidden key field with **Save key**, **Remove my key** when one is saved.
+  The key goes to the keychain, never to SQLite or logs.
+
 ## Mini-player
 - 400×225 default, always-on-top, frameless, remembers position/size.
 - Hover: play/pause, seek bar, restore (↗), close.
@@ -109,6 +133,14 @@ Open file → hash (isolate) → known? → position in range? → toast "Resume
 
 ### Find online subtitles
 Panel → Subtitles → languages load (spinner) → pick English (125) → pick result → downloading → loaded + selected → toast "Loaded · 18 downloads left today".
+The search box at the top of the Subtitles page filters tracks and languages. Under the
+"Online" caption ("Online, matched by name" when the file's hash found nothing): a
+spinner while searching, "No subtitles found online", "You're offline" with Retry, or
+"Online search needs an OpenSubtitles API key". Results show the release name, an
+"Exact match" badge for hash matches, SDH and the download count. A full download
+limit shows "Download limit reached. Resets at <time>. Sign in for more." and stays on
+the results. Search online › opens a title box (filled from the file name) that lists
+languages the same way. No flags for now.
 
 ### Fix out-of-sync subtitles
 Panel → Subtitles → Sync to audio → Start sync → running → "Shifted by +1.2s" → still off? nudge ±0.1 → offset saved for this file.

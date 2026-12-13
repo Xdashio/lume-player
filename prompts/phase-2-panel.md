@@ -45,6 +45,22 @@ Read docs/04 (Track labels, Audio track, Audio delay).
 - Save chosen track to media_prefs; restore on reopen. B key cycles.
 ```
 
+## P2-05b — Audio delay per output device
+```
+Task P2-05b, branch p2/05b-device-delay. Read docs/04 (audio-delay, Audio delay).
+- Bluetooth headphones and other outputs can play sound late, and the system does not
+  always tell mpv. Note in docs/04 what you could and could not measure.
+- Find the output in use: mpv's audio-device when set, else the system default
+  (Linux: pactl, then wpctl; Windows: default render endpoint via win32 COM;
+  macOS: "System default"). Re-check every few seconds while a file is open.
+- Save a delay per output in settings (audio.deviceDelays: id → label, delay_ms).
+- Applied delay = pipeline 0.035 s + output delay + per-file delay (P2-05).
+  Switching output mid-play re-applies at once; OSD names the output when it has a delay.
+- Audio delay page: This output / This video switch; This output shows the output's name.
+  Reset clears the chosen one. Audio page row shows the total.
+- Tests: delay math, probe parsing, save/restore per output, switch. Goldens.
+```
+
 ## P2-06 — Sleep timer
 ```
 Task P2-06, branch p2/06-sleep-timer.

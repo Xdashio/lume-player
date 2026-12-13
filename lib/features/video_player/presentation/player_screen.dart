@@ -5,6 +5,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/features/open_files/presentation/file_drop_target.dart';
+import 'package:lume/features/video_player/application/sleep_timer.dart';
+import 'package:lume/features/video_player/application/subtitle_style.dart';
+import 'package:lume/features/video_player/presentation/panel/audio_page.dart'
+    show formatAudioDelay, outputName;
+import 'package:lume/features/video_player/presentation/panel/floating_panel.dart';
+import 'package:lume/features/video_player/presentation/panel/panel_home.dart';
 import 'package:lume/features/video_player/presentation/widgets/auto_hide.dart';
 import 'package:lume/features/video_player/presentation/widgets/control_bar.dart';
 import 'package:lume/features/video_player/presentation/widgets/player_osd.dart';
@@ -25,6 +31,8 @@ import 'package:window_manager/window_manager.dart';
 /// - Mouse idle 2.5s while playing -> hide chrome + cursor ([AutoHide]).
 /// - Click video = play/pause; double-click = fullscreen; wheel = volume.
 /// - Keys and the top-left note: [PlayerShortcuts], [PlayerOsd] (docs/08).
+/// - Gear button or G opens the [FloatingPanel]; Esc, a click outside it or
+///   the gear again closes it (docs/06).
 class PlayerScreen extends ConsumerStatefulWidget {
   const PlayerScreen({super.key});
 
@@ -36,6 +44,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
   late final VideoController _videoController;
   final _osd = OsdController();
   bool _isFullscreen = false;
+  bool _panelOpen = false;
 
   PlayerController get _controller =>
       ref.read(playerControllerProvider.notifier);
@@ -62,6 +71,12 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
     } on Object catch (_) {
       // Window manager unavailable (e.g. tests): stay as we are.
     }
+  }
+
+  void _togglePanel() => setState(() => _panelOpen = !_panelOpen);
+
+  void _closePanel() {
+    if (_panelOpen) setState(() => _panelOpen = false);
   }
 
   void _setVolume(double volume) {
@@ -112,12 +127,61 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
     final player = ref.watch(playerControllerProvider);
     final l10n = AppLocalizations.of(context);
     final fade = LumeMotion.durationOf(context, LumeMotion.base);
+    // Lets mpv draw styled ASS and image subtitles (P3-04).
+    ref.watch(subtitleRendererProvider);
+    ref.listen(sleepTimerProvider, (_, timer) {
+      if (timer.fired) _osd.show(l10n.osdSleepPaused);
+    });
+    // The sound moved to an output with a saved delay: say so (P2-05b).
+    ref.listen(playerControllerProvider.select((s) => s.audioOutput), (
+      previous,
+      output,
+    ) {
+      final delay = ref.read(playerControllerProvider).outputDelayMs;
+      if (previous != null && output != null && output.id != previous.id) {
+        if (delay != 0) {
+          _osd.show(
+            l10n.osdOutputDelay(
+              outputName(output, l10n),
+              formatAudioDelay(delay),
+            ),
+          );
+        }
+      }
+    });
 
     return PlayerShortcuts(
       onMessage: _osd.show,
       onToggleFullscreen: () => unawaited(_toggleFullscreen()),
       isFullscreen: _isFullscreen,
+      isPanelOpen: _panelOpen,
+      onTogglePanel: _togglePanel,
       child: _buildScreen(player, l10n, fade),
+    );
+  }
+
+  /// Lume's subtitle layer in the user's style (P3-04). Hidden by the C
+  /// key and while mpv draws the track itself (styled ASS, image
+  /// subtitles), when the style doesn't apply to it. The style page's
+  /// sample line shows while no subtitle is on screen.
+  Widget _buildSubtitles(
+    PlayerState player,
+    AppLocalizations l10n, {
+    required bool aboveControls,
+  }) {
+    final mpvDraws = ref.watch(subtitlesDrawnByMpvProvider);
+    final preview =
+        ref.watch(subtitleStylePreviewProvider) &&
+        !(mpvDraws && player.subtitlesVisible);
+    final lumeDraws = player.subtitlesVisible && !mpvDraws;
+    if (!lumeDraws && !preview) return const SizedBox.shrink();
+    final subtitles = _videoController.player;
+    return SubtitleOverlay(
+      lines: lumeDraws ? subtitles.stream.subtitle : const Stream.empty(),
+      initial: lumeDraws ? subtitles.state.subtitle : const [],
+      aboveControls: aboveControls,
+      style: ref.watch(subtitleStyleControllerProvider),
+      sample: preview ? l10n.panelSubtitleSample : null,
     );
   }
 
@@ -127,7 +191,8 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
     Duration fade,
   ) {
     return AutoHide(
-      active: player.playing,
+      // Controls stay up while the panel is open.
+      active: player.playing && !_panelOpen,
       builder: (context, visible) => Scaffold(
         backgroundColor: LumeColors.bg,
         // Drop a video to replace it, a subtitle to load it (docs/07).
@@ -140,12 +205,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
 
               // Subtitles: above the video, lifted over the control bar
               // while it shows. C key hides them.
-              if (player.subtitlesVisible)
-                SubtitleOverlay(
-                  lines: _videoController.player.stream.subtitle,
-                  initial: _videoController.player.state.subtitle,
-                  aboveControls: visible,
-                ),
+              _buildSubtitles(player, l10n, aboveControls: visible),
 
               // Layers 2-4: scrims, top bar, control bar - fade together.
               IgnorePointer(
@@ -169,6 +229,24 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                 ),
               ),
 
+              // Layer 5: floating panel. A click anywhere outside closes it
+              // (and doesn't reach the video or controls under it).
+              if (_panelOpen) ...[
+                GestureDetector(
+                  key: const ValueKey('panel-barrier'),
+                  behavior: HitTestBehavior.opaque,
+                  onTap: _closePanel,
+                ),
+                Positioned(
+                  right: LumeSizes.panelRight,
+                  bottom: LumeSizes.controlBar + LumeSizes.panelAboveControls,
+                  child: FloatingPanel(
+                    home: panelHomePage(),
+                    semanticLabel: l10n.panelTitle,
+                  ),
+                ),
+              ],
+
               // Key press notes, top-left (docs/08).
               PlayerOsd(controller: _osd),
             ],
@@ -189,6 +267,11 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
         child: Video(
           controller: _videoController,
           controls: null,
+          fit: switch (player.zoom) {
+            ZoomMode.original => BoxFit.contain,
+            ZoomMode.fill => BoxFit.cover,
+            ZoomMode.stretch => BoxFit.fill,
+          },
           subtitleViewConfiguration: const SubtitleViewConfiguration(
             visible: false,
           ),
@@ -241,6 +324,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
           onVolumeChanged: _setVolume,
           onToggleMute: () => unawaited(_controller.toggleMute()),
           onToggleFullscreen: () => unawaited(_toggleFullscreen()),
+          onSettings: _togglePanel,
         ),
       ),
     );

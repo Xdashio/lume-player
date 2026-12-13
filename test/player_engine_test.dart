@@ -19,6 +19,7 @@ void main() {
         'prefetch-playlist': 'yes',
         'replaygain': 'album',
         'sub-auto': 'fuzzy',
+        'sub-ass': 'yes',
         'video-timing-offset': '0',
         'audio-delay': '0.035',
         'slang': 'en',
@@ -35,6 +36,14 @@ void main() {
     test('sound is held back to meet the picture', () {
       // Flutter shows each frame 25-48 ms after mpv hands it over.
       expect(initOptions(const AppSettings())['audio-delay'], '0.035');
+    });
+
+    test('sidecar subtitles load only when the setting is on', () {
+      expect(initOptions(const AppSettings())['sub-auto'], 'fuzzy');
+      expect(
+        initOptions(const AppSettings(subsAutoLoadSidecar: false))['sub-auto'],
+        'no',
+      );
     });
 
     test('language options left out when none are set', () {

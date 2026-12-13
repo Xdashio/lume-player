@@ -16,7 +16,7 @@ mpv property reference: https://mpv.io/manual/stable/#properties
 | `gapless-audio` | `weak` | gapless music |
 | `prefetch-playlist` | `yes` | gapless music |
 | `replaygain` | `album` (setting) | music loudness |
-| `sub-auto` | `fuzzy` | auto-load sidecar subs |
+| `sub-auto` | `fuzzy` (`no` when `subs.autoLoadSidecar` is off) | auto-load sidecar subs |
 | `audio-delay` | `0.035` | Flutter puts each frame on screen after mpv hands it over, once its own frame is drawn: about 25 ms later at 960x540 and 48 ms full window on a machine with no graphics card, while mpv's own `avsync` reads 0. Measured with a flash/beep clip, Lume and mpv side by side in one recording (so the recorder's error cancels): `0` = sound 25-48 ms early, `0.05` = up to 29 ms late, `0.035` = +11 ms at 960x540 and -12 ms full window, within one 60 Hz refresh. Subtitles land on the same frame as the picture (0 ms), so `sub-delay` stays 0. The Audio page's own delay (P2-05) adds to this |
 | `video-timing-offset` | `0` | media_kit draws frames on the UI thread; the default 50 ms makes that thread wait for each frame and halved the frame rate (11.5 of 24 fps on Linux S/W rendering, full rate with `0`) |
 | `slang` / `alang` | from settings, e.g. `en,eng` | default track choice |
@@ -42,21 +42,40 @@ The engine also makes the `VideoController` right after the `Player`, before any
 | Saturation | 0–200% | native `saturation` (Windows); `vf=lavfi=[eq=saturation=…]` (Linux) | **Linux: native no-op / fallback: `vf=lavfi=[eq=…]`** — use `saturation=value/100` (neutral `1.0`); **Windows: native works (H/W rendering)** — map UI 0–200% to native `saturation=UI−100` (neutral `0`); `vf` unavailable (same missing `eq`); **[verify macOS]** |
 | Hue | −180…180° | native `hue` (Windows); `vf=lavfi=[…,hue=h=…]` (Linux) | **Linux: native no-op / fallback: `vf=lavfi=[…,hue=h=value]`** — `eq` has no hue parameter, chain `,hue=h=<deg>` in `lavfi`; **Windows: native works (H/W rendering)** — map degrees directly to native `hue`; the bundled libmpv has no `hue` filter; **[verify macOS]** |
 | Subtitle track | id / off | `player.setSubtitleTrack()` | `SubtitleTrack.no()` for off |
-| Subtitles on/off | bool | `sub-visibility` | keeps selected track |
+| Subtitles on/off | bool | Lume's overlay (not `sub-visibility`) | keeps selected track; Lume draws text subtitles from `sub-text`, so mpv's `sub-visibility` stays `no` (yes would draw them twice), except for tracks mpv draws (ASS style override row) |
 | Load subtitle file | path | `command(['sub-add', path, 'select'])` | |
-| Subtitle offset | ±ms | `sub-delay` (seconds, float) | saved per file |
-| Subtitle size | 20–100 | `sub-font-size` | |
-| Subtitle color | hex | `sub-color` | `#RRGGBB` |
-| Subtitle outline | 0–5 | `sub-border-size` | |
-| Subtitle background | hex+alpha | `sub-back-color`, `sub-border-style=opaque-box` | |
-| Subtitle position | 50–100 | `sub-pos` | |
-| ASS style override | bool | `sub-ass-override` = `force`/`scale` | apply style to ASS too |
+| Subtitle offset | ±ms | `sub-delay` (seconds, float; observed, since media_kit has no stream for it) | saved per file (`sub_delay_ms`); a new file starts at 0 because mpv keeps it across files |
+| Subtitle size | 50–200% (style size 23–92, 46 = 100%) | Lume's overlay (P3-04) | Lume draws text subtitles itself, so the style goes to its overlay, not mpv's `sub-font-size`; saved in `subs.style` for every video |
+| Subtitle color | hex | Lume's overlay | `#RRGGBB`; swatches White, Yellow, Cyan, Green, Pink |
+| Subtitle outline | 0–5 | Lume's overlay | black outline under the text; 0 = none |
+| Subtitle background | on/off + opacity 0–100% | Lume's overlay | `bg` is `#AARRGGBB`, its alpha is the opacity; default on at 70% black (the box shipped in Phase 1) |
+| Subtitle position | 50–100 | Lume's overlay | like mpv `sub-pos`: 95 is the usual place, 100 the bottom edge, 50 the middle |
+| ASS style override | bool | who draws: Lume or mpv | off (default): styled ASS/SSA tracks are drawn by mpv with their own look (`sub-ass=yes`, `sub-visibility=yes`) and Lume's overlay hides; on: Lume draws them in this style. Image subtitles (PGS, VobSub, DVB) are always drawn by mpv, since they have no text. C still hides either |
 | Audio track | id | `player.setAudioTrack()` | |
-| Audio delay | ±ms | `audio-delay` | |
+| Audio delay | ±ms | `audio-delay` | pipeline 0.035 s + this output's delay + this video's delay (P2-05b) |
 | Equalizer | 10 bands ±12dB + preamp | `af` (see below) | |
 | Screenshot | — | `command(['screenshot'])` | |
 | Next/prev file | — | `player.next()/previous()` | |
 | Frame step | — | `command(['frame-step'])` / `frame-back-step` | paused only |
+
+## Audio delay per output (P2-05b)
+Bluetooth headphones and some HDMI receivers play sound 100-250 ms after
+the app sends it, and PipeWire's own latency offset does not work for A2DP
+(PipeWire issue 547), so Lume keeps a delay per output device.
+- **Which output:** mpv's `audio-device` when the user picked one (the
+  `pulse/`/`wasapi/` prefix is dropped so it matches the system id), else the
+  system default: Linux `pactl get-default-sink` + `pactl list sinks`
+  (description), then `wpctl inspect @DEFAULT_AUDIO_SINK@`; Windows the
+  default render endpoint (`IMMDeviceEnumerator`, `PKEY_Device_FriendlyName`);
+  macOS reports "System default" for now. Checked every 3 s while a file is
+  open.
+- **Saved:** settings key `audio.deviceDelays`, `{id: {label, delayMs}}`.
+- **Applied:** `audio-delay` = 0.035 + output + video, re-sent when the output
+  changes, with an OSD naming the output when its delay isn't 0.
+- **Measured:** Linux pactl path, switching between two PulseAudio null sinks
+  while playing (delay follows within 3 s). Not measured: real Bluetooth
+  latency (no Bluetooth in the build sandbox). **[verify Windows]** device
+  name and switching, **[verify macOS]**.
 
 ## Track labels
 Build labels from track metadata (`language`, `title`, codec, channels). Read
@@ -134,8 +153,12 @@ Windows; Linux can keep the full chain.
 (so keyboard nudges reflect in UI).
 
 ## Sleep timer
-App-side `Timer`. At T−10s ramp `volume` to 0 over 10s, then pause and restore volume.
-"End of file" mode pauses on `completed`.
+App-side `Timer` (`SleepTimer`, `features/video_player/application/`), stepping every
+250 ms. At T−10s ramp `volume` to 0 over 10s, then pause and restore volume.
+"End of file" mode sets `keep-open=always` so mpv stops at the end of the current file
+instead of moving to the next, and pauses on `completed`; any other choice puts
+`keep-open=yes` back. The engine reports `completed` only when a file ends (media_kit
+also sends `false` when the next one starts). Not saved: closing the video turns it off.
 
 ## Resume logic
 On open: look up `media_files` by media key. If `last_position` > 30s and < 95% of

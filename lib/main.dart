@@ -8,12 +8,15 @@ import 'package:lume/app.dart';
 import 'package:lume/core/media_files.dart';
 import 'package:lume/core/router.dart';
 import 'package:lume/data/db/database.dart';
+import 'package:lume/features/music_library/application/music_playback.dart';
 import 'package:lume/features/open_files/application/open_files_controller.dart';
 import 'package:lume/features/open_files/data/single_instance.dart';
+import 'package:lume/services/library_service.dart';
 import 'package:lume/services/logging_service.dart';
 import 'package:lume/services/media_kit_engine.dart';
 import 'package:lume/services/player_service.dart';
 import 'package:lume/services/settings_service.dart';
+import 'package:lume/services/tool_locator.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:path/path.dart' as p;
 import 'package:window_manager/window_manager.dart';
@@ -64,6 +67,7 @@ Future<void> main(List<String> args) async {
   // Ensure services are initialized.
   await container.read(settingsServiceProvider).loadAll();
   await container.read(loggingServiceProvider).initialize();
+  _logTools(container);
 
   final openFiles = container.read(openFilesControllerProvider.notifier);
 
@@ -77,6 +81,9 @@ Future<void> main(List<String> args) async {
   // The app listens for opens once it is built.
   WidgetsBinding.instance.addPostFrameCallback((_) {
     if (files.isNotEmpty) unawaited(openFiles.openPaths(files));
+    _rescanLibrary(container);
+    // The queue from last time waits, paused (P6-02).
+    unawaited(container.read(musicPlaybackProvider.notifier).restore());
     forwarded.stream.listen((paths) async {
       await _bringToFront();
       final forwardedFiles = filesFromArgs(paths);
@@ -95,6 +102,32 @@ List<String> filesFromArgs(List<String> args) => [
     if (arg.isNotEmpty && !arg.startsWith('-'))
       localPath(p.join(Directory.current.path, arg)),
 ];
+
+/// Logs where the subtitle-sync tools were found (docs/09 — Bundled tools).
+void _logTools(ProviderContainer container) {
+  final log = container.read(loggingServiceProvider);
+  final tools = container.read(toolLocatorProvider).locateAll();
+  for (final MapEntry(key: tool, value: where) in tools.entries) {
+    final text = where == null
+        ? 'not found'
+        : '${where.source.name} ${where.path}';
+    unawaited(log.info('tools', '${tool.bundledName}: $text'));
+  }
+}
+
+/// Rescans the music folders in the background on launch (P5-01).
+void _rescanLibrary(ProviderContainer container) {
+  final log = container.read(loggingServiceProvider);
+  unawaited(
+    container
+        .read(libraryServiceProvider)
+        .scanAll()
+        .then<void>(
+          (_) {},
+          onError: (Object e) => log.warning('library', 'scan failed: $e'),
+        ),
+  );
+}
 
 /// Shows and focuses the window after a second launch (docs/01 G4).
 Future<void> _bringToFront() async {

@@ -99,6 +99,109 @@ class MediaHistoryService {
     }
   }
 
+  /// The saved per-file choices for [mediaKey] (`media_prefs`), or null.
+  Future<Result<MediaPref?, LumeError>> prefs(String mediaKey) async {
+    try {
+      return Result.success(await _db.mediaDao.getPrefs(mediaKey));
+    } on Object catch (e) {
+      return Result.failure(_dbError(e));
+    }
+  }
+
+  /// Saves the audio track and audio delay chosen for [mediaKey]; other
+  /// saved choices (subtitles, speed) stay as they are.
+  Future<Result<void, LumeError>> saveAudioPrefs(
+    String mediaKey, {
+    required int? audioTrack,
+    required int audioDelayMs,
+  }) async {
+    try {
+      await _db.mediaDao.upsertPrefs(
+        MediaPrefsCompanion(
+          mediaKey: Value(mediaKey),
+          audioTrack: Value(audioTrack),
+          audioDelayMs: Value(audioDelayMs),
+        ),
+      );
+      return const Result.success(null);
+    } on Object catch (e) {
+      return Result.failure(_dbError(e));
+    }
+  }
+
+  /// Saves the subtitle offset chosen for [mediaKey] (`sub_delay_ms`);
+  /// other saved choices stay as they are.
+  Future<Result<void, LumeError>> saveSubtitleDelay(
+    String mediaKey, {
+    required int subDelayMs,
+  }) async {
+    try {
+      await _db.mediaDao.upsertPrefs(
+        MediaPrefsCompanion(
+          mediaKey: Value(mediaKey),
+          subDelayMs: Value(subDelayMs),
+        ),
+      );
+      return const Result.success(null);
+    } on Object catch (e) {
+      return Result.failure(_dbError(e));
+    }
+  }
+
+  /// Subtitle files the user loaded for [mediaKey], oldest first.
+  Future<Result<List<String>, LumeError>> externalSubtitles(
+    String mediaKey,
+  ) async {
+    try {
+      final rows = await _db.mediaDao.listExternalSubtitles(mediaKey);
+      return Result.success([for (final row in rows) row.path]);
+    } on Object catch (e) {
+      return Result.failure(_dbError(e));
+    }
+  }
+
+  /// Remembers that the subtitle file at [path] was loaded for [mediaKey]
+  /// ([source]: `upload` for the picker and drops), once per file.
+  Future<Result<void, LumeError>> addExternalSubtitle(
+    String mediaKey,
+    String path, {
+    String source = 'upload',
+    String? language,
+    int? osFileId,
+  }) async {
+    try {
+      await _db.mediaDao.addExternalSubtitle(
+        mediaKey,
+        path,
+        source: source,
+        language: language,
+        osFileId: osFileId,
+      );
+      return const Result.success(null);
+    } on Object catch (e) {
+      return Result.failure(_dbError(e));
+    }
+  }
+
+  /// Saves the subtitle choice for [mediaKey]: a track id, `no` for off,
+  /// or `file:` and a loaded file's path.
+  Future<Result<void, LumeError>> saveSubtitlePrefs(
+    String mediaKey, {
+    required String subTrack,
+  }) async {
+    try {
+      await _db.mediaDao.upsertPrefs(
+        MediaPrefsCompanion(
+          mediaKey: Value(mediaKey),
+          subTrack: Value(subTrack),
+        ),
+      );
+      return const Result.success(null);
+    } on Object catch (e) {
+      return Result.failure(_dbError(e));
+    }
+  }
+
   /// Saves [position] for [mediaKey]; at 95% of [duration] it is watched.
   Future<Result<void, LumeError>> savePosition(
     String mediaKey,

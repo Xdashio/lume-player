@@ -120,6 +120,11 @@
     "description": "Name of the video file filter in the system file dialog.",
     "type": "text"
   },
+  "openFileFilterSubtitles": "Subtitles",
+  "@openFileFilterSubtitles": {
+    "description": "Name of the subtitle file filter in the system file dialog.",
+    "type": "text"
+  },
   "openErrorNotFound": "That file can't be found.",
   "@openErrorNotFound": {
     "description": "Toast when a file to open doesn't exist.",
@@ -137,7 +142,7 @@
   },
   "openSubtitleLoaded": "Subtitles loaded",
   "@openSubtitleLoaded": {
-    "description": "Toast after a subtitle file is dropped onto the playing video.",
+    "description": "Toast after a subtitle file is uploaded or dropped onto the playing video.",
     "type": "text"
   },
   "homeOpenShortcut": "({shortcut})",
@@ -336,5 +341,881 @@
   "@osdFrameStep": {
     "description": "On-screen note after stepping one frame.",
     "type": "text"
+  },
+  "panelTitle": "Player settings",
+  "@panelTitle": {
+    "description": "Screen-reader name of the floating settings panel.",
+    "type": "text"
+  },
+  "panelBack": "Back",
+  "@panelBack": {
+    "description": "Tooltip of the panel header's back arrow.",
+    "type": "text"
+  },
+  "panelResetTo": "Reset to {value}",
+  "@panelResetTo": {
+    "description": "Tooltip of a panel slider's reset icon.",
+    "type": "text",
+    "placeholders": {
+      "value": {
+        "type": "String",
+        "example": "100%"
+      }
+    }
+  },
+  "panelPlaybackSettings": "Playback settings",
+  "@panelPlaybackSettings": {
+    "description": "Panel home row that opens the playback page.",
+    "type": "text"
+  },
+  "panelSubtitleSettings": "Subtitle settings",
+  "@panelSubtitleSettings": {
+    "description": "Panel home row that opens the subtitle style page.",
+    "type": "text"
+  },
+  "panelComingSoon": "This page arrives in a later update.",
+  "@panelComingSoon": {
+    "description": "Body of panel pages not built yet.",
+    "type": "text"
+  },
+  "panelSubtitles": "Subtitles",
+  "@panelSubtitles": {
+    "description": "Panel home tile and page title for subtitle tracks."
+  },
+  "panelAudio": "Audio",
+  "@panelAudio": {
+    "description": "Panel home tile and page title for audio tracks."
+  },
+  "panelSpeed": "Speed",
+  "@panelSpeed": {
+    "description": "Panel home tile showing the playback speed."
+  },
+  "panelZoom": "Zoom",
+  "@panelZoom": {
+    "description": "Panel home tile showing the zoom mode."
+  },
+  "panelOff": "Off",
+  "@panelOff": {
+    "description": "Panel value when subtitles or the sleep timer are off."
+  },
+  "panelNoAudio": "None",
+  "@panelNoAudio": {
+    "description": "Audio tile value when the video has no audio track."
+  },
+  "panelZoomOriginal": "Original",
+  "@panelZoomOriginal": {
+    "description": "Zoom mode that keeps the video's own shape."
+  },
+  "panelSleepTimer": "Sleep timer",
+  "@panelSleepTimer": {
+    "description": "Panel home row and page title for the sleep timer."
+  },
+  "panelEnableSubtitles": "Enable subtitles",
+  "@panelEnableSubtitles": {
+    "description": "Panel home row with a switch that shows or hides subtitles."
+  },
+  "panelSpeedValue": "{speed}x",
+  "@panelSpeedValue": {
+    "description": "Speed tile value, such as 1.5x.",
+    "placeholders": {
+      "speed": {
+        "type": "String",
+        "example": "1.5"
+      }
+    }
+  },
+  "panelZoomFill": "Fill",
+  "@panelZoomFill": {
+    "description": "Zoom mode that fills the window, cropping the edges."
+  },
+  "panelZoomStretch": "Stretch",
+  "@panelZoomStretch": {
+    "description": "Zoom mode that stretches the picture to the window's shape."
+  },
+  "panelVolumeBoost": "Volume boost",
+  "@panelVolumeBoost": {
+    "description": "Playback page slider that makes audio louder than 100%."
+  },
+  "panelModifyColors": "Modify colors",
+  "@panelModifyColors": {
+    "description": "Playback page row that opens brightness, contrast, saturation and hue."
+  },
+  "panelCustomSpeedHint": "Double-click to type a speed",
+  "@panelCustomSpeedHint": {
+    "description": "Tooltip on the speed value; double-clicking it lets you type any speed."
+  },
+  "panelCustomSpeedLabel": "Custom speed, 0.1 to 4",
+  "@panelCustomSpeedLabel": {
+    "description": "Screen reader label of the box for typing a speed."
+  },
+  "panelPercent": "{value}%",
+  "@panelPercent": {
+    "description": "A percentage on a panel slider, such as 300%.",
+    "placeholders": {
+      "value": {
+        "type": "String",
+        "example": "300"
+      }
+    }
+  },
+  "panelBrightness": "Brightness",
+  "@panelBrightness": {
+    "description": "Modify colors slider label."
+  },
+  "panelContrast": "Contrast",
+  "@panelContrast": {
+    "description": "Modify colors slider label."
+  },
+  "panelSaturation": "Saturation",
+  "@panelSaturation": {
+    "description": "Modify colors slider label."
+  },
+  "panelHue": "Hue",
+  "@panelHue": {
+    "description": "Modify colors slider label."
+  },
+  "panelResetAll": "Reset all",
+  "@panelResetAll": {
+    "description": "Modify colors header action that resets all four colors."
+  },
+  "panelDegrees": "{value}°",
+  "@panelDegrees": {
+    "description": "A hue in degrees, e.g. 90°.",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "panelAudioDelay": "Audio delay",
+  "@panelAudioDelay": {
+    "description": "Audio page row and page title."
+  },
+  "panelAudioDelayHint": "Sound before the picture? Use +.",
+  "@panelAudioDelayHint": {
+    "description": "Hint under the audio delay buttons."
+  },
+  "panelAudioDelayStep": "Change by {value}",
+  "@panelAudioDelayStep": {
+    "description": "Tooltip on an audio delay step button.",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "panelReset": "Reset",
+  "@panelReset": {
+    "description": "Header action that resets a value to its default."
+  },
+  "panelThisOutput": "This output",
+  "@panelThisOutput": {
+    "description": "Audio delay page: scope for the current audio output (speakers, headphones)."
+  },
+  "panelThisVideo": "This video",
+  "@panelThisVideo": {
+    "description": "Audio delay page: scope for this video only."
+  },
+  "panelOnlyThisVideo": "Only this video",
+  "@panelOnlyThisVideo": {
+    "description": "Caption under the delay when the This video scope is chosen."
+  },
+  "panelAudioDelayTotal": "Total {value}",
+  "@panelAudioDelayTotal": {
+    "description": "Audio delay page: output delay plus video delay.",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "osdOutputDelay": "{output}: audio {value}",
+  "@osdOutputDelay": {
+    "description": "OSD when the sound moves to an output that has a saved delay.",
+    "placeholders": {
+      "output": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "panelSystemDefault": "System default",
+  "@panelSystemDefault": {
+    "description": "Name for the audio output when the system does not say which device it is."
+  },
+  "panelSleepMinutes": "{minutes} min",
+  "@panelSleepMinutes": {
+    "description": "Sleep timer choice, e.g. \"30 min\".",
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "panelSleepEndOfFile": "End of file",
+  "@panelSleepEndOfFile": {
+    "description": "Sleep timer choice: pause when this video ends."
+  },
+  "panelSleepHint": "The sound fades out over the last 10 seconds, then the video pauses.",
+  "@panelSleepHint": {
+    "description": "Note under the sleep timer choices."
+  },
+  "osdSleepPaused": "Sleep timer paused the video",
+  "@osdSleepPaused": {
+    "description": "Shown when the sleep timer pauses playback."
+  },
+  "panelCustomize": "Customize",
+  "@panelCustomize": {
+    "description": "Subtitles page header action; opens Subtitle style."
+  },
+  "panelSubtitleStyle": "Subtitle style",
+  "@panelSubtitleStyle": {
+    "description": "Title of the Subtitle style page."
+  },
+  "panelSubtitleSample": "This is how subtitles will look",
+  "@panelSubtitleSample": {
+    "description": "Sample line shown on the video while the Subtitle style page is open."
+  },
+  "panelSubtitleSize": "Size",
+  "@panelSubtitleSize": {
+    "description": "Subtitle style page: text size slider."
+  },
+  "panelSubtitleColor": "Color",
+  "@panelSubtitleColor": {
+    "description": "Subtitle style page: text color swatches."
+  },
+  "panelSubtitleOutline": "Outline",
+  "@panelSubtitleOutline": {
+    "description": "Subtitle style page: outline thickness slider."
+  },
+  "panelSubtitleBackground": "Background",
+  "@panelSubtitleBackground": {
+    "description": "Subtitle style page: box behind the text, on or off."
+  },
+  "panelSubtitleOpacity": "Background opacity",
+  "@panelSubtitleOpacity": {
+    "description": "Subtitle style page: how see-through the box is."
+  },
+  "panelSubtitlePosition": "Position",
+  "@panelSubtitlePosition": {
+    "description": "Subtitle style page: height on the video, 100 is the bottom edge."
+  },
+  "panelAssOverride": "Override ASS styles",
+  "@panelAssOverride": {
+    "description": "Subtitle style page: use this style for styled ASS/SSA subtitles too."
+  },
+  "panelAssOverrideHint": "Off: styled (ASS) subtitles keep their own look.",
+  "@panelAssOverrideHint": {
+    "description": "Caption under Override ASS styles."
+  },
+  "colorWhite": "White",
+  "@colorWhite": {
+    "description": "Subtitle color swatch."
+  },
+  "colorYellow": "Yellow",
+  "@colorYellow": {
+    "description": "Subtitle color swatch."
+  },
+  "colorCyan": "Cyan",
+  "@colorCyan": {
+    "description": "Subtitle color swatch."
+  },
+  "colorGreen": "Green",
+  "@colorGreen": {
+    "description": "Subtitle color swatch."
+  },
+  "colorPink": "Pink",
+  "@colorPink": {
+    "description": "Subtitle color swatch."
+  },
+  "panelUploadSubtitle": "Upload subtitle file",
+  "@panelUploadSubtitle": {
+    "description": "Subtitles page row that loads a subtitle file."
+  },
+  "panelSyncSubtitle": "Sync subtitle to audio",
+  "@panelSyncSubtitle": {
+    "description": "Subtitles page row that opens the sync page."
+  },
+  "panelSyncToAudio": "Sync to audio",
+  "@panelSyncToAudio": {
+    "description": "Title of the page that shifts subtitles to match the audio."
+  },
+  "panelSyncIntro": "Subtitles out of sync? We'll line them up for you.",
+  "@panelSyncIntro": {
+    "description": "Line under the waveform icon on the Sync subtitle to audio page."
+  },
+  "panelSubtitleOffset": "Subtitle offset",
+  "@panelSubtitleOffset": {
+    "description": "Caption under the big offset figure on the Sync page (shown in capitals), and its screen-reader label."
+  },
+  "panelSubtitleOffsetStep": "Shift subtitles {step}s",
+  "@panelSubtitleOffsetStep": {
+    "description": "Tooltip of an offset step button, e.g. 'Shift subtitles +0.1s'.",
+    "placeholders": {
+      "step": {
+        "type": "String"
+      }
+    }
+  },
+  "panelStartSync": "Start sync",
+  "@panelStartSync": {
+    "description": "Primary button on the Sync page that lines subtitles up with the audio automatically."
+  },
+  "panelDeepSync": "Deep sync",
+  "@panelDeepSync": {
+    "description": "Link under Start sync: a slower sync that also handles ad breaks and cut scenes."
+  },
+  "panelDeepSyncTooltip": "Slower. Also handles ad breaks and cut scenes.",
+  "@panelDeepSyncTooltip": {
+    "description": "Tooltip of the Deep sync link on the Sync page."
+  },
+  "panelSyncing": "Lining up subtitles…",
+  "@panelSyncing": {
+    "description": "Shown with a spinner on the Sync page while a quick sync runs."
+  },
+  "panelDeepSyncing": "Deep sync running…",
+  "@panelDeepSyncing": {
+    "description": "Shown with a spinner on the Sync page while a deep sync runs."
+  },
+  "panelSyncCancel": "Cancel",
+  "@panelSyncCancel": {
+    "description": "Button next to the spinner that stops a running sync."
+  },
+  "syncShifted": "Subtitles shifted by {shift}s",
+  "@syncShifted": {
+    "description": "Toast after a sync. shift is signed, e.g. +1.2 or -0.4.",
+    "placeholders": {
+      "shift": {
+        "type": "String"
+      }
+    }
+  },
+  "syncDone": "Subtitles synced",
+  "@syncDone": {
+    "description": "Toast after a sync when the shift could not be worked out."
+  },
+  "syncFailed": "Couldn't sync these subtitles.",
+  "@syncFailed": {
+    "description": "Toast when the automatic sync fails."
+  },
+  "syncTryDeep": "Try Deep sync",
+  "@syncTryDeep": {
+    "description": "Toast action after a failed quick sync."
+  },
+  "syncAdjustManually": "Adjust manually",
+  "@syncAdjustManually": {
+    "description": "Toast action after a failed sync: use the offset buttons instead."
+  },
+  "syncImageSubtitles": "Can't auto-sync image subtitles. Use the offset buttons.",
+  "@syncImageSubtitles": {
+    "description": "Toast when the selected subtitle is drawn from pictures (PGS, VobSub)."
+  },
+  "syncNoSubtitle": "Pick a subtitle to sync first.",
+  "@syncNoSubtitle": {
+    "description": "Toast when Start sync is pressed with subtitles off."
+  },
+  "syncToolsMissing": "The sync tools are missing from this install.",
+  "@syncToolsMissing": {
+    "description": "Toast when alass or ffmpeg cannot be found."
+  },
+  "panelSyncKeysHint": "Z / X move subtitles 0.1s, Shift + Z / X move 1s. Saved for this video.",
+  "@panelSyncKeysHint": {
+    "description": "Hint at the bottom of the Sync page about the keyboard shortcuts."
+  },
+  "panelSearchOnline": "Search online",
+  "@panelSearchOnline": {
+    "description": "Subtitles page row that searches for subtitles online."
+  },
+  "panelNoSubtitleTracks": "This video has no subtitles",
+  "@panelNoSubtitleTracks": {
+    "description": "Subtitles page note when the file has no subtitle tracks."
+  },
+  "panelSearchSubtitles": "Search subtitles",
+  "@panelSearchSubtitles": {
+    "description": "Hint in the Subtitles page search box, which filters the list."
+  },
+  "onlineHeader": "Online",
+  "@onlineHeader": {
+    "description": "Caption above online subtitle languages."
+  },
+  "onlineHeaderByName": "Online, matched by name",
+  "@onlineHeaderByName": {
+    "description": "Caption above online languages found by the title in the file name rather than the file itself."
+  },
+  "onlineSearching": "Searching online…",
+  "@onlineSearching": {
+    "description": "Row while the online subtitle search runs."
+  },
+  "onlineNone": "No subtitles found online",
+  "@onlineNone": {
+    "description": "Row when the online search found nothing."
+  },
+  "onlineOffline": "You're offline",
+  "@onlineOffline": {
+    "description": "Row or toast when the network is unreachable."
+  },
+  "onlineNeedsKey": "Online search needs an OpenSubtitles API key",
+  "@onlineNeedsKey": {
+    "description": "Row when no OpenSubtitles API key is set."
+  },
+  "onlineSignInAgain": "Sign in to OpenSubtitles again",
+  "@onlineSignInAgain": {
+    "description": "Row or toast when OpenSubtitles refuses the sign-in or key."
+  },
+  "onlineBusy": "OpenSubtitles is busy. Try again in a moment.",
+  "@onlineBusy": {
+    "description": "Row or toast when OpenSubtitles rate-limits."
+  },
+  "onlineFailed": "Couldn't search online",
+  "@onlineFailed": {
+    "description": "Row when the online search failed for another reason."
+  },
+  "onlineRetry": "Retry",
+  "@onlineRetry": {
+    "description": "Button that runs the online search again."
+  },
+  "onlineQuota": "Download limit reached. Resets at {time}. Sign in for more.",
+  "@onlineQuota": {
+    "description": "Toast when the daily download quota is used.",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "04:00"
+      }
+    }
+  },
+  "onlineQuotaNoTime": "Download limit reached. Sign in for more.",
+  "@onlineQuotaNoTime": {
+    "description": "Toast when the daily download quota is used and no reset time is known."
+  },
+  "onlineLoaded": "Loaded",
+  "@onlineLoaded": {
+    "description": "Toast after an online subtitle was loaded from a file saved earlier."
+  },
+  "onlineLoadedLeft": "Loaded · {count, plural, =1{1 download left today} other{{count} downloads left today}}",
+  "@onlineLoadedLeft": {
+    "description": "Toast after downloading an online subtitle, with the downloads left today.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "18"
+      }
+    }
+  },
+  "onlineDownloadFailed": "Couldn't download subtitles",
+  "@onlineDownloadFailed": {
+    "description": "Toast when a download failed for another reason."
+  },
+  "onlineExactMatch": "Exact match",
+  "@onlineExactMatch": {
+    "description": "Badge on a result that matched the file itself."
+  },
+  "onlineDownloads": "{count, plural, =1{1 download} other{{count} downloads}}",
+  "@onlineDownloads": {
+    "description": "How many times a result was downloaded.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "1200",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "onlineHearingImpaired": "SDH",
+  "@onlineHearingImpaired": {
+    "description": "Badge on a result for deaf and hard-of-hearing viewers."
+  },
+  "onlineTitleHint": "Movie or show title",
+  "@onlineTitleHint": {
+    "description": "Hint in the Search online page title box."
+  },
+  "onlineSearch": "Search",
+  "@onlineSearch": {
+    "description": "Button that searches online by the typed title."
+  },
+  "settingsAccounts": "Accounts",
+  "@settingsAccounts": {
+    "description": "Settings section with online accounts."
+  },
+  "osAccountTitle": "OpenSubtitles",
+  "@osAccountTitle": {
+    "description": "Name of the subtitle service in Settings → Accounts."
+  },
+  "osSignedOutHint": "Sign in to download more subtitles: 20 a day with a free account, 5 without one.",
+  "@osSignedOutHint": {
+    "description": "Shown under OpenSubtitles while signed out."
+  },
+  "osExpired": "Your sign-in expired. Sign in again to keep your download limit.",
+  "@osExpired": {
+    "description": "Shown when the server refused the stored sign-in."
+  },
+  "osUsername": "Username",
+  "@osUsername": {
+    "description": "Username field label."
+  },
+  "osPassword": "Password",
+  "@osPassword": {
+    "description": "Password field label."
+  },
+  "osShowPassword": "Show password",
+  "@osShowPassword": {
+    "description": "Tooltip of the eye button in a password or key field."
+  },
+  "osHidePassword": "Hide password",
+  "@osHidePassword": {
+    "description": "Tooltip of the eye button while the password or key shows."
+  },
+  "osSignIn": "Sign in",
+  "@osSignIn": {
+    "description": "Button that signs in to OpenSubtitles."
+  },
+  "osSignOut": "Sign out",
+  "@osSignOut": {
+    "description": "Button that signs out of OpenSubtitles."
+  },
+  "osNoAccount": "No account yet? Make a free one at opensubtitles.com.",
+  "@osNoAccount": {
+    "description": "Hint under the sign-in form."
+  },
+  "osSignedInAs": "Signed in as {username}",
+  "@osSignedInAs": {
+    "description": "Account line while signed in.",
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "osVip": "VIP",
+  "@osVip": {
+    "description": "Badge for a VIP account."
+  },
+  "osDownloadsLeft": "{remaining} of {allowed} downloads left today",
+  "@osDownloadsLeft": {
+    "description": "Download allowance while signed in.",
+    "placeholders": {
+      "remaining": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "allowed": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "osCheckingDownloads": "Checking your downloads…",
+  "@osCheckingDownloads": {
+    "description": "Shown while the account details load."
+  },
+  "osDownloadsFailed": "Couldn't check your downloads.",
+  "@osDownloadsFailed": {
+    "description": "Shown when the account details failed to load."
+  },
+  "osWrongPassword": "Wrong username or password.",
+  "@osWrongPassword": {
+    "description": "Sign-in refused."
+  },
+  "osFillBoth": "Enter your username and password.",
+  "@osFillBoth": {
+    "description": "Sign in pressed with an empty field."
+  },
+  "osNeedsKeyToSignIn": "Add an API key under Advanced before you sign in.",
+  "@osNeedsKeyToSignIn": {
+    "description": "Sign-in needs an API key and there is none."
+  },
+  "osSignInFailed": "Couldn't sign in. Try again in a moment.",
+  "@osSignInFailed": {
+    "description": "Any other sign-in failure."
+  },
+  "osKeychainMissing": "Lume couldn't save this on your computer. It needs a keychain, like GNOME Keyring or KWallet.",
+  "@osKeychainMissing": {
+    "description": "Shown when there is no keychain to store secrets in."
+  },
+  "osAdvanced": "Advanced",
+  "@osAdvanced": {
+    "description": "Expandable part of the OpenSubtitles card."
+  },
+  "osOwnKeyTitle": "Use my own API key",
+  "@osOwnKeyTitle": {
+    "description": "Title of the own API key setting."
+  },
+  "osKeyBuiltIn": "Online search uses the key built into Lume.",
+  "@osKeyBuiltIn": {
+    "description": "Key status: built-in key in use."
+  },
+  "osKeyOwn": "Using your own key ending in {ending}.",
+  "@osKeyOwn": {
+    "description": "Key status: the user's own key in use.",
+    "placeholders": {
+      "ending": {
+        "type": "String"
+      }
+    }
+  },
+  "osKeyNone": "There's no API key, so online subtitles won't work until you add one.",
+  "@osKeyNone": {
+    "description": "Key status: no key at all."
+  },
+  "osKeyHint": "API key",
+  "@osKeyHint": {
+    "description": "Hint in the API key field."
+  },
+  "osKeyHelp": "You can make a key in your OpenSubtitles profile, under API consumers.",
+  "@osKeyHelp": {
+    "description": "Help under the API key field."
+  },
+  "osSaveKey": "Save key",
+  "@osSaveKey": {
+    "description": "Button that saves the own API key."
+  },
+  "osRemoveKey": "Remove my key",
+  "@osRemoveKey": {
+    "description": "Button that goes back to the built-in key."
+  },
+  "osKeyInvalid": "That doesn't look like an OpenSubtitles API key.",
+  "@osKeyInvalid": {
+    "description": "The typed key has the wrong shape."
+  },
+  "musicAddFolder": "Add folder",
+  "@musicAddFolder": {
+    "description": "Button that picks a music folder to add to the library."
+  },
+  "musicEmptyTitle": "Add your music folder",
+  "@musicEmptyTitle": {
+    "description": "First-run Music screen heading."
+  },
+  "musicEmptyBody": "Lume finds your songs, albums and artists and keeps them up to date.",
+  "@musicEmptyBody": {
+    "description": "First-run Music screen text under the heading."
+  },
+  "musicScanning": "Scanning {scanned} / {total}",
+  "@musicScanning": {
+    "description": "Music header while the library is scanned.",
+    "placeholders": {
+      "scanned": {
+        "type": "int",
+        "example": "1240",
+        "format": "decimalPattern"
+      },
+      "total": {
+        "type": "int",
+        "example": "5800",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "musicScanStarting": "Scanning…",
+  "@musicScanStarting": {
+    "description": "Music header while a scan starts and the file count is not known yet."
+  },
+  "musicFolderFailed": "That folder couldn't be added.",
+  "@musicFolderFailed": {
+    "description": "Toast when adding a music folder fails."
+  },
+  "musicTabSongs": "Songs",
+  "@musicTabSongs": {
+    "description": "Music tab."
+  },
+  "musicTabAlbums": "Albums",
+  "@musicTabAlbums": {
+    "description": "Music tab."
+  },
+  "musicTabArtists": "Artists",
+  "@musicTabArtists": {
+    "description": "Music tab."
+  },
+  "musicTabPlaylists": "Playlists",
+  "@musicTabPlaylists": {
+    "description": "Music tab."
+  },
+  "musicSortBy": "Sort by",
+  "@musicSortBy": {
+    "description": "Tooltip of the Songs sort button."
+  },
+  "musicSortTitle": "Title",
+  "@musicSortTitle": {
+    "description": "Songs sort option and column heading."
+  },
+  "musicSortArtist": "Artist",
+  "@musicSortArtist": {
+    "description": "Songs sort option."
+  },
+  "musicSortAlbum": "Album",
+  "@musicSortAlbum": {
+    "description": "Songs sort option and column heading."
+  },
+  "musicSortDateAdded": "Date added",
+  "@musicSortDateAdded": {
+    "description": "Songs sort option."
+  },
+  "musicSortDuration": "Duration",
+  "@musicSortDuration": {
+    "description": "Songs sort option."
+  },
+  "musicNoSongsYet": "Looking for songs…",
+  "@musicNoSongsYet": {
+    "description": "Songs, Albums or Artists tab while the first scan has found nothing yet."
+  },
+  "musicNothingFound": "No songs found in your music folders.",
+  "@musicNothingFound": {
+    "description": "Songs, Albums or Artists tab when a finished scan found nothing."
+  },
+  "musicNoPlaylists": "No playlists yet",
+  "@musicNoPlaylists": {
+    "description": "Playlists tab, empty."
+  },
+  "musicNoPlaylistsBody": "You'll be able to make playlists here soon.",
+  "@musicNoPlaylistsBody": {
+    "description": "Playlists tab, empty: text under the heading."
+  },
+  "musicPlay": "Play",
+  "musicPause": "Pause",
+  "@musicPlay": {
+    "description": "Album or artist page button."
+  },
+  "musicShuffle": "Shuffle",
+  "@musicShuffle": {
+    "description": "Album or artist page button."
+  },
+  "musicComingSoon": "Coming soon",
+  "@musicComingSoon": {
+    "description": "Tooltip on music actions that do nothing yet."
+  },
+  "musicBack": "Back",
+  "@musicBack": {
+    "description": "Tooltip of the back button on album and artist pages."
+  },
+  "musicSongCount": "{count, plural, =1{1 song} other{{count} songs}}",
+  "@musicSongCount": {
+    "description": "Number of songs.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "12",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "musicAlbumCount": "{count, plural, =1{1 album} other{{count} albums}}",
+  "@musicAlbumCount": {
+    "description": "Number of albums.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "musicAlbumsHeading": "Albums",
+  "@musicAlbumsHeading": {
+    "description": "Heading over the albums on an artist page."
+  },
+  "musicSongsHeading": "Songs",
+  "@musicSongsHeading": {
+    "description": "Heading over the songs on an artist page."
+  },
+  "musicAlbumGone": "This album is no longer in your library.",
+  "@musicAlbumGone": {
+    "description": "Album page when the album was removed."
+  },
+  "musicArtistGone": "This artist is no longer in your library.",
+  "@musicArtistGone": {
+    "description": "Artist page when the artist was removed."
+  },
+  "musicPlayNext": "Play next",
+  "@musicPlayNext": {
+    "description": "Song right-click menu."
+  },
+  "musicAddToQueue": "Add to queue",
+  "@musicAddToQueue": {
+    "description": "Song right-click menu."
+  },
+  "musicAddToPlaylist": "Add to playlist",
+  "@musicAddToPlaylist": {
+    "description": "Song right-click menu."
+  },
+  "musicGoToAlbum": "Go to album",
+  "@musicGoToAlbum": {
+    "description": "Song right-click menu."
+  },
+  "musicGoToArtist": "Go to artist",
+  "@musicGoToArtist": {
+    "description": "Song right-click menu."
+  },
+  "musicShowInFolder": "Show in folder",
+  "@musicShowInFolder": {
+    "description": "Song right-click menu."
+  },
+  "musicMore": "More",
+  "@musicMore": {
+    "description": "Tooltip on the button that opens a song's menu."
+  },
+  "musicSearchHint": "Search songs, albums, artists",
+  "@musicSearchHint": {
+    "description": "Placeholder in the Music search box (Ctrl+F)."
+  },
+  "musicSearchClear": "Clear search",
+  "@musicSearchClear": {
+    "description": "Tooltip on the X in the Music search box."
+  },
+  "musicNoResults": "Nothing matches “{query}”",
+  "@musicNoResults": {
+    "description": "Music search found nothing.",
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "musicNoResultsBody": "Try fewer words, or check the spelling.",
+  "@musicNoResultsBody": {
+    "description": "Under musicNoResults."
+  },
+  "musicArtistsHeading": "Artists",
+  "@musicArtistsHeading": {
+    "description": "Heading over artists in search results."
+  },
+  "settingsMusic": "Music",
+  "settingsReplayGain": "Loudness (ReplayGain)",
+  "settingsReplayGainHint": "Evens out loud and quiet songs that carry ReplayGain tags.",
+  "settingsReplayGainOff": "Off",
+  "settingsReplayGainTrack": "Per song",
+  "settingsReplayGainAlbum": "Per album",
+  "settingsGapless": "Gapless playback",
+  "settingsGaplessHint": "Plays songs back to back with no silence between them.",
+  "queueTitle": "Queue",
+  "queueOpen": "Queue",
+  "queueNowPlaying": "Now playing",
+  "queueUpNext": "Up next",
+  "queueEmpty": "Nothing in the queue",
+  "queueEmptyHint": "Play a song, or pick Add to queue in a song's menu.",
+  "queueNothingNext": "Nothing after this song.",
+  "queueClear": "Clear",
+  "queueRemove": "Remove from queue",
+  "queueShuffleOn": "Shuffle is on",
+  "queueShuffleOff": "Shuffle is off",
+  "queueRepeatOff": "Repeat is off",
+  "queueRepeatAll": "Repeating the queue",
+  "queueRepeatOne": "Repeating this song",
+  "queueDrag": "Drag to move",
+  "queueAddedNext": "{title} plays next",
+  "@queueAddedNext": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "queueAdded": "Added {title} to the queue",
+  "@queueAdded": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
   }
 }

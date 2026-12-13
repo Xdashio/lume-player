@@ -33,6 +33,7 @@ A phase ends with a **demo** that must work on Linux `--release`.
 | P2-03 | Playback page: speed (+custom), zoom, volume boost |
 | P2-04 | Modify colors page |
 | P2-05 | Audio tracks page + labels + audio delay |
+| P2-05b | Audio delay per output device |
 | P2-06 | Sleep timer |
 **Demo:** every control in the reference screenshots works (except quality/server).
 

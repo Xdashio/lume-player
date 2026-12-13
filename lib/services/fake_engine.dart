@@ -61,6 +61,12 @@ class FakeEngine implements PlayerEngine {
   @override
   Stream<EngineEvent> get events => _eventsController.stream;
 
+  /// Values [getProperty] answers with; tests fill it in.
+  final Map<String, String> properties = {};
+
+  @override
+  Future<String> getProperty(String name) async => properties[name] ?? '';
+
   /// All recorded calls in order.
   List<RecordedCall> get calls => List.unmodifiable(_calls);
 
@@ -93,6 +99,22 @@ class FakeEngine implements PlayerEngine {
   Future<void> open(List<String> paths, {int index = 0}) async {
     _record('open', [paths, index]);
   }
+
+  @override
+  Future<void> add(String path) async => _record('add', [path]);
+
+  @override
+  Future<void> move(int from, int to) async => _record('move', [from, to]);
+
+  @override
+  Future<void> remove(int index) async => _record('remove', [index]);
+
+  @override
+  Future<void> jump(int index) async => _record('jump', [index]);
+
+  @override
+  Future<void> setRepeat(QueueRepeat mode) async =>
+      _record('setRepeat', [mode.name]);
 
   @override
   Future<void> setProperty(String name, String value) async {

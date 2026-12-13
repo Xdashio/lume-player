@@ -74,6 +74,9 @@ abstract final class LumeColors {
   /// Box behind subtitle text.
   static const subtitleBox = Color(0xB3000000);
 
+  /// Outline drawn around subtitle text (Subtitle style page).
+  static const subtitleOutline = Color(0xFF000000);
+
   /// Scrim behind the top of the video controls — `#000` 0%→70%.
   static const scrimTop = LinearGradient(
     begin: Alignment.topCenter,
@@ -297,6 +300,73 @@ abstract final class LumeSizes {
 
   /// Distance of the player's on-screen note from the top, below the top bar.
   static const osdTop = 72.0;
+
+  /// Height of the player's control bar: seek bar hit area, gap, buttons
+  /// and bottom padding.
+  static const controlBar = 76.0;
+
+  /// Floating panel width (docs/06 — Floating panel).
+  static const panelWidth = 274.0;
+
+  /// Floating panel distance from the window's right edge.
+  static const panelRight = 24.0;
+
+  /// Floating panel gap above the control bar.
+  static const panelAboveControls = 16.0;
+
+  /// Most of the window height the floating panel takes; it scrolls inside.
+  static const panelMaxHeightFraction = 0.7;
+
+  /// Panel row height.
+  static const panelRow = 44.0;
+
+  /// Panel row leading icon.
+  static const panelRowIcon = 16.0;
+
+  /// Panel tile (2×2 grid on the panel home).
+  static const tileWidth = 105.0;
+  static const tileHeight = 62.0;
+
+  /// Panel tile icon beside its label.
+  static const tileIcon = 12.0;
+
+  /// Toggle pill.
+  static const toggleWidth = 36.0;
+  static const toggleHeight = 20.0;
+
+  /// Toggle knob inset from the pill's edge.
+  static const toggleInset = 3.0;
+
+  /// Segmented control container padding.
+  static const segmentPadding = 3.0;
+
+  /// Segmented control segment height.
+  static const segmentHeight = 28.0;
+
+  /// Music track row (docs/06 — Track row).
+  static const trackRow = 44.0;
+
+  /// Track row number / play column.
+  static const trackNumber = 40.0;
+
+  /// Track row duration column.
+  static const trackDuration = 64.0;
+
+  /// Narrowest album or artist card in a grid (docs/06 — Album card).
+  static const albumCardMin = 168.0;
+
+  /// Height of the title and artist lines under an album card.
+  static const albumCardText = 52.0;
+
+  /// Art on album and artist pages.
+  static const detailArt = 200.0;
+
+  /// Width of the scan status in the Music header.
+  static const musicSearchWidth = 280.0;
+  static const scanStatusWidth = 220.0;
+
+  /// Empty-state icon on the Music screen.
+  static const emptyIcon = 48.0;
 }
 
 /// Elevation. See docs/06 — Elevation.

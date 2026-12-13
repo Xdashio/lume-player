@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$SubtitleStyleSetting {
 
- int get size; String get color; double get border; String get bg; int get pos;
+ int get size; String get color; double get border; bool get box; String get bg; int get pos; bool get assOverride;
 /// Create a copy of SubtitleStyleSetting
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +27,20 @@ $SubtitleStyleSettingCopyWith<SubtitleStyleSetting> get copyWith => _$SubtitleSt
 @override
 bool operator ==(Object other) {
   final _this = this as SubtitleStyleSetting;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SubtitleStyleSetting&&(identical(other.size, _this.size) || other.size == _this.size)&&(identical(other.color, _this.color) || other.color == _this.color)&&(identical(other.border, _this.border) || other.border == _this.border)&&(identical(other.bg, _this.bg) || other.bg == _this.bg)&&(identical(other.pos, _this.pos) || other.pos == _this.pos));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SubtitleStyleSetting&&(identical(other.size, _this.size) || other.size == _this.size)&&(identical(other.color, _this.color) || other.color == _this.color)&&(identical(other.border, _this.border) || other.border == _this.border)&&(identical(other.box, _this.box) || other.box == _this.box)&&(identical(other.bg, _this.bg) || other.bg == _this.bg)&&(identical(other.pos, _this.pos) || other.pos == _this.pos)&&(identical(other.assOverride, _this.assOverride) || other.assOverride == _this.assOverride));
 }
 
 
 @override
 int get hashCode {
   final _this = this as SubtitleStyleSetting;
-  return Object.hash(runtimeType,_this.size,_this.color,_this.border,_this.bg,_this.pos);
+  return Object.hash(runtimeType,_this.size,_this.color,_this.border,_this.box,_this.bg,_this.pos,_this.assOverride);
 }
 
 @override
 String toString() {
   final _this = this as SubtitleStyleSetting;
-  return 'SubtitleStyleSetting(size: ${_this.size}, color: ${_this.color}, border: ${_this.border}, bg: ${_this.bg}, pos: ${_this.pos})';
+  return 'SubtitleStyleSetting(size: ${_this.size}, color: ${_this.color}, border: ${_this.border}, box: ${_this.box}, bg: ${_this.bg}, pos: ${_this.pos}, assOverride: ${_this.assOverride})';
 }
 
 
@@ -51,7 +51,7 @@ abstract mixin class $SubtitleStyleSettingCopyWith<$Res>  {
   factory $SubtitleStyleSettingCopyWith(SubtitleStyleSetting value, $Res Function(SubtitleStyleSetting) _then) = _$SubtitleStyleSettingCopyWithImpl;
 @useResult
 $Res call({
- int size, String color, double border, String bg, int pos
+ int size, String color, double border, bool box, String bg, int pos, bool assOverride
 });
 
 
@@ -68,14 +68,16 @@ class _$SubtitleStyleSettingCopyWithImpl<$Res>
 
 /// Create a copy of SubtitleStyleSetting
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? size = null,Object? color = null,Object? border = null,Object? bg = null,Object? pos = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? size = null,Object? color = null,Object? border = null,Object? box = null,Object? bg = null,Object? pos = null,Object? assOverride = null,}) {
   return _then(SubtitleStyleSetting(
 size: null == size ? _self.size : size // ignore: cast_nullable_to_non_nullable
 as int,color: null == color ? _self.color : color // ignore: cast_nullable_to_non_nullable
 as String,border: null == border ? _self.border : border // ignore: cast_nullable_to_non_nullable
-as double,bg: null == bg ? _self.bg : bg // ignore: cast_nullable_to_non_nullable
+as double,box: null == box ? _self.box : box // ignore: cast_nullable_to_non_nullable
+as bool,bg: null == bg ? _self.bg : bg // ignore: cast_nullable_to_non_nullable
 as String,pos: null == pos ? _self.pos : pos // ignore: cast_nullable_to_non_nullable
-as int,
+as int,assOverride: null == assOverride ? _self.assOverride : assOverride // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 
@@ -160,10 +162,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int size,  String color,  double border,  String bg,  int pos)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int size,  String color,  double border,  bool box,  String bg,  int pos,  bool assOverride)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _SubtitleStyleSetting() when $default != null:
-return $default(_that.size,_that.color,_that.border,_that.bg,_that.pos);case _:
+return $default(_that.size,_that.color,_that.border,_that.box,_that.bg,_that.pos,_that.assOverride);case _:
   return orElse();
 
 }
@@ -181,10 +183,10 @@ return $default(_that.size,_that.color,_that.border,_that.bg,_that.pos);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int size,  String color,  double border,  String bg,  int pos)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int size,  String color,  double border,  bool box,  String bg,  int pos,  bool assOverride)  $default,) {final _that = this;
 switch (_that) {
 case _SubtitleStyleSetting():
-return $default(_that.size,_that.color,_that.border,_that.bg,_that.pos);case _:
+return $default(_that.size,_that.color,_that.border,_that.box,_that.bg,_that.pos,_that.assOverride);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -201,10 +203,10 @@ return $default(_that.size,_that.color,_that.border,_that.bg,_that.pos);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int size,  String color,  double border,  String bg,  int pos)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int size,  String color,  double border,  bool box,  String bg,  int pos,  bool assOverride)?  $default,) {final _that = this;
 switch (_that) {
 case _SubtitleStyleSetting() when $default != null:
-return $default(_that.size,_that.color,_that.border,_that.bg,_that.pos);case _:
+return $default(_that.size,_that.color,_that.border,_that.box,_that.bg,_that.pos,_that.assOverride);case _:
   return null;
 
 }
@@ -216,14 +218,16 @@ return $default(_that.size,_that.color,_that.border,_that.bg,_that.pos);case _:
 
 
 class _SubtitleStyleSetting extends SubtitleStyleSetting {
-  const _SubtitleStyleSetting({this.size = 46, this.color = '#FFFFFF', this.border = 2.5, this.bg = '#00000000', this.pos = 95}): super._();
+  const _SubtitleStyleSetting({this.size = 46, this.color = '#FFFFFF', this.border = 0.0, this.box = true, this.bg = '#B3000000', this.pos = 95, this.assOverride = false}): super._();
   
 
 @override@JsonKey() final  int size;
 @override@JsonKey() final  String color;
 @override@JsonKey() final  double border;
+@override@JsonKey() final  bool box;
 @override@JsonKey() final  String bg;
 @override@JsonKey() final  int pos;
+@override@JsonKey() final  bool assOverride;
 
 /// Create a copy of SubtitleStyleSetting
 /// with the given fields replaced by the non-null parameter values.
@@ -235,18 +239,18 @@ _$SubtitleStyleSettingCopyWith<_SubtitleStyleSetting> get copyWith => __$Subtitl
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SubtitleStyleSetting&&(identical(other.size, size) || other.size == size)&&(identical(other.color, color) || other.color == color)&&(identical(other.border, border) || other.border == border)&&(identical(other.bg, bg) || other.bg == bg)&&(identical(other.pos, pos) || other.pos == pos));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SubtitleStyleSetting&&(identical(other.size, size) || other.size == size)&&(identical(other.color, color) || other.color == color)&&(identical(other.border, border) || other.border == border)&&(identical(other.box, box) || other.box == box)&&(identical(other.bg, bg) || other.bg == bg)&&(identical(other.pos, pos) || other.pos == pos)&&(identical(other.assOverride, assOverride) || other.assOverride == assOverride));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,size,color,border,bg,pos);
+    return Object.hash(runtimeType,size,color,border,box,bg,pos,assOverride);
 }
 
 @override
 String toString() {
-    return 'SubtitleStyleSetting(size: $size, color: $color, border: $border, bg: $bg, pos: $pos)';
+    return 'SubtitleStyleSetting(size: $size, color: $color, border: $border, box: $box, bg: $bg, pos: $pos, assOverride: $assOverride)';
 }
 
 
@@ -257,7 +261,7 @@ abstract mixin class _$SubtitleStyleSettingCopyWith<$Res> implements $SubtitleSt
   factory _$SubtitleStyleSettingCopyWith(_SubtitleStyleSetting value, $Res Function(_SubtitleStyleSetting) _then) = __$SubtitleStyleSettingCopyWithImpl;
 @override @useResult
 $Res call({
- int size, String color, double border, String bg, int pos
+ int size, String color, double border, bool box, String bg, int pos, bool assOverride
 });
 
 
@@ -274,14 +278,16 @@ class __$SubtitleStyleSettingCopyWithImpl<$Res>
 
 /// Create a copy of SubtitleStyleSetting
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? size = null,Object? color = null,Object? border = null,Object? bg = null,Object? pos = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? size = null,Object? color = null,Object? border = null,Object? box = null,Object? bg = null,Object? pos = null,Object? assOverride = null,}) {
   return _then(_SubtitleStyleSetting(
 size: null == size ? _self.size : size // ignore: cast_nullable_to_non_nullable
 as int,color: null == color ? _self.color : color // ignore: cast_nullable_to_non_nullable
 as String,border: null == border ? _self.border : border // ignore: cast_nullable_to_non_nullable
-as double,bg: null == bg ? _self.bg : bg // ignore: cast_nullable_to_non_nullable
+as double,box: null == box ? _self.box : box // ignore: cast_nullable_to_non_nullable
+as bool,bg: null == bg ? _self.bg : bg // ignore: cast_nullable_to_non_nullable
 as String,pos: null == pos ? _self.pos : pos // ignore: cast_nullable_to_non_nullable
-as int,
+as int,assOverride: null == assOverride ? _self.assOverride : assOverride // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 

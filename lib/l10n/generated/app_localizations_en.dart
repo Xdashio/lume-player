@@ -82,6 +82,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get openFileFilterVideos => 'Videos';
 
   @override
+  String get openFileFilterSubtitles => 'Subtitles';
+
+  @override
   String get openErrorNotFound => 'That file can\'t be found.';
 
   @override
@@ -191,4 +194,724 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get osdFrameStep => 'Frame step';
+
+  @override
+  String get panelTitle => 'Player settings';
+
+  @override
+  String get panelBack => 'Back';
+
+  @override
+  String panelResetTo(String value) {
+    return 'Reset to $value';
+  }
+
+  @override
+  String get panelPlaybackSettings => 'Playback settings';
+
+  @override
+  String get panelSubtitleSettings => 'Subtitle settings';
+
+  @override
+  String get panelComingSoon => 'This page arrives in a later update.';
+
+  @override
+  String get panelSubtitles => 'Subtitles';
+
+  @override
+  String get panelAudio => 'Audio';
+
+  @override
+  String get panelSpeed => 'Speed';
+
+  @override
+  String get panelZoom => 'Zoom';
+
+  @override
+  String get panelOff => 'Off';
+
+  @override
+  String get panelNoAudio => 'None';
+
+  @override
+  String get panelZoomOriginal => 'Original';
+
+  @override
+  String get panelSleepTimer => 'Sleep timer';
+
+  @override
+  String get panelEnableSubtitles => 'Enable subtitles';
+
+  @override
+  String panelSpeedValue(String speed) {
+    return '${speed}x';
+  }
+
+  @override
+  String get panelZoomFill => 'Fill';
+
+  @override
+  String get panelZoomStretch => 'Stretch';
+
+  @override
+  String get panelVolumeBoost => 'Volume boost';
+
+  @override
+  String get panelModifyColors => 'Modify colors';
+
+  @override
+  String get panelCustomSpeedHint => 'Double-click to type a speed';
+
+  @override
+  String get panelCustomSpeedLabel => 'Custom speed, 0.1 to 4';
+
+  @override
+  String panelPercent(String value) {
+    return '$value%';
+  }
+
+  @override
+  String get panelBrightness => 'Brightness';
+
+  @override
+  String get panelContrast => 'Contrast';
+
+  @override
+  String get panelSaturation => 'Saturation';
+
+  @override
+  String get panelHue => 'Hue';
+
+  @override
+  String get panelResetAll => 'Reset all';
+
+  @override
+  String panelDegrees(String value) {
+    return '$value°';
+  }
+
+  @override
+  String get panelAudioDelay => 'Audio delay';
+
+  @override
+  String get panelAudioDelayHint => 'Sound before the picture? Use +.';
+
+  @override
+  String panelAudioDelayStep(String value) {
+    return 'Change by $value';
+  }
+
+  @override
+  String get panelReset => 'Reset';
+
+  @override
+  String get panelThisOutput => 'This output';
+
+  @override
+  String get panelThisVideo => 'This video';
+
+  @override
+  String get panelOnlyThisVideo => 'Only this video';
+
+  @override
+  String panelAudioDelayTotal(String value) {
+    return 'Total $value';
+  }
+
+  @override
+  String osdOutputDelay(String output, String value) {
+    return '$output: audio $value';
+  }
+
+  @override
+  String get panelSystemDefault => 'System default';
+
+  @override
+  String panelSleepMinutes(String minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String get panelSleepEndOfFile => 'End of file';
+
+  @override
+  String get panelSleepHint =>
+      'The sound fades out over the last 10 seconds, then the video pauses.';
+
+  @override
+  String get osdSleepPaused => 'Sleep timer paused the video';
+
+  @override
+  String get panelCustomize => 'Customize';
+
+  @override
+  String get panelSubtitleStyle => 'Subtitle style';
+
+  @override
+  String get panelSubtitleSample => 'This is how subtitles will look';
+
+  @override
+  String get panelSubtitleSize => 'Size';
+
+  @override
+  String get panelSubtitleColor => 'Color';
+
+  @override
+  String get panelSubtitleOutline => 'Outline';
+
+  @override
+  String get panelSubtitleBackground => 'Background';
+
+  @override
+  String get panelSubtitleOpacity => 'Background opacity';
+
+  @override
+  String get panelSubtitlePosition => 'Position';
+
+  @override
+  String get panelAssOverride => 'Override ASS styles';
+
+  @override
+  String get panelAssOverrideHint =>
+      'Off: styled (ASS) subtitles keep their own look.';
+
+  @override
+  String get colorWhite => 'White';
+
+  @override
+  String get colorYellow => 'Yellow';
+
+  @override
+  String get colorCyan => 'Cyan';
+
+  @override
+  String get colorGreen => 'Green';
+
+  @override
+  String get colorPink => 'Pink';
+
+  @override
+  String get panelUploadSubtitle => 'Upload subtitle file';
+
+  @override
+  String get panelSyncSubtitle => 'Sync subtitle to audio';
+
+  @override
+  String get panelSyncToAudio => 'Sync to audio';
+
+  @override
+  String get panelSyncIntro =>
+      'Subtitles out of sync? We\'ll line them up for you.';
+
+  @override
+  String get panelSubtitleOffset => 'Subtitle offset';
+
+  @override
+  String panelSubtitleOffsetStep(String step) {
+    return 'Shift subtitles ${step}s';
+  }
+
+  @override
+  String get panelStartSync => 'Start sync';
+
+  @override
+  String get panelDeepSync => 'Deep sync';
+
+  @override
+  String get panelDeepSyncTooltip =>
+      'Slower. Also handles ad breaks and cut scenes.';
+
+  @override
+  String get panelSyncing => 'Lining up subtitles…';
+
+  @override
+  String get panelDeepSyncing => 'Deep sync running…';
+
+  @override
+  String get panelSyncCancel => 'Cancel';
+
+  @override
+  String syncShifted(String shift) {
+    return 'Subtitles shifted by ${shift}s';
+  }
+
+  @override
+  String get syncDone => 'Subtitles synced';
+
+  @override
+  String get syncFailed => 'Couldn\'t sync these subtitles.';
+
+  @override
+  String get syncTryDeep => 'Try Deep sync';
+
+  @override
+  String get syncAdjustManually => 'Adjust manually';
+
+  @override
+  String get syncImageSubtitles =>
+      'Can\'t auto-sync image subtitles. Use the offset buttons.';
+
+  @override
+  String get syncNoSubtitle => 'Pick a subtitle to sync first.';
+
+  @override
+  String get syncToolsMissing =>
+      'The sync tools are missing from this install.';
+
+  @override
+  String get panelSyncKeysHint =>
+      'Z / X move subtitles 0.1s, Shift + Z / X move 1s. Saved for this video.';
+
+  @override
+  String get panelSearchOnline => 'Search online';
+
+  @override
+  String get panelNoSubtitleTracks => 'This video has no subtitles';
+
+  @override
+  String get panelSearchSubtitles => 'Search subtitles';
+
+  @override
+  String get onlineHeader => 'Online';
+
+  @override
+  String get onlineHeaderByName => 'Online, matched by name';
+
+  @override
+  String get onlineSearching => 'Searching online…';
+
+  @override
+  String get onlineNone => 'No subtitles found online';
+
+  @override
+  String get onlineOffline => 'You\'re offline';
+
+  @override
+  String get onlineNeedsKey => 'Online search needs an OpenSubtitles API key';
+
+  @override
+  String get onlineSignInAgain => 'Sign in to OpenSubtitles again';
+
+  @override
+  String get onlineBusy => 'OpenSubtitles is busy. Try again in a moment.';
+
+  @override
+  String get onlineFailed => 'Couldn\'t search online';
+
+  @override
+  String get onlineRetry => 'Retry';
+
+  @override
+  String onlineQuota(String time) {
+    return 'Download limit reached. Resets at $time. Sign in for more.';
+  }
+
+  @override
+  String get onlineQuotaNoTime => 'Download limit reached. Sign in for more.';
+
+  @override
+  String get onlineLoaded => 'Loaded';
+
+  @override
+  String onlineLoadedLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count downloads left today',
+      one: '1 download left today',
+    );
+    return 'Loaded · $_temp0';
+  }
+
+  @override
+  String get onlineDownloadFailed => 'Couldn\'t download subtitles';
+
+  @override
+  String get onlineExactMatch => 'Exact match';
+
+  @override
+  String onlineDownloads(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString downloads',
+      one: '1 download',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get onlineHearingImpaired => 'SDH';
+
+  @override
+  String get onlineTitleHint => 'Movie or show title';
+
+  @override
+  String get onlineSearch => 'Search';
+
+  @override
+  String get settingsAccounts => 'Accounts';
+
+  @override
+  String get osAccountTitle => 'OpenSubtitles';
+
+  @override
+  String get osSignedOutHint =>
+      'Sign in to download more subtitles: 20 a day with a free account, 5 without one.';
+
+  @override
+  String get osExpired =>
+      'Your sign-in expired. Sign in again to keep your download limit.';
+
+  @override
+  String get osUsername => 'Username';
+
+  @override
+  String get osPassword => 'Password';
+
+  @override
+  String get osShowPassword => 'Show password';
+
+  @override
+  String get osHidePassword => 'Hide password';
+
+  @override
+  String get osSignIn => 'Sign in';
+
+  @override
+  String get osSignOut => 'Sign out';
+
+  @override
+  String get osNoAccount =>
+      'No account yet? Make a free one at opensubtitles.com.';
+
+  @override
+  String osSignedInAs(String username) {
+    return 'Signed in as $username';
+  }
+
+  @override
+  String get osVip => 'VIP';
+
+  @override
+  String osDownloadsLeft(int remaining, int allowed) {
+    final intl.NumberFormat remainingNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String remainingString = remainingNumberFormat.format(remaining);
+    final intl.NumberFormat allowedNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String allowedString = allowedNumberFormat.format(allowed);
+
+    return '$remainingString of $allowedString downloads left today';
+  }
+
+  @override
+  String get osCheckingDownloads => 'Checking your downloads…';
+
+  @override
+  String get osDownloadsFailed => 'Couldn\'t check your downloads.';
+
+  @override
+  String get osWrongPassword => 'Wrong username or password.';
+
+  @override
+  String get osFillBoth => 'Enter your username and password.';
+
+  @override
+  String get osNeedsKeyToSignIn =>
+      'Add an API key under Advanced before you sign in.';
+
+  @override
+  String get osSignInFailed => 'Couldn\'t sign in. Try again in a moment.';
+
+  @override
+  String get osKeychainMissing =>
+      'Lume couldn\'t save this on your computer. It needs a keychain, like GNOME Keyring or KWallet.';
+
+  @override
+  String get osAdvanced => 'Advanced';
+
+  @override
+  String get osOwnKeyTitle => 'Use my own API key';
+
+  @override
+  String get osKeyBuiltIn => 'Online search uses the key built into Lume.';
+
+  @override
+  String osKeyOwn(String ending) {
+    return 'Using your own key ending in $ending.';
+  }
+
+  @override
+  String get osKeyNone =>
+      'There\'s no API key, so online subtitles won\'t work until you add one.';
+
+  @override
+  String get osKeyHint => 'API key';
+
+  @override
+  String get osKeyHelp =>
+      'You can make a key in your OpenSubtitles profile, under API consumers.';
+
+  @override
+  String get osSaveKey => 'Save key';
+
+  @override
+  String get osRemoveKey => 'Remove my key';
+
+  @override
+  String get osKeyInvalid =>
+      'That doesn\'t look like an OpenSubtitles API key.';
+
+  @override
+  String get musicAddFolder => 'Add folder';
+
+  @override
+  String get musicEmptyTitle => 'Add your music folder';
+
+  @override
+  String get musicEmptyBody =>
+      'Lume finds your songs, albums and artists and keeps them up to date.';
+
+  @override
+  String musicScanning(int scanned, int total) {
+    final intl.NumberFormat scannedNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String scannedString = scannedNumberFormat.format(scanned);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return 'Scanning $scannedString / $totalString';
+  }
+
+  @override
+  String get musicScanStarting => 'Scanning…';
+
+  @override
+  String get musicFolderFailed => 'That folder couldn\'t be added.';
+
+  @override
+  String get musicTabSongs => 'Songs';
+
+  @override
+  String get musicTabAlbums => 'Albums';
+
+  @override
+  String get musicTabArtists => 'Artists';
+
+  @override
+  String get musicTabPlaylists => 'Playlists';
+
+  @override
+  String get musicSortBy => 'Sort by';
+
+  @override
+  String get musicSortTitle => 'Title';
+
+  @override
+  String get musicSortArtist => 'Artist';
+
+  @override
+  String get musicSortAlbum => 'Album';
+
+  @override
+  String get musicSortDateAdded => 'Date added';
+
+  @override
+  String get musicSortDuration => 'Duration';
+
+  @override
+  String get musicNoSongsYet => 'Looking for songs…';
+
+  @override
+  String get musicNothingFound => 'No songs found in your music folders.';
+
+  @override
+  String get musicNoPlaylists => 'No playlists yet';
+
+  @override
+  String get musicNoPlaylistsBody =>
+      'You\'ll be able to make playlists here soon.';
+
+  @override
+  String get musicPlay => 'Play';
+
+  @override
+  String get musicPause => 'Pause';
+
+  @override
+  String get musicShuffle => 'Shuffle';
+
+  @override
+  String get musicComingSoon => 'Coming soon';
+
+  @override
+  String get musicBack => 'Back';
+
+  @override
+  String musicSongCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString songs',
+      one: '1 song',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String musicAlbumCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString albums',
+      one: '1 album',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get musicAlbumsHeading => 'Albums';
+
+  @override
+  String get musicSongsHeading => 'Songs';
+
+  @override
+  String get musicAlbumGone => 'This album is no longer in your library.';
+
+  @override
+  String get musicArtistGone => 'This artist is no longer in your library.';
+
+  @override
+  String get musicPlayNext => 'Play next';
+
+  @override
+  String get musicAddToQueue => 'Add to queue';
+
+  @override
+  String get musicAddToPlaylist => 'Add to playlist';
+
+  @override
+  String get musicGoToAlbum => 'Go to album';
+
+  @override
+  String get musicGoToArtist => 'Go to artist';
+
+  @override
+  String get musicShowInFolder => 'Show in folder';
+
+  @override
+  String get musicMore => 'More';
+
+  @override
+  String get musicSearchHint => 'Search songs, albums, artists';
+
+  @override
+  String get musicSearchClear => 'Clear search';
+
+  @override
+  String musicNoResults(String query) {
+    return 'Nothing matches “$query”';
+  }
+
+  @override
+  String get musicNoResultsBody => 'Try fewer words, or check the spelling.';
+
+  @override
+  String get musicArtistsHeading => 'Artists';
+
+  @override
+  String get settingsMusic => 'Music';
+
+  @override
+  String get settingsReplayGain => 'Loudness (ReplayGain)';
+
+  @override
+  String get settingsReplayGainHint =>
+      'Evens out loud and quiet songs that carry ReplayGain tags.';
+
+  @override
+  String get settingsReplayGainOff => 'Off';
+
+  @override
+  String get settingsReplayGainTrack => 'Per song';
+
+  @override
+  String get settingsReplayGainAlbum => 'Per album';
+
+  @override
+  String get settingsGapless => 'Gapless playback';
+
+  @override
+  String get settingsGaplessHint =>
+      'Plays songs back to back with no silence between them.';
+
+  @override
+  String get queueTitle => 'Queue';
+
+  @override
+  String get queueOpen => 'Queue';
+
+  @override
+  String get queueNowPlaying => 'Now playing';
+
+  @override
+  String get queueUpNext => 'Up next';
+
+  @override
+  String get queueEmpty => 'Nothing in the queue';
+
+  @override
+  String get queueEmptyHint =>
+      'Play a song, or pick Add to queue in a song\'s menu.';
+
+  @override
+  String get queueNothingNext => 'Nothing after this song.';
+
+  @override
+  String get queueClear => 'Clear';
+
+  @override
+  String get queueRemove => 'Remove from queue';
+
+  @override
+  String get queueShuffleOn => 'Shuffle is on';
+
+  @override
+  String get queueShuffleOff => 'Shuffle is off';
+
+  @override
+  String get queueRepeatOff => 'Repeat is off';
+
+  @override
+  String get queueRepeatAll => 'Repeating the queue';
+
+  @override
+  String get queueRepeatOne => 'Repeating this song';
+
+  @override
+  String get queueDrag => 'Drag to move';
+
+  @override
+  String queueAddedNext(String title) {
+    return '$title plays next';
+  }
+
+  @override
+  String queueAdded(String title) {
+    return 'Added $title to the queue';
+  }
 }

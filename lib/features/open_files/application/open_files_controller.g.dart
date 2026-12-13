@@ -103,7 +103,7 @@ final class OpenFilesControllerProvider
 }
 
 String _$openFilesControllerHash() =>
-    r'd3cafeb672056edd2ac4cb2ff2fae8d003c8d167';
+    r'cc1724ae386af6cde3d74ec2d136e4c7871cada2';
 
 /// Turns paths from every source (picker, drop, command line, a second
 /// launch) into playback (docs/01 V1, docs/07).

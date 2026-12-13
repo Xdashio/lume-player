@@ -235,6 +235,12 @@ abstract class AppLocalizations {
   /// **'Videos'**
   String get openFileFilterVideos;
 
+  /// Name of the subtitle file filter in the system file dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Subtitles'**
+  String get openFileFilterSubtitles;
+
   /// Toast when a file to open doesn't exist.
   ///
   /// In en, this message translates to:
@@ -253,7 +259,7 @@ abstract class AppLocalizations {
   /// **'That file couldn\'t be opened.'**
   String get openErrorFailed;
 
-  /// Toast after a subtitle file is dropped onto the playing video.
+  /// Toast after a subtitle file is uploaded or dropped onto the playing video.
   ///
   /// In en, this message translates to:
   /// **'Subtitles loaded'**
@@ -408,6 +414,1218 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Frame step'**
   String get osdFrameStep;
+
+  /// Screen-reader name of the floating settings panel.
+  ///
+  /// In en, this message translates to:
+  /// **'Player settings'**
+  String get panelTitle;
+
+  /// Tooltip of the panel header's back arrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get panelBack;
+
+  /// Tooltip of a panel slider's reset icon.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset to {value}'**
+  String panelResetTo(String value);
+
+  /// Panel home row that opens the playback page.
+  ///
+  /// In en, this message translates to:
+  /// **'Playback settings'**
+  String get panelPlaybackSettings;
+
+  /// Panel home row that opens the subtitle style page.
+  ///
+  /// In en, this message translates to:
+  /// **'Subtitle settings'**
+  String get panelSubtitleSettings;
+
+  /// Body of panel pages not built yet.
+  ///
+  /// In en, this message translates to:
+  /// **'This page arrives in a later update.'**
+  String get panelComingSoon;
+
+  /// Panel home tile and page title for subtitle tracks.
+  ///
+  /// In en, this message translates to:
+  /// **'Subtitles'**
+  String get panelSubtitles;
+
+  /// Panel home tile and page title for audio tracks.
+  ///
+  /// In en, this message translates to:
+  /// **'Audio'**
+  String get panelAudio;
+
+  /// Panel home tile showing the playback speed.
+  ///
+  /// In en, this message translates to:
+  /// **'Speed'**
+  String get panelSpeed;
+
+  /// Panel home tile showing the zoom mode.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom'**
+  String get panelZoom;
+
+  /// Panel value when subtitles or the sleep timer are off.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get panelOff;
+
+  /// Audio tile value when the video has no audio track.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get panelNoAudio;
+
+  /// Zoom mode that keeps the video's own shape.
+  ///
+  /// In en, this message translates to:
+  /// **'Original'**
+  String get panelZoomOriginal;
+
+  /// Panel home row and page title for the sleep timer.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep timer'**
+  String get panelSleepTimer;
+
+  /// Panel home row with a switch that shows or hides subtitles.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable subtitles'**
+  String get panelEnableSubtitles;
+
+  /// Speed tile value, such as 1.5x.
+  ///
+  /// In en, this message translates to:
+  /// **'{speed}x'**
+  String panelSpeedValue(String speed);
+
+  /// Zoom mode that fills the window, cropping the edges.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill'**
+  String get panelZoomFill;
+
+  /// Zoom mode that stretches the picture to the window's shape.
+  ///
+  /// In en, this message translates to:
+  /// **'Stretch'**
+  String get panelZoomStretch;
+
+  /// Playback page slider that makes audio louder than 100%.
+  ///
+  /// In en, this message translates to:
+  /// **'Volume boost'**
+  String get panelVolumeBoost;
+
+  /// Playback page row that opens brightness, contrast, saturation and hue.
+  ///
+  /// In en, this message translates to:
+  /// **'Modify colors'**
+  String get panelModifyColors;
+
+  /// Tooltip on the speed value; double-clicking it lets you type any speed.
+  ///
+  /// In en, this message translates to:
+  /// **'Double-click to type a speed'**
+  String get panelCustomSpeedHint;
+
+  /// Screen reader label of the box for typing a speed.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom speed, 0.1 to 4'**
+  String get panelCustomSpeedLabel;
+
+  /// A percentage on a panel slider, such as 300%.
+  ///
+  /// In en, this message translates to:
+  /// **'{value}%'**
+  String panelPercent(String value);
+
+  /// Modify colors slider label.
+  ///
+  /// In en, this message translates to:
+  /// **'Brightness'**
+  String get panelBrightness;
+
+  /// Modify colors slider label.
+  ///
+  /// In en, this message translates to:
+  /// **'Contrast'**
+  String get panelContrast;
+
+  /// Modify colors slider label.
+  ///
+  /// In en, this message translates to:
+  /// **'Saturation'**
+  String get panelSaturation;
+
+  /// Modify colors slider label.
+  ///
+  /// In en, this message translates to:
+  /// **'Hue'**
+  String get panelHue;
+
+  /// Modify colors header action that resets all four colors.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset all'**
+  String get panelResetAll;
+
+  /// A hue in degrees, e.g. 90°.
+  ///
+  /// In en, this message translates to:
+  /// **'{value}°'**
+  String panelDegrees(String value);
+
+  /// Audio page row and page title.
+  ///
+  /// In en, this message translates to:
+  /// **'Audio delay'**
+  String get panelAudioDelay;
+
+  /// Hint under the audio delay buttons.
+  ///
+  /// In en, this message translates to:
+  /// **'Sound before the picture? Use +.'**
+  String get panelAudioDelayHint;
+
+  /// Tooltip on an audio delay step button.
+  ///
+  /// In en, this message translates to:
+  /// **'Change by {value}'**
+  String panelAudioDelayStep(String value);
+
+  /// Header action that resets a value to its default.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get panelReset;
+
+  /// Audio delay page: scope for the current audio output (speakers, headphones).
+  ///
+  /// In en, this message translates to:
+  /// **'This output'**
+  String get panelThisOutput;
+
+  /// Audio delay page: scope for this video only.
+  ///
+  /// In en, this message translates to:
+  /// **'This video'**
+  String get panelThisVideo;
+
+  /// Caption under the delay when the This video scope is chosen.
+  ///
+  /// In en, this message translates to:
+  /// **'Only this video'**
+  String get panelOnlyThisVideo;
+
+  /// Audio delay page: output delay plus video delay.
+  ///
+  /// In en, this message translates to:
+  /// **'Total {value}'**
+  String panelAudioDelayTotal(String value);
+
+  /// OSD when the sound moves to an output that has a saved delay.
+  ///
+  /// In en, this message translates to:
+  /// **'{output}: audio {value}'**
+  String osdOutputDelay(String output, String value);
+
+  /// Name for the audio output when the system does not say which device it is.
+  ///
+  /// In en, this message translates to:
+  /// **'System default'**
+  String get panelSystemDefault;
+
+  /// Sleep timer choice, e.g. "30 min".
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min'**
+  String panelSleepMinutes(String minutes);
+
+  /// Sleep timer choice: pause when this video ends.
+  ///
+  /// In en, this message translates to:
+  /// **'End of file'**
+  String get panelSleepEndOfFile;
+
+  /// Note under the sleep timer choices.
+  ///
+  /// In en, this message translates to:
+  /// **'The sound fades out over the last 10 seconds, then the video pauses.'**
+  String get panelSleepHint;
+
+  /// Shown when the sleep timer pauses playback.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep timer paused the video'**
+  String get osdSleepPaused;
+
+  /// Subtitles page header action; opens Subtitle style.
+  ///
+  /// In en, this message translates to:
+  /// **'Customize'**
+  String get panelCustomize;
+
+  /// Title of the Subtitle style page.
+  ///
+  /// In en, this message translates to:
+  /// **'Subtitle style'**
+  String get panelSubtitleStyle;
+
+  /// Sample line shown on the video while the Subtitle style page is open.
+  ///
+  /// In en, this message translates to:
+  /// **'This is how subtitles will look'**
+  String get panelSubtitleSample;
+
+  /// Subtitle style page: text size slider.
+  ///
+  /// In en, this message translates to:
+  /// **'Size'**
+  String get panelSubtitleSize;
+
+  /// Subtitle style page: text color swatches.
+  ///
+  /// In en, this message translates to:
+  /// **'Color'**
+  String get panelSubtitleColor;
+
+  /// Subtitle style page: outline thickness slider.
+  ///
+  /// In en, this message translates to:
+  /// **'Outline'**
+  String get panelSubtitleOutline;
+
+  /// Subtitle style page: box behind the text, on or off.
+  ///
+  /// In en, this message translates to:
+  /// **'Background'**
+  String get panelSubtitleBackground;
+
+  /// Subtitle style page: how see-through the box is.
+  ///
+  /// In en, this message translates to:
+  /// **'Background opacity'**
+  String get panelSubtitleOpacity;
+
+  /// Subtitle style page: height on the video, 100 is the bottom edge.
+  ///
+  /// In en, this message translates to:
+  /// **'Position'**
+  String get panelSubtitlePosition;
+
+  /// Subtitle style page: use this style for styled ASS/SSA subtitles too.
+  ///
+  /// In en, this message translates to:
+  /// **'Override ASS styles'**
+  String get panelAssOverride;
+
+  /// Caption under Override ASS styles.
+  ///
+  /// In en, this message translates to:
+  /// **'Off: styled (ASS) subtitles keep their own look.'**
+  String get panelAssOverrideHint;
+
+  /// Subtitle color swatch.
+  ///
+  /// In en, this message translates to:
+  /// **'White'**
+  String get colorWhite;
+
+  /// Subtitle color swatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Yellow'**
+  String get colorYellow;
+
+  /// Subtitle color swatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Cyan'**
+  String get colorCyan;
+
+  /// Subtitle color swatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Green'**
+  String get colorGreen;
+
+  /// Subtitle color swatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Pink'**
+  String get colorPink;
+
+  /// Subtitles page row that loads a subtitle file.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload subtitle file'**
+  String get panelUploadSubtitle;
+
+  /// Subtitles page row that opens the sync page.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync subtitle to audio'**
+  String get panelSyncSubtitle;
+
+  /// Title of the page that shifts subtitles to match the audio.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync to audio'**
+  String get panelSyncToAudio;
+
+  /// Line under the waveform icon on the Sync subtitle to audio page.
+  ///
+  /// In en, this message translates to:
+  /// **'Subtitles out of sync? We\'ll line them up for you.'**
+  String get panelSyncIntro;
+
+  /// Caption under the big offset figure on the Sync page (shown in capitals), and its screen-reader label.
+  ///
+  /// In en, this message translates to:
+  /// **'Subtitle offset'**
+  String get panelSubtitleOffset;
+
+  /// Tooltip of an offset step button, e.g. 'Shift subtitles +0.1s'.
+  ///
+  /// In en, this message translates to:
+  /// **'Shift subtitles {step}s'**
+  String panelSubtitleOffsetStep(String step);
+
+  /// Primary button on the Sync page that lines subtitles up with the audio automatically.
+  ///
+  /// In en, this message translates to:
+  /// **'Start sync'**
+  String get panelStartSync;
+
+  /// Link under Start sync: a slower sync that also handles ad breaks and cut scenes.
+  ///
+  /// In en, this message translates to:
+  /// **'Deep sync'**
+  String get panelDeepSync;
+
+  /// Tooltip of the Deep sync link on the Sync page.
+  ///
+  /// In en, this message translates to:
+  /// **'Slower. Also handles ad breaks and cut scenes.'**
+  String get panelDeepSyncTooltip;
+
+  /// Shown with a spinner on the Sync page while a quick sync runs.
+  ///
+  /// In en, this message translates to:
+  /// **'Lining up subtitles…'**
+  String get panelSyncing;
+
+  /// Shown with a spinner on the Sync page while a deep sync runs.
+  ///
+  /// In en, this message translates to:
+  /// **'Deep sync running…'**
+  String get panelDeepSyncing;
+
+  /// Button next to the spinner that stops a running sync.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get panelSyncCancel;
+
+  /// Toast after a sync. shift is signed, e.g. +1.2 or -0.4.
+  ///
+  /// In en, this message translates to:
+  /// **'Subtitles shifted by {shift}s'**
+  String syncShifted(String shift);
+
+  /// Toast after a sync when the shift could not be worked out.
+  ///
+  /// In en, this message translates to:
+  /// **'Subtitles synced'**
+  String get syncDone;
+
+  /// Toast when the automatic sync fails.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t sync these subtitles.'**
+  String get syncFailed;
+
+  /// Toast action after a failed quick sync.
+  ///
+  /// In en, this message translates to:
+  /// **'Try Deep sync'**
+  String get syncTryDeep;
+
+  /// Toast action after a failed sync: use the offset buttons instead.
+  ///
+  /// In en, this message translates to:
+  /// **'Adjust manually'**
+  String get syncAdjustManually;
+
+  /// Toast when the selected subtitle is drawn from pictures (PGS, VobSub).
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t auto-sync image subtitles. Use the offset buttons.'**
+  String get syncImageSubtitles;
+
+  /// Toast when Start sync is pressed with subtitles off.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a subtitle to sync first.'**
+  String get syncNoSubtitle;
+
+  /// Toast when alass or ffmpeg cannot be found.
+  ///
+  /// In en, this message translates to:
+  /// **'The sync tools are missing from this install.'**
+  String get syncToolsMissing;
+
+  /// Hint at the bottom of the Sync page about the keyboard shortcuts.
+  ///
+  /// In en, this message translates to:
+  /// **'Z / X move subtitles 0.1s, Shift + Z / X move 1s. Saved for this video.'**
+  String get panelSyncKeysHint;
+
+  /// Subtitles page row that searches for subtitles online.
+  ///
+  /// In en, this message translates to:
+  /// **'Search online'**
+  String get panelSearchOnline;
+
+  /// Subtitles page note when the file has no subtitle tracks.
+  ///
+  /// In en, this message translates to:
+  /// **'This video has no subtitles'**
+  String get panelNoSubtitleTracks;
+
+  /// Hint in the Subtitles page search box, which filters the list.
+  ///
+  /// In en, this message translates to:
+  /// **'Search subtitles'**
+  String get panelSearchSubtitles;
+
+  /// Caption above online subtitle languages.
+  ///
+  /// In en, this message translates to:
+  /// **'Online'**
+  String get onlineHeader;
+
+  /// Caption above online languages found by the title in the file name rather than the file itself.
+  ///
+  /// In en, this message translates to:
+  /// **'Online, matched by name'**
+  String get onlineHeaderByName;
+
+  /// Row while the online subtitle search runs.
+  ///
+  /// In en, this message translates to:
+  /// **'Searching online…'**
+  String get onlineSearching;
+
+  /// Row when the online search found nothing.
+  ///
+  /// In en, this message translates to:
+  /// **'No subtitles found online'**
+  String get onlineNone;
+
+  /// Row or toast when the network is unreachable.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re offline'**
+  String get onlineOffline;
+
+  /// Row when no OpenSubtitles API key is set.
+  ///
+  /// In en, this message translates to:
+  /// **'Online search needs an OpenSubtitles API key'**
+  String get onlineNeedsKey;
+
+  /// Row or toast when OpenSubtitles refuses the sign-in or key.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to OpenSubtitles again'**
+  String get onlineSignInAgain;
+
+  /// Row or toast when OpenSubtitles rate-limits.
+  ///
+  /// In en, this message translates to:
+  /// **'OpenSubtitles is busy. Try again in a moment.'**
+  String get onlineBusy;
+
+  /// Row when the online search failed for another reason.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t search online'**
+  String get onlineFailed;
+
+  /// Button that runs the online search again.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get onlineRetry;
+
+  /// Toast when the daily download quota is used.
+  ///
+  /// In en, this message translates to:
+  /// **'Download limit reached. Resets at {time}. Sign in for more.'**
+  String onlineQuota(String time);
+
+  /// Toast when the daily download quota is used and no reset time is known.
+  ///
+  /// In en, this message translates to:
+  /// **'Download limit reached. Sign in for more.'**
+  String get onlineQuotaNoTime;
+
+  /// Toast after an online subtitle was loaded from a file saved earlier.
+  ///
+  /// In en, this message translates to:
+  /// **'Loaded'**
+  String get onlineLoaded;
+
+  /// Toast after downloading an online subtitle, with the downloads left today.
+  ///
+  /// In en, this message translates to:
+  /// **'Loaded · {count, plural, =1{1 download left today} other{{count} downloads left today}}'**
+  String onlineLoadedLeft(int count);
+
+  /// Toast when a download failed for another reason.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t download subtitles'**
+  String get onlineDownloadFailed;
+
+  /// Badge on a result that matched the file itself.
+  ///
+  /// In en, this message translates to:
+  /// **'Exact match'**
+  String get onlineExactMatch;
+
+  /// How many times a result was downloaded.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 download} other{{count} downloads}}'**
+  String onlineDownloads(int count);
+
+  /// Badge on a result for deaf and hard-of-hearing viewers.
+  ///
+  /// In en, this message translates to:
+  /// **'SDH'**
+  String get onlineHearingImpaired;
+
+  /// Hint in the Search online page title box.
+  ///
+  /// In en, this message translates to:
+  /// **'Movie or show title'**
+  String get onlineTitleHint;
+
+  /// Button that searches online by the typed title.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get onlineSearch;
+
+  /// Settings section with online accounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Accounts'**
+  String get settingsAccounts;
+
+  /// Name of the subtitle service in Settings → Accounts.
+  ///
+  /// In en, this message translates to:
+  /// **'OpenSubtitles'**
+  String get osAccountTitle;
+
+  /// Shown under OpenSubtitles while signed out.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to download more subtitles: 20 a day with a free account, 5 without one.'**
+  String get osSignedOutHint;
+
+  /// Shown when the server refused the stored sign-in.
+  ///
+  /// In en, this message translates to:
+  /// **'Your sign-in expired. Sign in again to keep your download limit.'**
+  String get osExpired;
+
+  /// Username field label.
+  ///
+  /// In en, this message translates to:
+  /// **'Username'**
+  String get osUsername;
+
+  /// Password field label.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get osPassword;
+
+  /// Tooltip of the eye button in a password or key field.
+  ///
+  /// In en, this message translates to:
+  /// **'Show password'**
+  String get osShowPassword;
+
+  /// Tooltip of the eye button while the password or key shows.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide password'**
+  String get osHidePassword;
+
+  /// Button that signs in to OpenSubtitles.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get osSignIn;
+
+  /// Button that signs out of OpenSubtitles.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get osSignOut;
+
+  /// Hint under the sign-in form.
+  ///
+  /// In en, this message translates to:
+  /// **'No account yet? Make a free one at opensubtitles.com.'**
+  String get osNoAccount;
+
+  /// Account line while signed in.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in as {username}'**
+  String osSignedInAs(String username);
+
+  /// Badge for a VIP account.
+  ///
+  /// In en, this message translates to:
+  /// **'VIP'**
+  String get osVip;
+
+  /// Download allowance while signed in.
+  ///
+  /// In en, this message translates to:
+  /// **'{remaining} of {allowed} downloads left today'**
+  String osDownloadsLeft(int remaining, int allowed);
+
+  /// Shown while the account details load.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking your downloads…'**
+  String get osCheckingDownloads;
+
+  /// Shown when the account details failed to load.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t check your downloads.'**
+  String get osDownloadsFailed;
+
+  /// Sign-in refused.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong username or password.'**
+  String get osWrongPassword;
+
+  /// Sign in pressed with an empty field.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your username and password.'**
+  String get osFillBoth;
+
+  /// Sign-in needs an API key and there is none.
+  ///
+  /// In en, this message translates to:
+  /// **'Add an API key under Advanced before you sign in.'**
+  String get osNeedsKeyToSignIn;
+
+  /// Any other sign-in failure.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t sign in. Try again in a moment.'**
+  String get osSignInFailed;
+
+  /// Shown when there is no keychain to store secrets in.
+  ///
+  /// In en, this message translates to:
+  /// **'Lume couldn\'t save this on your computer. It needs a keychain, like GNOME Keyring or KWallet.'**
+  String get osKeychainMissing;
+
+  /// Expandable part of the OpenSubtitles card.
+  ///
+  /// In en, this message translates to:
+  /// **'Advanced'**
+  String get osAdvanced;
+
+  /// Title of the own API key setting.
+  ///
+  /// In en, this message translates to:
+  /// **'Use my own API key'**
+  String get osOwnKeyTitle;
+
+  /// Key status: built-in key in use.
+  ///
+  /// In en, this message translates to:
+  /// **'Online search uses the key built into Lume.'**
+  String get osKeyBuiltIn;
+
+  /// Key status: the user's own key in use.
+  ///
+  /// In en, this message translates to:
+  /// **'Using your own key ending in {ending}.'**
+  String osKeyOwn(String ending);
+
+  /// Key status: no key at all.
+  ///
+  /// In en, this message translates to:
+  /// **'There\'s no API key, so online subtitles won\'t work until you add one.'**
+  String get osKeyNone;
+
+  /// Hint in the API key field.
+  ///
+  /// In en, this message translates to:
+  /// **'API key'**
+  String get osKeyHint;
+
+  /// Help under the API key field.
+  ///
+  /// In en, this message translates to:
+  /// **'You can make a key in your OpenSubtitles profile, under API consumers.'**
+  String get osKeyHelp;
+
+  /// Button that saves the own API key.
+  ///
+  /// In en, this message translates to:
+  /// **'Save key'**
+  String get osSaveKey;
+
+  /// Button that goes back to the built-in key.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove my key'**
+  String get osRemoveKey;
+
+  /// The typed key has the wrong shape.
+  ///
+  /// In en, this message translates to:
+  /// **'That doesn\'t look like an OpenSubtitles API key.'**
+  String get osKeyInvalid;
+
+  /// Button that picks a music folder to add to the library.
+  ///
+  /// In en, this message translates to:
+  /// **'Add folder'**
+  String get musicAddFolder;
+
+  /// First-run Music screen heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your music folder'**
+  String get musicEmptyTitle;
+
+  /// First-run Music screen text under the heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Lume finds your songs, albums and artists and keeps them up to date.'**
+  String get musicEmptyBody;
+
+  /// Music header while the library is scanned.
+  ///
+  /// In en, this message translates to:
+  /// **'Scanning {scanned} / {total}'**
+  String musicScanning(int scanned, int total);
+
+  /// Music header while a scan starts and the file count is not known yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Scanning…'**
+  String get musicScanStarting;
+
+  /// Toast when adding a music folder fails.
+  ///
+  /// In en, this message translates to:
+  /// **'That folder couldn\'t be added.'**
+  String get musicFolderFailed;
+
+  /// Music tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Songs'**
+  String get musicTabSongs;
+
+  /// Music tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Albums'**
+  String get musicTabAlbums;
+
+  /// Music tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Artists'**
+  String get musicTabArtists;
+
+  /// Music tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Playlists'**
+  String get musicTabPlaylists;
+
+  /// Tooltip of the Songs sort button.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort by'**
+  String get musicSortBy;
+
+  /// Songs sort option and column heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get musicSortTitle;
+
+  /// Songs sort option.
+  ///
+  /// In en, this message translates to:
+  /// **'Artist'**
+  String get musicSortArtist;
+
+  /// Songs sort option and column heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Album'**
+  String get musicSortAlbum;
+
+  /// Songs sort option.
+  ///
+  /// In en, this message translates to:
+  /// **'Date added'**
+  String get musicSortDateAdded;
+
+  /// Songs sort option.
+  ///
+  /// In en, this message translates to:
+  /// **'Duration'**
+  String get musicSortDuration;
+
+  /// Songs, Albums or Artists tab while the first scan has found nothing yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Looking for songs…'**
+  String get musicNoSongsYet;
+
+  /// Songs, Albums or Artists tab when a finished scan found nothing.
+  ///
+  /// In en, this message translates to:
+  /// **'No songs found in your music folders.'**
+  String get musicNothingFound;
+
+  /// Playlists tab, empty.
+  ///
+  /// In en, this message translates to:
+  /// **'No playlists yet'**
+  String get musicNoPlaylists;
+
+  /// Playlists tab, empty: text under the heading.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ll be able to make playlists here soon.'**
+  String get musicNoPlaylistsBody;
+
+  /// Album or artist page button.
+  ///
+  /// In en, this message translates to:
+  /// **'Play'**
+  String get musicPlay;
+
+  /// No description provided for @musicPause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get musicPause;
+
+  /// Album or artist page button.
+  ///
+  /// In en, this message translates to:
+  /// **'Shuffle'**
+  String get musicShuffle;
+
+  /// Tooltip on music actions that do nothing yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Coming soon'**
+  String get musicComingSoon;
+
+  /// Tooltip of the back button on album and artist pages.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get musicBack;
+
+  /// Number of songs.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 song} other{{count} songs}}'**
+  String musicSongCount(int count);
+
+  /// Number of albums.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 album} other{{count} albums}}'**
+  String musicAlbumCount(int count);
+
+  /// Heading over the albums on an artist page.
+  ///
+  /// In en, this message translates to:
+  /// **'Albums'**
+  String get musicAlbumsHeading;
+
+  /// Heading over the songs on an artist page.
+  ///
+  /// In en, this message translates to:
+  /// **'Songs'**
+  String get musicSongsHeading;
+
+  /// Album page when the album was removed.
+  ///
+  /// In en, this message translates to:
+  /// **'This album is no longer in your library.'**
+  String get musicAlbumGone;
+
+  /// Artist page when the artist was removed.
+  ///
+  /// In en, this message translates to:
+  /// **'This artist is no longer in your library.'**
+  String get musicArtistGone;
+
+  /// Song right-click menu.
+  ///
+  /// In en, this message translates to:
+  /// **'Play next'**
+  String get musicPlayNext;
+
+  /// Song right-click menu.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to queue'**
+  String get musicAddToQueue;
+
+  /// Song right-click menu.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to playlist'**
+  String get musicAddToPlaylist;
+
+  /// Song right-click menu.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to album'**
+  String get musicGoToAlbum;
+
+  /// Song right-click menu.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to artist'**
+  String get musicGoToArtist;
+
+  /// Song right-click menu.
+  ///
+  /// In en, this message translates to:
+  /// **'Show in folder'**
+  String get musicShowInFolder;
+
+  /// Tooltip on the button that opens a song's menu.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get musicMore;
+
+  /// Placeholder in the Music search box (Ctrl+F).
+  ///
+  /// In en, this message translates to:
+  /// **'Search songs, albums, artists'**
+  String get musicSearchHint;
+
+  /// Tooltip on the X in the Music search box.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search'**
+  String get musicSearchClear;
+
+  /// Music search found nothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing matches “{query}”'**
+  String musicNoResults(String query);
+
+  /// Under musicNoResults.
+  ///
+  /// In en, this message translates to:
+  /// **'Try fewer words, or check the spelling.'**
+  String get musicNoResultsBody;
+
+  /// Heading over artists in search results.
+  ///
+  /// In en, this message translates to:
+  /// **'Artists'**
+  String get musicArtistsHeading;
+
+  /// No description provided for @settingsMusic.
+  ///
+  /// In en, this message translates to:
+  /// **'Music'**
+  String get settingsMusic;
+
+  /// No description provided for @settingsReplayGain.
+  ///
+  /// In en, this message translates to:
+  /// **'Loudness (ReplayGain)'**
+  String get settingsReplayGain;
+
+  /// No description provided for @settingsReplayGainHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Evens out loud and quiet songs that carry ReplayGain tags.'**
+  String get settingsReplayGainHint;
+
+  /// No description provided for @settingsReplayGainOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get settingsReplayGainOff;
+
+  /// No description provided for @settingsReplayGainTrack.
+  ///
+  /// In en, this message translates to:
+  /// **'Per song'**
+  String get settingsReplayGainTrack;
+
+  /// No description provided for @settingsReplayGainAlbum.
+  ///
+  /// In en, this message translates to:
+  /// **'Per album'**
+  String get settingsReplayGainAlbum;
+
+  /// No description provided for @settingsGapless.
+  ///
+  /// In en, this message translates to:
+  /// **'Gapless playback'**
+  String get settingsGapless;
+
+  /// No description provided for @settingsGaplessHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Plays songs back to back with no silence between them.'**
+  String get settingsGaplessHint;
+
+  /// No description provided for @queueTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Queue'**
+  String get queueTitle;
+
+  /// No description provided for @queueOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Queue'**
+  String get queueOpen;
+
+  /// No description provided for @queueNowPlaying.
+  ///
+  /// In en, this message translates to:
+  /// **'Now playing'**
+  String get queueNowPlaying;
+
+  /// No description provided for @queueUpNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Up next'**
+  String get queueUpNext;
+
+  /// No description provided for @queueEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing in the queue'**
+  String get queueEmpty;
+
+  /// No description provided for @queueEmptyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Play a song, or pick Add to queue in a song\'s menu.'**
+  String get queueEmptyHint;
+
+  /// No description provided for @queueNothingNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing after this song.'**
+  String get queueNothingNext;
+
+  /// No description provided for @queueClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get queueClear;
+
+  /// No description provided for @queueRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from queue'**
+  String get queueRemove;
+
+  /// No description provided for @queueShuffleOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Shuffle is on'**
+  String get queueShuffleOn;
+
+  /// No description provided for @queueShuffleOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Shuffle is off'**
+  String get queueShuffleOff;
+
+  /// No description provided for @queueRepeatOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat is off'**
+  String get queueRepeatOff;
+
+  /// No description provided for @queueRepeatAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeating the queue'**
+  String get queueRepeatAll;
+
+  /// No description provided for @queueRepeatOne.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeating this song'**
+  String get queueRepeatOne;
+
+  /// No description provided for @queueDrag.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag to move'**
+  String get queueDrag;
+
+  /// No description provided for @queueAddedNext.
+  ///
+  /// In en, this message translates to:
+  /// **'{title} plays next'**
+  String queueAddedNext(String title);
+
+  /// No description provided for @queueAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Added {title} to the queue'**
+  String queueAdded(String title);
 }
 
 class _AppLocalizationsDelegate

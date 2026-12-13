@@ -4,6 +4,7 @@ import 'package:lume/core/errors.dart';
 import 'package:lume/core/media_files.dart';
 import 'package:lume/core/result.dart';
 import 'package:lume/features/open_files/data/file_picker.dart';
+import 'package:lume/features/video_player/application/watch_session.dart';
 import 'package:lume/services/player_controller.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -63,8 +64,9 @@ class OpenFilesController extends _$OpenFilesController {
         return const Result.success(OpenOutcome.video);
       }
       if (subtitles.isNotEmpty && ref.read(playerControllerProvider).isLoaded) {
+        final session = ref.read(watchSessionProvider.notifier);
         for (final subtitle in subtitles) {
-          await player.addSubtitle(subtitle);
+          await session.addSubtitleFile(subtitle);
         }
         return const Result.success(OpenOutcome.subtitle);
       }
@@ -96,6 +98,32 @@ class OpenFilesController extends _$OpenFilesController {
     final List<String> paths;
     try {
       paths = await ref.read(filePickerProvider).pickVideos(label: label);
+    } on Object catch (e) {
+      return Result.failure(
+        LumeError(
+          code: LumeErrorCode.unknown,
+          message: 'The file dialog failed',
+          cause: e,
+        ),
+      );
+    }
+    if (paths.isEmpty) return const Result.success(null);
+    final result = await openPaths(paths);
+    return switch (result) {
+      Success(:final value) => Result.success(value),
+      Failure(:final error) => Result.failure(error),
+    };
+  }
+
+  /// Shows the file dialog for subtitle files (Upload subtitle file) and
+  /// loads the pick onto the playing video. Succeeds with `null` when the
+  /// user cancels.
+  Future<Result<OpenOutcome?, LumeError>> pickSubtitles({
+    required String label,
+  }) async {
+    final List<String> paths;
+    try {
+      paths = await ref.read(filePickerProvider).pickSubtitles(label: label);
     } on Object catch (e) {
       return Result.failure(
         LumeError(

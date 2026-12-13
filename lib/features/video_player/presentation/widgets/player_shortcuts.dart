@@ -2,7 +2,9 @@ import 'dart:async';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lume/features/video_player/application/watch_session.dart';
 import 'package:lume/features/video_player/presentation/time_format.dart';
+import 'package:lume/features/video_player/presentation/track_labels.dart';
 import 'package:lume/l10n/generated/app_localizations.dart';
 import 'package:lume/services/player_controller.dart';
 import 'package:lume/services/player_state.dart';
@@ -111,8 +113,7 @@ class MiniPlayerIntent extends Intent {
   const MiniPlayerIntent();
 }
 
-// TODO(P2): Settings panel (docs/07).
-/// Settings panel on/off (G). Not wired yet.
+/// Settings panel on/off (G).
 class SettingsPanelIntent extends Intent {
   const SettingsPanelIntent();
 }
@@ -214,6 +215,8 @@ class PlayerShortcuts extends ConsumerWidget {
     required this.onMessage,
     required this.onToggleFullscreen,
     required this.isFullscreen,
+    this.isPanelOpen = false,
+    this.onTogglePanel,
     super.key,
   });
 
@@ -221,6 +224,12 @@ class PlayerShortcuts extends ConsumerWidget {
   final ValueChanged<String> onMessage;
   final VoidCallback onToggleFullscreen;
   final bool isFullscreen;
+
+  /// Whether the settings panel is open: Esc closes it first.
+  final bool isPanelOpen;
+
+  /// G key: open or close the settings panel.
+  final VoidCallback? onTogglePanel;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -231,7 +240,7 @@ class PlayerShortcuts extends ConsumerWidget {
     void run(Future<void> Function() action) => unawaited(action());
 
     Action<T> on<T extends Intent>(void Function(T intent) handle) =>
-        CallbackAction<T>(onInvoke: (intent) => handle(intent));
+        _PlayerAction<T>(handle);
 
     void seekBy(int seconds) {
       onMessage(
@@ -250,6 +259,18 @@ class PlayerShortcuts extends ConsumerWidget {
 
     String trackName(int id, String? name) =>
         name ?? l10n.osdTrackUnnamed('$id');
+    // The same labels as the panel's pages (docs/04 — Track labels).
+    String subtitleName(int id, String? name) {
+      final track = read().tracks.subtitle.where((t) => t.id == '$id');
+      return track.isEmpty
+          ? trackName(id, name)
+          : subtitleTrackLabel(track.first);
+    }
+
+    String audioName(int id, String? name) {
+      final track = read().tracks.audio.where((t) => t.id == '$id');
+      return track.isEmpty ? trackName(id, name) : audioTrackLabel(track.first);
+    }
 
     final actions = <Type, Action<Intent>>{
       PlayPauseIntent: on<PlayPauseIntent>((_) => run(controller.playOrPause)),
@@ -287,7 +308,11 @@ class PlayerShortcuts extends ConsumerWidget {
       ),
       FullscreenIntent: on<FullscreenIntent>((_) => onToggleFullscreen()),
       EscapeIntent: on<EscapeIntent>((_) {
-        if (isFullscreen) onToggleFullscreen();
+        if (isPanelOpen) {
+          onTogglePanel?.call();
+        } else if (isFullscreen) {
+          onToggleFullscreen();
+        }
       }),
       ToggleSubtitlesIntent: on<ToggleSubtitlesIntent>((_) {
         controller.toggleSubtitles();
@@ -302,15 +327,19 @@ class PlayerShortcuts extends ConsumerWidget {
             NoSubtitles() => l10n.osdNoSubtitles,
             SubtitlesOff() => l10n.osdSubtitlesOff,
             SubtitleTrackChoice(:final id, :final name) =>
-              l10n.osdSubtitleTrack(trackName(id, name)),
+              l10n.osdSubtitleTrack(subtitleName(id, name)),
           });
+          if (choice is! NoSubtitles) {
+            await ref.read(watchSessionProvider.notifier).rememberSubtitles();
+          }
         }),
       ),
       CycleAudioIntent: on<CycleAudioIntent>(
         (_) => run(() async {
           final track = await controller.cycleAudioTrack();
           if (track != null) {
-            onMessage(l10n.osdAudioTrack(trackName(track.id, track.name)));
+            onMessage(l10n.osdAudioTrack(audioName(track.id, track.name)));
+            await ref.read(watchSessionProvider.notifier).rememberAudio();
           }
         }),
       ),
@@ -318,6 +347,7 @@ class PlayerShortcuts extends ConsumerWidget {
         (i) => run(() async {
           await controller.nudgeSubtitleDelay(i.seconds);
           onMessage(l10n.osdSubtitleOffset(formatOffset(read().subDelay)));
+          await ref.read(watchSessionProvider.notifier).rememberSubtitleDelay();
         }),
       ),
       SpeedStepIntent: on<SpeedStepIntent>(
@@ -336,20 +366,78 @@ class PlayerShortcuts extends ConsumerWidget {
         (i) => run(i.next ? controller.next : controller.previous),
       ),
       // Not wired yet: the keys are claimed so they don't reach anything
-      // else, and do nothing until their phase.
-      ScreenshotIntent: DoNothingAction(),
-      MiniPlayerIntent: DoNothingAction(),
-      SettingsPanelIntent: DoNothingAction(),
+      // else, and do nothing until their phase. Like the others they stand
+      // aside while a text box has focus, so S and P can be typed.
+      ScreenshotIntent: on<ScreenshotIntent>((_) {}),
+      MiniPlayerIntent: on<MiniPlayerIntent>((_) {}),
+      SettingsPanelIntent: on<SettingsPanelIntent>(
+        (_) => onTogglePanel?.call(),
+      ),
     };
 
     return Shortcuts(
       shortcuts: playerShortcuts,
       child: Actions(
         actions: actions,
-        child: Focus(autofocus: true, child: child),
+        child: _PlayerFocus(panelOpen: isPanelOpen, child: child),
       ),
     );
   }
+}
+
+/// A shortcut action that stands aside while a text box has focus, so
+/// typing a custom speed in the panel types digits instead of seeking.
+class _PlayerAction<T extends Intent> extends CallbackAction<T> {
+  _PlayerAction(void Function(T intent) handle)
+    : super(onInvoke: (intent) => handle(intent));
+
+  @override
+  bool isEnabled(T intent) => !isTyping();
+}
+
+/// Whether keyboard focus is in a text box.
+bool isTyping() {
+  final context = FocusManager.instance.primaryFocus?.context;
+  if (context == null) return false;
+  return context.widget is EditableText ||
+      context.findAncestorWidgetOfExactType<EditableText>() != null;
+}
+
+/// Keeps keyboard focus on the player. A control inside the settings panel
+/// can take focus; when the panel closes that control goes away, so focus
+/// comes back here and the keys keep working.
+class _PlayerFocus extends StatefulWidget {
+  const _PlayerFocus({required this.panelOpen, required this.child});
+
+  final bool panelOpen;
+  final Widget child;
+
+  @override
+  State<_PlayerFocus> createState() => _PlayerFocusState();
+}
+
+class _PlayerFocusState extends State<_PlayerFocus> {
+  final _node = FocusNode(debugLabel: 'player');
+
+  @override
+  void didUpdateWidget(_PlayerFocus oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.panelOpen && !widget.panelOpen) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _node.requestFocus();
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _node.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      Focus(focusNode: _node, autofocus: true, child: widget.child);
 }
 
 /// `+0.3`, `-1.0`, `0.0`: the subtitle offset as the note shows it.

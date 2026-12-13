@@ -32,12 +32,23 @@ Base: `https://api.opensubtitles.com/api/v1` · Docs: https://opensubtitles.stop
 ### Flow
 1. Compute moviehash (isolate). Search by hash (no language filter) → results.
 2. If 0 results → parse filename (`Title.Year`, `SxxEyy`) → query search.
+   Parser: `parseFileName` in `lib/core/filename_parser.dart` (P4-02) → title, year,
+   season, episode; also `2x05`, `Season 2 Episode 10`, `[Group] Show - 05`, `(1968)`.
 3. Group results by language → UI list "English 125 › Arabic 44 › …"; within a language
    sort hash-matches first, then by `download_count`.
 4. User picks → `POST /download` → GET link → save to
-   `<appSupport>/subtitles/<mediaKey>/<lang>-<file_id>.srt` → `sub-add` → row in
-   `external_subtitles`.
+   `<appSupport>/subtitles/<mediaKey>/<file_id>.<lang>.<ext>` → `sub-add` → row in
+   `external_subtitles` (source `opensubtitles`, language, `os_file_id`). The language
+   sits before the extension so the track is labelled like any sidecar ("English —
+   external"). A file already saved is loaded again without using a download.
 5. Show remaining quota after download.
+
+Code (P4-03): `SubtitleService` in `lib/services/subtitle_service.dart` (search, 24h
+cache, download and save) and `OnlineSubtitles` in
+`lib/features/video_player/application/online_subtitles.dart` (results for the video
+playing; download, load and select). Only the first page of results is fetched.
+Search online (typed title) uses `searchTitle`; year, season and episode from the file
+name are sent only while the title is the one parsed from it.
 
 ### Errors
 | Status | Meaning | UI |
@@ -48,6 +59,23 @@ Base: `https://api.opensubtitles.com/api/v1` · Docs: https://opensubtitles.stop
 | network | offline | "You're offline" |
 
 Cache search results per mediaKey for 24h (in memory + table optional).
+
+### Client (`lib/data/api/opensubtitles_client.dart`, P4-01)
+- Methods: `login`, `logout`, `searchByHash`, `searchByQuery`, `download` (link +
+  remaining) and `fetch` (gets the file behind the link, sending no key or token).
+- Key: the user's own key in secure storage, else `OS_API_KEY`. No key →
+  `missingApiKey`, no request sent.
+- Secure storage holds token, username, password and the login `base_url`
+  (accepted only for `*.opensubtitles.com`). Nothing logs requests; errors carry no headers.
+- Search params are sent sorted and lowercase, without empty values.
+- A 401 with a saved token signs in again once with the saved password and retries;
+  if that fails the session is cleared ("Sign in again"), username kept.
+- 403 without a quota message → `unauthorized`; other non-2xx → `unknown`.
+- Account (P4-04): `userInfo` (`GET /infos/user`, needs a sign-in: allowed,
+  used and remaining downloads, level, VIP), `storedUsername`, `keySource`
+  (own / built in / none), `ownApiKey`, `setOwnApiKey` (trimmed; 8–128 of
+  `A-Z a-z 0-9 _ -`, blank removes it) and `removeOwnApiKey`. A save that finds
+  no keychain fails with `cause: KeychainUnavailable`.
 
 ---
 
@@ -74,16 +102,21 @@ Parse LRC in an isolate: `[mm:ss.xx]` lines, multiple stamps per line, `[offset:
 ## alass (subtitle sync to audio)
 Bundled binaries (see 09): `alass-cli`, `ffmpeg`, `ffprobe` under `<app>/tools/`.
 alass needs ffmpeg/ffprobe; pass their paths via env `ALASS_FFMPEG_PATH`,
-`ALASS_FFPROBE_PATH`.
+`ALASS_FFPROBE_PATH`. `ToolLocator` finds them: bundled `tools/` first, then `PATH`
+(dev); `alassEnvironment()` builds these variables.
 
 ### SyncService flow
 1. Requires a selected **text** subtitle. Image subs (PGS/VobSub) → "Can't auto-sync
    image subtitles. Use the offset buttons."
-2. Embedded text sub → extract first:
-   `ffmpeg -y -i <video> -map 0:s:<n> <tmp>.srt`
+2. Embedded text sub → extract first (`n` = mpv's `track-list/N/ff-index`, the
+   stream's index in the file):
+   `ffmpeg -y -nostdin -i <video> -map 0:<n> -c:s srt <tmp>.srt`
 3. Run:
    `alass-cli <video> <sub.srt> <out.synced.srt> --no-splits` (Quick sync, default)
    Deep sync = same without `--no-splits` (handles ad breaks / cut differences).
+   Output: `<appSupport>/subtitles/<mediaKey>/<stem>.synced.<ext>` (embedded:
+   `<video stem>.synced.srt`); syncing a synced file again replaces it.
+   Temp files are always removed.
 4. On success: `sub-add <out> select`, set `sub-delay 0`, save row
    (`source=synced`), compute shift = first cue start (new − old) → toast
    "Subtitles shifted by +1.2s".

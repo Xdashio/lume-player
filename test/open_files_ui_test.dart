@@ -13,11 +13,20 @@ import 'package:lume/services/player_service.dart';
 import 'package:material_ui/material_ui.dart';
 
 class FakePicker implements FilePicker {
+  @override
+  Future<String?> pickFolder() async => null;
+
   List<String> result = const [];
   int calls = 0;
 
   @override
   Future<List<String>> pickVideos({required String label}) async {
+    calls++;
+    return result;
+  }
+
+  @override
+  Future<List<String>> pickSubtitles({required String label}) async {
     calls++;
     return result;
   }

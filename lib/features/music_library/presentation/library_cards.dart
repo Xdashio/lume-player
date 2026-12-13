@@ -1,0 +1,199 @@
+import 'package:go_router/go_router.dart';
+import 'package:lume/core/theme/tokens.dart';
+import 'package:lume/core/widgets/album_art.dart';
+import 'package:lume/data/db/daos/library_dao.dart';
+import 'package:lume/l10n/generated/app_localizations.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// An album in a grid (docs/06 — Album card): square art, title, and
+/// album artist. Click opens the album.
+class AlbumCard extends StatelessWidget {
+  const AlbumCard({required this.album, super.key});
+
+  final AlbumSummary album;
+
+  @override
+  Widget build(BuildContext context) {
+    return _Card(
+      label: '${album.title}, ${album.albumArtist}',
+      onTap: () => context.push('/music/album/${album.id}'),
+      art: (size) =>
+          AlbumArt(artHash: album.artHash, size: size, radius: LumeRadius.md),
+      title: album.title,
+      subtitle: album.albumArtist,
+    );
+  }
+}
+
+/// An artist in a grid: round art from one of their albums, name, and
+/// song count. Click opens the artist.
+class ArtistCard extends StatelessWidget {
+  const ArtistCard({required this.artist, super.key});
+
+  final ArtistSummary artist;
+
+  @override
+  Widget build(BuildContext context) {
+    final songs = AppLocalizations.of(context)
+        .musicSongCount(artist.trackCount);
+    return _Card(
+      label: '${artist.name}, $songs',
+      onTap: () => context.push('/music/artist/${artist.id}'),
+      art: (size) =>
+          AlbumArt(artHash: artist.artHash, size: size, radius: size / 2),
+      title: artist.name,
+      subtitle: songs,
+      centered: true,
+    );
+  }
+}
+
+class _Card extends StatelessWidget {
+  const _Card({
+    required this.label,
+    required this.onTap,
+    required this.art,
+    required this.title,
+    required this.subtitle,
+    this.centered = false,
+  });
+
+  final String label;
+  final VoidCallback onTap;
+  final Widget Function(double size) art;
+  final String title;
+  final String subtitle;
+  final bool centered;
+
+  @override
+  Widget build(BuildContext context) {
+    final align = centered ? TextAlign.center : TextAlign.start;
+    return Semantics(
+      button: true,
+      label: label,
+      excludeSemantics: true,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(LumeRadius.md),
+        hoverColor: LumeColors.controlHover,
+        onTap: onTap,
+        child: LayoutBuilder(
+          builder: (context, constraints) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              art(constraints.maxWidth),
+              const SizedBox(height: LumeSpacing.sm),
+              Text(
+                title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: align,
+                style: LumeType.bodyStrong.copyWith(
+                  color: LumeColors.textPrimary,
+                ),
+              ),
+              Text(
+                subtitle,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: align,
+                style: LumeType.caption.copyWith(
+                  color: LumeColors.textSecondary,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Columns of at least [LumeSizes.albumCardMin] that fill [width].
+({int columns, double cardWidth}) cardGrid(double width) {
+  const gap = LumeSpacing.lg;
+  final columns = ((width + gap) / (LumeSizes.albumCardMin + gap))
+      .floor()
+      .clamp(1, 12);
+  return (columns: columns, cardWidth: (width - gap * (columns - 1)) / columns);
+}
+
+/// A scrolling grid of cards built by [item].
+class CardGrid extends StatelessWidget {
+  const CardGrid({
+    required this.count,
+    required this.item,
+    this.padding = EdgeInsets.zero,
+    super.key,
+  });
+
+  final int count;
+  final Widget Function(BuildContext context, int index) item;
+  final EdgeInsets padding;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final grid = cardGrid(constraints.maxWidth - padding.horizontal);
+        return GridView.builder(
+          padding: padding,
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: grid.columns,
+            crossAxisSpacing: LumeSpacing.lg,
+            mainAxisSpacing: LumeSpacing.xl,
+            mainAxisExtent: grid.cardWidth + LumeSizes.albumCardText,
+          ),
+          itemCount: count,
+          itemBuilder: item,
+        );
+      },
+    );
+  }
+}
+
+/// Cards laid out like [CardGrid], inside a page that already scrolls
+/// (album and artist pages, search results).
+class CardWrap extends StatelessWidget {
+  const CardWrap({required this.children, super.key});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final grid = cardGrid(constraints.maxWidth);
+        return Wrap(
+          spacing: LumeSpacing.lg,
+          runSpacing: LumeSpacing.xl,
+          children: [
+            for (final child in children)
+              SizedBox(
+                width: grid.cardWidth,
+                height: grid.cardWidth + LumeSizes.albumCardText,
+                child: child,
+              ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+/// A heading over a group on a music page ("Albums", "Songs").
+class SectionTitle extends StatelessWidget {
+  const SectionTitle(this.text, {super.key});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: LumeSpacing.md),
+      child: Text(
+        text,
+        style: LumeType.title.copyWith(color: LumeColors.textPrimary),
+      ),
+    );
+  }
+}

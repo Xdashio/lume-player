@@ -23,6 +23,9 @@ abstract class EngineEvent with _$EngineEvent {
 }
 
 /// Interface for a pluggable playback engine (docs/10 — Make mpv testable).
+/// What plays after the current file (docs/01 — M3 Queue).
+enum QueueRepeat { off, all, one }
+
 abstract interface class PlayerEngine {
   /// Stream of engine events.
   Stream<EngineEvent> get events;
@@ -40,8 +43,28 @@ abstract interface class PlayerEngine {
   /// Opens a list of media paths at [index].
   Future<void> open(List<String> paths, {int index = 0});
 
+  /// Adds [path] at the end of the playlist, without stopping what plays.
+  Future<void> add(String path);
+
+  /// Moves the playlist entry at [from] so it ends up at index [to].
+  Future<void> move(int from, int to);
+
+  /// Removes the playlist entry at [index].
+  Future<void> remove(int index);
+
+  /// Plays the playlist entry at [index].
+  Future<void> jump(int index);
+
+  /// What plays after the current file ends: the next file and then stop
+  /// ([QueueRepeat.off]), the playlist again ([QueueRepeat.all]) or the same
+  /// file again ([QueueRepeat.one]).
+  Future<void> setRepeat(QueueRepeat mode);
+
   /// Sets a raw mpv property by name.
   Future<void> setProperty(String name, String value);
+
+  /// Reads a raw mpv property as a string ('' when mpv has none).
+  Future<String> getProperty(String name);
 
   /// Sends a raw mpv command.
   Future<void> command(List<String> args);
@@ -94,3 +117,16 @@ extension EngineEventX on EngineEvent {
     );
   }
 }
+
+/// Seconds to hold sound back so it meets the picture.
+///
+/// mpv times each frame for the moment it hands it over, but Flutter puts
+/// it on screen a little later, once its own frame is drawn. mpv's own sync
+/// stat reads 0 ms the whole time, so the gap is only on the screen, and it
+/// grows with how long the machine takes to draw a frame (about 25 ms at
+/// 960x540 and 48 ms full window on a machine with no graphics card).
+/// Measured with a flash-and-beep clip, Lume and mpv playing side by side in
+/// one screen recording so the recorder's own error cancels: 0 left sound
+/// 25-48 ms early, 0.05 left it up to 29 ms late, and 0.035 keeps it within
+/// one 60 Hz screen refresh (+11 / -12 ms) at both sizes.
+const pipelineAudioDelay = 0.035;

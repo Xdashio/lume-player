@@ -1,4 +1,8 @@
+import 'dart:async';
+import 'dart:io' show Platform;
+
 import 'package:lume/services/player_engine.dart';
+import 'package:lume/services/video_colors.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'player_service.g.dart';
@@ -12,12 +16,42 @@ PlayerEngine playerEngine(Ref ref) {
   );
 }
 
+/// Where a subtitle track comes from, as mpv's `track-list` tells it.
+typedef MpvSubtitleSource = ({
+  bool external,
+  String? file,
+  int? ffIndex,
+  bool image,
+  String? codec,
+});
+
 /// PlayerService wraps a PlayerEngine and exposes typed playback controls.
 /// It translates UI actions to mpv calls via the engine interface.
 class PlayerService {
-  PlayerService(this._engine);
+  PlayerService(
+    this._engine, {
+    ColorBackend? colorBackend,
+    this.colorSyncDelay = const Duration(seconds: 1),
+  }) : colorBackend = colorBackend ?? defaultColorBackend();
 
   final PlayerEngine _engine;
+
+  /// How [setColors] reaches mpv on this platform.
+  final ColorBackend colorBackend;
+
+  /// Colors the running filter shows now (Linux).
+  VideoColors _applied = const VideoColors();
+
+  /// Colors written into the `vf` option string. `vf-command` changes the
+  /// running filter but not the option, and mpv rebuilds filters from the
+  /// option (e.g. for the next file), so the option is brought up to date
+  /// once the sliders have been still for [colorSyncDelay].
+  VideoColors _inOption = const VideoColors();
+  Timer? _colorSync;
+
+  /// How long the color sliders stay still before the `vf` option is
+  /// rewritten with the latest values.
+  final Duration colorSyncDelay;
 
   /// The underlying engine (for VideoController access).
   PlayerEngine get engine => _engine;
@@ -27,7 +61,31 @@ class PlayerService {
   Future<void> open(List<String> paths, {int index = 0}) =>
       _engine.open(paths, index: index);
 
+  /// Turns the picture on for a video, or off for music (`vid=no`, so
+  /// cover art isn't drawn as video; docs/04 — Music vs video). mpv keeps
+  /// it for the files opened after.
+  Future<void> setVideoOutput({required bool on}) =>
+      _engine.setProperty('vid', on ? 'auto' : 'no');
+
+  /// Music loudness (`replaygain`: off, track or album) and gapless
+  /// playback (`gapless-audio`), from Settings → Music (docs/03).
+  Future<void> setMusicOptions({
+    required String replayGain,
+    required bool gapless,
+  }) async {
+    await _engine.setProperty('replaygain', replayGain);
+    await _engine.setProperty('gapless-audio', gapless ? 'weak' : 'no');
+  }
+
   Future<void> play() => _engine.play();
+
+  /// Queue edits on the open playlist (docs/04 — never reopen it while
+  /// playing): add at the end, move to an index, remove, play one.
+  Future<void> addToPlaylist(String path) => _engine.add(path);
+  Future<void> movePlaylistEntry(int from, int to) => _engine.move(from, to);
+  Future<void> removePlaylistEntry(int index) => _engine.remove(index);
+  Future<void> playPlaylistEntry(int index) => _engine.jump(index);
+  Future<void> setRepeat(QueueRepeat mode) => _engine.setRepeat(mode);
 
   Future<void> pause() => _engine.pause();
 
@@ -41,10 +99,23 @@ class PlayerService {
 
   Future<void> setVolume(double volume) => _engine.setVolume(volume);
 
+  /// With [always], mpv stops at the end of every file instead of moving to
+  /// the next one (sleep timer "End of file"); otherwise only after the last.
+  Future<void> setStopAtEndOfFile({required bool always}) =>
+      _engine.setProperty('keep-open', always ? 'always' : 'yes');
+
   Future<void> setMute(bool mute) =>
       _engine.setProperty('mute', mute ? 'yes' : 'no');
 
   Future<void> setAudioTrack(int? trackId) => _engine.setAudioTrack(trackId);
+
+  /// The user's audio delay in ms (output + video); positive plays sound
+  /// later.
+  /// It adds to [pipelineAudioDelay], which lines sound up with the picture.
+  Future<void> setAudioDelay(int ms) => _engine.setProperty(
+    'audio-delay',
+    _seconds(pipelineAudioDelay + ms / 1000),
+  );
 
   Future<void> setSubtitleTrack(int? trackId) =>
       _engine.setSubtitleTrack(trackId);
@@ -52,11 +123,49 @@ class PlayerService {
   Future<void> setSubtitleVisibility(bool visible) =>
       _engine.setProperty('sub-visibility', visible ? 'yes' : 'no');
 
-  Future<void> addSubtitleFile(String path) =>
-      _engine.command(['sub-add', path, 'select']);
+  /// Lets mpv draw subtitles into the picture ([show]), in their own ASS
+  /// styling (`sub-ass` is on from the start, see initOptions), or leaves
+  /// the drawing to Lume's overlay (P3-04).
+  Future<void> setMpvSubtitles({required bool show}) =>
+      _engine.setProperty('sub-visibility', show ? 'yes' : 'no');
+
+  /// Loads the subtitle file at [path]; [select] shows it now, otherwise
+  /// it is only listed.
+  Future<void> addSubtitleFile(String path, {bool select = true}) =>
+      _engine.command(['sub-add', path, if (select) 'select' else 'auto']);
+
+  /// The subtitle track mpv shows now (`sid`), or null for none.
+  Future<int?> currentSubtitleTrack() async =>
+      int.tryParse((await _engine.getProperty('sid')).trim());
 
   Future<void> setSubtitleDelay(double seconds) =>
       _engine.setProperty('sub-delay', seconds.toString());
+
+  /// Where mpv's subtitle track [id] comes from (`track-list`): a file
+  /// loaded on top of the video, or a stream inside it, and whether it is
+  /// drawn from pictures (PGS, VobSub). Null when mpv lists no such track.
+  Future<MpvSubtitleSource?> subtitleSource(int id) async {
+    Future<String> prop(int i, String name) async =>
+        (await _engine.getProperty('track-list/$i/$name')).trim();
+
+    final count =
+        int.tryParse((await _engine.getProperty('track-list/count')).trim()) ??
+        0;
+    for (var i = 0; i < count; i++) {
+      if (await prop(i, 'type') != 'sub') continue;
+      if (int.tryParse(await prop(i, 'id')) != id) continue;
+      final file = await prop(i, 'external-filename');
+      final codec = await prop(i, 'codec');
+      return (
+        external: await prop(i, 'external') == 'yes',
+        file: file.isEmpty ? null : file,
+        ffIndex: int.tryParse(await prop(i, 'ff-index')),
+        image: await prop(i, 'image') == 'yes',
+        codec: codec.isEmpty ? null : codec,
+      );
+    }
+    return null;
+  }
 
   Future<void> setSubtitleSize(int size) =>
       _engine.setProperty('sub-font-size', size.toString());
@@ -92,18 +201,39 @@ class PlayerService {
     }
   }
 
-  Future<void> setBrightness(int value) => _applyColorFilter();
-  Future<void> setContrast(int value) => _applyColorFilter();
-  Future<void> setSaturation(int value) => _applyColorFilter();
-  Future<void> setHue(int value) => _applyColorFilter();
+  /// Applies the Modify colors values (docs/04). Native properties on
+  /// Windows; on Linux a `vf` filter that is attached only while a value
+  /// differs from its default and removed (`vf=""`) once all are reset.
+  Future<void> setColors(VideoColors colors) async {
+    switch (colorBackend) {
+      case ColorBackend.native:
+        for (final MapEntry(:key, :value) in nativeColorProperties(
+          colors,
+        ).entries) {
+          await _engine.setProperty(key, value);
+        }
+      case ColorBackend.filter:
+        final from = _applied;
+        if (colors == from) return;
+        _applied = colors;
+        _colorSync?.cancel();
+        if (colors.isDefault || from.isDefault) {
+          // Attach or remove the whole filter.
+          _inOption = colors;
+          await _engine.setProperty('vf', colorFilter(colors));
+          return;
+        }
+        for (final command in colorFilterCommands(from, colors)) {
+          await _engine.command(command);
+        }
+        _colorSync = Timer(colorSyncDelay, _syncColorOption);
+    }
+  }
 
-  Future<void> _applyColorFilter() async {
-    // docs/04: cross-platform colors via vf=lavfi=[eq=...]
-    // Only attach when at least one value differs from default.
-    // Defaults: brightness=0, contrast=100, saturation=100, hue=0
-    // This is a placeholder — actual values come from settings/controller.
-    // The controller will call setProperty('vf', ...) with the composed filter.
-    // Here we just expose the capability.
+  Future<void> _syncColorOption() async {
+    if (_applied == _inOption) return;
+    _inOption = _applied;
+    await _engine.setProperty('vf', colorFilter(_applied));
   }
 
   Future<void> setEqualizer(List<double> bands, double preamp) async {
@@ -126,8 +256,22 @@ class PlayerService {
   Future<void> frameStep() => _engine.command(['frame-step']);
   Future<void> frameBackStep() => _engine.command(['frame-back-step']);
 
-  Future<void> dispose() => _engine.dispose();
+  Future<void> dispose() {
+    _colorSync?.cancel();
+    return _engine.dispose();
+  }
 }
+
+/// `0.035`, `-0.465`: seconds to the millisecond, no trailing zeros.
+String _seconds(double value) {
+  final text = value.toStringAsFixed(3);
+  return text.replaceFirst(RegExp(r'0+$'), '').replaceFirst(RegExp(r'\.$'), '');
+}
+
+/// Color backend for this platform (docs/04): native on Windows, the
+/// `vf` filter elsewhere. macOS is not verified yet and uses the filter.
+ColorBackend defaultColorBackend() =>
+    Platform.isWindows ? ColorBackend.native : ColorBackend.filter;
 
 /// Zoom mode for the video (docs/04 — Zoom).
 enum ZoomMode { original, fill, stretch }

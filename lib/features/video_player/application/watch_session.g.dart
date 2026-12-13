@@ -59,7 +59,7 @@ final class WatchSessionProvider
   }
 }
 
-String _$watchSessionHash() => r'9d86a7b7acc3d8cac1e8a3f4f91046327a5f4ca6';
+String _$watchSessionHash() => r'7b8cd14a25414bd65fb1e138cb2d24ccadfe3cd9';
 
 /// Watches what plays and keeps its history (docs/04 — Resume logic).
 ///
