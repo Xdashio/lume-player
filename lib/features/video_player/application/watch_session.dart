@@ -182,6 +182,15 @@ class WatchSession extends _$WatchSession {
   // ---------------------------------------------------------------- events
 
   void _onPlayer(PlayerState? previous, PlayerState next) {
+    // Music has no resume, thumbnails or per-file prefs; leaving a video for
+    // music saves where the video was.
+    if (next.mode == PlaybackMode.music) {
+      final old = _session;
+      _session = null;
+      if (old != null) unawaited(_save(old));
+      if (state != null) state = null;
+      return;
+    }
     if (next.media != _session?.path) {
       final old = _session;
       if (old != null) unawaited(_save(old));

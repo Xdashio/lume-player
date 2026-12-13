@@ -742,6 +742,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get musicPlay => 'Play';
 
   @override
+  String get musicPause => 'Pause';
+
+  @override
   String get musicShuffle => 'Shuffle';
 
   @override
@@ -829,4 +832,30 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get musicArtistsHeading => 'Artists';
+
+  @override
+  String get settingsMusic => 'Music';
+
+  @override
+  String get settingsReplayGain => 'Loudness (ReplayGain)';
+
+  @override
+  String get settingsReplayGainHint =>
+      'Evens out loud and quiet songs that carry ReplayGain tags.';
+
+  @override
+  String get settingsReplayGainOff => 'Off';
+
+  @override
+  String get settingsReplayGainTrack => 'Per song';
+
+  @override
+  String get settingsReplayGainAlbum => 'Per album';
+
+  @override
+  String get settingsGapless => 'Gapless playback';
+
+  @override
+  String get settingsGaplessHint =>
+      'Plays songs back to back with no silence between them.';
 }

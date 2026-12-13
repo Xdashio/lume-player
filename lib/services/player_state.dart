@@ -6,6 +6,10 @@ import 'package:media_kit/media_kit.dart' show Tracks;
 
 part 'player_state.freezed.dart';
 
+/// What the one player is playing (docs/02 — One player, two modes):
+/// a video on the video screen, or music with no picture (`vid=no`).
+enum PlaybackMode { video, music }
+
 /// Snapshot of the player for the UI (docs/02 — State flow).
 ///
 /// Only fields with backing features today. colors, eq and sleepTimer
@@ -15,6 +19,10 @@ abstract class PlayerState with _$PlayerState {
   const factory PlayerState({
     /// Path or URI of the current playlist entry, null when nothing is open.
     String? media,
+
+    /// Whether the player holds a video or music (docs/02 — One player,
+    /// two modes).
+    @Default(PlaybackMode.video) PlaybackMode mode,
     @Default(Duration.zero) Duration position,
     @Default(Duration.zero) Duration duration,
 

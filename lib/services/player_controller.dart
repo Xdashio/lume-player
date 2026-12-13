@@ -153,20 +153,46 @@ class PlayerController extends _$PlayerController {
   /// Opens [paths] as the playlist and plays the first (docs/04).
   ///
   /// Clears any earlier error so the new file starts clean.
-  Future<void> open(List<String> paths) async {
+  Future<void> open(List<String> paths) =>
+      _open(paths, mode: PlaybackMode.video);
+
+  /// Opens [paths] as music (docs/02 — One player, two modes) and plays
+  /// the one at [index]: no picture, and mpv's playlist plays them back to
+  /// back with the next file loaded ahead (gapless, docs/04).
+  Future<void> openMusic(List<String> paths, {int index = 0}) =>
+      _open(paths, mode: PlaybackMode.music, index: index);
+
+  Future<void> _open(
+    List<String> paths, {
+    required PlaybackMode mode,
+    int index = 0,
+  }) async {
     if (paths.isEmpty) return;
     // Start clean, so reopening the file already loaded still reads as a
     // new open (resume, history).
     _pendingPosition = null;
+    final switching = mode != state.mode;
     state = state.copyWith(
       error: null,
       media: null,
+      mode: mode,
       position: Duration.zero,
       duration: Duration.zero,
       buffered: 0,
     );
-    await _service.open(paths);
+    // mpv keeps `vid` for the files after, so it changes only with the
+    // mode. The picture starts on (the video output attaches at start).
+    if (switching) {
+      await _service.setVideoOutput(on: mode == PlaybackMode.video);
+    }
+    await _service.open(paths, index: index);
   }
+
+  /// Pauses whatever plays.
+  Future<void> pause() => _service.pause();
+
+  /// Plays from where it is.
+  Future<void> play() => _service.play();
 
   /// Loads the subtitle file at [path] on top of the current video
   /// (docs/07 — Upload subtitle file, drop a subtitle onto the video).

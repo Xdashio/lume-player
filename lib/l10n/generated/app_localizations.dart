@@ -1345,6 +1345,12 @@ abstract class AppLocalizations {
   /// **'Play'**
   String get musicPlay;
 
+  /// No description provided for @musicPause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get musicPause;
+
   /// Album or artist page button.
   ///
   /// In en, this message translates to:
@@ -1470,6 +1476,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Artists'**
   String get musicArtistsHeading;
+
+  /// No description provided for @settingsMusic.
+  ///
+  /// In en, this message translates to:
+  /// **'Music'**
+  String get settingsMusic;
+
+  /// No description provided for @settingsReplayGain.
+  ///
+  /// In en, this message translates to:
+  /// **'Loudness (ReplayGain)'**
+  String get settingsReplayGain;
+
+  /// No description provided for @settingsReplayGainHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Evens out loud and quiet songs that carry ReplayGain tags.'**
+  String get settingsReplayGainHint;
+
+  /// No description provided for @settingsReplayGainOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get settingsReplayGainOff;
+
+  /// No description provided for @settingsReplayGainTrack.
+  ///
+  /// In en, this message translates to:
+  /// **'Per song'**
+  String get settingsReplayGainTrack;
+
+  /// No description provided for @settingsReplayGainAlbum.
+  ///
+  /// In en, this message translates to:
+  /// **'Per album'**
+  String get settingsReplayGainAlbum;
+
+  /// No description provided for @settingsGapless.
+  ///
+  /// In en, this message translates to:
+  /// **'Gapless playback'**
+  String get settingsGapless;
+
+  /// No description provided for @settingsGaplessHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Plays songs back to back with no silence between them.'**
+  String get settingsGaplessHint;
 }
 
 class _AppLocalizationsDelegate

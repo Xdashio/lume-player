@@ -126,6 +126,14 @@ class LibraryDao extends DatabaseAccessor<AppDatabase> with _$LibraryDaoMixin {
     );
   }
 
+  /// Counts one play of track [id], played at [at] (P6-01).
+  Future<void> markPlayed(int id, DateTime at) => customUpdate(
+    'UPDATE tracks SET play_count = play_count + 1, last_played_at = ? '
+    'WHERE id = ?',
+    variables: [Variable.withDateTime(at), Variable.withInt(id)],
+    updates: {tracks},
+  );
+
   Future<List<Track>> listTracks() => select(tracks).get();
 
   Future<List<Album>> listAlbums() => select(albums).get();

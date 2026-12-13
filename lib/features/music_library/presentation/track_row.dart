@@ -7,6 +7,7 @@ import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/core/widgets/toast.dart';
 import 'package:lume/data/db/database.dart';
 import 'package:lume/features/music_library/application/library_views.dart';
+import 'package:lume/features/music_library/application/music_playback.dart';
 import 'package:lume/features/video_player/presentation/time_format.dart';
 import 'package:lume/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
@@ -27,16 +28,21 @@ enum TrackMenuAction {
 
 /// One song in a list (docs/06 — Track row): number (a play button on
 /// hover), title over artist, album, and length. Right-click opens the
-/// song menu.
+/// song menu. The song playing now shows a sound icon and its title in
+/// accent; its button pauses and plays it.
 class TrackRow extends ConsumerStatefulWidget {
   const TrackRow({
     required this.track,
     required this.number,
     this.showAlbum = true,
+    this.onPlay,
     super.key,
   });
 
   final Track track;
+
+  /// Plays this song (with the list it is in), from the play button.
+  final VoidCallback? onPlay;
 
   /// What the first column shows: the place in the list, or the track
   /// number on an album page.
@@ -57,6 +63,9 @@ class _TrackRowState extends ConsumerState<TrackRow> {
     final l10n = AppLocalizations.of(context);
     final track = widget.track;
     final secondary = LumeType.body.copyWith(color: LumeColors.textSecondary);
+    final music = ref.watch(musicPlaybackProvider);
+    final isCurrent = music.current?.path == track.path;
+    final playing = isCurrent && music.loaded && music.playing;
     return Semantics(
       label:
           '${track.title}, ${track.artist}, ${trackLength(track.durationMs)}',
@@ -80,13 +89,23 @@ class _TrackRowState extends ConsumerState<TrackRow> {
                 SizedBox(
                   width: LumeSizes.trackNumber,
                   child: _hover
-                      ? Tooltip(
-                          message: l10n.musicComingSoon,
-                          child: const Icon(
-                            LucideIcons.play,
-                            size: 16,
-                            color: LumeColors.textTertiary,
+                      ? IconButton(
+                          tooltip: playing ? l10n.musicPause : l10n.musicPlay,
+                          padding: EdgeInsets.zero,
+                          iconSize: 16,
+                          color: isCurrent
+                              ? LumeColors.accent
+                              : LumeColors.textSecondary,
+                          icon: Icon(
+                            playing ? LucideIcons.pause : LucideIcons.play,
                           ),
+                          onPressed: isCurrent ? _toggle : widget.onPlay,
+                        )
+                      : isCurrent
+                      ? Icon(
+                          playing ? LucideIcons.audioLines : LucideIcons.pause,
+                          size: 16,
+                          color: LumeColors.accent,
                         )
                       : Text(
                           widget.number?.toString() ?? '',
@@ -108,7 +127,9 @@ class _TrackRowState extends ConsumerState<TrackRow> {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: LumeType.body.copyWith(
-                          color: LumeColors.textPrimary,
+                          color: isCurrent
+                              ? LumeColors.accent
+                              : LumeColors.textPrimary,
                         ),
                       ),
                       Text(
@@ -179,6 +200,9 @@ class _TrackRowState extends ConsumerState<TrackRow> {
     );
   }
 
+  void _toggle() =>
+      unawaited(ref.read(musicPlaybackProvider.notifier).toggle());
+
   Future<void> _showMenu(Offset position) async {
     final l10n = AppLocalizations.of(context);
     final overlay =
@@ -205,7 +229,7 @@ class _TrackRowState extends ConsumerState<TrackRow> {
         Offset.zero & overlay.size,
       ),
       items: [
-        // Playback and playlists arrive in P6 and P7.
+        // The queue arrives in P6-02 and playlists in P6-04.
         item(TrackMenuAction.playNext, l10n.musicPlayNext, enabled: false),
         item(TrackMenuAction.addToQueue, l10n.musicAddToQueue, enabled: false),
         item(

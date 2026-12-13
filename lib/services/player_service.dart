@@ -61,6 +61,22 @@ class PlayerService {
   Future<void> open(List<String> paths, {int index = 0}) =>
       _engine.open(paths, index: index);
 
+  /// Turns the picture on for a video, or off for music (`vid=no`, so
+  /// cover art isn't drawn as video; docs/04 — Music vs video). mpv keeps
+  /// it for the files opened after.
+  Future<void> setVideoOutput({required bool on}) =>
+      _engine.setProperty('vid', on ? 'auto' : 'no');
+
+  /// Music loudness (`replaygain`: off, track or album) and gapless
+  /// playback (`gapless-audio`), from Settings → Music (docs/03).
+  Future<void> setMusicOptions({
+    required String replayGain,
+    required bool gapless,
+  }) async {
+    await _engine.setProperty('replaygain', replayGain);
+    await _engine.setProperty('gapless-audio', gapless ? 'weak' : 'no');
+  }
+
   Future<void> play() => _engine.play();
 
   Future<void> pause() => _engine.pause();

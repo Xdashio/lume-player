@@ -87,9 +87,10 @@ class MediaKitEngine implements PlayerEngine {
     );
 
     // Playlist events (gapless, next/prev)
-    _player.stream.playlist.listen(
-      (v) => _eventsController.add(EngineEvent.playlist(v)),
-    );
+    _player.stream.playlist.listen((v) {
+      _eventsController.add(EngineEvent.playlist(v));
+      unawaited(_reportDuration());
+    });
 
     // media_kit has no sub-delay stream: observe mpv's property, so the
     // Sync page, Z/X and a restored offset all show the same value
@@ -130,6 +131,32 @@ class MediaKitEngine implements PlayerEngine {
     _eventsController.add(EngineEvent.track(resolved));
   }
 
+  /// Sends the length of the file now playing, after the playlist event.
+  ///
+  /// The controller clears the length when the player moves to the next
+  /// file, but mpv reports a new length only when it differs: the next of
+  /// two songs as long as each other (an album of equal tracks, episodes)
+  /// would never count as loaded. So read mpv's `duration` once the file
+  /// has loaded (it is empty until then) and send it again.
+  Future<void> _reportDuration() async {
+    final gen = ++_durationGen;
+    for (var attempt = 0; attempt < _resolveAttempts; attempt++) {
+      if (attempt > 0) await Future<void>.delayed(_resolveRetry);
+      if (_eventsController.isClosed || gen != _durationGen) return;
+      final seconds = double.tryParse(
+        (await _native.getProperty('duration')).trim(),
+      );
+      if (_eventsController.isClosed || gen != _durationGen) return;
+      if (seconds != null && seconds > 0) {
+        _eventsController.add(
+          EngineEvent.duration(Duration(microseconds: (seconds * 1e6).round())),
+        );
+        return;
+      }
+    }
+  }
+
+  int _durationGen = 0;
   int _resolveGen = 0;
   static const _resolveAttempts = 20;
   static const _resolveRetry = Duration(milliseconds: 100);
@@ -154,10 +181,9 @@ class MediaKitEngine implements PlayerEngine {
   @override
   Future<void> open(List<String> paths, {int index = 0}) async {
     final media = paths.map(Media.new).toList();
-    await _player.open(Playlist(media));
-    if (index > 0) {
-      await _player.jump(index);
-    }
+    // Start at [index] directly: opening at 0 and jumping would start the
+    // first file for a moment.
+    await _player.open(Playlist(media, index: index));
   }
 
   @override
