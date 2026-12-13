@@ -1440,6 +1440,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'More'**
   String get musicMore;
+
+  /// Placeholder in the Music search box (Ctrl+F).
+  ///
+  /// In en, this message translates to:
+  /// **'Search songs, albums, artists'**
+  String get musicSearchHint;
+
+  /// Tooltip on the X in the Music search box.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search'**
+  String get musicSearchClear;
+
+  /// Music search found nothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing matches “{query}”'**
+  String musicNoResults(String query);
+
+  /// Under musicNoResults.
+  ///
+  /// In en, this message translates to:
+  /// **'Try fewer words, or check the spelling.'**
+  String get musicNoResultsBody;
+
+  /// Heading over artists in search results.
+  ///
+  /// In en, this message translates to:
+  /// **'Artists'**
+  String get musicArtistsHeading;
 }
 
 class _AppLocalizationsDelegate

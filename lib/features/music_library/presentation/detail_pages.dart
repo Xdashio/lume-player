@@ -91,27 +91,13 @@ class ArtistPage extends ConsumerWidget {
         ),
         if (albums.isNotEmpty) ...[
           const SizedBox(height: LumeSpacing.xxl),
-          _SectionTitle(l10n.musicAlbumsHeading),
-          LayoutBuilder(
-            builder: (context, constraints) {
-              final grid = cardGrid(constraints.maxWidth);
-              return Wrap(
-                spacing: LumeSpacing.lg,
-                runSpacing: LumeSpacing.xl,
-                children: [
-                  for (final album in albums)
-                    SizedBox(
-                      width: grid.cardWidth,
-                      height: grid.cardWidth + LumeSizes.albumCardText,
-                      child: AlbumCard(album: album),
-                    ),
-                ],
-              );
-            },
+          SectionTitle(l10n.musicAlbumsHeading),
+          CardWrap(
+            children: [for (final album in albums) AlbumCard(album: album)],
           ),
         ],
         const SizedBox(height: LumeSpacing.xxl),
-        _SectionTitle(l10n.musicSongsHeading),
+        SectionTitle(l10n.musicSongsHeading),
         for (final (index, track) in tracks.indexed)
           TrackRow(key: ValueKey(track.id), track: track, number: index + 1),
       ],
@@ -262,23 +248,6 @@ class _DetailHeader extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-class _SectionTitle extends StatelessWidget {
-  const _SectionTitle(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: LumeSpacing.md),
-      child: Text(
-        text,
-        style: LumeType.title.copyWith(color: LumeColors.textPrimary),
-      ),
     );
   }
 }

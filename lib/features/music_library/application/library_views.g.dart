@@ -539,3 +539,68 @@ abstract class _$LibraryActions extends $Notifier<void> {
     return element.handleCreate(ref, build);
   }
 }
+
+/// The music search in effect (docs/07 — Search, Ctrl+F). [type] waits
+/// [searchDebounce] after the last key press, so typing a word searches
+/// once rather than once per letter. Emptying the box takes effect at once.
+
+@ProviderFor(MusicSearch)
+final musicSearchProvider = MusicSearchProvider._();
+
+/// The music search in effect (docs/07 — Search, Ctrl+F). [type] waits
+/// [searchDebounce] after the last key press, so typing a word searches
+/// once rather than once per letter. Emptying the box takes effect at once.
+final class MusicSearchProvider extends $NotifierProvider<MusicSearch, String> {
+  /// The music search in effect (docs/07 — Search, Ctrl+F). [type] waits
+  /// [searchDebounce] after the last key press, so typing a word searches
+  /// once rather than once per letter. Emptying the box takes effect at once.
+  MusicSearchProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'musicSearchProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$musicSearchHash();
+
+  @$internal
+  @override
+  MusicSearch create() => MusicSearch();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(String value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<String>(value),
+    );
+  }
+}
+
+String _$musicSearchHash() => r'af1a8c733655ed404c267f8e031c72a5e3e253a2';
+
+/// The music search in effect (docs/07 — Search, Ctrl+F). [type] waits
+/// [searchDebounce] after the last key press, so typing a word searches
+/// once rather than once per letter. Emptying the box takes effect at once.
+
+abstract class _$MusicSearch extends $Notifier<String> {
+  String build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<String, String>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<String, String>,
+              String,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}

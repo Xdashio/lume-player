@@ -1152,5 +1152,30 @@
   "musicMore": "More",
   "@musicMore": {
     "description": "Tooltip on the button that opens a song's menu."
+  },
+  "musicSearchHint": "Search songs, albums, artists",
+  "@musicSearchHint": {
+    "description": "Placeholder in the Music search box (Ctrl+F)."
+  },
+  "musicSearchClear": "Clear search",
+  "@musicSearchClear": {
+    "description": "Tooltip on the X in the Music search box."
+  },
+  "musicNoResults": "Nothing matches “{query}”",
+  "@musicNoResults": {
+    "description": "Music search found nothing.",
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "musicNoResultsBody": "Try fewer words, or check the spelling.",
+  "@musicNoResultsBody": {
+    "description": "Under musicNoResults."
+  },
+  "musicArtistsHeading": "Artists",
+  "@musicArtistsHeading": {
+    "description": "Heading over artists in search results."
   }
 }

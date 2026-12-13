@@ -199,6 +199,59 @@ class LibraryDao extends DatabaseAccessor<AppDatabase> with _$LibraryDaoMixin {
     readsFrom: {albums, tracks, artists},
   ).watch().map((rows) => rows.map(_albumRow).toList());
 
+  /// Songs, albums and artists matching [query] (docs/07 — Search),
+  /// case ignored. Every word of [query] must appear: in a song's title,
+  /// artist or album; in an album's title or artist; in an artist's name.
+  /// Names that start with the whole query come first, then A to Z.
+  Future<LibrarySearch> search(
+    String query, {
+    int songLimit = 50,
+    int groupLimit = 12,
+  }) async {
+    final terms = searchTerms(query);
+    if (terms.isEmpty) return LibrarySearch.empty;
+    final words = [for (final term in terms) Variable.withString('%$term%')];
+    final prefix = Variable.withString('${terms.join(' ')}%');
+
+    // Each word (?2, ?3, ...) must match one of [columns].
+    String all(List<String> columns) => [
+      for (var i = 0; i < terms.length; i++)
+        '(${columns.map((c) => '$c LIKE ?${i + 2}$_escape').join(' OR ')})',
+    ].join(' AND ');
+
+    final songs = await customSelect(
+      'SELECT * FROM tracks t '
+      'WHERE ${all(['t.title', 't.artist', 't.album'])} '
+      'ORDER BY t.title LIKE ?1$_escape DESC, '
+      't.title COLLATE NOCASE, t.artist COLLATE NOCASE, t.id '
+      'LIMIT $songLimit',
+      variables: [prefix, ...words],
+      readsFrom: {tracks},
+    ).map((row) => tracks.map(row.data)).get();
+    final albumRows = await customSelect(
+      '$_albumSummary WHERE ${all(['a.title', 'a.album_artist'])} '
+      'GROUP BY a.id ORDER BY a.title LIKE ?1$_escape DESC, '
+      'a.title COLLATE NOCASE, a.id LIMIT $groupLimit',
+      variables: [prefix, ...words],
+      readsFrom: {albums, tracks},
+    ).get();
+    final artistRows = await customSelect(
+      '$_artistSummary WHERE ${all(['ar.name'])} '
+      'GROUP BY ar.id ORDER BY ar.name LIKE ?1$_escape DESC, '
+      'ar.name COLLATE NOCASE LIMIT $groupLimit',
+      variables: [prefix, ...words],
+      readsFrom: {artists, tracks},
+    ).get();
+    return LibrarySearch(
+      songs: songs,
+      albums: albumRows.map(_albumRow).toList(),
+      artists: artistRows.map(_artistRow).toList(),
+    );
+  }
+
+  /// LIKE's escape character is a backslash ([searchTerms] uses it).
+  static const _escape = r" ESCAPE '\'";
+
   static const _albumSummary =
       'SELECT a.id, a.title, a.album_artist, a.year, a.art_hash, '
       'COUNT(t.id) AS track_count, '
@@ -266,4 +319,32 @@ class ArtistSummary {
   final int trackCount;
   final int albumCount;
   final String? artHash;
+}
+
+/// The words of a search box, ready for SQL LIKE: trimmed, split on
+/// spaces, at most six, with LIKE's own characters escaped.
+List<String> searchTerms(String query) => [
+  for (final word in query.trim().split(RegExp(r'\s+')).take(6))
+    if (word.isNotEmpty)
+      word
+          .replaceAll(r'\', r'\\')
+          .replaceAll('%', r'\%')
+          .replaceAll('_', r'\_'),
+];
+
+/// What a library search found, grouped (docs/07 — Search).
+class LibrarySearch {
+  const LibrarySearch({
+    required this.songs,
+    required this.albums,
+    required this.artists,
+  });
+
+  static const empty = LibrarySearch(songs: [], albums: [], artists: []);
+
+  final List<Track> songs;
+  final List<AlbumSummary> albums;
+  final List<ArtistSummary> artists;
+
+  bool get isEmpty => songs.isEmpty && albums.isEmpty && artists.isEmpty;
 }
