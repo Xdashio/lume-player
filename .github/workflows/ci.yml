@@ -37,6 +37,25 @@ jobs:
       - name: flutter test
         run: flutter test
 
+  # Unit and widget tests on Windows, to catch path and platform bugs that
+  # Linux misses. Goldens are left out: they are made on Linux (docs/10).
+  test-windows:
+    name: test-windows
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: flutter pub get
+        run: flutter pub get
+
+      - name: flutter test
+        run: flutter test --exclude-tags golden
+
   build-linux:
     name: build-linux
     runs-on: ubuntu-22.04

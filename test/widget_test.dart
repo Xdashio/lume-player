@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lume/app.dart';
 import 'package:lume/core/router.dart';
 import 'package:lume/core/theme/tokens.dart';
+import 'package:lume/data/secure_store.dart';
 import 'package:lume/features/home/presentation/home_screen.dart';
 import 'package:lume/features/music_library/presentation/music_screen.dart';
 import 'package:lume/features/settings/presentation/settings_screen.dart';
@@ -19,7 +20,11 @@ void main() {
 
     // Override playerEngine with FakeEngine for testing
     final container = ProviderContainer(
-      overrides: [playerEngineProvider.overrideWithValue(FakeEngine())],
+      overrides: [
+        playerEngineProvider.overrideWithValue(FakeEngine()),
+        // The real keychain does disk work that fake time never finishes.
+        secureStoreProvider.overrideWithValue(MemorySecureStore()),
+      ],
     );
     addTearDown(container.dispose);
 
@@ -64,7 +69,11 @@ void main() {
       // LumeApp reads providers (open files), so it needs a scope.
       await tester.pumpWidget(
         ProviderScope(
-          overrides: [playerEngineProvider.overrideWithValue(FakeEngine())],
+          overrides: [
+            playerEngineProvider.overrideWithValue(FakeEngine()),
+            // The real keychain does disk work that fake time never finishes.
+            secureStoreProvider.overrideWithValue(MemorySecureStore()),
+          ],
           child: LumeApp(router: router),
         ),
       );

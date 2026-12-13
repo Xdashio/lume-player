@@ -31,3 +31,4 @@ the next task.
 | 7 | phase-7-lyrics-now-playing.md | lyrics + Now Playing |
 | 8 | phase-8-polish.md | mini-player, settings, a11y, perf |
 | 9 | phase-9-release.md | installers + v1.0.0 |
+| macOS | macos-pack.md | first Mac contributor: setup, build, macOS checks (read docs/13 first) |
