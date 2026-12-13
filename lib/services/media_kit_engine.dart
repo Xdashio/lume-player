@@ -1,9 +1,11 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:lume/services/player_engine.dart';
 import 'package:lume/services/settings_service.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:media_kit_video/media_kit_video.dart';
+import 'package:path/path.dart' as p;
 
 /// Real engine backed by media_kit (libmpv) — applies init options from docs/04.
 class MediaKitEngine implements PlayerEngine {
@@ -151,13 +153,15 @@ class MediaKitEngine implements PlayerEngine {
   /// music replaces): its `path` and `duration` are that file's until the
   /// new one loads. A length read then would make the new file count as
   /// loaded too early, and a seek sent on it (resume) would be lost. So
-  /// the length counts only once mpv's `path` is [uri].
+  /// the length counts only once mpv's `path` is [uri]. If the two never
+  /// match (a path written another way), the last tries send the length
+  /// anyway: late is better than never.
   Future<void> _reportDuration(String? uri) async {
     final gen = ++_durationGen;
     for (var attempt = 0; attempt < _durationAttempts; attempt++) {
       if (attempt > 0) await Future<void>.delayed(_resolveRetry);
       if (_eventsController.isClosed || gen != _durationGen) return;
-      if (uri != null) {
+      if (uri != null && attempt < _durationAttempts - _resolveAttempts) {
         final path = (await _native.getProperty('path')).trim();
         if (_eventsController.isClosed || gen != _durationGen) return;
         if (!samePath(path, uri)) continue;
@@ -307,16 +311,28 @@ class MediaKitEngine implements PlayerEngine {
 }
 
 /// Whether mpv's `path` and a playlist entry's URI name the same file:
-/// one may be a `file://` URI and the other a plain path.
-bool samePath(String a, String b) => _plainPath(a) == _plainPath(b);
+/// one may be a `file://` URI and the other a plain path, and on Windows
+/// the slashes and letter case may differ.
+bool samePath(String a, String b, {bool? windows}) {
+  final win = windows ?? Platform.isWindows;
+  return _plainPath(a, win) == _plainPath(b, win);
+}
 
-String _plainPath(String path) {
-  if (!path.startsWith('file://')) return path;
-  try {
-    return Uri.parse(path).toFilePath();
-  } on Object {
-    return path;
+String _plainPath(String path, bool windows) {
+  if (path.isEmpty) return path;
+  final context = windows ? p.windows : p.posix;
+  var plain = path;
+  if (path.startsWith('file://')) {
+    try {
+      plain = Uri.parse(path).toFilePath(windows: windows);
+    } on Object {
+      return path;
+    }
+  } else if (path.contains('://')) {
+    return path; // A stream URL: compared as written.
   }
+  plain = context.normalize(plain);
+  return windows ? plain.toLowerCase() : plain;
 }
 
 /// mpv's `playlist-move` puts the entry in front of the one now at its
