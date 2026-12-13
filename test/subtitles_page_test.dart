@@ -332,7 +332,7 @@ void main() {
         matching: find.byType(FilledButton),
       ),
     );
-    expect(start.onPressed, isNull, reason: 'automatic sync comes later');
+    expect(start.onPressed, isNotNull, reason: 'Start sync runs alass');
   });
 
   testWidgets("Sync page follows mpv's offset, and the row shows it", (

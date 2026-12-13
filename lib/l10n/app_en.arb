@@ -663,9 +663,62 @@
   "@panelStartSync": {
     "description": "Primary button on the Sync page that lines subtitles up with the audio automatically."
   },
-  "panelStartSyncLater": "Automatic sync arrives in a later update.",
-  "@panelStartSyncLater": {
-    "description": "Tooltip of Start sync while automatic sync isn't built yet."
+  "panelDeepSync": "Deep sync",
+  "@panelDeepSync": {
+    "description": "Link under Start sync: a slower sync that also handles ad breaks and cut scenes."
+  },
+  "panelDeepSyncTooltip": "Slower. Also handles ad breaks and cut scenes.",
+  "@panelDeepSyncTooltip": {
+    "description": "Tooltip of the Deep sync link on the Sync page."
+  },
+  "panelSyncing": "Lining up subtitles…",
+  "@panelSyncing": {
+    "description": "Shown with a spinner on the Sync page while a quick sync runs."
+  },
+  "panelDeepSyncing": "Deep sync running…",
+  "@panelDeepSyncing": {
+    "description": "Shown with a spinner on the Sync page while a deep sync runs."
+  },
+  "panelSyncCancel": "Cancel",
+  "@panelSyncCancel": {
+    "description": "Button next to the spinner that stops a running sync."
+  },
+  "syncShifted": "Subtitles shifted by {shift}s",
+  "@syncShifted": {
+    "description": "Toast after a sync. shift is signed, e.g. +1.2 or -0.4.",
+    "placeholders": {
+      "shift": {
+        "type": "String"
+      }
+    }
+  },
+  "syncDone": "Subtitles synced",
+  "@syncDone": {
+    "description": "Toast after a sync when the shift could not be worked out."
+  },
+  "syncFailed": "Couldn't sync these subtitles.",
+  "@syncFailed": {
+    "description": "Toast when the automatic sync fails."
+  },
+  "syncTryDeep": "Try Deep sync",
+  "@syncTryDeep": {
+    "description": "Toast action after a failed quick sync."
+  },
+  "syncAdjustManually": "Adjust manually",
+  "@syncAdjustManually": {
+    "description": "Toast action after a failed sync: use the offset buttons instead."
+  },
+  "syncImageSubtitles": "Can't auto-sync image subtitles. Use the offset buttons.",
+  "@syncImageSubtitles": {
+    "description": "Toast when the selected subtitle is drawn from pictures (PGS, VobSub)."
+  },
+  "syncNoSubtitle": "Pick a subtitle to sync first.",
+  "@syncNoSubtitle": {
+    "description": "Toast when Start sync is pressed with subtitles off."
+  },
+  "syncToolsMissing": "The sync tools are missing from this install.",
+  "@syncToolsMissing": {
+    "description": "Toast when alass or ffmpeg cannot be found."
   },
   "panelSyncKeysHint": "Z / X move subtitles 0.1s, Shift + Z / X move 1s. Saved for this video.",
   "@panelSyncKeysHint": {

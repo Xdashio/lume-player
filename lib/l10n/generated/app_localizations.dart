@@ -811,11 +811,83 @@ abstract class AppLocalizations {
   /// **'Start sync'**
   String get panelStartSync;
 
-  /// Tooltip of Start sync while automatic sync isn't built yet.
+  /// Link under Start sync: a slower sync that also handles ad breaks and cut scenes.
   ///
   /// In en, this message translates to:
-  /// **'Automatic sync arrives in a later update.'**
-  String get panelStartSyncLater;
+  /// **'Deep sync'**
+  String get panelDeepSync;
+
+  /// Tooltip of the Deep sync link on the Sync page.
+  ///
+  /// In en, this message translates to:
+  /// **'Slower. Also handles ad breaks and cut scenes.'**
+  String get panelDeepSyncTooltip;
+
+  /// Shown with a spinner on the Sync page while a quick sync runs.
+  ///
+  /// In en, this message translates to:
+  /// **'Lining up subtitles…'**
+  String get panelSyncing;
+
+  /// Shown with a spinner on the Sync page while a deep sync runs.
+  ///
+  /// In en, this message translates to:
+  /// **'Deep sync running…'**
+  String get panelDeepSyncing;
+
+  /// Button next to the spinner that stops a running sync.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get panelSyncCancel;
+
+  /// Toast after a sync. shift is signed, e.g. +1.2 or -0.4.
+  ///
+  /// In en, this message translates to:
+  /// **'Subtitles shifted by {shift}s'**
+  String syncShifted(String shift);
+
+  /// Toast after a sync when the shift could not be worked out.
+  ///
+  /// In en, this message translates to:
+  /// **'Subtitles synced'**
+  String get syncDone;
+
+  /// Toast when the automatic sync fails.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t sync these subtitles.'**
+  String get syncFailed;
+
+  /// Toast action after a failed quick sync.
+  ///
+  /// In en, this message translates to:
+  /// **'Try Deep sync'**
+  String get syncTryDeep;
+
+  /// Toast action after a failed sync: use the offset buttons instead.
+  ///
+  /// In en, this message translates to:
+  /// **'Adjust manually'**
+  String get syncAdjustManually;
+
+  /// Toast when the selected subtitle is drawn from pictures (PGS, VobSub).
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t auto-sync image subtitles. Use the offset buttons.'**
+  String get syncImageSubtitles;
+
+  /// Toast when Start sync is pressed with subtitles off.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a subtitle to sync first.'**
+  String get syncNoSubtitle;
+
+  /// Toast when alass or ffmpeg cannot be found.
+  ///
+  /// In en, this message translates to:
+  /// **'The sync tools are missing from this install.'**
+  String get syncToolsMissing;
 
   /// Hint at the bottom of the Sync page about the keyboard shortcuts.
   ///

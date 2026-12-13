@@ -12,6 +12,8 @@ enum LumeErrorCode {
   rateLimited,
   quotaExceeded,
   syncFailed,
+  toolMissing,
+  cancelled,
   noSubtitleSelected,
   database,
   invalidSetting,

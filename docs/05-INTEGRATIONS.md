@@ -108,11 +108,15 @@ alass needs ffmpeg/ffprobe; pass their paths via env `ALASS_FFMPEG_PATH`,
 ### SyncService flow
 1. Requires a selected **text** subtitle. Image subs (PGS/VobSub) → "Can't auto-sync
    image subtitles. Use the offset buttons."
-2. Embedded text sub → extract first:
-   `ffmpeg -y -i <video> -map 0:s:<n> <tmp>.srt`
+2. Embedded text sub → extract first (`n` = mpv's `track-list/N/ff-index`, the
+   stream's index in the file):
+   `ffmpeg -y -nostdin -i <video> -map 0:<n> -c:s srt <tmp>.srt`
 3. Run:
    `alass-cli <video> <sub.srt> <out.synced.srt> --no-splits` (Quick sync, default)
    Deep sync = same without `--no-splits` (handles ad breaks / cut differences).
+   Output: `<appSupport>/subtitles/<mediaKey>/<stem>.synced.<ext>` (embedded:
+   `<video stem>.synced.srt`); syncing a synced file again replaces it.
+   Temp files are always removed.
 4. On success: `sub-add <out> select`, set `sub-delay 0`, save row
    (`source=synced`), compute shift = first cue start (new − old) → toast
    "Subtitles shifted by +1.2s".

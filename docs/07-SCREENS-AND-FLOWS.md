@@ -52,7 +52,8 @@ Tт Subtitle settings                    ›
 - Buttons: −1s · −0.1 · +0.1 · +1s (manual)
 - Primary: **Start sync** (Quick) · link: Deep sync.
 - States: idle → running (spinner, Cancel) → done (toast + new offset) / failed.
-- Manual part (P3-03): the steps set mpv `sub-delay` (positive shows subtitles later) and match Shift+Z, Z, X and Shift+X; header **Reset** puts it back to 0; the Subtitles page's Sync row shows the offset when it isn't 0. The figure follows mpv's observed `sub-delay`, so the page, the keys and a restored offset always agree. Each change is saved per file in `media_prefs.sub_delay_ms` and put back on reopen; any other file starts at 0. **Start sync** is shown but inert until automatic sync (alass, docs/05) lands.
+- Automatic part (P4-06): **Start sync** runs alass Quick, **Deep sync** runs it with splits (docs/05 — SyncService flow). While it runs the two buttons become a spinner, "Lining up subtitles…" (or "Deep sync running…") and **Cancel**; the offset buttons stay usable. Done → the synced file is loaded and selected, the offset goes to 0 and the toast says "Subtitles shifted by −2.0s". Failed → "Couldn't sync these subtitles." with **Try Deep sync** (after a Quick sync) and **Adjust manually** (keeps the page open for the offset buttons). Image subtitles, no subtitle selected and missing tools each get their own toast. Cancel leaves no toast.
+- Manual part (P3-03): the steps set mpv `sub-delay` (positive shows subtitles later) and match Shift+Z, Z, X and Shift+X; header **Reset** puts it back to 0; the Subtitles page's Sync row shows the offset when it isn't 0. The figure follows mpv's observed `sub-delay`, so the page, the keys and a restored offset always agree. Each change is saved per file in `media_prefs.sub_delay_ms` and put back on reopen; any other file starts at 0.
 
 **Audio** — list of tracks (label rules in 04), ✓ selected. Audio delay row ›.
 

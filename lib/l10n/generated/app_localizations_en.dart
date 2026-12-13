@@ -415,7 +415,48 @@ class AppLocalizationsEn extends AppLocalizations {
   String get panelStartSync => 'Start sync';
 
   @override
-  String get panelStartSyncLater => 'Automatic sync arrives in a later update.';
+  String get panelDeepSync => 'Deep sync';
+
+  @override
+  String get panelDeepSyncTooltip =>
+      'Slower. Also handles ad breaks and cut scenes.';
+
+  @override
+  String get panelSyncing => 'Lining up subtitles…';
+
+  @override
+  String get panelDeepSyncing => 'Deep sync running…';
+
+  @override
+  String get panelSyncCancel => 'Cancel';
+
+  @override
+  String syncShifted(String shift) {
+    return 'Subtitles shifted by ${shift}s';
+  }
+
+  @override
+  String get syncDone => 'Subtitles synced';
+
+  @override
+  String get syncFailed => 'Couldn\'t sync these subtitles.';
+
+  @override
+  String get syncTryDeep => 'Try Deep sync';
+
+  @override
+  String get syncAdjustManually => 'Adjust manually';
+
+  @override
+  String get syncImageSubtitles =>
+      'Can\'t auto-sync image subtitles. Use the offset buttons.';
+
+  @override
+  String get syncNoSubtitle => 'Pick a subtitle to sync first.';
+
+  @override
+  String get syncToolsMissing =>
+      'The sync tools are missing from this install.';
 
   @override
   String get panelSyncKeysHint =>
