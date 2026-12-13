@@ -21,6 +21,7 @@ import 'package:lume/services/settings_service.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:media_kit/media_kit.dart' hide PlayerState;
 import 'package:mocktail/mocktail.dart';
+import 'package:path/path.dart' as p;
 
 import 'support/fake_os_client.dart';
 
@@ -216,7 +217,7 @@ void main() {
     }
     await tester.pumpAndSettle();
     expect(client.downloads, [12]);
-    final saved = '${dir.path}/8e245d9679d31e12/12.en.srt';
+    final saved = p.join(dir.path, '8e245d9679d31e12', '12.en.srt');
     expect(File(saved).existsSync(), isTrue);
     expect(calls(), contains('command([[sub-add, $saved, select]])'));
     expect(find.text('Loaded · 18 downloads left today'), findsOneWidget);

@@ -45,7 +45,10 @@ void main() {
     int? year,
     Directory? into,
   }) {
-    final file = File(p.join((into ?? music).path, name));
+    // [name] uses `/`; the scanner stores native paths.
+    final file = File(
+      p.joinAll([(into ?? music).path, ...p.posix.split(name)]),
+    );
     file.parent.createSync(recursive: true);
     _tone.copySync(file.path);
     updateMetadata(file, (meta) {
