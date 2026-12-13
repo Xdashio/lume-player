@@ -22,6 +22,81 @@ class LibraryDao extends DatabaseAccessor<AppDatabase> with _$LibraryDaoMixin {
     return (delete(libraryFolders)..where((t) => t.id.equals(id))).go();
   }
 
+  Future<LibraryFolder?> folderByPath(String path) => (select(
+    libraryFolders,
+  )..where((t) => t.path.equals(path))).getSingleOrNull();
+
+  Future<void> markScanned(int folderId, DateTime at) =>
+      (update(libraryFolders)..where((t) => t.id.equals(folderId))).write(
+        LibraryFoldersCompanion(lastScanAt: Value(at)),
+      );
+
+  /// Stored mtime of every track in [folderIds], by path.
+  Future<Map<String, int>> trackMtimes(Iterable<int> folderIds) async {
+    final rows =
+        await (selectOnly(tracks)
+              ..addColumns([tracks.path, tracks.mtime])
+              ..where(tracks.folderId.isIn(folderIds)))
+            .get();
+    return {
+      for (final row in rows) row.read(tracks.path)!: row.read(tracks.mtime)!,
+    };
+  }
+
+  /// Id of the artist called [name], added if new.
+  Future<int> artistId(String name) async {
+    await into(artists).insert(
+      ArtistsCompanion.insert(name: name),
+      mode: InsertMode.insertOrIgnore,
+    );
+    final row = await (select(
+      artists,
+    )..where((t) => t.name.equals(name))).getSingle();
+    return row.id;
+  }
+
+  /// Id of the album [title] by [albumArtist], added if new. A year is
+  /// filled in when the album has none yet.
+  Future<int> albumId(String title, String albumArtist, int? year) async {
+    await into(albums).insert(
+      AlbumsCompanion.insert(
+        title: title,
+        albumArtist: albumArtist,
+        year: Value(year),
+      ),
+      mode: InsertMode.insertOrIgnore,
+    );
+    final row =
+        await (select(albums)..where(
+              (t) => t.title.equals(title) & t.albumArtist.equals(albumArtist),
+            ))
+            .getSingle();
+    if (row.year == null && year != null) {
+      await (update(albums)..where((t) => t.id.equals(row.id))).write(
+        AlbumsCompanion(year: Value(year)),
+      );
+    }
+    return row.id;
+  }
+
+  /// Adds or updates the track at [entry]'s path. Play counts and other
+  /// fields [entry] leaves absent are kept.
+  Future<void> upsertTrack(TracksCompanion entry) => into(tracks)
+      .insert(entry, onConflict: DoUpdate((_) => entry, target: [tracks.path]));
+
+  Future<int> deleteTracksAt(Iterable<String> paths) =>
+      (delete(tracks)..where((t) => t.path.isIn(paths))).go();
+
+  /// Removes albums and artists no track points to any more.
+  Future<void> deleteOrphans() async {
+    await customStatement(
+      'DELETE FROM albums WHERE id NOT IN (SELECT album_id FROM tracks)',
+    );
+    await customStatement(
+      'DELETE FROM artists WHERE id NOT IN (SELECT artist_id FROM tracks)',
+    );
+  }
+
   Future<List<Track>> listTracks() => select(tracks).get();
 
   Future<List<Album>> listAlbums() => select(albums).get();

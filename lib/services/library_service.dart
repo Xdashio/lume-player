@@ -1,2 +1,254 @@
-// TODO(P0-01): placeholder — implemented in a later phase.
-// See docs/02-ARCHITECTURE.md for this file's role.
+import 'dart:async';
+import 'dart:io';
+
+import 'package:drift/drift.dart' show Value;
+import 'package:lume/data/db/database.dart';
+import 'package:lume/services/library_scanner.dart';
+import 'package:lume/services/logging_service.dart';
+import 'package:lume/services/settings_service.dart';
+import 'package:meta/meta.dart';
+import 'package:path/path.dart' as p;
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+
+part 'library_service.g.dart';
+
+/// How far the music scan is (docs/03 — Scanning, step 6).
+@immutable
+class ScanProgress {
+  const ScanProgress({this.running = false, this.scanned = 0, this.total = 0});
+
+  static const idle = ScanProgress();
+
+  final bool running;
+
+  /// Files looked at so far, unchanged ones included.
+  final int scanned;
+
+  /// Music files found in the folders being scanned.
+  final int total;
+
+  @override
+  bool operator ==(Object other) =>
+      other is ScanProgress &&
+      other.running == running &&
+      other.scanned == scanned &&
+      other.total == total;
+
+  @override
+  int get hashCode => Object.hash(running, scanned, total);
+
+  @override
+  String toString() => 'ScanProgress($scanned/$total, running: $running)';
+}
+
+/// What a finished scan changed.
+@immutable
+class ScanSummary {
+  const ScanSummary({
+    required this.files,
+    required this.updated,
+    required this.removed,
+  });
+
+  /// Music files found.
+  final int files;
+
+  /// Tracks added or read again because the file changed.
+  final int updated;
+
+  /// Tracks whose files are gone.
+  final int removed;
+
+  @override
+  String toString() => '$files files, $updated new or changed, $removed gone';
+}
+
+/// Runs one scan; tests swap in a same-isolate scanner.
+typedef LibraryScanner = Stream<ScanMessage> Function(
+  List<ScanRoot> roots,
+  Map<String, int> known,
+);
+
+/// The music library: watched folders and the scan that fills `tracks`,
+/// `albums` and `artists` from them (P5-01, docs/03 — Scanning).
+class LibraryService {
+  LibraryService(this._db, {this._scanner = scanInIsolate, this._log});
+
+  final AppDatabase _db;
+  final LibraryScanner _scanner;
+  final void Function(String message)? _log;
+
+  final _progress = StreamController<ScanProgress>.broadcast();
+  ScanProgress _current = ScanProgress.idle;
+  Future<ScanSummary>? _running;
+  bool _again = false;
+
+  /// Scan progress as it changes; [current] has the latest value.
+  Stream<ScanProgress> get progress => _progress.stream;
+  ScanProgress get current => _current;
+
+  Future<List<LibraryFolder>> folders() => _db.libraryDao.listFolders();
+
+  /// Watches [path] and starts a scan. Adding a folder already watched
+  /// just scans again. Returns the folder.
+  Future<LibraryFolder> addFolder(String path) async {
+    final normal = p.normalize(p.absolute(path));
+    if (!Directory(normal).existsSync()) {
+      throw FileSystemException('Folder not found', normal);
+    }
+    await _db.libraryDao.addFolder(normal);
+    final folder = (await _db.libraryDao.folderByPath(normal))!;
+    unawaited(scanAll().then((_) {}, onError: (Object _) {}));
+    return folder;
+  }
+
+  /// Stops watching folder [id]; its tracks leave the library.
+  Future<void> removeFolder(int id) async {
+    await _db.transaction(() async {
+      // Tracks go with the folder (cascade), then their empty albums.
+      await _db.libraryDao.deleteFolder(id);
+      await _db.libraryDao.deleteOrphans();
+    });
+  }
+
+  /// Scans every watched folder. While a scan runs, a call waits for it
+  /// and then scans once more, so nothing added meanwhile is missed; the
+  /// summary then counts both.
+  Future<ScanSummary> scanAll() {
+    final running = _running;
+    if (running != null) {
+      _again = true;
+      return running;
+    }
+    return _running = _scanLoop();
+  }
+
+  Future<ScanSummary> _scanLoop() async {
+    try {
+      var updated = 0;
+      var removed = 0;
+      ScanSummary last;
+      do {
+        _again = false;
+        last = await _scanOnce();
+        updated += last.updated;
+        removed += last.removed;
+      } while (_again);
+      return ScanSummary(files: last.files, updated: updated, removed: removed);
+    } finally {
+      _running = null;
+      _emit(ScanProgress(scanned: _current.scanned, total: _current.total));
+    }
+  }
+
+  Future<ScanSummary> _scanOnce() async {
+    final dao = _db.libraryDao;
+    final roots = [
+      for (final f in await dao.listFolders()) (id: f.id, path: f.path),
+    ];
+    final known = await dao.trackMtimes(roots.map((r) => r.id));
+    _emit(const ScanProgress(running: true));
+
+    var files = 0;
+    var updated = 0;
+    var removed = 0;
+    var missing = const <int>[];
+    final artistIds = <String, int>{};
+    final albumIds = <(String, String), int>{};
+    await for (final message in _scanner(roots, known)) {
+      switch (message) {
+        case ScanTotal(:final total, :final missingRoots):
+          files = total;
+          missing = missingRoots;
+          _emit(ScanProgress(running: true, total: total));
+        case ScanCount(:final scanned):
+          _emit(ScanProgress(running: true, scanned: scanned, total: files));
+        case ScanTracks(:final tracks, :final scanned):
+          await _db.transaction(() async {
+            for (final t in tracks) {
+              final artistId = artistIds[t.artist] ??= await dao.artistId(
+                t.artist,
+              );
+              final albumId = albumIds[(t.album, t.albumArtist)] ??= await dao
+                  .albumId(t.album, t.albumArtist, t.year);
+              await dao.upsertTrack(_row(t, artistId, albumId));
+            }
+          });
+          updated += tracks.length;
+          _emit(ScanProgress(running: true, scanned: scanned, total: files));
+        case ScanDone(:final vanished):
+          await _db.transaction(() async {
+            if (vanished.isNotEmpty) {
+              removed = await dao.deleteTracksAt(vanished);
+            }
+            // A changed file can move a track to another album.
+            await dao.deleteOrphans();
+          });
+      }
+    }
+    final now = DateTime.now();
+    for (final root in roots) {
+      if (!missing.contains(root.id)) await dao.markScanned(root.id, now);
+    }
+    final summary = ScanSummary(
+      files: files,
+      updated: updated,
+      removed: removed,
+    );
+    _log?.call('scan done: $summary');
+    for (final id in missing) {
+      final path = roots.firstWhere((r) => r.id == id).path;
+      _log?.call('folder not found, tracks kept: $path');
+    }
+    return summary;
+  }
+
+  TracksCompanion _row(ScannedTrack t, int artistId, int albumId) =>
+      TracksCompanion.insert(
+        path: t.path,
+        folderId: t.folderId,
+        mtime: t.mtime,
+        title: t.title,
+        artist: t.artist,
+        albumArtist: t.albumArtist,
+        album: t.album,
+        albumId: albumId,
+        artistId: artistId,
+        durationMs: t.durationMs,
+        trackNo: Value(t.trackNo),
+        discNo: Value(t.discNo),
+        year: Value(t.year),
+        genre: Value(t.genre),
+        codec: Value(t.codec),
+        sampleRate: Value(t.sampleRate),
+        bitrate: Value(t.bitrate),
+        hasEmbeddedLyrics: Value(t.hasEmbeddedLyrics),
+      );
+
+  void _emit(ScanProgress value) {
+    if (value == _current) return;
+    _current = value;
+    if (!_progress.isClosed) _progress.add(value);
+  }
+
+  Future<void> dispose() => _progress.close();
+}
+
+@Riverpod(keepAlive: true)
+LibraryService libraryService(Ref ref) {
+  final log = ref.watch(loggingServiceProvider);
+  final service = LibraryService(
+    ref.watch(appDatabaseProvider),
+    log: (message) => unawaited(log.info('library', message)),
+  );
+  ref.onDispose(service.dispose);
+  return service;
+}
+
+/// Scan progress for the UI.
+@Riverpod(keepAlive: true)
+Stream<ScanProgress> libraryScanProgress(Ref ref) async* {
+  final service = ref.watch(libraryServiceProvider);
+  yield service.current;
+  yield* service.progress;
+}

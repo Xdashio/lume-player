@@ -10,6 +10,7 @@ import 'package:lume/core/router.dart';
 import 'package:lume/data/db/database.dart';
 import 'package:lume/features/open_files/application/open_files_controller.dart';
 import 'package:lume/features/open_files/data/single_instance.dart';
+import 'package:lume/services/library_service.dart';
 import 'package:lume/services/logging_service.dart';
 import 'package:lume/services/media_kit_engine.dart';
 import 'package:lume/services/player_service.dart';
@@ -79,6 +80,7 @@ Future<void> main(List<String> args) async {
   // The app listens for opens once it is built.
   WidgetsBinding.instance.addPostFrameCallback((_) {
     if (files.isNotEmpty) unawaited(openFiles.openPaths(files));
+    _rescanLibrary(container);
     forwarded.stream.listen((paths) async {
       await _bringToFront();
       final forwardedFiles = filesFromArgs(paths);
@@ -108,6 +110,20 @@ void _logTools(ProviderContainer container) {
         : '${where.source.name} ${where.path}';
     unawaited(log.info('tools', '${tool.bundledName}: $text'));
   }
+}
+
+/// Rescans the music folders in the background on launch (P5-01).
+void _rescanLibrary(ProviderContainer container) {
+  final log = container.read(loggingServiceProvider);
+  unawaited(
+    container
+        .read(libraryServiceProvider)
+        .scanAll()
+        .then<void>(
+          (_) {},
+          onError: (Object e) => log.warning('library', 'scan failed: $e'),
+        ),
+  );
 }
 
 /// Shows and focuses the window after a second launch (docs/01 G4).
