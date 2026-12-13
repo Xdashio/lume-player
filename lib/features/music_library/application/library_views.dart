@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:lume/data/db/daos/library_dao.dart';
 import 'package:lume/data/db/database.dart';
 import 'package:lume/features/home/application/recent_controller.dart';
@@ -163,3 +165,42 @@ class LibraryActions extends _$LibraryActions {
   Future<bool> showInFolder(String path) =>
       ref.read(fileManagerProvider).reveal(path);
 }
+
+/// How long the search box waits after a key press before it searches.
+const searchDebounce = Duration(milliseconds: 150);
+
+/// The music search in effect (docs/07 — Search, Ctrl+F). [type] waits
+/// [searchDebounce] after the last key press, so typing a word searches
+/// once rather than once per letter. Emptying the box takes effect at once.
+@riverpod
+class MusicSearch extends _$MusicSearch {
+  Timer? _timer;
+
+  @override
+  String build() {
+    ref.onDispose(() => _timer?.cancel());
+    return '';
+  }
+
+  /// The box now holds [text].
+  void type(String text) {
+    _timer?.cancel();
+    final query = text.trim();
+    if (query.isEmpty) {
+      state = '';
+      return;
+    }
+    _timer = Timer(searchDebounce, () => state = query);
+  }
+
+  /// Back to the tabs.
+  void clear() {
+    _timer?.cancel();
+    state = '';
+  }
+}
+
+/// What the search in effect found, grouped Songs / Albums / Artists.
+final musicSearchResultsProvider = FutureProvider.autoDispose<LibrarySearch>(
+  (ref) => _dao(ref).search(ref.watch(musicSearchProvider)),
+);

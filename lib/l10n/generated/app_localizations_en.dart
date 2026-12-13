@@ -812,4 +812,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get musicMore => 'More';
+
+  @override
+  String get musicSearchHint => 'Search songs, albums, artists';
+
+  @override
+  String get musicSearchClear => 'Clear search';
+
+  @override
+  String musicNoResults(String query) {
+    return 'Nothing matches “$query”';
+  }
+
+  @override
+  String get musicNoResultsBody => 'Try fewer words, or check the spelling.';
+
+  @override
+  String get musicArtistsHeading => 'Artists';
 }

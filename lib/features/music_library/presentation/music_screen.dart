@@ -1,5 +1,8 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:lume/core/theme/tokens.dart';
@@ -16,38 +19,208 @@ import 'package:material_ui/material_ui.dart';
 /// under a header with scan progress and Add folder. With no folders
 /// yet it is the "Add your music folder" first-run screen. The tabs fill
 /// in while a scan runs.
-class MusicScreen extends ConsumerWidget {
+class MusicScreen extends ConsumerStatefulWidget {
   /// Creates the Music screen.
   const MusicScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<MusicScreen> createState() => _MusicScreenState();
+}
+
+class _MusicScreenState extends ConsumerState<MusicScreen> {
+  final _search = TextEditingController();
+  final _searchFocus = FocusNode(debugLabel: 'music search');
+
+  @override
+  void dispose() {
+    _search.dispose();
+    _searchFocus.dispose();
+    super.dispose();
+  }
+
+  void _focusSearch() {
+    _searchFocus.requestFocus();
+    _search.selection = TextSelection(
+      baseOffset: 0,
+      extentOffset: _search.text.length,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final folders = ref.watch(libraryFolderListProvider);
+    final hasFolders = folders.value?.isNotEmpty ?? false;
+    final searching = ref.watch(musicSearchProvider).isNotEmpty;
     final Widget body;
     if (!folders.hasValue) {
       body = const SizedBox.shrink();
-    } else if (folders.requireValue.isEmpty) {
+    } else if (!hasFolders) {
       body = const _FirstRun();
+    } else if (searching) {
+      body = const _SearchResults();
     } else {
       body = const _Tabs();
     }
-    return Scaffold(
-      body: Padding(
-        padding: const EdgeInsets.fromLTRB(
-          LumeSpacing.xxxl,
-          LumeSpacing.xxl,
-          LumeSpacing.xxxl,
-          0,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            _Header(showAdd: folders.value?.isNotEmpty ?? false),
-            const SizedBox(height: LumeSpacing.lg),
-            Expanded(child: body),
-          ],
+    return CallbackShortcuts(
+      bindings: {if (hasFolders) searchActivator: _focusSearch},
+      // Holds focus so Ctrl+F works before anything is clicked.
+      child: Focus(
+        autofocus: true,
+        child: Scaffold(
+          body: Padding(
+            padding: const EdgeInsets.fromLTRB(
+              LumeSpacing.xxxl,
+              LumeSpacing.xxl,
+              LumeSpacing.xxxl,
+              0,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _Header(
+                  showAdd: hasFolders,
+                  search: hasFolders
+                      ? MusicSearchField(
+                          controller: _search,
+                          focusNode: _searchFocus,
+                        )
+                      : null,
+                ),
+                const SizedBox(height: LumeSpacing.lg),
+                Expanded(child: body),
+              ],
+            ),
+          ),
         ),
       ),
+    );
+  }
+}
+
+/// Ctrl+F, or ⌘F on macOS: search the music library (docs/08).
+SingleActivator get searchActivator => SingleActivator(
+  LogicalKeyboardKey.keyF,
+  control: defaultTargetPlatform != TargetPlatform.macOS,
+  meta: defaultTargetPlatform == TargetPlatform.macOS,
+);
+
+/// The search box in the Music header. Typing searches after a short
+/// pause; the X or Esc clears it and brings the tabs back.
+class MusicSearchField extends ConsumerWidget {
+  const MusicSearchField({
+    required this.controller,
+    required this.focusNode,
+    super.key,
+  });
+
+  final TextEditingController controller;
+  final FocusNode focusNode;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final search = ref.read(musicSearchProvider.notifier);
+    void clear() {
+      controller.clear();
+      search.clear();
+      focusNode.unfocus();
+    }
+
+    return SizedBox(
+      width: LumeSizes.musicSearchWidth,
+      child: CallbackShortcuts(
+        bindings: {const SingleActivator(LogicalKeyboardKey.escape): clear},
+        child: TextField(
+          controller: controller,
+          focusNode: focusNode,
+          onChanged: search.type,
+          style: LumeType.body.copyWith(color: LumeColors.textPrimary),
+          cursorColor: LumeColors.accent,
+          decoration: InputDecoration(
+            isDense: true,
+            hintText: l10n.musicSearchHint,
+            hintStyle: LumeType.body.copyWith(color: LumeColors.textTertiary),
+            prefixIcon: const Icon(
+              LucideIcons.search,
+              size: 16,
+              color: LumeColors.textSecondary,
+            ),
+            suffixIcon: ListenableBuilder(
+              listenable: controller,
+              builder: (context, _) => controller.text.isEmpty
+                  ? const SizedBox.shrink()
+                  : IconButton(
+                      tooltip: l10n.musicSearchClear,
+                      iconSize: 16,
+                      color: LumeColors.textSecondary,
+                      icon: const Icon(LucideIcons.x),
+                      onPressed: clear,
+                    ),
+            ),
+            filled: true,
+            fillColor: LumeColors.tile,
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: LumeSpacing.sm,
+              vertical: LumeSpacing.sm,
+            ),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(LumeRadius.sm),
+              borderSide: BorderSide.none,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Search results in place of the tabs, grouped Songs / Albums / Artists.
+/// The last results stay up while the next search runs.
+class _SearchResults extends ConsumerWidget {
+  const _SearchResults();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final found = ref.watch(musicSearchResultsProvider).value;
+    if (found == null) return const SizedBox.shrink();
+    if (found.isEmpty) {
+      return MusicEmptyState(
+        icon: LucideIcons.searchX,
+        title: l10n.musicNoResults(ref.watch(musicSearchProvider)),
+        body: l10n.musicNoResultsBody,
+      );
+    }
+    return ListView(
+      padding: const EdgeInsets.only(
+        top: LumeSpacing.md,
+        bottom: LumeSpacing.xxl,
+      ),
+      children: [
+        if (found.songs.isNotEmpty) ...[
+          SectionTitle(l10n.musicSongsHeading),
+          for (final (index, track) in found.songs.indexed)
+            TrackRow(key: ValueKey(track.id), track: track, number: index + 1),
+        ],
+        if (found.albums.isNotEmpty) ...[
+          const SizedBox(height: LumeSpacing.xxl),
+          SectionTitle(l10n.musicAlbumsHeading),
+          CardWrap(
+            children: [
+              for (final album in found.albums) AlbumCard(album: album),
+            ],
+          ),
+        ],
+        if (found.artists.isNotEmpty) ...[
+          const SizedBox(height: LumeSpacing.xxl),
+          SectionTitle(l10n.musicArtistsHeading),
+          CardWrap(
+            children: [
+              for (final artist in found.artists) ArtistCard(artist: artist),
+            ],
+          ),
+        ],
+      ],
     );
   }
 }
@@ -62,9 +235,10 @@ Future<void> addFolder(BuildContext context, WidgetRef ref) async {
 }
 
 class _Header extends ConsumerWidget {
-  const _Header({required this.showAdd});
+  const _Header({required this.showAdd, this.search});
 
   final bool showAdd;
+  final Widget? search;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -80,6 +254,10 @@ class _Header extends ConsumerWidget {
             ),
           ),
           const ScanStatus(),
+          if (search case final search?) ...[
+            const SizedBox(width: LumeSpacing.lg),
+            search,
+          ],
           if (showAdd) ...[
             const SizedBox(width: LumeSpacing.lg),
             TextButton.icon(

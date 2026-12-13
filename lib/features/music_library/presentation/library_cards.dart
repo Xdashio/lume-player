@@ -150,3 +150,50 @@ class CardGrid extends StatelessWidget {
     );
   }
 }
+
+/// Cards laid out like [CardGrid], inside a page that already scrolls
+/// (album and artist pages, search results).
+class CardWrap extends StatelessWidget {
+  const CardWrap({required this.children, super.key});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final grid = cardGrid(constraints.maxWidth);
+        return Wrap(
+          spacing: LumeSpacing.lg,
+          runSpacing: LumeSpacing.xl,
+          children: [
+            for (final child in children)
+              SizedBox(
+                width: grid.cardWidth,
+                height: grid.cardWidth + LumeSizes.albumCardText,
+                child: child,
+              ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+/// A heading over a group on a music page ("Albums", "Songs").
+class SectionTitle extends StatelessWidget {
+  const SectionTitle(this.text, {super.key});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: LumeSpacing.md),
+      child: Text(
+        text,
+        style: LumeType.title.copyWith(color: LumeColors.textPrimary),
+      ),
+    );
+  }
+}

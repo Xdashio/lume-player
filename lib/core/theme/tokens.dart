@@ -362,6 +362,7 @@ abstract final class LumeSizes {
   static const detailArt = 200.0;
 
   /// Width of the scan status in the Music header.
+  static const musicSearchWidth = 280.0;
   static const scanStatusWidth = 220.0;
 
   /// Empty-state icon on the Music screen.
