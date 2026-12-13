@@ -27,6 +27,9 @@ import 'support/fake_os_client.dart';
 class MockPlayer extends Mock implements Player {}
 
 class FakePicker implements FilePicker {
+  @override
+  Future<String?> pickFolder() async => null;
+
   List<String> result = const [];
   int calls = 0;
 

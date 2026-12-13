@@ -11,6 +11,10 @@ abstract interface class FilePicker {
 
   /// Shows the system "open" dialog filtered to [subtitleExtensions].
   Future<List<String>> pickSubtitles({required String label});
+
+  /// Shows the system folder dialog. Returns the folder, or null when the
+  /// user cancels.
+  Future<String?> pickFolder();
 }
 
 /// [FilePicker] backed by the system dialog (file_selector, docs/02).
@@ -37,4 +41,7 @@ class FileSelectorPicker implements FilePicker {
     );
     return [for (final file in files) file.path];
   }
+
+  @override
+  Future<String?> pickFolder() => getDirectoryPath();
 }

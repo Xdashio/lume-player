@@ -1218,6 +1218,228 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'That doesn\'t look like an OpenSubtitles API key.'**
   String get osKeyInvalid;
+
+  /// Button that picks a music folder to add to the library.
+  ///
+  /// In en, this message translates to:
+  /// **'Add folder'**
+  String get musicAddFolder;
+
+  /// First-run Music screen heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your music folder'**
+  String get musicEmptyTitle;
+
+  /// First-run Music screen text under the heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Lume finds your songs, albums and artists and keeps them up to date.'**
+  String get musicEmptyBody;
+
+  /// Music header while the library is scanned.
+  ///
+  /// In en, this message translates to:
+  /// **'Scanning {scanned} / {total}'**
+  String musicScanning(int scanned, int total);
+
+  /// Music header while a scan starts and the file count is not known yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Scanning…'**
+  String get musicScanStarting;
+
+  /// Toast when adding a music folder fails.
+  ///
+  /// In en, this message translates to:
+  /// **'That folder couldn\'t be added.'**
+  String get musicFolderFailed;
+
+  /// Music tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Songs'**
+  String get musicTabSongs;
+
+  /// Music tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Albums'**
+  String get musicTabAlbums;
+
+  /// Music tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Artists'**
+  String get musicTabArtists;
+
+  /// Music tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Playlists'**
+  String get musicTabPlaylists;
+
+  /// Tooltip of the Songs sort button.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort by'**
+  String get musicSortBy;
+
+  /// Songs sort option and column heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get musicSortTitle;
+
+  /// Songs sort option.
+  ///
+  /// In en, this message translates to:
+  /// **'Artist'**
+  String get musicSortArtist;
+
+  /// Songs sort option and column heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Album'**
+  String get musicSortAlbum;
+
+  /// Songs sort option.
+  ///
+  /// In en, this message translates to:
+  /// **'Date added'**
+  String get musicSortDateAdded;
+
+  /// Songs sort option.
+  ///
+  /// In en, this message translates to:
+  /// **'Duration'**
+  String get musicSortDuration;
+
+  /// Songs, Albums or Artists tab while the first scan has found nothing yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Looking for songs…'**
+  String get musicNoSongsYet;
+
+  /// Songs, Albums or Artists tab when a finished scan found nothing.
+  ///
+  /// In en, this message translates to:
+  /// **'No songs found in your music folders.'**
+  String get musicNothingFound;
+
+  /// Playlists tab, empty.
+  ///
+  /// In en, this message translates to:
+  /// **'No playlists yet'**
+  String get musicNoPlaylists;
+
+  /// Playlists tab, empty: text under the heading.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ll be able to make playlists here soon.'**
+  String get musicNoPlaylistsBody;
+
+  /// Album or artist page button.
+  ///
+  /// In en, this message translates to:
+  /// **'Play'**
+  String get musicPlay;
+
+  /// Album or artist page button.
+  ///
+  /// In en, this message translates to:
+  /// **'Shuffle'**
+  String get musicShuffle;
+
+  /// Tooltip on music actions that do nothing yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Coming soon'**
+  String get musicComingSoon;
+
+  /// Tooltip of the back button on album and artist pages.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get musicBack;
+
+  /// Number of songs.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 song} other{{count} songs}}'**
+  String musicSongCount(int count);
+
+  /// Number of albums.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 album} other{{count} albums}}'**
+  String musicAlbumCount(int count);
+
+  /// Heading over the albums on an artist page.
+  ///
+  /// In en, this message translates to:
+  /// **'Albums'**
+  String get musicAlbumsHeading;
+
+  /// Heading over the songs on an artist page.
+  ///
+  /// In en, this message translates to:
+  /// **'Songs'**
+  String get musicSongsHeading;
+
+  /// Album page when the album was removed.
+  ///
+  /// In en, this message translates to:
+  /// **'This album is no longer in your library.'**
+  String get musicAlbumGone;
+
+  /// Artist page when the artist was removed.
+  ///
+  /// In en, this message translates to:
+  /// **'This artist is no longer in your library.'**
+  String get musicArtistGone;
+
+  /// Song right-click menu.
+  ///
+  /// In en, this message translates to:
+  /// **'Play next'**
+  String get musicPlayNext;
+
+  /// Song right-click menu.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to queue'**
+  String get musicAddToQueue;
+
+  /// Song right-click menu.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to playlist'**
+  String get musicAddToPlaylist;
+
+  /// Song right-click menu.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to album'**
+  String get musicGoToAlbum;
+
+  /// Song right-click menu.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to artist'**
+  String get musicGoToArtist;
+
+  /// Song right-click menu.
+  ///
+  /// In en, this message translates to:
+  /// **'Show in folder'**
+  String get musicShowInFolder;
+
+  /// Tooltip on the button that opens a song's menu.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get musicMore;
 }
 
 class _AppLocalizationsDelegate

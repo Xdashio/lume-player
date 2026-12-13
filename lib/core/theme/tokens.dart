@@ -342,6 +342,30 @@ abstract final class LumeSizes {
 
   /// Segmented control segment height.
   static const segmentHeight = 28.0;
+
+  /// Music track row (docs/06 — Track row).
+  static const trackRow = 44.0;
+
+  /// Track row number / play column.
+  static const trackNumber = 40.0;
+
+  /// Track row duration column.
+  static const trackDuration = 64.0;
+
+  /// Narrowest album or artist card in a grid (docs/06 — Album card).
+  static const albumCardMin = 168.0;
+
+  /// Height of the title and artist lines under an album card.
+  static const albumCardText = 52.0;
+
+  /// Art on album and artist pages.
+  static const detailArt = 200.0;
+
+  /// Width of the scan status in the Music header.
+  static const scanStatusWidth = 220.0;
+
+  /// Empty-state icon on the Music screen.
+  static const emptyIcon = 48.0;
 }
 
 /// Elevation. See docs/06 — Elevation.

@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lume/app.dart' show AppShell;
 import 'package:lume/features/home/presentation/home_screen.dart';
+import 'package:lume/features/music_library/presentation/detail_pages.dart';
 import 'package:lume/features/music_library/presentation/music_screen.dart';
 import 'package:lume/features/settings/presentation/settings_screen.dart';
 import 'package:lume/features/video_player/presentation/player_screen.dart';
@@ -29,6 +30,20 @@ GoRouter createRouter() {
           GoRoute(
             path: '/music',
             builder: (context, state) => const MusicScreen(),
+            routes: [
+              GoRoute(
+                path: 'album/:id',
+                builder: (context, state) => AlbumPage(
+                  albumId: int.tryParse(state.pathParameters['id']!) ?? -1,
+                ),
+              ),
+              GoRoute(
+                path: 'artist/:id',
+                builder: (context, state) => ArtistPage(
+                  artistId: int.tryParse(state.pathParameters['id']!) ?? -1,
+                ),
+              ),
+            ],
           ),
           GoRoute(
             path: '/settings',

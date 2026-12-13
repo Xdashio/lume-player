@@ -13,6 +13,9 @@ import 'package:lume/services/player_service.dart';
 import 'package:material_ui/material_ui.dart';
 
 class FakePicker implements FilePicker {
+  @override
+  Future<String?> pickFolder() async => null;
+
   List<String> result = const [];
   int calls = 0;
 
