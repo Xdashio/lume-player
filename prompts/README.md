@@ -29,6 +29,6 @@ the next task.
 | 5 | phase-5-music-library.md | scan + browse |
 | 6 | phase-6-music-playback.md | queue, gapless, EQ, media keys |
 | 7 | phase-7-lyrics-now-playing.md | lyrics + Now Playing |
-| 8 | phase-8-polish.md | mini-player, settings, a11y, perf, system light/dark theme |
+| 8 | phase-8-polish.md | mini-player, settings, a11y, perf, system theme, controls, layout, artwork |
 | 9 | phase-9-release.md | installers + v1.0.0 |
 | macOS | macos-pack.md | first Mac contributor: setup, build, macOS checks (read docs/13 first) |

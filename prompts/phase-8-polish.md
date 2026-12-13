@@ -65,3 +65,35 @@ docs/07 (Settings · General).
 - Light variants of the golden tests for screens that follow the theme; tests for the
   setting and the live switch.
 ```
+
+## P8-08 · Player controls polish
+```
+Task P8-08, branch p8/08-player-controls.
+Read docs/06 (Control bar), docs/07 (Subtitles page), docs/08 (C key).
+- CC button opens the floating panel straight on the Subtitles page (tracks, Off, upload,
+  sync, search online); pressing it again closes the panel. C key keeps show/hide.
+- Hide control-bar buttons whose feature isn't built (mini-player until P8-01 is merged).
+- Widget tests for both.
+```
+
+## P8-09 · Layout pass
+```
+Task P8-09, branch p8/09-layout.
+Read docs/06 (Planned polish · Layout, Tokens).
+- Settings: max content width and a layout that uses wide windows (centered column or two
+  columns), consistent section cards. Same page padding and header style on Home, Music,
+  Settings, Queue and detail pages. Check 1280×800, 1920×1080 and a narrow 900px window.
+- Music list: column widths that keep title, album and length aligned; mini bar spacing.
+- New layout tokens go in tokens.dart; update goldens. Screenshots before/after in the PR.
+```
+
+## P8-10 · Artwork & identity
+```
+Task P8-10, branch p8/10-artwork.
+Read docs/06 (Planned polish · Artwork, Mark; App icon).
+- Design the Lume mark (SVG in assets/branding) and use it in the rail logo and empty states.
+- Branded placeholder art for songs/albums without covers (album-disc style) and artists,
+  replacing AlbumArtPlaceholder; deterministic variation per album so lists aren't uniform.
+- "Unknown Artist"/"Unknown Album": quieter styling; long titles wrap/truncate cleanly in
+  rows, mini bar and detail pages. Goldens for each.
+```
