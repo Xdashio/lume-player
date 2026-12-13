@@ -131,4 +131,139 @@ class LibraryDao extends DatabaseAccessor<AppDatabase> with _$LibraryDaoMixin {
   Future<List<Album>> listAlbums() => select(albums).get();
 
   Future<List<Artist>> listArtists() => select(artists).get();
+
+  // Library views (P5-03). Streams re-emit as a scan writes, so the
+  // views fill in while scanning.
+
+  Stream<List<LibraryFolder>> watchFolders() => select(libraryFolders).watch();
+
+  /// Every track; callers sort.
+  Stream<List<Track>> watchTracks() => select(tracks).watch();
+
+  /// Albums with their track count and length, by title.
+  Stream<List<AlbumSummary>> watchAlbumSummaries() => customSelect(
+    '$_albumSummary GROUP BY a.id ORDER BY a.title COLLATE NOCASE, a.id',
+    readsFrom: {albums, tracks},
+  ).watch().map((rows) => rows.map(_albumRow).toList());
+
+  /// Album [id] with its count and length, or null once it's gone.
+  Stream<AlbumSummary?> watchAlbum(int id) => customSelect(
+    '$_albumSummary WHERE a.id = ? GROUP BY a.id',
+    variables: [Variable.withInt(id)],
+    readsFrom: {albums, tracks},
+  ).watch().map((rows) => rows.isEmpty ? null : _albumRow(rows.first));
+
+  /// Album [id]'s tracks, in disc and track order.
+  Stream<List<Track>> watchAlbumTracks(int id) =>
+      (select(tracks)
+            ..where((t) => t.albumId.equals(id))
+            ..orderBy([
+              (t) => OrderingTerm.asc(t.discNo),
+              (t) => OrderingTerm.asc(t.trackNo),
+              (t) => OrderingTerm.asc(t.title),
+            ]))
+          .watch();
+
+  /// Artists that have tracks, with counts and a cover from one of their
+  /// albums, by name.
+  Stream<List<ArtistSummary>> watchArtistSummaries() => customSelect(
+    '$_artistSummary GROUP BY ar.id ORDER BY ar.name COLLATE NOCASE',
+    readsFrom: {artists, tracks},
+  ).watch().map((rows) => rows.map(_artistRow).toList());
+
+  /// Artist [id] with counts, or null once it's gone.
+  Stream<ArtistSummary?> watchArtist(int id) => customSelect(
+    '$_artistSummary WHERE ar.id = ? GROUP BY ar.id',
+    variables: [Variable.withInt(id)],
+    readsFrom: {artists, tracks},
+  ).watch().map((rows) => rows.isEmpty ? null : _artistRow(rows.first));
+
+  /// Artist [id]'s tracks, by album then track.
+  Stream<List<Track>> watchArtistTracks(int id) =>
+      (select(tracks)
+            ..where((t) => t.artistId.equals(id))
+            ..orderBy([
+              (t) => OrderingTerm.asc(t.album),
+              (t) => OrderingTerm.asc(t.discNo),
+              (t) => OrderingTerm.asc(t.trackNo),
+            ]))
+          .watch();
+
+  /// Albums artist [id] plays on, or that are filed under their name.
+  Stream<List<AlbumSummary>> watchArtistAlbums(int id) => customSelect(
+    '$_albumSummary WHERE a.id IN (SELECT album_id FROM tracks '
+    'WHERE artist_id = ?1) OR a.album_artist = '
+    '(SELECT name FROM artists WHERE id = ?1) '
+    'GROUP BY a.id ORDER BY a.year, a.title COLLATE NOCASE',
+    variables: [Variable.withInt(id)],
+    readsFrom: {albums, tracks, artists},
+  ).watch().map((rows) => rows.map(_albumRow).toList());
+
+  static const _albumSummary =
+      'SELECT a.id, a.title, a.album_artist, a.year, a.art_hash, '
+      'COUNT(t.id) AS track_count, '
+      'COALESCE(SUM(t.duration_ms), 0) AS duration_ms '
+      'FROM albums a JOIN tracks t ON t.album_id = a.id';
+
+  static const _artistSummary =
+      'SELECT ar.id, ar.name, COUNT(t.id) AS track_count, '
+      'COUNT(DISTINCT t.album_id) AS album_count, '
+      'MAX(t.art_hash) AS art_hash '
+      'FROM artists ar JOIN tracks t ON t.artist_id = ar.id';
+
+  AlbumSummary _albumRow(QueryRow row) => AlbumSummary(
+    id: row.read<int>('id'),
+    title: row.read<String>('title'),
+    albumArtist: row.read<String>('album_artist'),
+    year: row.readNullable<int>('year'),
+    artHash: row.readNullable<String>('art_hash'),
+    trackCount: row.read<int>('track_count'),
+    durationMs: row.read<int>('duration_ms'),
+  );
+
+  ArtistSummary _artistRow(QueryRow row) => ArtistSummary(
+    id: row.read<int>('id'),
+    name: row.read<String>('name'),
+    trackCount: row.read<int>('track_count'),
+    albumCount: row.read<int>('album_count'),
+    artHash: row.readNullable<String>('art_hash'),
+  );
+}
+
+/// An album as the library views show it.
+class AlbumSummary {
+  const AlbumSummary({
+    required this.id,
+    required this.title,
+    required this.albumArtist,
+    required this.year,
+    required this.artHash,
+    required this.trackCount,
+    required this.durationMs,
+  });
+
+  final int id;
+  final String title;
+  final String albumArtist;
+  final int? year;
+  final String? artHash;
+  final int trackCount;
+  final int durationMs;
+}
+
+/// An artist as the library views show it.
+class ArtistSummary {
+  const ArtistSummary({
+    required this.id,
+    required this.name,
+    required this.trackCount,
+    required this.albumCount,
+    required this.artHash,
+  });
+
+  final int id;
+  final String name;
+  final int trackCount;
+  final int albumCount;
+  final String? artHash;
 }

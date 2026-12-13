@@ -666,4 +666,150 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get osKeyInvalid =>
       'That doesn\'t look like an OpenSubtitles API key.';
+
+  @override
+  String get musicAddFolder => 'Add folder';
+
+  @override
+  String get musicEmptyTitle => 'Add your music folder';
+
+  @override
+  String get musicEmptyBody =>
+      'Lume finds your songs, albums and artists and keeps them up to date.';
+
+  @override
+  String musicScanning(int scanned, int total) {
+    final intl.NumberFormat scannedNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String scannedString = scannedNumberFormat.format(scanned);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return 'Scanning $scannedString / $totalString';
+  }
+
+  @override
+  String get musicScanStarting => 'Scanning…';
+
+  @override
+  String get musicFolderFailed => 'That folder couldn\'t be added.';
+
+  @override
+  String get musicTabSongs => 'Songs';
+
+  @override
+  String get musicTabAlbums => 'Albums';
+
+  @override
+  String get musicTabArtists => 'Artists';
+
+  @override
+  String get musicTabPlaylists => 'Playlists';
+
+  @override
+  String get musicSortBy => 'Sort by';
+
+  @override
+  String get musicSortTitle => 'Title';
+
+  @override
+  String get musicSortArtist => 'Artist';
+
+  @override
+  String get musicSortAlbum => 'Album';
+
+  @override
+  String get musicSortDateAdded => 'Date added';
+
+  @override
+  String get musicSortDuration => 'Duration';
+
+  @override
+  String get musicNoSongsYet => 'Looking for songs…';
+
+  @override
+  String get musicNothingFound => 'No songs found in your music folders.';
+
+  @override
+  String get musicNoPlaylists => 'No playlists yet';
+
+  @override
+  String get musicNoPlaylistsBody =>
+      'You\'ll be able to make playlists here soon.';
+
+  @override
+  String get musicPlay => 'Play';
+
+  @override
+  String get musicShuffle => 'Shuffle';
+
+  @override
+  String get musicComingSoon => 'Coming soon';
+
+  @override
+  String get musicBack => 'Back';
+
+  @override
+  String musicSongCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString songs',
+      one: '1 song',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String musicAlbumCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString albums',
+      one: '1 album',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get musicAlbumsHeading => 'Albums';
+
+  @override
+  String get musicSongsHeading => 'Songs';
+
+  @override
+  String get musicAlbumGone => 'This album is no longer in your library.';
+
+  @override
+  String get musicArtistGone => 'This artist is no longer in your library.';
+
+  @override
+  String get musicPlayNext => 'Play next';
+
+  @override
+  String get musicAddToQueue => 'Add to queue';
+
+  @override
+  String get musicAddToPlaylist => 'Add to playlist';
+
+  @override
+  String get musicGoToAlbum => 'Go to album';
+
+  @override
+  String get musicGoToArtist => 'Go to artist';
+
+  @override
+  String get musicShowInFolder => 'Show in folder';
+
+  @override
+  String get musicMore => 'More';
 }

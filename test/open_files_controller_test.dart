@@ -16,6 +16,9 @@ import 'package:mocktail/mocktail.dart';
 class MockPlayer extends Mock implements Player {}
 
 class FakePicker implements FilePicker {
+  @override
+  Future<String?> pickFolder() async => null;
+
   List<String> result = const [];
   Exception? error;
   String? lastLabel;

@@ -978,5 +978,179 @@
   "osKeyInvalid": "That doesn't look like an OpenSubtitles API key.",
   "@osKeyInvalid": {
     "description": "The typed key has the wrong shape."
+  },
+  "musicAddFolder": "Add folder",
+  "@musicAddFolder": {
+    "description": "Button that picks a music folder to add to the library."
+  },
+  "musicEmptyTitle": "Add your music folder",
+  "@musicEmptyTitle": {
+    "description": "First-run Music screen heading."
+  },
+  "musicEmptyBody": "Lume finds your songs, albums and artists and keeps them up to date.",
+  "@musicEmptyBody": {
+    "description": "First-run Music screen text under the heading."
+  },
+  "musicScanning": "Scanning {scanned} / {total}",
+  "@musicScanning": {
+    "description": "Music header while the library is scanned.",
+    "placeholders": {
+      "scanned": {
+        "type": "int",
+        "example": "1240",
+        "format": "decimalPattern"
+      },
+      "total": {
+        "type": "int",
+        "example": "5800",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "musicScanStarting": "Scanning…",
+  "@musicScanStarting": {
+    "description": "Music header while a scan starts and the file count is not known yet."
+  },
+  "musicFolderFailed": "That folder couldn't be added.",
+  "@musicFolderFailed": {
+    "description": "Toast when adding a music folder fails."
+  },
+  "musicTabSongs": "Songs",
+  "@musicTabSongs": {
+    "description": "Music tab."
+  },
+  "musicTabAlbums": "Albums",
+  "@musicTabAlbums": {
+    "description": "Music tab."
+  },
+  "musicTabArtists": "Artists",
+  "@musicTabArtists": {
+    "description": "Music tab."
+  },
+  "musicTabPlaylists": "Playlists",
+  "@musicTabPlaylists": {
+    "description": "Music tab."
+  },
+  "musicSortBy": "Sort by",
+  "@musicSortBy": {
+    "description": "Tooltip of the Songs sort button."
+  },
+  "musicSortTitle": "Title",
+  "@musicSortTitle": {
+    "description": "Songs sort option and column heading."
+  },
+  "musicSortArtist": "Artist",
+  "@musicSortArtist": {
+    "description": "Songs sort option."
+  },
+  "musicSortAlbum": "Album",
+  "@musicSortAlbum": {
+    "description": "Songs sort option and column heading."
+  },
+  "musicSortDateAdded": "Date added",
+  "@musicSortDateAdded": {
+    "description": "Songs sort option."
+  },
+  "musicSortDuration": "Duration",
+  "@musicSortDuration": {
+    "description": "Songs sort option."
+  },
+  "musicNoSongsYet": "Looking for songs…",
+  "@musicNoSongsYet": {
+    "description": "Songs, Albums or Artists tab while the first scan has found nothing yet."
+  },
+  "musicNothingFound": "No songs found in your music folders.",
+  "@musicNothingFound": {
+    "description": "Songs, Albums or Artists tab when a finished scan found nothing."
+  },
+  "musicNoPlaylists": "No playlists yet",
+  "@musicNoPlaylists": {
+    "description": "Playlists tab, empty."
+  },
+  "musicNoPlaylistsBody": "You'll be able to make playlists here soon.",
+  "@musicNoPlaylistsBody": {
+    "description": "Playlists tab, empty: text under the heading."
+  },
+  "musicPlay": "Play",
+  "@musicPlay": {
+    "description": "Album or artist page button."
+  },
+  "musicShuffle": "Shuffle",
+  "@musicShuffle": {
+    "description": "Album or artist page button."
+  },
+  "musicComingSoon": "Coming soon",
+  "@musicComingSoon": {
+    "description": "Tooltip on music actions that do nothing yet."
+  },
+  "musicBack": "Back",
+  "@musicBack": {
+    "description": "Tooltip of the back button on album and artist pages."
+  },
+  "musicSongCount": "{count, plural, =1{1 song} other{{count} songs}}",
+  "@musicSongCount": {
+    "description": "Number of songs.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "12",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "musicAlbumCount": "{count, plural, =1{1 album} other{{count} albums}}",
+  "@musicAlbumCount": {
+    "description": "Number of albums.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "musicAlbumsHeading": "Albums",
+  "@musicAlbumsHeading": {
+    "description": "Heading over the albums on an artist page."
+  },
+  "musicSongsHeading": "Songs",
+  "@musicSongsHeading": {
+    "description": "Heading over the songs on an artist page."
+  },
+  "musicAlbumGone": "This album is no longer in your library.",
+  "@musicAlbumGone": {
+    "description": "Album page when the album was removed."
+  },
+  "musicArtistGone": "This artist is no longer in your library.",
+  "@musicArtistGone": {
+    "description": "Artist page when the artist was removed."
+  },
+  "musicPlayNext": "Play next",
+  "@musicPlayNext": {
+    "description": "Song right-click menu."
+  },
+  "musicAddToQueue": "Add to queue",
+  "@musicAddToQueue": {
+    "description": "Song right-click menu."
+  },
+  "musicAddToPlaylist": "Add to playlist",
+  "@musicAddToPlaylist": {
+    "description": "Song right-click menu."
+  },
+  "musicGoToAlbum": "Go to album",
+  "@musicGoToAlbum": {
+    "description": "Song right-click menu."
+  },
+  "musicGoToArtist": "Go to artist",
+  "@musicGoToArtist": {
+    "description": "Song right-click menu."
+  },
+  "musicShowInFolder": "Show in folder",
+  "@musicShowInFolder": {
+    "description": "Song right-click menu."
+  },
+  "musicMore": "More",
+  "@musicMore": {
+    "description": "Tooltip on the button that opens a song's menu."
   }
 }

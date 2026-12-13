@@ -1,0 +1,331 @@
+import 'dart:io';
+
+import 'package:flutter/gestures.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:lume/core/theme/theme.dart';
+import 'package:lume/data/db/database.dart';
+import 'package:lume/features/music_library/presentation/detail_pages.dart';
+import 'package:lume/features/music_library/presentation/library_cards.dart';
+import 'package:lume/features/music_library/presentation/music_screen.dart';
+import 'package:lume/features/music_library/presentation/track_row.dart';
+import 'package:lume/features/open_files/application/open_files_controller.dart';
+import 'package:lume/features/open_files/data/file_picker.dart';
+import 'package:lume/l10n/generated/app_localizations.dart';
+import 'package:lume/services/library_service.dart';
+import 'package:lume/services/settings_service.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'support/music_seed.dart';
+
+class FolderPicker implements FilePicker {
+  String? folder;
+  int calls = 0;
+
+  @override
+  Future<String?> pickFolder() async {
+    calls++;
+    return folder;
+  }
+
+  @override
+  Future<List<String>> pickVideos({required String label}) async => const [];
+
+  @override
+  Future<List<String>> pickSubtitles({required String label}) async => const [];
+}
+
+void main() {
+  late AppDatabase db;
+  late Directory dir;
+  late FolderPicker picker;
+  late GoRouter router;
+  late LibraryService library;
+
+  setUp(() {
+    db = AppDatabase.forTesting();
+    dir = Directory.systemTemp.createTempSync('lume_music_');
+    picker = FolderPicker();
+    library = LibraryService(db);
+    router = GoRouter(
+      initialLocation: '/music',
+      routes: [
+        GoRoute(
+          path: '/music',
+          builder: (_, _) => const MusicScreen(),
+          routes: [
+            GoRoute(
+              path: 'album/:id',
+              builder: (_, state) =>
+                  AlbumPage(albumId: int.parse(state.pathParameters['id']!)),
+            ),
+            GoRoute(
+              path: 'artist/:id',
+              builder: (_, state) =>
+                  ArtistPage(artistId: int.parse(state.pathParameters['id']!)),
+            ),
+          ],
+        ),
+      ],
+    );
+  });
+
+  tearDown(() {
+    router.dispose();
+    dir.deleteSync(recursive: true);
+  });
+
+  /// Drift cancels its watch queries on a zero-length timer and closes
+  /// on real I/O: take the tree down and close inside the test.
+  void musicTest(String name, Future<void> Function(WidgetTester) body) {
+    testWidgets(name, (tester) async {
+      await body(tester);
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(Duration.zero);
+      await tester.runAsync(db.close);
+    });
+  }
+
+  Future<void> pump(
+    WidgetTester tester, {
+    Stream<ScanProgress>? progress,
+  }) async {
+    tester.view
+      ..physicalSize = const Size(1280, 800)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          appDatabaseProvider.overrideWithValue(db),
+          libraryServiceProvider.overrideWithValue(library),
+          filePickerProvider.overrideWithValue(picker),
+          coverArtDirProvider.overrideWith((ref) async => dir.path),
+          if (progress != null)
+            libraryScanProgressProvider.overrideWith((ref) => progress),
+        ],
+        child: MaterialApp.router(
+          routerConfig: router,
+          theme: lumeTheme(),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  List<String> songTitles(WidgetTester tester) => [
+    for (final row in tester.widgetList<TrackRow>(find.byType(TrackRow)))
+      row.track.title,
+  ];
+
+  musicTest('with no folders it asks for the music folder', (tester) async {
+    await pump(tester);
+
+    expect(find.text('Add your music folder'), findsOneWidget);
+    expect(find.widgetWithText(FilledButton, 'Add folder'), findsOneWidget);
+    expect(find.text('Songs'), findsNothing);
+  });
+
+  musicTest('Add folder watches the picked folder and shows the tabs', (
+    tester,
+  ) async {
+    picker.folder = dir.path;
+    await pump(tester);
+
+    await tester.tap(find.text('Add folder'));
+    await tester.runAsync(() async {
+      for (var i = 0; i < 20; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+        await tester.pump();
+      }
+      await library.scanAll();
+    });
+    await tester.pumpAndSettle();
+    final folders = await tester.runAsync(db.libraryDao.listFolders);
+
+    expect(picker.calls, 1);
+    expect(folders!.single.path, dir.path);
+    expect(find.text('Add your music folder'), findsNothing);
+    expect(find.text('Songs'), findsOneWidget);
+    expect(find.text('No songs found in your music folders.'), findsOneWidget);
+  });
+
+  musicTest('a cancelled pick changes nothing', (tester) async {
+    await pump(tester);
+
+    await tester.tap(find.text('Add folder'));
+    await tester.pumpAndSettle();
+
+    expect(picker.calls, 1);
+    expect(find.text('Add your music folder'), findsOneWidget);
+  });
+
+  musicTest('the header shows scan progress', (tester) async {
+    await seedLibrary(db);
+    await pump(
+      tester,
+      progress: Stream.value(
+        const ScanProgress(running: true, scanned: 1240, total: 5800),
+      ),
+    );
+
+    expect(find.text('Scanning 1,240 / 5,800'), findsOneWidget);
+    expect(find.byType(LinearProgressIndicator), findsOneWidget);
+  });
+
+  musicTest('Songs lists every song and sorts by a heading', (tester) async {
+    await seedLibrary(db);
+    await pump(tester);
+
+    expect(songTitles(tester), [
+      'Amber',
+      'Blue Hour',
+      'Coastline',
+      'Driftwood',
+      'echo',
+    ]);
+    expect(find.text('1:35'), findsOneWidget);
+
+    await tester.tap(find.bySemanticsLabel('Title'));
+    await tester.pumpAndSettle();
+    expect(songTitles(tester).first, 'echo');
+
+    await tester.tap(find.bySemanticsLabel('Duration'));
+    await tester.pumpAndSettle();
+    expect(songTitles(tester).first, 'echo');
+    expect(songTitles(tester).last, 'Coastline');
+  });
+
+  musicTest('the sort menu offers every order', (tester) async {
+    await seedLibrary(db);
+    await pump(tester);
+
+    await tester.tap(find.byTooltip('Sort by'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Date added').last);
+    await tester.pumpAndSettle();
+
+    expect(songTitles(tester).first, 'echo', reason: 'newest first');
+  });
+
+  musicTest('Albums opens an album page with its songs in order', (
+    tester,
+  ) async {
+    await seedLibrary(db);
+    await pump(tester);
+
+    await tester.tap(find.text('Albums'));
+    await tester.pumpAndSettle();
+    expect(find.byType(AlbumCard), findsNWidgets(3));
+
+    await tester.tap(find.text('Night Lines'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(AlbumPage), findsOneWidget);
+    expect(find.text('2021 · 2 songs · 4:35'), findsOneWidget);
+    expect(songTitles(tester), ['Blue Hour', 'Amber']);
+    final play = tester.widget<ButtonStyleButton>(
+      find.ancestor(of: find.text('Play'), matching: find.byType(FilledButton)),
+    );
+    expect(play.onPressed, isNull, reason: 'playback comes in P6');
+
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pumpAndSettle();
+    expect(find.byType(AlbumCard), findsNWidgets(3), reason: 'same tab');
+  });
+
+  musicTest('Artists opens an artist page with albums and songs', (
+    tester,
+  ) async {
+    await seedLibrary(db);
+    await pump(tester);
+
+    await tester.tap(find.text('Artists'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ArtistCard), findsNWidgets(2));
+
+    await tester.tap(find.text('Ada North'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(ArtistPage), findsOneWidget);
+    expect(find.text('2 albums · 3 songs'), findsOneWidget);
+    expect(find.byType(AlbumCard), findsNWidgets(2));
+    expect(find.byType(TrackRow), findsNWidgets(3));
+  });
+
+  musicTest('a song right-click menu goes to its album', (tester) async {
+    await seedLibrary(db);
+    await pump(tester);
+
+    await tester.tap(
+      find.widgetWithText(TrackRow, 'Driftwood'),
+      buttons: kSecondaryButton,
+    );
+    await tester.pumpAndSettle();
+
+    for (final item in [
+      'Play next',
+      'Add to queue',
+      'Add to playlist',
+      'Go to album',
+      'Go to artist',
+      'Show in folder',
+    ]) {
+      expect(find.textContaining(item), findsOneWidget, reason: item);
+    }
+
+    await tester.tap(find.text('Go to album'));
+    await tester.pumpAndSettle();
+    expect(find.byType(AlbumPage), findsOneWidget);
+    expect(songTitles(tester), ['Driftwood', 'echo']);
+  });
+
+  musicTest('the More button on a hovered song opens the same menu', (
+    tester,
+  ) async {
+    await seedLibrary(db);
+    await pump(tester);
+
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    addTearDown(mouse.removePointer);
+    await mouse.addPointer(location: Offset.zero);
+    await mouse.moveTo(
+      tester.getCenter(find.widgetWithText(TrackRow, 'Amber')),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('More'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Go to artist'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(ArtistPage), findsOneWidget);
+    expect(find.text('Ada North'), findsWidgets);
+  });
+
+  musicTest('an album that left the library says so', (tester) async {
+    await seedLibrary(db);
+    await pump(tester);
+
+    router.go('/music/album/999');
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('This album is no longer in your library.'),
+      findsOneWidget,
+    );
+  });
+
+  musicTest('Playlists says they are coming', (tester) async {
+    await seedLibrary(db);
+    await pump(tester);
+
+    await tester.tap(find.text('Playlists'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('No playlists yet'), findsOneWidget);
+  });
+}
