@@ -46,3 +46,22 @@ Task P8-06, branch p8/06-states.
 - Audit every screen/panel for loading, empty, error, offline states; consistent toasts
   (docs/06); unsupported/corrupt file handling; missing-file handling for recent items.
 ```
+
+## P8-07 · Follow the system light/dark theme
+```
+Task P8-07, branch p8/07-system-theme.
+Read docs/adr/0005-system-theme.md, docs/06 (Tokens, Platform notes), docs/03 (ui.themeMode),
+docs/07 (Settings · General).
+- First, in docs/06: a light palette for every color token, text at WCAG AA contrast.
+  Get it reviewed before writing code.
+- Theme-aware tokens: a ThemeExtension with dark + light values read from context;
+  replace direct LumeColors.* use in widgets. Sizes, spacing and type stay as they are.
+- ui.themeMode (system/dark/light, default system) in SettingsService; MaterialApp
+  themeMode follows it and switches live when the OS setting changes. Theme picker in
+  Settings · General.
+- The video player (/player, panel, OSD, subtitles) stays dark in both modes.
+- Native title bars follow the mode (Linux: replace the hard-coded GTK dark preference;
+  Windows/macOS: note what is unverified).
+- Light variants of the golden tests for screens that follow the theme; tests for the
+  setting and the live switch.
+```

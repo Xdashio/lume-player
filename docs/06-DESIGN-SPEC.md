@@ -1,7 +1,9 @@
 # 06 — Design spec
 
 Inspired by the reference streaming player: dark, cinematic, content-first, with one
-floating panel for settings. Dark theme only in v1.
+floating panel for settings. Dark by default; from P8-07 the app follows the system
+light/dark setting, and the video player stays dark in both (ADR 0005). The light
+palette is added to this doc in P8-07, before any code.
 
 ## Principles
 1. **Video first.** Chrome fades out after 2.5s of no mouse movement while playing.
@@ -145,7 +147,8 @@ with a soft play-shaped light beam. No text. Export 16–1024px, .ico, .icns.
 
 ## Platform notes
 - **Linux title bar:** GTK dark theme preference is set in `linux/runner/my_application.cc`
-  via `gtk-application-prefer-dark-theme = TRUE`.
+  via `gtk-application-prefer-dark-theme = TRUE`. P8-07 replaces this hard-coded
+  preference so the title bar follows `ui.themeMode` (ADR 0005).
 - **Windows/macOS title bars:** Need equivalent dark-mode handling (tracked for v1).
   On Windows, use `window_manager` with `WindowManager.setTitleBarStyle(TitleBarStyle.hidden)`
   + custom title bar, or DWM API for dark mode. On macOS, use `NSWindow.appearance`

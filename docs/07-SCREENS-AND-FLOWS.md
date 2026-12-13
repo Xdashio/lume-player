@@ -96,7 +96,7 @@ On/off toggle · preset dropdown · preamp · 10 vertical sliders ±12dB · Rese
 ## Settings
 | Section | Items |
 |---------|-------|
-| General | Start page, remember window size, single instance, open-with association help |
+| General | Theme (System/Dark/Light, P8-07), start page, remember window size, single instance, open-with association help |
 | Playback | Hardware decoding (auto/off), seek step, resume (ask/always/never), default speed |
 | Subtitles | Preferred languages, auto-load sidecar, style defaults |
 | Audio | Preferred audio languages |

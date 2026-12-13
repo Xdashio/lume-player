@@ -94,6 +94,7 @@ A phase ends with a **demo** that must work on Linux `--release`.
 | P8-04 | Accessibility pass (focus, semantics, reduce motion) |
 | P8-05 | Performance pass (startup, scan, memory targets in 01) |
 | P8-06 | Error/empty states + toasts everywhere |
+| P8-07 | Follow system light/dark theme: light palette in 06, theme-aware tokens, `ui.themeMode`, player stays dark (ADR 0005) |
 
 ## Known risks
 | Area | Risk | Mitigation / Revisit |
@@ -112,4 +113,4 @@ A phase ends with a **demo** that must work on Linux `--release`.
 
 ## v2 (later, not now)
 Watch Party (relay server + sync protocol) · Casting (Chromecast/DLNA) · Flatpak/Flathub ·
-crossfade · light theme · plugins.
+crossfade · plugins.
