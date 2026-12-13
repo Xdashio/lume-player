@@ -1,9 +1,13 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/core/widgets/album_art.dart';
+import 'package:lume/data/db/database.dart';
 import 'package:lume/features/music_library/application/library_views.dart';
+import 'package:lume/features/music_library/application/music_playback.dart';
 import 'package:lume/features/music_library/presentation/library_cards.dart';
 import 'package:lume/features/music_library/presentation/music_screen.dart';
 import 'package:lume/features/music_library/presentation/track_row.dart';
@@ -44,14 +48,16 @@ class AlbumPage extends ConsumerWidget {
           title: summary.title,
           subtitle: summary.albumArtist,
           facts: facts,
+          tracks: tracks,
         ),
         const SizedBox(height: LumeSpacing.xxl),
-        for (final track in tracks)
+        for (final (index, track) in tracks.indexed)
           TrackRow(
             key: ValueKey(track.id),
             track: track,
             number: track.trackNo,
             showAlbum: false,
+            onPlay: () => _play(ref, tracks, index),
           ),
       ],
     );
@@ -88,6 +94,7 @@ class ArtistPage extends ConsumerWidget {
             l10n.musicAlbumCount(albums.length),
             l10n.musicSongCount(summary.trackCount),
           ].join(' · '),
+          tracks: tracks,
         ),
         if (albums.isNotEmpty) ...[
           const SizedBox(height: LumeSpacing.xxl),
@@ -99,7 +106,12 @@ class ArtistPage extends ConsumerWidget {
         const SizedBox(height: LumeSpacing.xxl),
         SectionTitle(l10n.musicSongsHeading),
         for (final (index, track) in tracks.indexed)
-          TrackRow(key: ValueKey(track.id), track: track, number: index + 1),
+          TrackRow(
+            key: ValueKey(track.id),
+            track: track,
+            number: index + 1,
+            onPlay: () => _play(ref, tracks, index),
+          ),
       ],
     );
   }
@@ -162,14 +174,23 @@ class _Gone extends StatelessWidget {
   }
 }
 
-class _DetailHeader extends StatelessWidget {
+/// Plays [tracks] from [index] as music.
+void _play(WidgetRef ref, List<Track> tracks, int index) => unawaited(
+  ref.read(musicPlaybackProvider.notifier).play(tracks, index: index),
+);
+
+class _DetailHeader extends ConsumerWidget {
   const _DetailHeader({
     required this.art,
     required this.kind,
     required this.title,
     required this.facts,
+    required this.tracks,
     this.subtitle,
   });
+
+  /// The songs Play and Shuffle play.
+  final List<Track> tracks;
 
   final Widget art;
   final String kind;
@@ -178,7 +199,7 @@ class _DetailHeader extends StatelessWidget {
   final String facts;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final subtitle = this.subtitle;
     return Row(
@@ -224,25 +245,29 @@ class _DetailHeader extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: LumeSpacing.lg),
-              // Playback is wired in P6: until then the buttons say so.
-              Tooltip(
-                message: l10n.musicComingSoon,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    FilledButton.icon(
-                      onPressed: null,
-                      icon: const Icon(LucideIcons.play, size: 18),
-                      label: Text(l10n.musicPlay),
-                    ),
-                    const SizedBox(width: LumeSpacing.md),
-                    OutlinedButton.icon(
-                      onPressed: null,
-                      icon: const Icon(LucideIcons.shuffle, size: 18),
-                      label: Text(l10n.musicShuffle),
-                    ),
-                  ],
-                ),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  FilledButton.icon(
+                    onPressed: tracks.isEmpty
+                        ? null
+                        : () => _play(ref, tracks, 0),
+                    icon: const Icon(LucideIcons.play, size: 18),
+                    label: Text(l10n.musicPlay),
+                  ),
+                  const SizedBox(width: LumeSpacing.md),
+                  OutlinedButton.icon(
+                    onPressed: tracks.isEmpty
+                        ? null
+                        : () => unawaited(
+                            ref
+                                .read(musicPlaybackProvider.notifier)
+                                .play(tracks, shuffle: true),
+                          ),
+                    icon: const Icon(LucideIcons.shuffle, size: 18),
+                    label: Text(l10n.musicShuffle),
+                  ),
+                ],
               ),
             ],
           ),

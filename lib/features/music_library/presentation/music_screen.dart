@@ -9,6 +9,7 @@ import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/core/widgets/toast.dart';
 import 'package:lume/data/db/database.dart';
 import 'package:lume/features/music_library/application/library_views.dart';
+import 'package:lume/features/music_library/application/music_playback.dart';
 import 'package:lume/features/music_library/presentation/library_cards.dart';
 import 'package:lume/features/music_library/presentation/track_row.dart';
 import 'package:lume/l10n/generated/app_localizations.dart';
@@ -200,7 +201,16 @@ class _SearchResults extends ConsumerWidget {
         if (found.songs.isNotEmpty) ...[
           SectionTitle(l10n.musicSongsHeading),
           for (final (index, track) in found.songs.indexed)
-            TrackRow(key: ValueKey(track.id), track: track, number: index + 1),
+            TrackRow(
+              key: ValueKey(track.id),
+              track: track,
+              number: index + 1,
+              onPlay: () => unawaited(
+                ref
+                    .read(musicPlaybackProvider.notifier)
+                    .play(found.songs, index: index),
+              ),
+            ),
         ],
         if (found.albums.isNotEmpty) ...[
           const SizedBox(height: LumeSpacing.xxl),
@@ -484,13 +494,13 @@ class _SongsTab extends ConsumerWidget {
   }
 }
 
-class _SongList extends StatelessWidget {
+class _SongList extends ConsumerWidget {
   const _SongList({required this.songs});
 
   final List<Track> songs;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     // A fixed row height keeps long libraries cheap to scroll.
     return ListView.builder(
       padding: const EdgeInsets.only(
@@ -503,6 +513,9 @@ class _SongList extends StatelessWidget {
         key: ValueKey(songs[index].id),
         track: songs[index],
         number: index + 1,
+        onPlay: () => unawaited(
+          ref.read(musicPlaybackProvider.notifier).play(songs, index: index),
+        ),
       ),
     );
   }

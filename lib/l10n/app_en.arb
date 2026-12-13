@@ -1072,6 +1072,7 @@
     "description": "Playlists tab, empty: text under the heading."
   },
   "musicPlay": "Play",
+  "musicPause": "Pause",
   "@musicPlay": {
     "description": "Album or artist page button."
   },
@@ -1177,5 +1178,13 @@
   "musicArtistsHeading": "Artists",
   "@musicArtistsHeading": {
     "description": "Heading over artists in search results."
-  }
+  },
+  "settingsMusic": "Music",
+  "settingsReplayGain": "Loudness (ReplayGain)",
+  "settingsReplayGainHint": "Evens out loud and quiet songs that carry ReplayGain tags.",
+  "settingsReplayGainOff": "Off",
+  "settingsReplayGainTrack": "Per song",
+  "settingsReplayGainAlbum": "Per album",
+  "settingsGapless": "Gapless playback",
+  "settingsGaplessHint": "Plays songs back to back with no silence between them."
 }

@@ -1,13 +1,17 @@
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:lume/core/theme/theme.dart';
+import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/data/db/database.dart';
 import 'package:lume/features/music_library/application/library_views.dart';
+import 'package:lume/features/music_library/application/music_playback.dart';
 import 'package:lume/features/music_library/presentation/detail_pages.dart';
 import 'package:lume/features/music_library/presentation/library_cards.dart';
 import 'package:lume/features/music_library/presentation/music_screen.dart';
@@ -20,6 +24,41 @@ import 'package:lume/services/settings_service.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'support/music_seed.dart';
+
+/// Records what the music screens ask to play.
+class RecordingMusic extends MusicPlaybackController {
+  final played = <({List<String> titles, int index, bool shuffle})>[];
+  int toggles = 0;
+
+  @override
+  MusicPlayback build() => const MusicPlayback();
+
+  @override
+  Future<void> play(
+    List<Track> tracks, {
+    int index = 0,
+    bool shuffle = false,
+    math.Random? random,
+  }) async {
+    played.add((
+      titles: [for (final t in tracks) t.title],
+      index: index,
+      shuffle: shuffle,
+    ));
+  }
+
+  @override
+  Future<void> toggle() async => toggles++;
+
+  /// Shows [tracks] as playing at [index].
+  void show(List<Track> tracks, int index, {bool playing = true}) =>
+      state = MusicPlayback(
+        tracks: tracks,
+        index: index,
+        loaded: true,
+        playing: playing,
+      );
+}
 
 class FolderPicker implements FilePicker {
   String? folder;
@@ -39,6 +78,7 @@ class FolderPicker implements FilePicker {
 }
 
 void main() {
+  late RecordingMusic music;
   late AppDatabase db;
   late Directory dir;
   late FolderPicker picker;
@@ -46,6 +86,7 @@ void main() {
   late LibraryService library;
 
   setUp(() {
+    music = RecordingMusic();
     db = AppDatabase.forTesting();
     dir = Directory.systemTemp.createTempSync('lume_music_');
     picker = FolderPicker();
@@ -104,6 +145,7 @@ void main() {
           libraryServiceProvider.overrideWithValue(library),
           filePickerProvider.overrideWithValue(picker),
           coverArtDirProvider.overrideWith((ref) async => dir.path),
+          musicPlaybackProvider.overrideWith(() => music),
           if (progress != null)
             libraryScanProgressProvider.overrideWith((ref) => progress),
         ],
@@ -232,7 +274,7 @@ void main() {
     final play = tester.widget<ButtonStyleButton>(
       find.ancestor(of: find.text('Play'), matching: find.byType(FilledButton)),
     );
-    expect(play.onPressed, isNull, reason: 'playback comes in P6');
+    expect(play.onPressed, isNotNull);
 
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
@@ -416,5 +458,81 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('No playlists yet'), findsOneWidget);
+  });
+
+  group('playback', () {
+    Future<void> hover(WidgetTester tester, String title) async {
+      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      addTearDown(mouse.removePointer);
+      await mouse.addPointer(location: Offset.zero);
+      await mouse.moveTo(
+        tester.getCenter(find.widgetWithText(TrackRow, title)),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    musicTest('the play button on a hovered song plays the list from '
+        'it', (tester) async {
+      await seedLibrary(db);
+      await pump(tester);
+      final titles = songTitles(tester);
+
+      await hover(tester, 'Coastline');
+      await tester.tap(find.byTooltip('Play'));
+      await tester.pump();
+
+      expect(music.played.single.titles, titles);
+      expect(music.played.single.index, titles.indexOf('Coastline'));
+      expect(music.played.single.shuffle, isFalse);
+    });
+
+    musicTest("an album's Play and Shuffle play its songs", (tester) async {
+      await seedLibrary(db);
+      await pump(tester);
+      await tester.tap(find.text('Albums'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Night Lines'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.widgetWithText(FilledButton, 'Play'));
+      await tester.tap(find.widgetWithText(OutlinedButton, 'Shuffle'));
+      await tester.pump();
+
+      expect(
+        music.played.map((p) => (p.titles.join(', '), p.index, p.shuffle)),
+        [('Blue Hour, Amber', 0, false), ('Blue Hour, Amber', 0, true)],
+      );
+    });
+
+    musicTest('the playing song shows in accent, and its button '
+        'pauses', (tester) async {
+      await seedLibrary(db);
+      await pump(tester);
+      final songs = await tester.runAsync(db.libraryDao.listTracks);
+      final amber = songs!.indexWhere((t) => t.title == 'Amber');
+      music.show(songs, amber);
+      await tester.pumpAndSettle();
+
+      final title = tester.widget<Text>(
+        find.descendant(
+          of: find.widgetWithText(TrackRow, 'Amber'),
+          matching: find.text('Amber'),
+        ),
+      );
+      expect(title.style?.color, LumeColors.accent);
+      expect(
+        find.descendant(
+          of: find.widgetWithText(TrackRow, 'Amber'),
+          matching: find.byIcon(LucideIcons.audioLines),
+        ),
+        findsOneWidget,
+      );
+
+      await hover(tester, 'Amber');
+      await tester.tap(find.byTooltip('Pause'));
+      await tester.pump();
+      expect(music.toggles, 1);
+      expect(music.played, isEmpty);
+    });
   });
 }
