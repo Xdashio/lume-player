@@ -3,7 +3,9 @@ import 'dart:io';
 import 'package:audio_metadata_reader/audio_metadata_reader.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:image/image.dart' as img;
 import 'package:lume/data/db/database.dart';
+import 'package:lume/services/cover_art.dart';
 import 'package:lume/services/library_scanner.dart';
 import 'package:lume/services/library_service.dart';
 import 'package:path/path.dart' as p;
@@ -248,5 +250,107 @@ void main() {
       () => library.addFolder(p.join(dir.path, 'nope')),
       throwsA(isA<FileSystemException>()),
     );
+  });
+
+  group('covers', () {
+    late LibraryService covered;
+    late List<List<String>> asked;
+    late String artDir;
+
+    setUp(() {
+      asked = [];
+      artDir = p.join(dir.path, 'art');
+      covered = LibraryService(
+        db,
+        findCover: (paths) async {
+          asked.add(paths);
+          return findCover(paths, artDir);
+        },
+      );
+    });
+
+    tearDown(() => covered.dispose());
+
+    void coverIn(String folder) =>
+        File(p.join(music.path, folder, 'cover.jpg'))
+            .writeAsBytesSync(img.encodeJpg(img.Image(width: 32, height: 32)));
+
+    Future<String?> albumArt(String title) async =>
+        (await db.libraryDao.listAlbums())
+            .firstWhere((a) => a.title == title)
+            .artHash;
+
+    test('an album gets its cover once and its tracks share it', () async {
+      song('Dawn/01.mp3', title: 'Rise', artist: 'Ama', album: 'Dawn');
+      song('Dawn/02.mp3', title: 'Set', artist: 'Ama', album: 'Dawn');
+      song('Bare/01.mp3', title: 'Plain', artist: 'Ama', album: 'Bare');
+      coverIn('Dawn');
+      await db.libraryDao.addFolder(music.path);
+
+      await covered.scanAll();
+
+      final hash = await albumArt('Dawn');
+      expect(hash, isNotNull);
+      expect(coverFile(artDir, hash!).existsSync(), isTrue);
+      expect(await albumArt('Bare'), isNull);
+      final tracks = await db.libraryDao.listTracks();
+      expect(
+        {for (final t in tracks) t.title: t.artHash},
+        {'Rise': hash, 'Set': hash, 'Plain': null},
+      );
+      expect(asked, hasLength(2), reason: 'one look per album');
+
+      // A new track joins an album that has a cover: no new look.
+      asked.clear();
+      final late = song(
+        'Dawn/03.mp3',
+        title: 'Noon',
+        artist: 'Ama',
+        album: 'Dawn',
+      );
+      await covered.scanAll();
+      expect((await trackAt(late)).artHash, hash);
+      expect(asked, isEmpty);
+    });
+
+    test(
+      'an album without a cover is looked at again when it changes',
+      () async {
+        final one = song(
+          'Bare/01.mp3',
+          title: 'Plain',
+          artist: 'Ama',
+          album: 'Bare',
+        );
+        await db.libraryDao.addFolder(music.path);
+        await covered.scanAll();
+        expect(await albumArt('Bare'), isNull);
+
+        // Nothing changed: the album isn't looked at again.
+        asked.clear();
+        await covered.scanAll();
+        expect(asked, isEmpty);
+
+        coverIn('Bare');
+        File(one).setLastModifiedSync(DateTime(2030));
+        await covered.scanAll();
+        expect(await albumArt('Bare'), isNotNull);
+      },
+    );
+
+    test('a cover that fails is skipped and the scan finishes', () async {
+      song('Dawn/01.mp3', title: 'Rise', artist: 'Ama', album: 'Dawn');
+      await db.libraryDao.addFolder(music.path);
+      final failing = LibraryService(
+        db,
+        findCover: (_) async => throw const FileSystemException('boom'),
+      );
+      addTearDown(failing.dispose);
+
+      final summary = await failing.scanAll();
+
+      expect(summary.updated, 1);
+      expect(await albumArt('Dawn'), isNull);
+    });
   });
 }

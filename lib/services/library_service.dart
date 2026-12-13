@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:drift/drift.dart' show Value;
 import 'package:lume/data/db/database.dart';
+import 'package:lume/services/cover_art.dart';
 import 'package:lume/services/library_scanner.dart';
 import 'package:lume/services/logging_service.dart';
 import 'package:lume/services/settings_service.dart';
@@ -63,6 +64,10 @@ class ScanSummary {
   String toString() => '$files files, $updated new or changed, $removed gone';
 }
 
+/// Finds and caches the cover of the album made of these tracks and
+/// returns its key, or null (P5-02, see `cover_art.dart`).
+typedef CoverFinder = Future<String?> Function(List<String> trackPaths);
+
 /// Runs one scan; tests swap in a same-isolate scanner.
 typedef LibraryScanner = Stream<ScanMessage> Function(
   List<ScanRoot> roots,
@@ -72,10 +77,16 @@ typedef LibraryScanner = Stream<ScanMessage> Function(
 /// The music library: watched folders and the scan that fills `tracks`,
 /// `albums` and `artists` from them (P5-01, docs/03 — Scanning).
 class LibraryService {
-  LibraryService(this._db, {this._scanner = scanInIsolate, this._log});
+  LibraryService(
+    this._db, {
+    this._scanner = scanInIsolate,
+    this._findCover,
+    this._log,
+  });
 
   final AppDatabase _db;
   final LibraryScanner _scanner;
+  final CoverFinder? _findCover;
   final void Function(String message)? _log;
 
   final _progress = StreamController<ScanProgress>.broadcast();
@@ -155,6 +166,7 @@ class LibraryService {
     var missing = const <int>[];
     final artistIds = <String, int>{};
     final albumIds = <(String, String), int>{};
+    final touched = <int>{};
     await for (final message in _scanner(roots, known)) {
       switch (message) {
         case ScanTotal(:final total, :final missingRoots):
@@ -172,6 +184,7 @@ class LibraryService {
               final albumId = albumIds[(t.album, t.albumArtist)] ??= await dao
                   .albumId(t.album, t.albumArtist, t.year);
               await dao.upsertTrack(_row(t, artistId, albumId));
+              touched.add(albumId);
             }
           });
           updated += tracks.length;
@@ -186,6 +199,7 @@ class LibraryService {
           });
       }
     }
+    await _covers(touched);
     final now = DateTime.now();
     for (final root in roots) {
       if (!missing.contains(root.id)) await dao.markScanned(root.id, now);
@@ -201,6 +215,34 @@ class LibraryService {
       _log?.call('folder not found, tracks kept: $path');
     }
     return summary;
+  }
+
+  /// Gives albums whose tracks changed a cover, once per album: an album
+  /// that already has one keeps it and passes it to its new tracks.
+  Future<void> _covers(Set<int> albumIds) async {
+    final find = _findCover;
+    if (find == null || albumIds.isEmpty) return;
+    final dao = _db.libraryDao;
+    // Albums emptied by this scan are gone from the map.
+    final art = await dao.albumArt(albumIds);
+    var found = 0;
+    for (final MapEntry(key: id, value: known) in art.entries) {
+      final hash = known ?? await _tryFind(find, await dao.albumTrackPaths(id));
+      if (hash == null) continue;
+      await dao.setAlbumArt(id, hash);
+      if (known == null) found++;
+    }
+    if (found > 0) _log?.call('covers found: $found');
+  }
+
+  Future<String?> _tryFind(CoverFinder find, List<String> paths) async {
+    if (paths.isEmpty) return null;
+    try {
+      return await find(paths);
+    } on Object catch (e) {
+      _log?.call('cover failed: ${paths.first}: $e');
+      return null;
+    }
   }
 
   TracksCompanion _row(ScannedTrack t, int artistId, int albumId) =>
@@ -239,11 +281,17 @@ LibraryService libraryService(Ref ref) {
   final log = ref.watch(loggingServiceProvider);
   final service = LibraryService(
     ref.watch(appDatabaseProvider),
+    findCover: (paths) async =>
+        findCoverInIsolate(paths, await ref.read(coverArtDirProvider.future)),
     log: (message) => unawaited(log.info('library', message)),
   );
   ref.onDispose(service.dispose);
   return service;
 }
+
+/// `<appCache>/art`, where album covers are cached (P5-02).
+@Riverpod(keepAlive: true)
+Future<String> coverArtDir(Ref ref) async => (await coverArtDirectory()).path;
 
 /// Scan progress for the UI.
 @Riverpod(keepAlive: true)

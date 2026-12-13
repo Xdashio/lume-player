@@ -129,4 +129,5 @@ Notes (P5-01, `LibraryService` + `library_scanner.dart`):
 - Albums group by (album, album artist); album artist falls back to artist, then `Unknown Artist` / `Unknown Album`. Untagged files are titled by file name.
 - MP3 tags are mapped from ID3 directly (TPE1 artist, TPE2 album artist), because the package's common view swaps them.
 - Removing a folder deletes its tracks (cascade); albums and artists with no tracks left are removed. Play counts survive a rescan.
+- Covers (P5-02, `cover_art.dart`): after a scan, each album whose tracks changed and that has no `art_hash` gets one look: the first embedded picture of its first tracks (front cover preferred), else `cover`/`folder`/`front`/`album` .jpg/.jpeg/.png in its folder. Saved as `<appCache>/art/<sha1 of source>.jpg`, longest side 512 px, in an isolate; album and its tracks get the sha1. An album that has a cover keeps it; new tracks inherit it. `AlbumArt` widget shows it, or a placeholder.
 - Known package limit: durations of low-rate MP3s (MPEG-2, 22/24 kHz) can be short; 44.1/48 kHz files are right.
