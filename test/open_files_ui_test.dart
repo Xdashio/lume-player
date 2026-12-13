@@ -16,6 +16,13 @@ class FakePicker implements FilePicker {
   @override
   Future<String?> pickFolder() async => null;
 
+  @override
+  Future<String?> pickPlaylistFile({required String label}) async => null;
+
+  @override
+  Future<String?> savePlaylistFile({required String suggestedName}) async =>
+      null;
+
   List<String> result = const [];
   int calls = 0;
 

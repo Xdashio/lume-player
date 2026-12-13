@@ -136,6 +136,22 @@ class LibraryDao extends DatabaseAccessor<AppDatabase> with _$LibraryDaoMixin {
 
   Future<List<Track>> listTracks() => select(tracks).get();
 
+  /// The tracks whose path is one of [paths], by path. Long lists are
+  /// looked up in chunks, so no query grows past SQLite's variable
+  /// limit (used by the .m3u import, P6-04).
+  Future<List<Track>> tracksAt(Iterable<String> paths) async {
+    final wanted = paths.toSet().toList();
+    final found = <Track>[];
+    for (var start = 0; start < wanted.length; start += 500) {
+      final end = start + 500 > wanted.length ? wanted.length : start + 500;
+      final chunk = wanted.sublist(start, end);
+      found.addAll(
+        await (select(tracks)..where((t) => t.path.isIn(chunk))).get(),
+      );
+    }
+    return found;
+  }
+
   Future<List<Album>> listAlbums() => select(albums).get();
 
   Future<List<Artist>> listArtists() => select(artists).get();

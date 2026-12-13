@@ -1067,9 +1067,148 @@
   "@musicNoPlaylists": {
     "description": "Playlists tab, empty."
   },
-  "musicNoPlaylistsBody": "You'll be able to make playlists here soon.",
+  "musicNoPlaylistsBody": "Make one here, or bring one in from an .m3u file.",
   "@musicNoPlaylistsBody": {
     "description": "Playlists tab, empty: text under the heading."
+  },
+  "musicNewPlaylist": "New playlist",
+  "@musicNewPlaylist": {
+    "description": "Playlists tab button, and the name dialog it opens."
+  },
+  "musicImportM3u": "Import .m3u",
+  "@musicImportM3u": {
+    "description": "Playlists tab button: read an .m3u file into a playlist."
+  },
+  "musicExportM3u": "Export .m3u",
+  "@musicExportM3u": {
+    "description": "Playlist page menu: write the playlist out as an .m3u file."
+  },
+  "musicPlaylistRename": "Rename",
+  "@musicPlaylistRename": {
+    "description": "Playlist menu item."
+  },
+  "musicPlaylistDelete": "Delete",
+  "@musicPlaylistDelete": {
+    "description": "Playlist menu item."
+  },
+  "musicPlaylistNameHint": "Playlist name",
+  "@musicPlaylistNameHint": {
+    "description": "Name dialog: the text field's placeholder."
+  },
+  "musicPlaylistCreated": "Created {name}",
+  "@musicPlaylistCreated": {
+    "description": "Toast after a playlist was made.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "musicPlaylistRenamed": "Playlist renamed",
+  "@musicPlaylistRenamed": {
+    "description": "Toast after a playlist was renamed."
+  },
+  "musicPlaylistDeleted": "Deleted {name}",
+  "@musicPlaylistDeleted": {
+    "description": "Toast after a playlist was deleted.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "musicDeletePlaylistTitle": "Delete {name}?",
+  "@musicDeletePlaylistTitle": {
+    "description": "Delete confirmation dialog: its heading.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "musicDeletePlaylistBody": "Its songs stay in your library.",
+  "@musicDeletePlaylistBody": {
+    "description": "Delete confirmation dialog: text under the heading."
+  },
+  "musicPlaylistGone": "This playlist is no longer here.",
+  "@musicPlaylistGone": {
+    "description": "Playlist page when the playlist was deleted."
+  },
+  "musicPlaylistFailed": "Couldn't change the playlist.",
+  "@musicPlaylistFailed": {
+    "description": "Toast when a playlist couldn't be created, changed or deleted."
+  },
+  "musicImportFailed": "Couldn't read that .m3u file.",
+  "@musicImportFailed": {
+    "description": "Toast when an .m3u import couldn't read its file."
+  },
+  "musicExportFailed": "Couldn't write that .m3u file.",
+  "@musicExportFailed": {
+    "description": "Toast when an .m3u export couldn't write its file."
+  },
+  "musicImported": "Imported {name} · {added} added · {missing} skipped",
+  "@musicImported": {
+    "description": "Toast after an .m3u import: what it made, and how much of the file Lume could use.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "added": {
+        "type": "int",
+        "example": "12",
+        "format": "decimalPattern"
+      },
+      "missing": {
+        "type": "int",
+        "example": "3",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "musicExported": "Exported {name}",
+  "@musicExported": {
+    "description": "Toast after a playlist was written out as an .m3u file.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "musicAddedToPlaylist": "Added {title} to {playlist}",
+  "@musicAddedToPlaylist": {
+    "description": "Toast after a song was added to a playlist from its menu.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "playlist": {
+        "type": "String"
+      }
+    }
+  },
+  "musicRemovedFromPlaylist": "Removed from the playlist",
+  "@musicRemovedFromPlaylist": {
+    "description": "Toast after a song was taken out of a playlist."
+  },
+  "musicPlaylistDrag": "Drag to reorder",
+  "@musicPlaylistDrag": {
+    "description": "Playlist page: tooltip of a song's drag handle."
+  },
+  "musicRemoveFromPlaylist": "Remove from playlist",
+  "@musicRemoveFromPlaylist": {
+    "description": "Playlist page: tooltip of a song's remove button."
+  },
+  "musicPlaylistMenu": "Playlist actions",
+  "@musicPlaylistMenu": {
+    "description": "Tooltip of the button that opens a playlist's menu."
+  },
+  "musicPlaylistEmpty": "No songs here yet",
+  "@musicPlaylistEmpty": {
+    "description": "Playlist page with no songs in it."
+  },
+  "musicPlaylistEmptyBody": "Right-click a song and choose “Add to playlist”.",
+  "@musicPlaylistEmptyBody": {
+    "description": "Playlist page with no songs in it: text under the heading."
   },
   "musicPlay": "Play",
   "musicPause": "Pause",
@@ -1261,5 +1400,17 @@
   "miniBarCloseQueue": "Close queue",
   "@miniBarCloseQueue": {
     "description": "Mini bar queue button tooltip while the queue page shows."
+  },
+  "actionCancel": "Cancel",
+  "@actionCancel": {
+    "description": "Button that closes a dialog without doing anything."
+  },
+  "actionCreate": "Create",
+  "@actionCreate": {
+    "description": "Button that confirms making something new."
+  },
+  "actionSave": "Save",
+  "@actionSave": {
+    "description": "Button that confirms a dialog's change."
   }
 }
