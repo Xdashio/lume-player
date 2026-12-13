@@ -8,6 +8,8 @@ import 'package:lume/core/widgets/toast.dart';
 import 'package:lume/data/db/database.dart';
 import 'package:lume/features/music_library/application/library_views.dart';
 import 'package:lume/features/music_library/application/music_playback.dart';
+import 'package:lume/features/playlists/application/playlists.dart';
+import 'package:lume/features/playlists/presentation/playlists_tab.dart';
 import 'package:lume/features/video_player/presentation/time_format.dart';
 import 'package:lume/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
@@ -207,36 +209,26 @@ class _TrackRowState extends ConsumerState<TrackRow> {
     final l10n = AppLocalizations.of(context);
     final overlay =
         Overlay.of(context).context.findRenderObject()! as RenderBox;
-    PopupMenuItem<TrackMenuAction> item(
-      TrackMenuAction value,
-      String label, {
-      bool enabled = true,
-    }) => PopupMenuItem(
-      value: value,
-      enabled: enabled,
-      child: Text(
-        enabled ? label : '$label · ${l10n.musicComingSoon}',
-        style: LumeType.body.copyWith(
-          color: enabled ? LumeColors.textPrimary : LumeColors.textTertiary,
-        ),
-      ),
+    PopupMenuItem<TrackMenuAction> item(TrackMenuAction value, String label) =>
+        PopupMenuItem(
+          value: value,
+          child: Text(
+            label,
+            style: LumeType.body.copyWith(color: LumeColors.textPrimary),
+          ),
+        );
+    final where = RelativeRect.fromRect(
+      position & Size.zero,
+      Offset.zero & overlay.size,
     );
     final choice = await showMenu<TrackMenuAction>(
       context: context,
       color: LumeColors.panel,
-      position: RelativeRect.fromRect(
-        position & Size.zero,
-        Offset.zero & overlay.size,
-      ),
+      position: where,
       items: [
         item(TrackMenuAction.playNext, l10n.musicPlayNext),
         item(TrackMenuAction.addToQueue, l10n.musicAddToQueue),
-        // Playlists arrive in P6-04.
-        item(
-          TrackMenuAction.addToPlaylist,
-          l10n.musicAddToPlaylist,
-          enabled: false,
-        ),
+        item(TrackMenuAction.addToPlaylist, '${l10n.musicAddToPlaylist} ›'),
         const PopupMenuDivider(),
         // Not on the album's own page.
         if (widget.showAlbum)
@@ -274,7 +266,73 @@ class _TrackRowState extends ConsumerState<TrackRow> {
           unawaited(showToast(context, l10n.queueAdded(track.title)));
         }
       case TrackMenuAction.addToPlaylist:
-        break;
+        await _addToPlaylist(where);
     }
+  }
+
+  /// The "Add to playlist ›" step: a second menu, where the first was,
+  /// listing the playlists by name and "New playlist…" (docs/07). A
+  /// popup menu has no submenus, so it opens after the first closes.
+  Future<void> _addToPlaylist(RelativeRect where) async {
+    final l10n = AppLocalizations.of(context);
+    final actions = ref.read(playlistActionsProvider.notifier);
+    final List<Playlist> playlists;
+    try {
+      playlists = await actions.forMenu();
+    } on Object {
+      if (mounted) unawaited(showToast(context, l10n.musicPlaylistFailed));
+      return;
+    }
+    if (!mounted) return;
+    const newPlaylist = -1;
+    final picked = await showMenu<int>(
+      context: context,
+      color: LumeColors.panel,
+      position: where,
+      items: [
+        PopupMenuItem(
+          value: newPlaylist,
+          child: Text(
+            '${l10n.musicNewPlaylist}…',
+            style: LumeType.body.copyWith(color: LumeColors.accent),
+          ),
+        ),
+        if (playlists.isNotEmpty) const PopupMenuDivider(),
+        for (final playlist in playlists)
+          PopupMenuItem(
+            value: playlist.id,
+            child: Text(
+              playlist.name,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: LumeType.body.copyWith(color: LumeColors.textPrimary),
+            ),
+          ),
+      ],
+    );
+    if (picked == null || !mounted) return;
+    final int id;
+    final String name;
+    if (picked == newPlaylist) {
+      final created = await createPlaylistFlow(context, ref);
+      if (created == null) return;
+      id = created.id;
+      name = created.name;
+    } else {
+      id = picked;
+      name = playlists.firstWhere((p) => p.id == picked).name;
+    }
+    if (!mounted) return;
+    final track = widget.track;
+    final added = await actions.addTracks(id, [track.id]);
+    if (!mounted) return;
+    unawaited(
+      showToast(
+        context,
+        added.isSuccess
+            ? l10n.musicAddedToPlaylist(track.title, name)
+            : l10n.musicPlaylistFailed,
+      ),
+    );
   }
 }

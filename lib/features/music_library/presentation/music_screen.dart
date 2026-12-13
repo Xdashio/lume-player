@@ -13,6 +13,7 @@ import 'package:lume/features/music_library/application/library_views.dart';
 import 'package:lume/features/music_library/application/music_playback.dart';
 import 'package:lume/features/music_library/presentation/library_cards.dart';
 import 'package:lume/features/music_library/presentation/track_row.dart';
+import 'package:lume/features/playlists/presentation/playlists_tab.dart';
 import 'package:lume/l10n/generated/app_localizations.dart';
 import 'package:lume/services/library_service.dart';
 import 'package:material_ui/material_ui.dart';
@@ -449,15 +450,11 @@ class _TabsState extends ConsumerState<_Tabs>
         Expanded(
           child: TabBarView(
             controller: _tabs,
-            children: [
-              const _SongsTab(),
-              const _AlbumsTab(),
-              const _ArtistsTab(),
-              MusicEmptyState(
-                icon: LucideIcons.listMusic,
-                title: l10n.musicNoPlaylists,
-                body: l10n.musicNoPlaylistsBody,
-              ),
+            children: const [
+              _SongsTab(),
+              _AlbumsTab(),
+              _ArtistsTab(),
+              PlaylistsTab(),
             ],
           ),
         ),

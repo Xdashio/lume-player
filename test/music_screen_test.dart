@@ -18,6 +18,7 @@ import 'package:lume/features/music_library/presentation/music_screen.dart';
 import 'package:lume/features/music_library/presentation/track_row.dart';
 import 'package:lume/features/open_files/application/open_files_controller.dart';
 import 'package:lume/features/open_files/data/file_picker.dart';
+import 'package:lume/features/playlists/presentation/playlist_page.dart';
 import 'package:lume/l10n/generated/app_localizations.dart';
 import 'package:lume/services/library_service.dart';
 import 'package:lume/services/settings_service.dart';
@@ -75,6 +76,13 @@ class FolderPicker implements FilePicker {
   String? folder;
   int calls = 0;
 
+  /// The .m3u import/export dialogs: what they hand back, and what
+  /// they were asked for (P6-04).
+  String? playlist;
+  int playlistCalls = 0;
+  String? savedPath;
+  String? suggestedName;
+
   @override
   Future<String?> pickFolder() async {
     calls++;
@@ -86,7 +94,22 @@ class FolderPicker implements FilePicker {
 
   @override
   Future<List<String>> pickSubtitles({required String label}) async => const [];
+
+  @override
+  Future<String?> pickPlaylistFile({required String label}) async {
+    playlistCalls++;
+    return playlist;
+  }
+
+  @override
+  Future<String?> savePlaylistFile({required String suggestedName}) async {
+    this.suggestedName = suggestedName;
+    return savedPath;
+  }
 }
+
+/// Long enough for a small real file read to finish.
+const _io = Duration(milliseconds: 100);
 
 void main() {
   late RecordingMusic music;
@@ -118,6 +141,12 @@ void main() {
               path: 'artist/:id',
               builder: (_, state) =>
                   ArtistPage(artistId: int.parse(state.pathParameters['id']!)),
+            ),
+            GoRoute(
+              path: 'playlist/:id',
+              builder: (_, state) => PlaylistPage(
+                playlistId: int.parse(state.pathParameters['id']!),
+              ),
             ),
           ],
         ),
@@ -491,14 +520,166 @@ void main() {
     });
   });
 
-  musicTest('Playlists says they are coming', (tester) async {
-    await seedLibrary(db);
-    await pump(tester);
+  group('playlists', () {
+    Future<void> openTab(WidgetTester tester) async {
+      await tester.tap(find.text('Playlists'));
+      await tester.pumpAndSettle();
+    }
 
-    await tester.tap(find.text('Playlists'));
-    await tester.pumpAndSettle();
+    Future<int> seedPlaylist(String name, List<String> titles) async {
+      final songs = {
+        for (final t in await db.libraryDao.listTracks()) t.title: t,
+      };
+      final dao = db.playlistDao;
+      final id = await dao.createPlaylist(name, DateTime(2026));
+      await dao.addTracks(id, [
+        for (final t in titles) songs[t]!.id,
+      ], DateTime(2026));
+      return id;
+    }
 
-    expect(find.text('No playlists yet'), findsOneWidget);
+    musicTest('New playlist makes one and lists it', (tester) async {
+      await seedLibrary(db);
+      await pump(tester);
+      await openTab(tester);
+      expect(find.text('No playlists yet'), findsOneWidget);
+
+      await tester.tap(find.text('New playlist'));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.byType(TextField),
+        ),
+        '  Road trip ',
+      );
+      await tester.pump();
+      await tester.tap(find.text('Create'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Road trip'), findsOneWidget);
+      expect(find.text('0 songs · 0:00'), findsOneWidget);
+      final saved = await tester.runAsync(db.playlistDao.listPlaylists);
+      expect([for (final p in saved!) p.name], ['Road trip']);
+    });
+
+    musicTest('Import .m3u reads the picked file into a playlist', (
+      tester,
+    ) async {
+      await seedLibrary(db, folder: dir.path);
+      final songs = await tester.runAsync(db.libraryDao.listTracks);
+      final file = File('${dir.path}/Evening.m3u')
+        ..writeAsStringSync(
+          '#EXTM3U\n${songs!.first.path.substring(dir.path.length + 1)}\n'
+          'gone.mp3\n',
+        );
+      picker.playlist = file.path;
+      await pump(tester);
+      await openTab(tester);
+
+      await tester.tap(find.text('Import .m3u'));
+      // Reading the file is real I/O: let it finish between frames.
+      for (var i = 0; i < 5; i++) {
+        await tester.pump();
+        await tester.runAsync(() => Future<void>.delayed(_io));
+      }
+      await tester.pumpAndSettle();
+
+      expect(picker.playlistCalls, 1);
+      expect(find.text('Evening'), findsOneWidget);
+      expect(
+        find.text('Imported Evening · 1 added · 1 skipped'),
+        findsOneWidget,
+      );
+    });
+
+    musicTest('a playlist page plays its songs in order and can take one '
+        'out', (tester) async {
+      await seedLibrary(db);
+      final id = await seedPlaylist('Mix', ['echo', 'Amber', 'Coastline']);
+      await pump(tester);
+      await openTab(tester);
+
+      await tester.tap(find.text('Mix'));
+      await tester.pumpAndSettle();
+      expect(find.byType(PlaylistPage), findsOneWidget);
+      expect(find.text('3 songs · 6:35'), findsOneWidget);
+
+      await tester.tap(find.widgetWithText(FilledButton, 'Play'));
+      await tester.pumpAndSettle();
+      expect(music.played.single.titles, ['echo', 'Amber', 'Coastline']);
+
+      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      addTearDown(mouse.removePointer);
+      await mouse.addPointer(location: Offset.zero);
+      await mouse.moveTo(tester.getCenter(find.text('Amber')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Remove from playlist'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Amber'), findsNothing);
+      final left = await tester.runAsync(
+        () => db.playlistDao.playlistTracks(id),
+      );
+      expect([for (final i in left!) i.track.title], ['echo', 'Coastline']);
+    });
+
+    musicTest('the song menu adds a song to a playlist', (tester) async {
+      await seedLibrary(db);
+      final id = await seedPlaylist('Mix', ['echo']);
+      await pump(tester);
+
+      await tester.tap(
+        find.widgetWithText(TrackRow, 'Driftwood'),
+        buttons: kSecondaryButton,
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Add to playlist ›'));
+      await tester.pumpAndSettle();
+      expect(find.text('New playlist…'), findsOneWidget);
+      await tester.tap(find.text('Mix'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Added Driftwood to Mix'), findsOneWidget);
+      final items = await tester.runAsync(
+        () => db.playlistDao.playlistTracks(id),
+      );
+      expect([for (final i in items!) i.track.title], ['echo', 'Driftwood']);
+    });
+
+    musicTest('the song menu can make a new playlist for the song', (
+      tester,
+    ) async {
+      await seedLibrary(db);
+      await pump(tester);
+
+      await tester.tap(
+        find.widgetWithText(TrackRow, 'Amber'),
+        buttons: kSecondaryButton,
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Add to playlist ›'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('New playlist…'));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.byType(TextField),
+        ),
+        'Fresh',
+      );
+      await tester.pump();
+      await tester.tap(find.text('Create'));
+      await tester.pumpAndSettle();
+
+      final saved = await tester.runAsync(db.playlistDao.listPlaylists);
+      final items = await tester.runAsync(
+        () => db.playlistDao.playlistTracks(saved!.single.id),
+      );
+      expect(saved!.single.name, 'Fresh');
+      expect([for (final i in items!) i.track.title], ['Amber']);
+    });
   });
 
   group('playback', () {

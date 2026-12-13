@@ -736,7 +736,99 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get musicNoPlaylistsBody =>
-      'You\'ll be able to make playlists here soon.';
+      'Make one here, or bring one in from an .m3u file.';
+
+  @override
+  String get musicNewPlaylist => 'New playlist';
+
+  @override
+  String get musicImportM3u => 'Import .m3u';
+
+  @override
+  String get musicExportM3u => 'Export .m3u';
+
+  @override
+  String get musicPlaylistRename => 'Rename';
+
+  @override
+  String get musicPlaylistDelete => 'Delete';
+
+  @override
+  String get musicPlaylistNameHint => 'Playlist name';
+
+  @override
+  String musicPlaylistCreated(String name) {
+    return 'Created $name';
+  }
+
+  @override
+  String get musicPlaylistRenamed => 'Playlist renamed';
+
+  @override
+  String musicPlaylistDeleted(String name) {
+    return 'Deleted $name';
+  }
+
+  @override
+  String musicDeletePlaylistTitle(String name) {
+    return 'Delete $name?';
+  }
+
+  @override
+  String get musicDeletePlaylistBody => 'Its songs stay in your library.';
+
+  @override
+  String get musicPlaylistGone => 'This playlist is no longer here.';
+
+  @override
+  String get musicPlaylistFailed => 'Couldn\'t change the playlist.';
+
+  @override
+  String get musicImportFailed => 'Couldn\'t read that .m3u file.';
+
+  @override
+  String get musicExportFailed => 'Couldn\'t write that .m3u file.';
+
+  @override
+  String musicImported(String name, int added, int missing) {
+    final intl.NumberFormat addedNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String addedString = addedNumberFormat.format(added);
+    final intl.NumberFormat missingNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String missingString = missingNumberFormat.format(missing);
+
+    return 'Imported $name · $addedString added · $missingString skipped';
+  }
+
+  @override
+  String musicExported(String name) {
+    return 'Exported $name';
+  }
+
+  @override
+  String musicAddedToPlaylist(String title, String playlist) {
+    return 'Added $title to $playlist';
+  }
+
+  @override
+  String get musicRemovedFromPlaylist => 'Removed from the playlist';
+
+  @override
+  String get musicPlaylistDrag => 'Drag to reorder';
+
+  @override
+  String get musicRemoveFromPlaylist => 'Remove from playlist';
+
+  @override
+  String get musicPlaylistMenu => 'Playlist actions';
+
+  @override
+  String get musicPlaylistEmpty => 'No songs here yet';
+
+  @override
+  String get musicPlaylistEmptyBody =>
+      'Right-click a song and choose “Add to playlist”.';
 
   @override
   String get musicPlay => 'Play';
@@ -942,4 +1034,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get miniBarCloseQueue => 'Close queue';
+
+  @override
+  String get actionCancel => 'Cancel';
+
+  @override
+  String get actionCreate => 'Create';
+
+  @override
+  String get actionSave => 'Save';
 }

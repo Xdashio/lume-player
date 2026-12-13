@@ -1336,8 +1336,152 @@ abstract class AppLocalizations {
   /// Playlists tab, empty: text under the heading.
   ///
   /// In en, this message translates to:
-  /// **'You\'ll be able to make playlists here soon.'**
+  /// **'Make one here, or bring one in from an .m3u file.'**
   String get musicNoPlaylistsBody;
+
+  /// Playlists tab button, and the name dialog it opens.
+  ///
+  /// In en, this message translates to:
+  /// **'New playlist'**
+  String get musicNewPlaylist;
+
+  /// Playlists tab button: read an .m3u file into a playlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Import .m3u'**
+  String get musicImportM3u;
+
+  /// Playlist page menu: write the playlist out as an .m3u file.
+  ///
+  /// In en, this message translates to:
+  /// **'Export .m3u'**
+  String get musicExportM3u;
+
+  /// Playlist menu item.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename'**
+  String get musicPlaylistRename;
+
+  /// Playlist menu item.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get musicPlaylistDelete;
+
+  /// Name dialog: the text field's placeholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Playlist name'**
+  String get musicPlaylistNameHint;
+
+  /// Toast after a playlist was made.
+  ///
+  /// In en, this message translates to:
+  /// **'Created {name}'**
+  String musicPlaylistCreated(String name);
+
+  /// Toast after a playlist was renamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Playlist renamed'**
+  String get musicPlaylistRenamed;
+
+  /// Toast after a playlist was deleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted {name}'**
+  String musicPlaylistDeleted(String name);
+
+  /// Delete confirmation dialog: its heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {name}?'**
+  String musicDeletePlaylistTitle(String name);
+
+  /// Delete confirmation dialog: text under the heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Its songs stay in your library.'**
+  String get musicDeletePlaylistBody;
+
+  /// Playlist page when the playlist was deleted.
+  ///
+  /// In en, this message translates to:
+  /// **'This playlist is no longer here.'**
+  String get musicPlaylistGone;
+
+  /// Toast when a playlist couldn't be created, changed or deleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t change the playlist.'**
+  String get musicPlaylistFailed;
+
+  /// Toast when an .m3u import couldn't read its file.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t read that .m3u file.'**
+  String get musicImportFailed;
+
+  /// Toast when an .m3u export couldn't write its file.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t write that .m3u file.'**
+  String get musicExportFailed;
+
+  /// Toast after an .m3u import: what it made, and how much of the file Lume could use.
+  ///
+  /// In en, this message translates to:
+  /// **'Imported {name} · {added} added · {missing} skipped'**
+  String musicImported(String name, int added, int missing);
+
+  /// Toast after a playlist was written out as an .m3u file.
+  ///
+  /// In en, this message translates to:
+  /// **'Exported {name}'**
+  String musicExported(String name);
+
+  /// Toast after a song was added to a playlist from its menu.
+  ///
+  /// In en, this message translates to:
+  /// **'Added {title} to {playlist}'**
+  String musicAddedToPlaylist(String title, String playlist);
+
+  /// Toast after a song was taken out of a playlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed from the playlist'**
+  String get musicRemovedFromPlaylist;
+
+  /// Playlist page: tooltip of a song's drag handle.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag to reorder'**
+  String get musicPlaylistDrag;
+
+  /// Playlist page: tooltip of a song's remove button.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from playlist'**
+  String get musicRemoveFromPlaylist;
+
+  /// Tooltip of the button that opens a playlist's menu.
+  ///
+  /// In en, this message translates to:
+  /// **'Playlist actions'**
+  String get musicPlaylistMenu;
+
+  /// Playlist page with no songs in it.
+  ///
+  /// In en, this message translates to:
+  /// **'No songs here yet'**
+  String get musicPlaylistEmpty;
+
+  /// Playlist page with no songs in it: text under the heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Right-click a song and choose “Add to playlist”.'**
+  String get musicPlaylistEmptyBody;
 
   /// Album or artist page button.
   ///
@@ -1674,6 +1818,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Close queue'**
   String get miniBarCloseQueue;
+
+  /// Button that closes a dialog without doing anything.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get actionCancel;
+
+  /// Button that confirms making something new.
+  ///
+  /// In en, this message translates to:
+  /// **'Create'**
+  String get actionCreate;
+
+  /// Button that confirms a dialog's change.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get actionSave;
 }
 
 class _AppLocalizationsDelegate

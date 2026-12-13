@@ -15,6 +15,15 @@ abstract interface class FilePicker {
   /// Shows the system folder dialog. Returns the folder, or null when the
   /// user cancels.
   Future<String?> pickFolder();
+
+  /// Shows the system "open" dialog for an `.m3u` playlist. Returns the
+  /// chosen file, or null when the user cancels (P6-04).
+  Future<String?> pickPlaylistFile({required String label});
+
+  /// Shows the system "save" dialog suggested to be [suggestedName] for
+  /// an `.m3u` playlist. Returns the chosen path, or null when the user
+  /// cancels (P6-04).
+  Future<String?> savePlaylistFile({required String suggestedName});
 }
 
 /// [FilePicker] backed by the system dialog (file_selector, docs/02).
@@ -44,4 +53,28 @@ class FileSelectorPicker implements FilePicker {
 
   @override
   Future<String?> pickFolder() => getDirectoryPath();
+
+  @override
+  Future<String?> pickPlaylistFile({required String label}) async {
+    final file = await openFile(
+      acceptedTypeGroups: [
+        XTypeGroup(label: label, extensions: playlistExtensions),
+      ],
+    );
+    return file?.path;
+  }
+
+  @override
+  Future<String?> savePlaylistFile({required String suggestedName}) async {
+    final location = await getSaveLocation(
+      acceptedTypeGroups: [
+        const XTypeGroup(label: 'M3U', extensions: playlistExtensions),
+      ],
+      suggestedName: suggestedName,
+    );
+    return location?.path;
+  }
 }
+
+/// The file extensions a playlist file uses (P6-04).
+const playlistExtensions = ['m3u', 'm3u8'];
