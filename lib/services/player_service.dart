@@ -79,6 +79,14 @@ class PlayerService {
 
   Future<void> play() => _engine.play();
 
+  /// Queue edits on the open playlist (docs/04 — never reopen it while
+  /// playing): add at the end, move to an index, remove, play one.
+  Future<void> addToPlaylist(String path) => _engine.add(path);
+  Future<void> movePlaylistEntry(int from, int to) => _engine.move(from, to);
+  Future<void> removePlaylistEntry(int index) => _engine.remove(index);
+  Future<void> playPlaylistEntry(int index) => _engine.jump(index);
+  Future<void> setRepeat(QueueRepeat mode) => _engine.setRepeat(mode);
+
   Future<void> pause() => _engine.pause();
 
   Future<void> seek(Duration position) => _engine.seek(position);

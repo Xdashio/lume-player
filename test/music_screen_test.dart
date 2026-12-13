@@ -50,6 +50,17 @@ class RecordingMusic extends MusicPlaybackController {
   @override
   Future<void> toggle() async => toggles++;
 
+  /// "next Title" or "end Title", per song menu choice.
+  final queued = <String>[];
+
+  @override
+  Future<void> playNext(List<Track> tracks) async =>
+      queued.addAll([for (final t in tracks) 'next ${t.title}']);
+
+  @override
+  Future<void> addToQueue(List<Track> tracks) async =>
+      queued.addAll([for (final t in tracks) 'end ${t.title}']);
+
   /// Shows [tracks] as playing at [index].
   void show(List<Track> tracks, int index, {bool playing = true}) =>
       state = MusicPlayback(
@@ -325,6 +336,36 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(AlbumPage), findsOneWidget);
     expect(songTitles(tester), ['Driftwood', 'echo']);
+  });
+
+  musicTest('Play next and Add to queue in the song menu queue the song', (
+    tester,
+  ) async {
+    await seedLibrary(db);
+    await pump(tester);
+    final songs = await tester.runAsync(db.libraryDao.listTracks);
+    music.show(songs!, 0);
+    await tester.pumpAndSettle();
+
+    Future<void> choose(String song, String item) async {
+      await tester.tap(
+        find.widgetWithText(TrackRow, song),
+        buttons: kSecondaryButton,
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(item));
+      // A newer toast replaces the one showing once it has slid away.
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+    }
+
+    await choose('Driftwood', 'Play next');
+    expect(find.text('Driftwood plays next'), findsOneWidget);
+    await choose('echo', 'Add to queue');
+    expect(find.text('Added echo to the queue'), findsOneWidget);
+    await tester.pumpAndSettle(const Duration(seconds: 5));
+
+    expect(music.queued, ['next Driftwood', 'end echo']);
   });
 
   musicTest('the More button on a hovered song opens the same menu', (

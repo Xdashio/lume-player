@@ -88,6 +88,9 @@ class MediaKitEngine implements PlayerEngine {
 
     // Playlist events (gapless, next/prev)
     _player.stream.playlist.listen((v) {
+      // During a queue edit media_kit reports the new list with the old
+      // index for a moment; [_edit] sends the right one when it's done.
+      if (_editing > 0) return;
       _eventsController.add(EngineEvent.playlist(v));
       unawaited(_reportDuration());
     });
@@ -187,6 +190,51 @@ class MediaKitEngine implements PlayerEngine {
   }
 
   @override
+  Future<void> add(String path) => _edit(() => _player.add(Media(path)));
+
+  @override
+  Future<void> move(int from, int to) =>
+      _edit(() => _player.move(from, mpvMoveTarget(from, to)));
+
+  @override
+  Future<void> remove(int index) => _edit(() => _player.remove(index));
+
+  @override
+  Future<void> jump(int index) => _player.jump(index);
+
+  @override
+  Future<void> setRepeat(QueueRepeat mode) =>
+      _player.setPlaylistMode(switch (mode) {
+        QueueRepeat.off => PlaylistMode.none,
+        QueueRepeat.all => PlaylistMode.loop,
+        QueueRepeat.one => PlaylistMode.single,
+      });
+
+  int _editing = 0;
+
+  /// Runs a queue edit and then reports the playlist once, with the index
+  /// mpv plays now: media_kit moves its list at once but the index only
+  /// when mpv says so, and in between the playing entry looks like another
+  /// song (docs/04 — never reopen the playlist while playing).
+  Future<void> _edit(Future<void> Function() change) async {
+    _editing++;
+    try {
+      await change();
+    } finally {
+      _editing--;
+    }
+    if (_editing > 0 || _eventsController.isClosed) return;
+    final pos = int.tryParse(
+      (await _native.getProperty('playlist-pos')).trim(),
+    );
+    if (_eventsController.isClosed) return;
+    final medias = _player.state.playlist.medias;
+    _eventsController.add(
+      EngineEvent.playlist(Playlist(medias, index: pos ?? -1)),
+    );
+  }
+
+  @override
   Future<String> getProperty(String name) => _native.getProperty(name);
 
   @override
@@ -240,6 +288,10 @@ class MediaKitEngine implements PlayerEngine {
     await _eventsController.close();
   }
 }
+
+/// mpv's `playlist-move` puts the entry in front of the one now at its
+/// second argument. Moving down, that is one past where it should end up.
+int mpvMoveTarget(int from, int to) => from < to ? to + 1 : to;
 
 /// mpv options set once when the engine starts (docs/04 - Init options).
 Map<String, String> initOptions(AppSettings settings) {

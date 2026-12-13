@@ -1186,5 +1186,36 @@
   "settingsReplayGainTrack": "Per song",
   "settingsReplayGainAlbum": "Per album",
   "settingsGapless": "Gapless playback",
-  "settingsGaplessHint": "Plays songs back to back with no silence between them."
+  "settingsGaplessHint": "Plays songs back to back with no silence between them.",
+  "queueTitle": "Queue",
+  "queueOpen": "Queue",
+  "queueNowPlaying": "Now playing",
+  "queueUpNext": "Up next",
+  "queueEmpty": "Nothing in the queue",
+  "queueEmptyHint": "Play a song, or pick Add to queue in a song's menu.",
+  "queueNothingNext": "Nothing after this song.",
+  "queueClear": "Clear",
+  "queueRemove": "Remove from queue",
+  "queueShuffleOn": "Shuffle is on",
+  "queueShuffleOff": "Shuffle is off",
+  "queueRepeatOff": "Repeat is off",
+  "queueRepeatAll": "Repeating the queue",
+  "queueRepeatOne": "Repeating this song",
+  "queueDrag": "Drag to move",
+  "queueAddedNext": "{title} plays next",
+  "@queueAddedNext": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "queueAdded": "Added {title} to the queue",
+  "@queueAdded": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  }
 }

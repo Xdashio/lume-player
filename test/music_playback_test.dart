@@ -115,6 +115,7 @@ void main() {
     expect(calls(), [
       'setProperty([replaygain, track])',
       'setProperty([gapless-audio, no])',
+      'setRepeat([off])',
       'setProperty([vid, no])',
       'open([${paths()}, 2])',
     ]);
@@ -131,7 +132,12 @@ void main() {
       '/videos/a.mkv',
     ]);
 
-    expect(calls(), ['setProperty([vid, auto])', 'open([[/videos/a.mkv], 0])']);
+    // A video plays once, whatever the queue's repeat.
+    expect(calls(), [
+      'setProperty([vid, auto])',
+      'setRepeat([off])',
+      'open([[/videos/a.mkv], 0])',
+    ]);
     expect(container.read(playerControllerProvider).mode, PlaybackMode.video);
   });
 

@@ -23,6 +23,9 @@ abstract class EngineEvent with _$EngineEvent {
 }
 
 /// Interface for a pluggable playback engine (docs/10 — Make mpv testable).
+/// What plays after the current file (docs/01 — M3 Queue).
+enum QueueRepeat { off, all, one }
+
 abstract interface class PlayerEngine {
   /// Stream of engine events.
   Stream<EngineEvent> get events;
@@ -39,6 +42,23 @@ abstract interface class PlayerEngine {
 
   /// Opens a list of media paths at [index].
   Future<void> open(List<String> paths, {int index = 0});
+
+  /// Adds [path] at the end of the playlist, without stopping what plays.
+  Future<void> add(String path);
+
+  /// Moves the playlist entry at [from] so it ends up at index [to].
+  Future<void> move(int from, int to);
+
+  /// Removes the playlist entry at [index].
+  Future<void> remove(int index);
+
+  /// Plays the playlist entry at [index].
+  Future<void> jump(int index);
+
+  /// What plays after the current file ends: the next file and then stop
+  /// ([QueueRepeat.off]), the playlist again ([QueueRepeat.all]) or the same
+  /// file again ([QueueRepeat.one]).
+  Future<void> setRepeat(QueueRepeat mode);
 
   /// Sets a raw mpv property by name.
   Future<void> setProperty(String name, String value);
