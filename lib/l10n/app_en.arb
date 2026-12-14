@@ -1417,6 +1417,24 @@
   "@miniBarPause": {
     "description": "Mini bar pause button tooltip."
   },
+  "miniBarEqualizer": "Equalizer ({mod}+E)",
+  "@miniBarEqualizer": {
+    "description": "Mini bar equalizer button tooltip; mod is Ctrl or ⌘.",
+    "placeholders": {
+      "mod": {
+        "type": "String",
+        "example": "Ctrl"
+      }
+    }
+  },
+  "panelEqualizer": "Equalizer",
+  "@panelEqualizer": {
+    "description": "Video panel row that opens the equalizer dialog."
+  },
+  "panelOn": "On",
+  "@panelOn": {
+    "description": "Panel value when a feature such as the equalizer is on."
+  },
   "miniBarPrevious": "Previous ({mod}+←)",
   "@miniBarPrevious": {
     "description": "Mini bar previous button tooltip; mod is Ctrl or ⌘.",

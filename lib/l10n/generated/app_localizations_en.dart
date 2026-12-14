@@ -1048,6 +1048,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get miniBarPause => 'Pause (Space)';
 
   @override
+  String miniBarEqualizer(String mod) {
+    return 'Equalizer ($mod+E)';
+  }
+
+  @override
+  String get panelEqualizer => 'Equalizer';
+
+  @override
+  String get panelOn => 'On';
+
+  @override
   String miniBarPrevious(String mod) {
     return 'Previous ($mod+←)';
   }

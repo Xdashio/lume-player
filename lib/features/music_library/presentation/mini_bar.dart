@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/core/widgets/album_art.dart';
+import 'package:lume/features/equalizer/application/eq_controller.dart';
 import 'package:lume/features/equalizer/presentation/equalizer_dialog.dart';
 import 'package:lume/features/music_library/application/music_playback.dart';
 import 'package:lume/features/video_player/presentation/time_format.dart';
@@ -157,6 +158,15 @@ class MiniBar extends ConsumerWidget {
               muted: player.muted,
               onToggleMute: () => unawaited(playerController.toggleMute()),
               onVolumeChanged: setVolume,
+            ),
+            _BarButton(
+              icon: LucideIcons.slidersVertical,
+              tooltip: l10n.miniBarEqualizer(_mod),
+              // Accent while the equalizer is on.
+              selected: ref.watch(
+                eqControllerProvider.select((e) => e.enabled),
+              ),
+              onPressed: () => unawaited(showEqualizerDialog(context)),
             ),
             _BarButton(
               icon: LucideIcons.micVocal,

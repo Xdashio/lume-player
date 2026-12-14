@@ -1843,6 +1843,24 @@ abstract class AppLocalizations {
   /// **'Pause (Space)'**
   String get miniBarPause;
 
+  /// Mini bar equalizer button tooltip; mod is Ctrl or ⌘.
+  ///
+  /// In en, this message translates to:
+  /// **'Equalizer ({mod}+E)'**
+  String miniBarEqualizer(String mod);
+
+  /// Video panel row that opens the equalizer dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Equalizer'**
+  String get panelEqualizer;
+
+  /// Panel value when a feature such as the equalizer is on.
+  ///
+  /// In en, this message translates to:
+  /// **'On'**
+  String get panelOn;
+
   /// Mini bar previous button tooltip; mod is Ctrl or ⌘.
   ///
   /// In en, this message translates to:

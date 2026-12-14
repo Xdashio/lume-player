@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lume/features/equalizer/presentation/equalizer_dialog.dart';
 import 'package:lume/features/video_player/presentation/panel/floating_panel.dart';
 import 'package:lume/features/video_player/presentation/panel/panel_home.dart';
 import 'package:lume/features/video_player/presentation/panel/panel_toggle.dart';
@@ -97,14 +98,16 @@ void main() {
       'SPEED',
       'ZOOM',
       'Sleep timer',
+      'Equalizer',
       'Enable subtitles',
       'Playback settings',
       'Subtitle settings',
     ]) {
       expect(find.text(text), findsOneWidget, reason: text);
     }
-    // No tracks yet: subtitles off, no audio, normal speed, original zoom.
-    expect(find.text('Off'), findsNWidgets(2));
+    // No tracks yet: subtitles off, no audio, normal speed, original zoom;
+    // sleep timer and equalizer off.
+    expect(find.text('Off'), findsNWidgets(3));
     expect(find.text('None'), findsOneWidget);
     expect(find.text('1x'), findsOneWidget);
     expect(find.text('Original'), findsOneWidget);
@@ -122,7 +125,7 @@ void main() {
 
     await selectTracks(tester, audio: '2', subtitle: 'no');
     expect(find.text('Japanese 2.0'), findsOneWidget);
-    expect(find.text('Off'), findsNWidgets(2));
+    expect(find.text('Off'), findsNWidgets(3));
   });
 
   testWidgets('Enable subtitles switch hides and shows them', (tester) async {
@@ -142,6 +145,13 @@ void main() {
     await tester.pump();
     expect(read().subtitlesVisible, isTrue);
     expect(find.text('English'), findsOneWidget);
+  });
+
+  testWidgets('the Equalizer row opens the equalizer', (tester) async {
+    await pump(tester);
+    await tester.tap(find.text('Equalizer'));
+    await tester.pumpAndSettle();
+    expect(find.byType(EqualizerDialog), findsOneWidget);
   });
 
   testWidgets('tiles and rows open their pages', (tester) async {
