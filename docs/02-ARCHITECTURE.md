@@ -50,7 +50,7 @@ lib/
     subtitle_service.dart
     sync_service.dart        # alass
     lyrics_service.dart
-    media_session/           # media_session_service.dart + linux/windows/macos impls
+    media_session/           # media_session_service.dart + platform impl (ADR 0006)
     settings_service.dart
     file_hash.dart           # OpenSubtitles moviehash
   features/
@@ -75,7 +75,7 @@ tools/                      # bundle scripts (alass/ffmpeg fetch), icon gen
 | Tags/art | audio_metadata_reader |
 | HTTP | dio |
 | Secrets | flutter_secure_storage (OpenSubtitles token) |
-| Media controls | flutter_media_session (Win/mac), anni_mpris_service (Linux) |
+| Media controls | flutter_media_session (Linux, Windows, macOS; ADR 0006) |
 | Paths | path_provider |
 
 Verify each package's latest version and desktop support when adding it.
