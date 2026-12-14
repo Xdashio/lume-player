@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lume/features/equalizer/application/eq_filter.dart';
+import 'package:lume/services/eq_filter.dart';
 
 /// docs/04 — Equalizer: pure filter-string builder, 10 bands, preamp,
 /// presets, clamping.
@@ -83,40 +83,55 @@ void main() {
   });
 
   group('eqPresets', () {
-    test('returns 10 presets including Flat first', () {
-      final presets = eqPresets();
-      expect(presets.length, equals(10));
-      expect(presets.first.name, equals('Flat'));
+    test('has the 10 presets of docs/04, Flat first', () {
+      expect(
+        [for (final p in eqPresets) p.name],
+        [
+          'Flat',
+          'Bass Boost',
+          'Treble Boost',
+          'Vocal',
+          'Rock',
+          'Pop',
+          'Jazz',
+          'Classical',
+          'Electronic',
+          'Loudness',
+        ],
+      );
     });
 
-    test('every preset has exactly 10 bands', () {
-      for (final preset in eqPresets()) {
-        expect(preset.bands.length, equals(eqBandCount));
+    test('every preset has 10 bands within range', () {
+      for (final preset in eqPresets) {
+        expect(preset.bands, hasLength(eqBandCount), reason: preset.name);
+        for (final g in preset.bands) {
+          expect(g, inInclusiveRange(eqBandMin, eqBandMax));
+        }
+      }
+    });
+
+    test('no preset can clip: preamp is at most minus its biggest boost', () {
+      for (final preset in eqPresets) {
+        final boost = preset.bands.fold<double>(0, (m, g) => g > m ? g : m);
+        expect(preset.preamp, lessThanOrEqualTo(-boost), reason: preset.name);
       }
     });
 
     test('Flat is all zeros with no preamp', () {
-      final flat = eqPresetByName('Flat');
-      expect(flat.bands, equals(List<double>.filled(10, 0)));
-      expect(flat.preamp, equals(0));
+      final flat = eqPresetByName('Flat')!;
+      expect(flat.bands, List<double>.filled(10, 0));
+      expect(flat.preamp, 0);
     });
 
-    test('Bass Boost boosts low bands', () {
-      final bass = eqPresetByName('Bass Boost');
+    test('Bass Boost boosts the low bands only', () {
+      final bass = eqPresetByName('Bass Boost')!;
       expect(bass.bands.sublist(0, 4), [6, 6, 4, 2]);
-      expect(bass.bands.sublist(4), [0, 0, 0, 0, 0, 0]);
-      expect(bass.preamp, equals(0));
+      expect(bass.bands.sublist(4), List<double>.filled(6, 0));
     });
 
-    test('Treble Boost boosts high bands', () {
-      final treble = eqPresetByName('Treble Boost');
-      expect(treble.bands.sublist(0, 6), [0, 0, 0, 0, 0, 0]);
-      expect(treble.bands.sublist(6), [2, 4, 6, 6]);
-      expect(treble.preamp, equals(0));
-    });
-
-    test('unknown name falls back to Flat', () {
-      expect(eqPresetByName('Nope'), equals(eqPresetByName('Flat')));
+    test('Custom and unknown names have no preset', () {
+      expect(eqPresetByName(eqCustomPreset), isNull);
+      expect(eqPresetByName('Nope'), isNull);
     });
   });
 
@@ -132,7 +147,6 @@ void main() {
       final filter = buildEqFilter(
         bands: [6, 0, 0, 0, 0, 0, 0, 0, 0, 0],
         preamp: 3,
-        includePreamp: true,
       );
       expect(
         filter,
@@ -165,21 +179,26 @@ void main() {
       final filter = buildEqFilter(
         bands: [-6, 0, 0, 0, 0, 0, 0, 0, 0, 0],
         preamp: -3,
-        includePreamp: true,
       );
       expect(filter.contains('g=-6'), isTrue);
       expect(filter.contains('volume=-3dB'), isTrue);
     });
 
-    test('still returns empty when preamp is zero but bands are flat', () {
-      expect(
-        buildEqFilter(
-          bands: List<double>.filled(10, 0),
-          preamp: 0,
-          includePreamp: true,
-        ),
-        equals(''),
+    test('leaves out a 0 dB preamp stage', () {
+      final filter = buildEqFilter(
+        bands: [3, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+        preamp: 0,
       );
+      expect(filter, startsWith('lavfi=[equalizer=f=31:t=o:w=1:g=3,'));
+      expect(filter, isNot(contains('volume=')));
+    });
+
+    test('a preamp alone still makes a filter', () {
+      final filter = buildEqFilter(
+        bands: List<double>.filled(10, 0),
+        preamp: -4,
+      );
+      expect(filter, startsWith('lavfi=[volume=-4dB,'));
     });
   });
 }

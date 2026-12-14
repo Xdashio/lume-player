@@ -1020,6 +1020,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get equalizerPreamp => 'Preamp';
 
   @override
+  String get equalizerCustom => 'Custom';
+
+  @override
+  String get equalizerSaveFailed => 'Couldn\'t save the equalizer.';
+
+  @override
   String get equalizerReset => 'Reset';
 
   @override

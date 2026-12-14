@@ -3,16 +3,16 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lume/core/theme/theme.dart';
 import 'package:lume/data/db/database.dart';
 import 'package:lume/features/equalizer/application/eq_controller.dart';
-import 'package:lume/features/equalizer/application/eq_filter.dart';
-import 'package:lume/features/equalizer/presentation/equalizer_dialog.dart';
 import 'package:lume/features/equalizer/presentation/eq_slider.dart';
+import 'package:lume/features/equalizer/presentation/equalizer_dialog.dart';
 import 'package:lume/l10n/generated/app_localizations.dart';
+import 'package:lume/services/eq_filter.dart';
 import 'package:lume/services/fake_engine.dart';
 import 'package:lume/services/player_service.dart';
 import 'package:lume/services/settings_service.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:material_ui/material_ui.dart';
 
 class MockPlayer extends Mock implements Player {}
 
@@ -96,6 +96,24 @@ void main() {
       (c) => c.method == 'setProperty' && c.args.first == 'af',
     );
     expect(afCalls, isNotEmpty);
+  });
+
+  testWidgets('the preset reads Custom once a band is moved', (tester) async {
+    await pumpDialog(tester);
+    final element = tester.element(find.byType(EqualizerDialog));
+    final container = ProviderScope.containerOf(element);
+
+    await tester.runAsync(
+      () => container.read(eqControllerProvider.notifier).setPreset('Rock'),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Rock'), findsOneWidget);
+
+    await tester.runAsync(
+      () => container.read(eqControllerProvider.notifier).setBand(0, 1),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Custom'), findsOneWidget);
   });
 
   testWidgets('Reset clears the filter', (tester) async {

@@ -1373,6 +1373,14 @@
   "@equalizerPreamp": {
     "description": "Equalizer dialog preamp slider label."
   },
+  "equalizerCustom": "Custom",
+  "@equalizerCustom": {
+    "description": "Preset name shown once a band or the preamp was moved by hand."
+  },
+  "equalizerSaveFailed": "Couldn't save the equalizer.",
+  "@equalizerSaveFailed": {
+    "description": "Toast when the equalizer settings couldn't be saved."
+  },
   "equalizerReset": "Reset",
   "@equalizerReset": {
     "description": "Equalizer dialog button that resets all bands and preamp."

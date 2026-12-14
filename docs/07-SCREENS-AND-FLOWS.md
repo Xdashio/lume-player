@@ -92,6 +92,9 @@ Right tabs: **Lyrics** (synced: current line `textPrimary` + scaled 1.05, others
 
 ### Equalizer dialog
 On/off toggle · preset dropdown · preamp · 10 vertical sliders ±12dB · Reset.
+Changes show at once and apply/save 150ms after the last one; a failed save shows
+a toast. Moving a slider shows "Custom" in the dropdown. Reset goes back to Flat
+and leaves the on/off switch alone. No preamp row on Windows (docs/04).
 
 ## Settings
 | Section | Items |

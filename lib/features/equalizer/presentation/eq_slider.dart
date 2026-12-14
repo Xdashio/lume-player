@@ -1,4 +1,3 @@
-import 'package:flutter/services.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -84,7 +83,7 @@ class _SliderPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     const knobRadius = LumeSizes.sliderKnob / 2;
     final centerX = size.width / 2;
-    final top = knobRadius;
+    const top = knobRadius;
     final bottom = size.height - knobRadius;
     final usable = (bottom - top).clamp(0.0, double.infinity);
     // value 1.0 → top, 0.0 → bottom.

@@ -1795,6 +1795,18 @@ abstract class AppLocalizations {
   /// **'Preamp'**
   String get equalizerPreamp;
 
+  /// Preset name shown once a band or the preamp was moved by hand.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom'**
+  String get equalizerCustom;
+
+  /// Toast when the equalizer settings couldn't be saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save the equalizer.'**
+  String get equalizerSaveFailed;
+
   /// Equalizer dialog button that resets all bands and preamp.
   ///
   /// In en, this message translates to:

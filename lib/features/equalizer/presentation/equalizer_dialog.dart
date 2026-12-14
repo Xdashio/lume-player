@@ -1,12 +1,16 @@
 import 'dart:async';
+import 'dart:io' show Platform;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lume/core/errors.dart';
+import 'package:lume/core/result.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/core/widgets/lume_slider.dart';
+import 'package:lume/core/widgets/toast.dart';
 import 'package:lume/features/equalizer/application/eq_controller.dart';
-import 'package:lume/features/equalizer/application/eq_filter.dart';
 import 'package:lume/features/equalizer/presentation/eq_slider.dart';
 import 'package:lume/l10n/generated/app_localizations.dart';
+import 'package:lume/services/eq_filter.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Opens the equalizer dialog (docs/07 — Equalizer dialog, docs/08 — Ctrl+E).
@@ -26,8 +30,17 @@ class EqualizerDialog extends ConsumerWidget {
     final eq = ref.watch(eqControllerProvider);
     final controller = ref.read(eqControllerProvider.notifier);
 
+    // A change that couldn't be saved says so; it still plays as set.
+    void saved(Future<Result<void, LumeError>> change) => unawaited(
+      change.then((result) {
+        if (result.isFailure && context.mounted) {
+          unawaited(showToast(context, l10n.equalizerSaveFailed));
+        }
+      }),
+    );
+
     void setSlider(int index, double value) =>
-        unawaited(controller.setBand(index, value));
+        saved(controller.setBand(index, value));
 
     return AlertDialog(
       backgroundColor: LumeColors.panel,
@@ -48,12 +61,23 @@ class EqualizerDialog extends ConsumerWidget {
                   style: LumeType.body.copyWith(color: LumeColors.textPrimary),
                 ),
                 value: eq.enabled,
-                onChanged: controller.setEnabled,
+                onChanged: (on) => saved(controller.setEnabled(enabled: on)),
               ),
               const SizedBox(height: LumeSpacing.lg),
-              _PresetRow(l10n: l10n, eq: eq, controller: controller),
-              const SizedBox(height: LumeSpacing.lg),
-              _PreampRow(l10n: l10n, eq: eq, controller: controller),
+              _PresetRow(
+                l10n: l10n,
+                eq: eq,
+                onPreset: (name) => saved(controller.setPreset(name)),
+              ),
+              // Windows' libmpv can't apply a preamp (docs/04).
+              if (!Platform.isWindows) ...[
+                const SizedBox(height: LumeSpacing.lg),
+                _PreampRow(
+                  l10n: l10n,
+                  eq: eq,
+                  onPreamp: (db) => saved(controller.setPreamp(db)),
+                ),
+              ],
               const SizedBox(height: LumeSpacing.lg),
               _BandsRow(l10n: l10n, eq: eq, setSlider: setSlider),
             ],
@@ -69,7 +93,7 @@ class EqualizerDialog extends ConsumerWidget {
           ),
         ),
         TextButton(
-          onPressed: controller.reset,
+          onPressed: () => saved(controller.reset()),
           child: Text(
             l10n.equalizerReset,
             style: LumeType.bodyStrong.copyWith(color: LumeColors.accent),
@@ -84,19 +108,20 @@ const _dialogWidth = 640.0;
 const _bandSliderHeight = 120.0;
 
 /// Preset dropdown row.
-class _PresetRow extends ConsumerWidget {
+class _PresetRow extends StatelessWidget {
   const _PresetRow({
     required this.l10n,
     required this.eq,
-    required this.controller,
+    required this.onPreset,
   });
 
   final AppLocalizations l10n;
   final EqState eq;
-  final EqController controller;
+  final ValueChanged<String> onPreset;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
+    final custom = eqPresetByName(eq.preset) == null;
     return Row(
       children: [
         SizedBox(
@@ -110,9 +135,21 @@ class _PresetRow extends ConsumerWidget {
         Expanded(
           child: DropdownButton<String>(
             isExpanded: true,
-            value: eq.preset,
+            value: custom ? eqCustomPreset : eq.preset,
             items: [
-              for (final preset in eqPresets())
+              // Shown, not pickable, once a slider was moved by hand.
+              if (custom)
+                DropdownMenuItem<String>(
+                  value: eqCustomPreset,
+                  enabled: false,
+                  child: Text(
+                    l10n.equalizerCustom,
+                    style: LumeType.body.copyWith(
+                      color: LumeColors.textSecondary,
+                    ),
+                  ),
+                ),
+              for (final preset in eqPresets)
                 DropdownMenuItem<String>(
                   value: preset.name,
                   child: Text(
@@ -124,9 +161,7 @@ class _PresetRow extends ConsumerWidget {
                 ),
             ],
             onChanged: (value) {
-              if (value != null) {
-                unawaited(controller.setPreset(value));
-              }
+              if (value != null) onPreset(value);
             },
           ),
         ),
@@ -136,21 +171,21 @@ class _PresetRow extends ConsumerWidget {
 }
 
 /// Preamp slider row.
-class _PreampRow extends ConsumerWidget {
+class _PreampRow extends StatelessWidget {
   const _PreampRow({
     required this.l10n,
     required this.eq,
-    required this.controller,
+    required this.onPreamp,
   });
 
   final AppLocalizations l10n;
   final EqState eq;
-  final EqController controller;
+  final ValueChanged<double> onPreamp;
 
   double get _value => (eq.preamp - eqPreampMin) / (eqPreampMax - eqPreampMin);
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -164,11 +199,8 @@ class _PreampRow extends ConsumerWidget {
             Expanded(
               child: LumeSlider(
                 value: _value,
-                onChanged: (double value) => unawaited(
-                  controller.setPreamp(
-                    eqPreampMin + value * (eqPreampMax - eqPreampMin),
-                  ),
-                ),
+                onChanged: (value) =>
+                    onPreamp(eqPreampMin + value * (eqPreampMax - eqPreampMin)),
                 semanticLabel: l10n.equalizerPreamp,
                 semanticValue: l10n.equalizerDecibels(formatDb(eq.preamp)),
               ),
@@ -186,7 +218,7 @@ class _PreampRow extends ConsumerWidget {
 }
 
 /// The 10 vertical band sliders.
-class _BandsRow extends ConsumerWidget {
+class _BandsRow extends StatelessWidget {
   const _BandsRow({
     required this.l10n,
     required this.eq,
@@ -198,9 +230,8 @@ class _BandsRow extends ConsumerWidget {
   final void Function(int index, double value) setSlider;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     return Row(
-      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         for (var i = 0; i < eqBandCount; i++) ...[
           _BandColumn(

@@ -1,9 +1,8 @@
-import 'dart:async';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lume/data/db/database.dart';
 import 'package:lume/features/equalizer/application/eq_controller.dart';
+import 'package:lume/services/eq_filter.dart';
 import 'package:lume/services/fake_engine.dart';
 import 'package:lume/services/player_service.dart';
 import 'package:lume/services/settings_service.dart';
@@ -12,21 +11,20 @@ import 'package:mocktail/mocktail.dart';
 
 class MockPlayer extends Mock implements Player {}
 
-/// docs/04 — Equalizer: controller debounce, preset loading, settings
-/// persistence via eq.* keys.
+/// docs/04 · Equalizer: the controller shows changes at once, applies
+/// and saves them after the debounce, and restores them at launch.
 void main() {
   late ProviderContainer container;
   late FakeEngine engine;
   late AppDatabase database;
   late SettingsService settings;
 
-  setUp(() async {
+  setUp(() {
     database = AppDatabase.forTesting();
     settings = SettingsService(database);
     final player = MockPlayer();
     when(player.dispose).thenAnswer((_) async {});
     engine = FakeEngine(player: player);
-
     container = ProviderContainer(
       overrides: [
         appDatabaseProvider.overrideWithValue(database),
@@ -35,142 +33,127 @@ void main() {
     );
   });
 
-  tearDown(() {
+  tearDown(() async {
     container.dispose();
-    database.close();
+    await database.close();
   });
 
-  group('setBand debounces then applies af', () {
-    test('applies after debounceDelay with no intermediate calls', () async {
-      final eq = container.read(eqControllerProvider.notifier);
+  EqController eq() => container.read(eqControllerProvider.notifier);
+  EqState state() => container.read(eqControllerProvider);
 
-      await eq.setEnabled(true);
-      await eq.setBand(0, 6);
+  List<String> afValues() => [
+    for (final c in engine.calls)
+      if (c.method == 'setProperty' && c.args.first == 'af')
+        c.args.last! as String,
+  ];
 
-      // Nothing applied yet.
-      expect(engine.calls.where((c) => c.method == 'setProperty'), isEmpty);
+  test('a change shows at once and reaches mpv only after the '
+      'debounce', () async {
+    final enabled = eq().setEnabled(enabled: true);
+    final band = eq().setBand(0, 6);
 
-      await Future<void>.delayed(EqController.debounceDelay);
+    expect(state().enabled, isTrue);
+    expect(state().bands.first, 6);
+    expect(afValues(), isEmpty);
 
-      final afCalls = engine.calls.where(
-        (c) => c.method == 'setProperty' && c.args.first == 'af',
-      );
-      expect(afCalls, isNotEmpty);
-      final afValue = afCalls.last.args.last as String;
-      expect(afValue, contains('g=6'));
-    });
-
-    test('later change cancels previous debounce', () async {
-      final eq = container.read(eqControllerProvider.notifier);
-
-      await eq.setEnabled(true);
-      await eq.setBand(0, 6);
-      await eq.setBand(0, -6);
-
-      await Future<void>.delayed(EqController.debounceDelay);
-
-      final afCalls = engine.calls.where(
-        (c) => c.method == 'setProperty' && c.args.first == 'af',
-      );
-      expect(afCalls, hasLength(1));
-      final afValue = afCalls.last.args.last as String;
-      expect(afValue, contains('g=-6'));
-      expect(afValue, isNot(contains('g=6')));
-    });
-
-    test('disabled sends af empty string', () async {
-      final eq = container.read(eqControllerProvider.notifier);
-
-      await eq.setEnabled(true);
-      await eq.setBand(0, 6);
-      await Future<void>.delayed(EqController.debounceDelay);
-
-      engine.clearCalls();
-      await eq.setEnabled(false);
-      await Future<void>.delayed(EqController.debounceDelay);
-
-      final afCalls = engine.calls.where(
-        (c) => c.method == 'setProperty' && c.args.first == 'af',
-      );
-      expect(afCalls.last.args.last, equals(''));
-    });
+    await Future.wait([enabled, band]);
+    expect(afValues(), hasLength(1));
+    expect(afValues().single, contains('equalizer=f=31:t=o:w=1:g=6'));
   });
 
-  group('setPreset', () {
-    test('loads preset bands and preamp and applies them', () async {
-      final eq = container.read(eqControllerProvider.notifier);
+  test('quick changes settle into one af write with the last value', () async {
+    await Future.wait([
+      eq().setEnabled(enabled: true),
+      eq().setBand(0, 6),
+      eq().setBand(0, -6),
+      eq().setBand(1, 3),
+    ]);
 
-      await eq.setPreset('Bass Boost');
-      await Future<void>.delayed(EqController.debounceDelay);
-
-      final state = container.read(eqControllerProvider);
-      expect(state.preset, equals('Bass Boost'));
-      expect(state.bands[0], equals(6));
-      expect(state.preamp, equals(0));
-
-      final afCalls = engine.calls.where(
-        (c) => c.method == 'setProperty' && c.args.first == 'af',
-      );
-      expect(afCalls, isNotEmpty);
-    });
-
-    test('Rock preset applies preamp', () async {
-      final eq = container.read(eqControllerProvider.notifier);
-
-      await eq.setEnabled(true);
-      await eq.setPreset('Rock');
-      await Future<void>.delayed(EqController.debounceDelay);
-
-      final state = container.read(eqControllerProvider);
-      expect(state.preset, equals('Rock'));
-      expect(state.preamp, equals(2));
-
-      final afCalls = engine.calls.where(
-        (c) => c.method == 'setProperty' && c.args.first == 'af',
-      );
-      final afValue = afCalls.last.args.last as String;
-      expect(afValue, contains('volume=2dB'));
-    });
+    expect(afValues(), hasLength(1));
+    expect(afValues().single, contains('f=31:t=o:w=1:g=-6'));
+    expect(afValues().single, contains('f=62:t=o:w=1:g=3'));
   });
 
-  group('setPreamp', () {
-    test('clamps to [-12, 12] and persists', () async {
-      final eq = container.read(eqControllerProvider.notifier);
+  test('bands and preamp are clamped and saved after the debounce', () async {
+    await eq().setBand(2, 40);
+    await eq().setPreamp(-20);
 
-      await eq.setPreamp(20);
-      await Future<void>.delayed(EqController.debounceDelay);
-
-      final state = container.read(eqControllerProvider);
-      expect(state.preamp, equals(12));
-
-      final loaded = await settings.getEqPreamp();
-      expect(loaded.valueOrNull, equals(12.0));
-    });
+    expect(state().bands[2], eqBandMax);
+    expect(state().preamp, eqPreampMin);
+    expect((await settings.getEqBands()).valueOrNull?[2], eqBandMax);
+    expect((await settings.getEqPreamp()).valueOrNull, eqPreampMin);
   });
 
-  group('reset', () {
-    test('resets to Flat with no bands and no preamp', () async {
-      final eq = container.read(eqControllerProvider.notifier);
+  test('moving a slider makes the preset Custom', () async {
+    await eq().setPreset('Rock');
+    expect(state().preset, 'Rock');
 
-      await eq.setEnabled(true);
-      await eq.setBand(0, 6);
-      await eq.setPreamp(3);
-      await Future<void>.delayed(EqController.debounceDelay);
+    await eq().setBand(4, 2);
+    expect(state().preset, eqCustomPreset);
+    expect((await settings.getEqPreset()).valueOrNull, eqCustomPreset);
+  });
 
-      engine.clearCalls();
-      await eq.reset();
-      await Future<void>.delayed(EqController.debounceDelay);
+  test('a preset brings its bands and its preamp to mpv', () async {
+    await eq().setEnabled(enabled: true);
+    await eq().setPreset('Bass Boost');
 
-      final state = container.read(eqControllerProvider);
-      expect(state.enabled, isFalse);
-      expect(state.preset, equals('Flat'));
-      expect(state.bands, equals(List<double>.filled(10, 0)));
-      expect(state.preamp, equals(0));
+    expect(state().bands.take(4), [6, 6, 4, 2]);
+    expect(state().preamp, -6);
+    expect(afValues().last, startsWith('lavfi=[volume=-6dB,'));
+  });
 
-      final afCalls = engine.calls.where(
-        (c) => c.method == 'setProperty' && c.args.first == 'af',
-      );
-      expect(afCalls.last.args.last, equals(''));
-    });
+  test('turning it off clears the filter', () async {
+    await eq().setEnabled(enabled: true);
+    await eq().setBand(0, 6);
+    engine.clearCalls();
+
+    await eq().setEnabled(enabled: false);
+
+    expect(afValues(), ['']);
+    expect((await settings.getEqEnabled()).valueOrNull, isFalse);
+  });
+
+  test('Reset flattens, keeps the switch, and is saved', () async {
+    await eq().setEnabled(enabled: true);
+    await eq().setPreset('Rock');
+    engine.clearCalls();
+
+    await eq().reset();
+
+    expect(state().enabled, isTrue);
+    expect(state().preset, 'Flat');
+    expect(state().bands, List<double>.filled(eqBandCount, 0));
+    expect(state().preamp, 0);
+    expect(afValues(), ['']);
+    expect((await settings.getEqEnabled()).valueOrNull, isTrue);
+    expect((await settings.getEqPreset()).valueOrNull, 'Flat');
+    expect(
+      (await settings.getEqBands()).valueOrNull,
+      List<double>.filled(eqBandCount, 0),
+    );
+  });
+
+  test('restore puts the saved equalizer back on mpv at launch', () async {
+    final saved = container.read(settingsServiceProvider);
+    await saved.setEqEnabled(true);
+    await saved.setEqPreset(eqCustomPreset);
+    await saved.setEqBands([4, 0, 0, 0, 0, 0, 0, 0, 0, -2]);
+    await saved.setEqPreamp(-4);
+
+    await eq().restore();
+
+    expect(state().enabled, isTrue);
+    expect(state().preset, eqCustomPreset);
+    expect(state().bands.first, 4);
+    expect(afValues(), hasLength(1));
+    expect(afValues().single, startsWith('lavfi=[volume=-4dB,'));
+    expect(afValues().single, contains('f=16000:t=o:w=1:g=-2'));
+  });
+
+  test('restore with the equalizer off clears any filter', () async {
+    await eq().restore();
+
+    expect(state().enabled, isFalse);
+    expect(afValues(), ['']);
   });
 }

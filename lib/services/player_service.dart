@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:io' show Platform;
 
-import 'package:lume/features/equalizer/application/eq_filter.dart';
+import 'package:lume/services/eq_filter.dart';
 import 'package:lume/services/player_engine.dart';
 import 'package:lume/services/video_colors.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';

@@ -2,12 +2,14 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:lume/features/equalizer/application/eq_filter.dart';
+import 'package:lume/core/errors.dart';
+import 'package:lume/core/result.dart';
+import 'package:lume/services/eq_filter.dart';
 import 'package:lume/services/player_service.dart';
 import 'package:lume/services/settings_service.dart';
 
-/// The equalizer's adjustable state: whether it is on, the chosen preset,
-/// the 10 band gains (dB) and the preamp (dB).
+/// The equalizer as the dialog shows it: on or off, the preset, the 10
+/// band gains and the preamp (dB).
 @immutable
 class EqState {
   EqState({
@@ -15,18 +17,15 @@ class EqState {
     this.preset = 'Flat',
     List<double>? bands,
     this.preamp = 0,
-  }) : bands = bands ?? List<double>.filled(eqBandCount, 0);
+  }) : bands = List.unmodifiable(bands ?? List<double>.filled(eqBandCount, 0));
 
-  /// Whether the equalizer is enabled.
   final bool enabled;
 
-  /// Name of the active preset.
+  /// A preset name, or [eqCustomPreset] once a slider was moved by hand.
   final String preset;
 
-  /// Gain per band, in dB, in [eqBandFrequencies] order.
+  /// Gain per band, in [eqBandFrequencies] order.
   final List<double> bands;
-
-  /// Preamp gain, in dB.
   final double preamp;
 
   EqState copyWith({
@@ -34,111 +33,132 @@ class EqState {
     String? preset,
     List<double>? bands,
     double? preamp,
-  }) {
-    return EqState(
-      enabled: enabled ?? this.enabled,
-      preset: preset ?? this.preset,
-      bands: bands ?? this.bands,
-      preamp: preamp ?? this.preamp,
-    );
-  }
+  }) => EqState(
+    enabled: enabled ?? this.enabled,
+    preset: preset ?? this.preset,
+    bands: bands ?? this.bands,
+    preamp: preamp ?? this.preamp,
+  );
 }
 
-/// Debounced equalizer controller (docs/04 — Equalizer).
+/// The equalizer (docs/04 · Equalizer).
 ///
-/// Persists `eq.*` settings and applies the mpv `af` filter
-/// [debounceDelay] after the last change, so slider motion does not hit
-/// mpv on every step.
+/// A change shows at once; mpv's `af` filter and the `eq.*` settings are
+/// written [debounceDelay] after the last change, so a slider drag doesn't
+/// hit mpv or the database on every step. [restore] puts the saved
+/// equalizer back on mpv at launch.
 class EqController extends Notifier<EqState> {
-  /// How long the sliders stay still before the filter is applied to mpv.
+  /// How long the sliders stay still before mpv and the settings follow.
   static const debounceDelay = Duration(milliseconds: 150);
 
-  Timer? _debounceTimer;
-
-  PlayerService get _service => ref.read(playerServiceProvider);
+  Timer? _debounce;
 
   @override
   EqState build() {
-    // Load persisted settings asynchronously; defaults show until then.
-    _loadSettings();
+    ref.onDispose(() => _debounce?.cancel());
     return EqState();
   }
 
-  Future<void> _loadSettings() async {
+  /// Loads the saved equalizer and applies it to mpv right away. Run once
+  /// at launch; the filter then stays on for every file played.
+  Future<void> restore() async {
     final settings = await ref.read(appSettingsControllerProvider.future);
     if (!ref.mounted) return;
+    final bands = settings.eqBands.length == eqBandCount
+        ? [for (final g in settings.eqBands) clampBand(g)]
+        : null;
     state = EqState(
       enabled: settings.eqEnabled,
       preset: settings.eqPreset,
-      bands: settings.eqBands,
-      preamp: settings.eqPreamp,
+      bands: bands,
+      preamp: clampPreamp(settings.eqPreamp),
     );
-  }
-
-  /// Restarts the debounce and applies the filter to mpv when it settles.
-  void _apply() {
-    _debounceTimer?.cancel();
-    _debounceTimer = Timer(debounceDelay, () {
-      _debounceTimer = null;
-      final s = state;
-      if (!s.enabled) {
-        unawaited(_service.clearEqualizer());
-      } else {
-        unawaited(_service.setEqualizer(s.bands, s.preamp));
-      }
-    });
+    await _applyToMpv();
   }
 
   /// Turns the equalizer on or off.
-  Future<void> setEnabled(bool value) async {
-    await ref
-        .read(appSettingsControllerProvider.notifier)
-        .setEqEnabled(enabled: value);
-    state = state.copyWith(enabled: value);
-    _apply();
-  }
+  Future<Result<void, LumeError>> setEnabled({required bool enabled}) =>
+      _change(state.copyWith(enabled: enabled));
 
-  /// Switches to [value] preset, loading its bands and preamp.
-  Future<void> setPreset(String value) async {
-    await ref.read(appSettingsControllerProvider.notifier).setEqPreset(value);
-    final preset = eqPresetByName(value);
-    state = state.copyWith(
-      preset: value,
-      bands: List.unmodifiable(preset.bands),
-      preamp: preset.preamp,
+  /// Switches to the preset called [name], taking its bands and preamp.
+  Future<Result<void, LumeError>> setPreset(String name) {
+    final preset = eqPresetByName(name);
+    if (preset == null) return Future.value(const Result.success(null));
+    return _change(
+      state.copyWith(
+        preset: preset.name,
+        bands: preset.bands,
+        preamp: preset.preamp,
+      ),
     );
-    _apply();
   }
 
-  /// Sets band [index] to [value] dB (clamped).
-  Future<void> setBand(int index, double value) async {
-    final bands = List<double>.from(state.bands)..[index] = clampBand(value);
-    await ref.read(appSettingsControllerProvider.notifier).setEqBands(bands);
-    state = state.copyWith(bands: List.unmodifiable(bands));
-    _apply();
+  /// Sets band [index] to [value] dB (kept within ±12); the preset becomes
+  /// [eqCustomPreset].
+  Future<Result<void, LumeError>> setBand(int index, double value) {
+    final bands = [...state.bands]..[index] = clampBand(value);
+    return _change(state.copyWith(preset: eqCustomPreset, bands: bands));
   }
 
-  /// Sets the preamp to [value] dB (clamped).
-  Future<void> setPreamp(double value) async {
-    final preamp = clampPreamp(value);
-    await ref.read(appSettingsControllerProvider.notifier).setEqPreamp(preamp);
-    state = state.copyWith(preamp: preamp);
-    _apply();
+  /// Sets the preamp to [value] dB (kept within ±12); the preset becomes
+  /// [eqCustomPreset].
+  Future<Result<void, LumeError>> setPreamp(double value) => _change(
+    state.copyWith(preset: eqCustomPreset, preamp: clampPreamp(value)),
+  );
+
+  /// Back to Flat. Leaves the on/off switch as it is.
+  Future<Result<void, LumeError>> reset() =>
+      _change(EqState(enabled: state.enabled));
+
+  /// Shows [next] now; applies and saves it once changes settle. The
+  /// result is the save's, so the dialog can say when it failed.
+  Future<Result<void, LumeError>> _change(EqState next) {
+    state = next;
+    _debounce?.cancel();
+    // Every change made before the settle answers with that one save.
+    final settled = Completer<Result<void, LumeError>>();
+    _waiting.add(settled);
+    _debounce = Timer(debounceDelay, () async {
+      _debounce = null;
+      final waiting = [..._waiting];
+      _waiting.clear();
+      await _applyToMpv();
+      final saved = await _save(state);
+      for (final c in waiting) {
+        c.complete(saved);
+      }
+    });
+    return settled.future;
   }
 
-  /// Resets to Flat: off, no bands, no preamp.
-  Future<void> reset() async {
-    await ref.read(appSettingsControllerProvider.notifier).setEqPreset('Flat');
-    await ref
-        .read(appSettingsControllerProvider.notifier)
-        .setEqBands(List<double>.filled(eqBandCount, 0));
-    await ref.read(appSettingsControllerProvider.notifier).setEqPreamp(0);
-    state = EqState();
-    _apply();
+  final _waiting = <Completer<Result<void, LumeError>>>[];
+
+  Future<void> _applyToMpv() async {
+    final service = ref.read(playerServiceProvider);
+    final s = state;
+    if (s.enabled) {
+      await service.setEqualizer(s.bands, s.preamp);
+    } else {
+      await service.clearEqualizer();
+    }
+  }
+
+  Future<Result<void, LumeError>> _save(EqState s) async {
+    final settings = ref.read(appSettingsControllerProvider.notifier);
+    for (final write in [
+      () => settings.setEqEnabled(enabled: s.enabled),
+      () => settings.setEqPreset(s.preset),
+      () => settings.setEqBands(s.bands),
+      () => settings.setEqPreamp(s.preamp),
+    ]) {
+      final result = await write();
+      if (result.isFailure) return result;
+    }
+    return const Result.success(null);
   }
 }
 
-/// Provides the [EqController] over the active settings and player service.
+/// The app's equalizer.
 final eqControllerProvider = NotifierProvider<EqController, EqState>(
   EqController.new,
 );
