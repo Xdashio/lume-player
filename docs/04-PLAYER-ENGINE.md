@@ -135,12 +135,16 @@ af = lavfi=[volume=<preamp>dB,equalizer=f=31:t=o:w=1:g=<g1>,…,equalizer=f=1600
 ```
 Clear with `af=""`. Changing `af` may cause a tiny audio blip — debounce slider
 updates (150ms). Presets: Flat, Bass Boost, Treble Boost, Vocal, Rock, Pop, Jazz,
-Classical, Electronic, Loudness.
+Classical, Electronic, Loudness. A preset's preamp is never above minus its biggest
+band boost, so presets can't clip. Moving a slider by hand makes the preset
+"Custom". The saved equalizer is applied once at launch (`af` then stays on for
+every file); the filter builder is `lib/services/eq_filter.dart`.
 
 **Windows:** `af=lavfi=[equalizer=…]` works, but the bundled libmpv has no
 lavfi `volume` filter, so `volume=<preamp>dB` fails to initialize. Omit the
 preamp stage and apply it via the main `volume` property (or drop preamp) on
-Windows; Linux can keep the full chain.
+Windows; Linux can keep the full chain. P6-05 drops it: the dialog hides the
+preamp on Windows.
 
 ## Music vs video
 - Audio-only files: open with `vid=no` (don't render cover art as video).

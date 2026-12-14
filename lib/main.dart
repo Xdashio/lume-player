@@ -8,6 +8,7 @@ import 'package:lume/app.dart';
 import 'package:lume/core/media_files.dart';
 import 'package:lume/core/router.dart';
 import 'package:lume/data/db/database.dart';
+import 'package:lume/features/equalizer/application/eq_controller.dart';
 import 'package:lume/features/music_library/application/music_playback.dart';
 import 'package:lume/features/open_files/application/open_files_controller.dart';
 import 'package:lume/features/open_files/data/single_instance.dart';
@@ -84,6 +85,8 @@ Future<void> main(List<String> args) async {
     _rescanLibrary(container);
     // The queue from last time waits, paused (P6-02).
     unawaited(container.read(musicPlaybackProvider.notifier).restore());
+    // The saved equalizer goes back on (P6-05).
+    unawaited(container.read(eqControllerProvider.notifier).restore());
     forwarded.stream.listen((paths) async {
       await _bringToFront();
       final forwardedFiles = filesFromArgs(paths);

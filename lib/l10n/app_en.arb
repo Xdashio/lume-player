@@ -1357,6 +1357,54 @@
       }
     }
   },
+  "equalizerTitle": "Equalizer",
+  "@equalizerTitle": {
+    "description": "Title of the equalizer dialog (Ctrl+E)."
+  },
+  "equalizerEnable": "Enable equalizer",
+  "@equalizerEnable": {
+    "description": "Equalizer dialog toggle label."
+  },
+  "equalizerPreset": "Preset",
+  "@equalizerPreset": {
+    "description": "Equalizer dialog preset dropdown label."
+  },
+  "equalizerPreamp": "Preamp",
+  "@equalizerPreamp": {
+    "description": "Equalizer dialog preamp slider label."
+  },
+  "equalizerCustom": "Custom",
+  "@equalizerCustom": {
+    "description": "Preset name shown once a band or the preamp was moved by hand."
+  },
+  "equalizerSaveFailed": "Couldn't save the equalizer.",
+  "@equalizerSaveFailed": {
+    "description": "Toast when the equalizer settings couldn't be saved."
+  },
+  "equalizerReset": "Reset",
+  "@equalizerReset": {
+    "description": "Equalizer dialog button that resets all bands and preamp."
+  },
+  "equalizerBand": "Band {band}",
+  "@equalizerBand": {
+    "description": "Label of one equalizer band slider, e.g. 'Band 31'.",
+    "placeholders": {
+      "band": {
+        "type": "String",
+        "example": "31"
+      }
+    }
+  },
+  "equalizerDecibels": "{value} dB",
+  "@equalizerDecibels": {
+    "description": "Equalizer band or preamp value readout, e.g. '+6 dB'.",
+    "placeholders": {
+      "value": {
+        "type": "String",
+        "example": "+6"
+      }
+    }
+  },
   "miniBarLabel": "Music player",
   "@miniBarLabel": {
     "description": "Semantics label of the mini bar at the bottom."
@@ -1368,6 +1416,24 @@
   "miniBarPause": "Pause (Space)",
   "@miniBarPause": {
     "description": "Mini bar pause button tooltip."
+  },
+  "miniBarEqualizer": "Equalizer ({mod}+E)",
+  "@miniBarEqualizer": {
+    "description": "Mini bar equalizer button tooltip; mod is Ctrl or ⌘.",
+    "placeholders": {
+      "mod": {
+        "type": "String",
+        "example": "Ctrl"
+      }
+    }
+  },
+  "panelEqualizer": "Equalizer",
+  "@panelEqualizer": {
+    "description": "Video panel row that opens the equalizer dialog."
+  },
+  "panelOn": "On",
+  "@panelOn": {
+    "description": "Panel value when a feature such as the equalizer is on."
   },
   "miniBarPrevious": "Previous ({mod}+←)",
   "@miniBarPrevious": {

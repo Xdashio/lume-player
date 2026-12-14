@@ -132,7 +132,7 @@ Grid min width 168.
 44h: # / play-on-hover · title + artist · album · duration `mono`. Playing row title in `accent`.
 
 ### Mini bar (music)
-72h bottom bar: art 48 · title/artist · ⏮ ⏯ ⏭ · seek · volume · lyrics · queue.
+72h bottom bar: art 48 · title/artist · ⏮ ⏯ ⏭ · seek · volume · equalizer (accent while on) · lyrics · queue.
 
 ## Icons
 Lucide (via `lucide_icons_flutter`) — consistent 1.75 stroke. Custom: 10s back/forward.

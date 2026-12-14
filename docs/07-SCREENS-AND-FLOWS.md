@@ -33,6 +33,7 @@ Layers (bottom→top): video · scrims · top bar · control bar · panel · toa
 [ SUBTITLES  English ] [ AUDIO  English 7.1 ]
 [ SPEED      1x      ] [ ZOOM   Original    ]
 ☾ Sleep timer                     Off  ›
+⫶ Equalizer                       Off  ›   (opens the equalizer dialog)
 ─────────────────────────────────────────
 ▭ Enable subtitles               [toggle]
 ⏲ Playback settings                    ›
@@ -91,7 +92,12 @@ Right tabs: **Lyrics** (synced: current line `textPrimary` + scaled 1.05, others
 `textSecondary`, auto-scroll, click = seek; plain: scrollable text; none: "No lyrics found" + Retry) · **Queue** (drag reorder, remove, clear, "Up next").
 
 ### Equalizer dialog
+Opened with Ctrl+E (music keys), the mini bar's equalizer button, or the video
+panel's Equalizer row.
 On/off toggle · preset dropdown · preamp · 10 vertical sliders ±12dB · Reset.
+Changes show at once and apply/save 150ms after the last one; a failed save shows
+a toast. Moving a slider shows "Custom" in the dropdown. Reset goes back to Flat
+and leaves the on/off switch alone. No preamp row on Windows (docs/04).
 
 ## Settings
 | Section | Items |

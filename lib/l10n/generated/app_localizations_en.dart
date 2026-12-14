@@ -1008,6 +1008,37 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get equalizerTitle => 'Equalizer';
+
+  @override
+  String get equalizerEnable => 'Enable equalizer';
+
+  @override
+  String get equalizerPreset => 'Preset';
+
+  @override
+  String get equalizerPreamp => 'Preamp';
+
+  @override
+  String get equalizerCustom => 'Custom';
+
+  @override
+  String get equalizerSaveFailed => 'Couldn\'t save the equalizer.';
+
+  @override
+  String get equalizerReset => 'Reset';
+
+  @override
+  String equalizerBand(String band) {
+    return 'Band $band';
+  }
+
+  @override
+  String equalizerDecibels(String value) {
+    return '$value dB';
+  }
+
+  @override
   String get miniBarLabel => 'Music player';
 
   @override
@@ -1015,6 +1046,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get miniBarPause => 'Pause (Space)';
+
+  @override
+  String miniBarEqualizer(String mod) {
+    return 'Equalizer ($mod+E)';
+  }
+
+  @override
+  String get panelEqualizer => 'Equalizer';
+
+  @override
+  String get panelOn => 'On';
 
   @override
   String miniBarPrevious(String mod) {

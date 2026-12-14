@@ -8,6 +8,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:lume/app.dart';
 import 'package:lume/core/theme/theme.dart';
 import 'package:lume/data/db/database.dart' hide Playlist;
+import 'package:lume/features/equalizer/presentation/equalizer_dialog.dart';
 import 'package:lume/features/music_library/application/music_playback.dart';
 import 'package:lume/features/music_library/presentation/mini_bar.dart';
 import 'package:lume/features/video_player/presentation/widgets/seek_bar.dart';
@@ -216,6 +217,13 @@ void main() {
     await tester.pumpAndSettle();
     expect(router.state.uri.path, '/music');
     expect(find.text('Music page'), findsOneWidget);
+  });
+
+  testWidgets('the equalizer button opens the equalizer', (tester) async {
+    await pump(tester, waiting(), at: '/music');
+    await tester.tap(find.byTooltip('Equalizer (Ctrl+E)'));
+    await tester.pumpAndSettle();
+    expect(find.byType(EqualizerDialog), findsOneWidget);
   });
 
   testWidgets('the bar shows on Settings too', (tester) async {

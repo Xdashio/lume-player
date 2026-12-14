@@ -1,6 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:lume/core/theme/tokens.dart';
+import 'package:lume/features/equalizer/application/eq_controller.dart';
+import 'package:lume/features/equalizer/presentation/equalizer_dialog.dart';
 import 'package:lume/features/video_player/application/sleep_timer.dart';
 import 'package:lume/features/video_player/presentation/panel/audio_page.dart';
 import 'package:lume/features/video_player/presentation/panel/floating_panel.dart';
@@ -85,6 +89,15 @@ class PanelHome extends ConsumerWidget {
               l10n.panelOff,
           chevron: true,
           onTap: () => navigator.push(sleepTimerPage(l10n)),
+        ),
+        PanelRow(
+          icon: LucideIcons.slidersVertical,
+          label: l10n.panelEqualizer,
+          value: ref.watch(eqControllerProvider.select((e) => e.enabled))
+              ? l10n.panelOn
+              : l10n.panelOff,
+          chevron: true,
+          onTap: () => unawaited(showEqualizerDialog(context)),
         ),
         const Padding(
           padding: EdgeInsets.symmetric(vertical: LumeSpacing.xs),
