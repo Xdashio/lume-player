@@ -1771,6 +1771,48 @@ abstract class AppLocalizations {
   /// **'Added {title} to the queue'**
   String queueAdded(String title);
 
+  /// Title of the equalizer dialog (Ctrl+E).
+  ///
+  /// In en, this message translates to:
+  /// **'Equalizer'**
+  String get equalizerTitle;
+
+  /// Equalizer dialog toggle label.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable equalizer'**
+  String get equalizerEnable;
+
+  /// Equalizer dialog preset dropdown label.
+  ///
+  /// In en, this message translates to:
+  /// **'Preset'**
+  String get equalizerPreset;
+
+  /// Equalizer dialog preamp slider label.
+  ///
+  /// In en, this message translates to:
+  /// **'Preamp'**
+  String get equalizerPreamp;
+
+  /// Equalizer dialog button that resets all bands and preamp.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get equalizerReset;
+
+  /// Label of one equalizer band slider, e.g. 'Band 31'.
+  ///
+  /// In en, this message translates to:
+  /// **'Band {band}'**
+  String equalizerBand(String band);
+
+  /// Equalizer band or preamp value readout, e.g. '+6 dB'.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} dB'**
+  String equalizerDecibels(String value);
+
   /// Semantics label of the mini bar at the bottom.
   ///
   /// In en, this message translates to:

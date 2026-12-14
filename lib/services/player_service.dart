@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io' show Platform;
 
+import 'package:lume/features/equalizer/application/eq_filter.dart';
 import 'package:lume/services/player_engine.dart';
 import 'package:lume/services/video_colors.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -236,9 +237,19 @@ class PlayerService {
     await _engine.setProperty('vf', colorFilter(_applied));
   }
 
+  /// Applies the 10-band equalizer plus preamp as the mpv `af` filter
+  /// (docs/04 — Equalizer). On Windows the bundled libmpv has no lavfi
+  /// `volume` filter, so the preamp stage is omitted.
   Future<void> setEqualizer(List<double> bands, double preamp) async {
-    // docs/04: 10 bands + preamp via af=lavfi=[volume=...,equalizer=...]
-    // This is a placeholder — controller builds the filter string.
+    if (bands.length != eqBandCount) {
+      return;
+    }
+    final filter = buildEqFilter(
+      bands: bands,
+      preamp: preamp,
+      includePreamp: !Platform.isWindows,
+    );
+    await _engine.setProperty('af', filter);
   }
 
   Future<void> clearEqualizer() => _engine.setProperty('af', '');

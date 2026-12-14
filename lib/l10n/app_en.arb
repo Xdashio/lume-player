@@ -1357,6 +1357,46 @@
       }
     }
   },
+  "equalizerTitle": "Equalizer",
+  "@equalizerTitle": {
+    "description": "Title of the equalizer dialog (Ctrl+E)."
+  },
+  "equalizerEnable": "Enable equalizer",
+  "@equalizerEnable": {
+    "description": "Equalizer dialog toggle label."
+  },
+  "equalizerPreset": "Preset",
+  "@equalizerPreset": {
+    "description": "Equalizer dialog preset dropdown label."
+  },
+  "equalizerPreamp": "Preamp",
+  "@equalizerPreamp": {
+    "description": "Equalizer dialog preamp slider label."
+  },
+  "equalizerReset": "Reset",
+  "@equalizerReset": {
+    "description": "Equalizer dialog button that resets all bands and preamp."
+  },
+  "equalizerBand": "Band {band}",
+  "@equalizerBand": {
+    "description": "Label of one equalizer band slider, e.g. 'Band 31'.",
+    "placeholders": {
+      "band": {
+        "type": "String",
+        "example": "31"
+      }
+    }
+  },
+  "equalizerDecibels": "{value} dB",
+  "@equalizerDecibels": {
+    "description": "Equalizer band or preamp value readout, e.g. '+6 dB'.",
+    "placeholders": {
+      "value": {
+        "type": "String",
+        "example": "+6"
+      }
+    }
+  },
   "miniBarLabel": "Music player",
   "@miniBarLabel": {
     "description": "Semantics label of the mini bar at the bottom."

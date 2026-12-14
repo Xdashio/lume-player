@@ -1008,6 +1008,31 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get equalizerTitle => 'Equalizer';
+
+  @override
+  String get equalizerEnable => 'Enable equalizer';
+
+  @override
+  String get equalizerPreset => 'Preset';
+
+  @override
+  String get equalizerPreamp => 'Preamp';
+
+  @override
+  String get equalizerReset => 'Reset';
+
+  @override
+  String equalizerBand(String band) {
+    return 'Band $band';
+  }
+
+  @override
+  String equalizerDecibels(String value) {
+    return '$value dB';
+  }
+
+  @override
   String get miniBarLabel => 'Music player';
 
   @override

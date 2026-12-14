@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/core/widgets/album_art.dart';
+import 'package:lume/features/equalizer/presentation/equalizer_dialog.dart';
 import 'package:lume/features/music_library/application/music_playback.dart';
 import 'package:lume/features/video_player/presentation/time_format.dart';
 import 'package:lume/features/video_player/presentation/widgets/player_shortcuts.dart'
@@ -293,6 +294,9 @@ class _MusicShortcutsState extends ConsumerState<MusicShortcuts> {
         ),
         key(LogicalKeyboardKey.keyS): const _MusicKey(_MusicKeyAction.shuffle),
         key(LogicalKeyboardKey.keyR): const _MusicKey(_MusicKeyAction.repeat),
+        key(LogicalKeyboardKey.keyE): const _MusicKey(
+          _MusicKeyAction.equalizer,
+        ),
       },
       child: Actions(
         actions: {
@@ -306,6 +310,7 @@ class _MusicShortcutsState extends ConsumerState<MusicShortcuts> {
               _MusicKeyAction.volumeDown => player.changeVolume(-5),
               _MusicKeyAction.shuffle => music.toggleShuffle(),
               _MusicKeyAction.repeat => music.cycleRepeat(),
+              _MusicKeyAction.equalizer => showEqualizerDialog(context),
             }),
           ),
         },
@@ -323,6 +328,7 @@ enum _MusicKeyAction {
   volumeDown,
   shuffle,
   repeat,
+  equalizer,
 }
 
 class _MusicKey extends Intent {
