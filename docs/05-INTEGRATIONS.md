@@ -140,16 +140,28 @@ alass needs ffmpeg/ffprobe; pass their paths via env `ALASS_FFMPEG_PATH`,
 ---
 
 ## OS media controls
-`MediaSessionService` interface; one impl per OS:
+`MediaSessionService` interface with one impl, `PlatformMediaSessionService`, on
+`flutter_media_session` for all three OSes (ADR 0006):
 
 | OS | API | Package |
 |----|-----|---------|
-| Linux | MPRIS over D-Bus | `anni_mpris_service` (or `dbus` directly) |
+| Linux | MPRIS over D-Bus | `flutter_media_session` |
 | Windows | SMTC | `flutter_media_session` |
 | macOS | MPNowPlayingInfoCenter + MPRemoteCommandCenter | `flutter_media_session` |
 
-Publish: title, artist, album, art (file URI / bytes), duration, position, playing.
-Handle: play, pause, toggle, next, previous, seek, stop.
+Publish: title, artist, album, art (`file://` URI from the cover cache), duration,
+position, playing. Handle: play, pause, next, previous, seek, stop (a play/pause key
+arrives as play or pause, picked by the platform from the published state).
 Media keys work through these APIs on all three OSes. Active for music **and** video.
-Re-check package versions; if Linux support lands in `flutter_media_session`, use it
-everywhere and drop `anni_mpris_service` (ADR).
+
+- `MediaSessionController` (features/media_session) keeps the session in step with
+  the player and the queue, and starts at launch after the music restore.
+- An open video wins; otherwise the current song shows, also while it waits after a
+  launch (paused at its resume point, so the play key brings it back). Nothing open
+  clears the session.
+- Next/Previous are offered for music only; a video greys them out.
+- Play/pause and seeks go out at once; while playing, the position goes out once a
+  second (the OS moves its clock on in between).
+- If the session can't start (no session bus), it is logged and Lume works without it.
+- Linux bus name: `org.mpris.MediaPlayer2.io.github.xdashio.lume.instance<pid>`,
+  Identity "Lume". Check with `playerctl -p io.github.xdashio.lume metadata`.
