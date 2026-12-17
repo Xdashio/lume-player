@@ -17,6 +17,8 @@ import 'package:lume/features/music_library/presentation/music_screen.dart';
 import 'package:lume/features/now_playing/application/right_panel.dart';
 import 'package:lume/features/open_files/presentation/open_files_scope.dart';
 import 'package:lume/features/settings/presentation/settings_screen.dart';
+import 'package:lume/features/videos/presentation/watch_home.dart'
+    show historyPath;
 import 'package:lume/l10n/generated/app_localizations.dart';
 import 'package:lume/services/settings_service.dart';
 import 'package:material_ui/material_ui.dart';
@@ -95,10 +97,16 @@ List<PaletteItem> palettePages(AppLocalizations l10n) {
   return [
     PaletteItem(
       kind: PaletteKind.page,
-      title: l10n.navRecent,
-      icon: LumeIcons.history,
+      title: l10n.navHome,
+      icon: LumeIcons.house,
       shortcut: '$mod 1',
       run: (context, ref) => context.go('/home'),
+    ),
+    PaletteItem(
+      kind: PaletteKind.page,
+      title: l10n.historyTitle,
+      icon: LumeIcons.history,
+      run: (context, ref) => context.go(historyPath),
     ),
     PaletteItem(
       kind: PaletteKind.page,

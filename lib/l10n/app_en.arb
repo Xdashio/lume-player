@@ -2242,9 +2242,9 @@
   "@navForward": {
     "description": "Toolbar button that goes forward again after Back (D-05)."
   },
-  "navRecent": "Recent",
-  "@navRecent": {
-    "description": "Sidebar item for recently played videos."
+  "navHome": "Home",
+  "@navHome": {
+    "description": "Sidebar: Watch home, what to watch next (V-09)."
   },
   "sidebarCollapse": "Collapse sidebar",
   "@sidebarCollapse": {
@@ -2509,6 +2509,30 @@
   "libraryNoMatch": "Nothing here with this filter.",
   "@libraryNoMatch": {
     "description": "When a filter leaves no videos."
+  },
+  "watchTitle": "Watch",
+  "@watchTitle": {
+    "description": "Title of Watch home: Continue watching, Next episode and Added lately (V-09)."
+  },
+  "watchNextEpisode": "Next episode",
+  "@watchNextEpisode": {
+    "description": "Watch home heading: the next episode of each show being watched."
+  },
+  "watchAddedLately": "Added lately",
+  "@watchAddedLately": {
+    "description": "Watch home heading: videos the folders gained lately that were not played yet."
+  },
+  "watchNewEpisode": "New episode",
+  "@watchNewEpisode": {
+    "description": "Under a Next episode card: the next episode is in the same season."
+  },
+  "watchNextSeason": "Next season",
+  "@watchNextSeason": {
+    "description": "Under a Next episode card: the next episode starts a new season."
+  },
+  "watchCaughtUp": "You’re all caught up. New videos in your folders show up here.",
+  "@watchCaughtUp": {
+    "description": "Watch home when nothing is unfinished, next or new."
   },
   "navShows": "Shows",
   "@navShows": {

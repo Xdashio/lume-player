@@ -166,13 +166,13 @@ String shortFolder(String path, {String? home}) {
 final libraryVideosProvider = StreamProvider.autoDispose<List<LibraryVideo>>((
   ref,
 ) async* {
+  final dao = ref.watch(appDatabaseProvider).videoDao;
   Directory? thumbnails;
   try {
     thumbnails = await ref.watch(thumbnailsDirProvider.future);
   } on Object {
     thumbnails = null;
   }
-  final dao = ref.watch(appDatabaseProvider).videoDao;
   yield* dao.watchLibrary().map(
     (rows) => [
       for (final row in rows) libraryVideo(row, thumbnails: thumbnails),

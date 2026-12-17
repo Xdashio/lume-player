@@ -9,12 +9,15 @@ import 'package:lume/features/home/presentation/recent_videos.dart';
 import 'package:lume/features/music_library/presentation/music_screen.dart';
 import 'package:lume/features/open_files/presentation/file_drop_target.dart';
 import 'package:lume/features/open_files/presentation/open_files_scope.dart';
+import 'package:lume/features/videos/application/library_videos.dart';
+import 'package:lume/features/videos/presentation/watch_home.dart';
 import 'package:lume/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Home: Recent videos, or on first run a short welcome (docs/07 —
-/// Home, D-11). The whole page takes dropped files; while files hover,
-/// its edges glow and it says what a drop does.
+/// Home (docs/07 — Home, D-11, V-09): Watch home once the video folders
+/// hold videos; Recent, with History on the same page, while they hold
+/// none; a short welcome on first run. The whole page takes dropped
+/// files; while files hover, its edges glow and it says what a drop does.
 class HomeScreen extends ConsumerWidget {
   /// Creates the Home screen.
   const HomeScreen({super.key});
@@ -22,16 +25,21 @@ class HomeScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final recent = ref.watch(recentControllerProvider);
+    final libraryState = ref.watch(libraryVideosProvider);
     final videos = recent.value ?? const <RecentVideo>[];
+    final library = libraryState.value ?? const <LibraryVideo>[];
     return Scaffold(
       body: FileDropTarget(
         builder: (context, dragging) {
-          if (!recent.hasValue && recent.isLoading) {
+          if ((!recent.hasValue && recent.isLoading) ||
+              (!libraryState.hasValue && libraryState.isLoading)) {
             return const SizedBox.shrink();
           }
           return Stack(
             children: [
-              if (videos.isEmpty)
+              if (library.isNotEmpty)
+                WatchHome(videos: videos, library: library)
+              else if (videos.isEmpty)
                 const HomeWelcome()
               else
                 RecentVideos(videos: videos),
@@ -40,6 +48,23 @@ class HomeScreen extends ConsumerWidget {
           );
         },
       ),
+    );
+  }
+}
+
+/// History (V-09): every video played, by day, with its filter and
+/// search. Watch home links here.
+class HistoryScreen extends ConsumerWidget {
+  /// Creates the History page.
+  const HistoryScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final recent = ref.watch(recentControllerProvider);
+    return Scaffold(
+      body: recent.hasValue
+          ? RecentVideos(videos: recent.value!, historyOnly: true)
+          : const SizedBox.shrink(),
     );
   }
 }

@@ -97,7 +97,7 @@ abstract class AppLocalizations {
   /// **'Lume Video Player'**
   String get appTitle;
 
-  /// Left rail navigation item and Home screen title.
+  /// Sidebar: Watch home, what to watch next (V-09).
   ///
   /// In en, this message translates to:
   /// **'Home'**
@@ -2845,12 +2845,6 @@ abstract class AppLocalizations {
   /// **'Forward'**
   String get navForward;
 
-  /// Sidebar item for recently played videos.
-  ///
-  /// In en, this message translates to:
-  /// **'Recent'**
-  String get navRecent;
-
   /// Sidebar toggle tooltip while the sidebar is open.
   ///
   /// In en, this message translates to:
@@ -3174,6 +3168,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Nothing here with this filter.'**
   String get libraryNoMatch;
+
+  /// Title of Watch home: Continue watching, Next episode and Added lately (V-09).
+  ///
+  /// In en, this message translates to:
+  /// **'Watch'**
+  String get watchTitle;
+
+  /// Watch home heading: the next episode of each show being watched.
+  ///
+  /// In en, this message translates to:
+  /// **'Next episode'**
+  String get watchNextEpisode;
+
+  /// Watch home heading: videos the folders gained lately that were not played yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Added lately'**
+  String get watchAddedLately;
+
+  /// Under a Next episode card: the next episode is in the same season.
+  ///
+  /// In en, this message translates to:
+  /// **'New episode'**
+  String get watchNewEpisode;
+
+  /// Under a Next episode card: the next episode starts a new season.
+  ///
+  /// In en, this message translates to:
+  /// **'Next season'**
+  String get watchNextSeason;
+
+  /// Watch home when nothing is unfinished, next or new.
+  ///
+  /// In en, this message translates to:
+  /// **'You’re all caught up. New videos in your folders show up here.'**
+  String get watchCaughtUp;
 
   /// Sidebar: the shows in the video folders (V-08).
   ///
