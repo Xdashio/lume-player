@@ -161,6 +161,11 @@ _Tags? _readTags(String path) {
   }
 }
 
+/// The lyrics tag of the audio file at [path] (ID3 USLT, Vorbis LYRICS,
+/// MP4 ©lyr), or null when it has none or can't be read. Reads the file:
+/// call it off the UI isolate.
+String? readEmbeddedLyrics(String path) => _clean(_readTags(path)?.lyrics);
+
 String? _clean(String? value) {
   final text = value?.replaceAll('\u0000', '').trim();
   return text == null || text.isEmpty ? null : text;
