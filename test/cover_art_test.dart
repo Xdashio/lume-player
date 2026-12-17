@@ -144,7 +144,11 @@ void main() {
     final second = findCover([b], artDir);
 
     expect(second, first);
-    expect(Directory(artDir).listSync(), hasLength(1));
+    // One cover and its palette (D-14).
+    expect(
+      Directory(artDir).listSync().map((e) => p.extension(e.path)),
+      unorderedEquals(['.jpg', '.palette']),
+    );
   });
 
   test('the isolate version finds the same cover', () async {

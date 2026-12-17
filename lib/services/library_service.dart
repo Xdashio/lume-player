@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:drift/drift.dart' show Value;
 import 'package:lume/data/db/database.dart';
+import 'package:lume/services/art_palette.dart';
 import 'package:lume/services/cover_art.dart';
 import 'package:lume/services/library_scanner.dart';
 import 'package:lume/services/logging_service.dart';
@@ -294,6 +295,11 @@ LibraryService libraryService(Ref ref) {
 /// `<appCache>/art`, where album covers are cached (P5-02).
 @Riverpod(keepAlive: true)
 Future<String> coverArtDir(Ref ref) async => (await coverArtDirectory()).path;
+
+/// The colours of cover [hash] (D-14), or null when it has none.
+@Riverpod(keepAlive: true)
+Future<ArtPalette?> artPalette(Ref ref, String hash) async =>
+    loadPaletteInIsolate(await ref.watch(coverArtDirProvider.future), hash);
 
 /// Scan progress for the UI.
 @Riverpod(keepAlive: true)

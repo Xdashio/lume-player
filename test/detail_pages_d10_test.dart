@@ -11,7 +11,9 @@ import 'package:lume/data/secure_store.dart';
 import 'package:lume/features/music_library/presentation/detail_pages.dart';
 import 'package:lume/features/music_library/presentation/track_row.dart';
 import 'package:lume/l10n/generated/app_localizations_en.dart';
+import 'package:lume/services/art_palette.dart';
 import 'package:lume/services/fake_engine.dart';
+import 'package:lume/services/library_service.dart';
 import 'package:lume/services/player_service.dart';
 import 'package:lume/services/settings_service.dart';
 import 'package:material_ui/material_ui.dart';
@@ -127,6 +129,9 @@ void main() {
         await db.customStatement(
           "UPDATE tracks SET play_count = 3 WHERE title = 'Coastline'",
         );
+        await db.customStatement(
+          "UPDATE albums SET art_hash = 'night' WHERE title = 'Night Lines'",
+        );
       });
       final id = await idOf(tester, sql, name);
       router = createRouter();
@@ -137,6 +142,12 @@ void main() {
             appDatabaseProvider.overrideWithValue(db),
             playerEngineProvider.overrideWithValue(FakeEngine()),
             secureStoreProvider.overrideWithValue(MemorySecureStore()),
+            artPaletteProvider.overrideWith(
+              (ref, hash) async => const ArtPalette(
+                base: Color(0xFF6D28D9),
+                vivid: Color(0xFF6D28D9),
+              ),
+            ),
           ],
           child: LumeApp(router: router),
         ),
@@ -176,6 +187,11 @@ void main() {
         greaterThan(tester.getRect(find.text('Blue Hour')).top),
       );
       expect(find.byKey(const Key('album-format')), findsNothing);
+      // The cover's colour bands the top of the page, full width (D-14).
+      final band = tester.getRect(find.byKey(const Key('art-band')));
+      expect(band.height, LumeArtColour.bandHeight);
+      expect(band.top, LumeLayout.toolbarHeight);
+      expect(band.width, 1280 - LumeSidebar.width);
       // Search stays at the right edge when the toolbar shows a trail.
       expect(
         tester.getRect(find.byType(PaletteButton)).right,

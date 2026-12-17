@@ -88,6 +88,90 @@ final class CoverArtDirProvider
 
 String _$coverArtDirHash() => r'8ac442779dd875bbf87e49d53f20c89c22a12e4c';
 
+/// The colours of cover [hash] (D-14), or null when it has none.
+
+@ProviderFor(artPalette)
+final artPaletteProvider = ArtPaletteFamily._();
+
+/// The colours of cover [hash] (D-14), or null when it has none.
+
+final class ArtPaletteProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<ArtPalette?>,
+          ArtPalette?,
+          FutureOr<ArtPalette?>
+        >
+    with $FutureModifier<ArtPalette?>, $FutureProvider<ArtPalette?> {
+  /// The colours of cover [hash] (D-14), or null when it has none.
+  ArtPaletteProvider._({
+    required ArtPaletteFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'artPaletteProvider',
+         isAutoDispose: false,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$artPaletteHash();
+
+  @override
+  String toString() {
+    return r'artPaletteProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $FutureProviderElement<ArtPalette?> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<ArtPalette?> create(Ref ref) {
+    final argument = this.argument as String;
+    return artPalette(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is ArtPaletteProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$artPaletteHash() => r'57aeb21d004e1e4f503720a35a236ed1d4f211ce';
+
+/// The colours of cover [hash] (D-14), or null when it has none.
+
+final class ArtPaletteFamily extends $Family
+    with $FunctionalFamilyOverride<FutureOr<ArtPalette?>, String> {
+  ArtPaletteFamily._()
+    : super(
+        retry: null,
+        name: r'artPaletteProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: false,
+      );
+
+  /// The colours of cover [hash] (D-14), or null when it has none.
+
+  ArtPaletteProvider call(String hash) =>
+      ArtPaletteProvider._(argument: hash, from: this);
+
+  @override
+  String toString() => r'artPaletteProvider';
+}
+
 /// Scan progress for the UI.
 
 @ProviderFor(libraryScanProgress)

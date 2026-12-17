@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:audio_metadata_reader/audio_metadata_reader.dart';
 import 'package:crypto/crypto.dart';
 import 'package:image/image.dart' as img;
+import 'package:lume/services/art_palette.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
@@ -19,7 +20,8 @@ const _imageExtensions = {'.jpg', '.jpeg', '.png'};
 const _tracksToTry = 8;
 
 /// Finds album art for the album made of [trackPaths] and caches it in
-/// [artDir] as `<sha1>.jpg`, at most [coverSize] px on its longest side.
+/// [artDir] as `<sha1>.jpg`, at most [coverSize] px on its longest side,
+/// with its [ArtPalette] beside it as `<sha1>.palette`.
 /// Returns the sha1 (the album's `art_hash`), or null when the album has
 /// no picture or the picture can't be decoded.
 ///
@@ -50,6 +52,8 @@ String? findCover(List<String> trackPaths, String artDir) {
   File('${out.path}.part')
     ..writeAsBytesSync(img.encodeJpg(resized, quality: 88))
     ..renameSync(out.path);
+  // The colours come from the cached size, as a later read would (D-14).
+  writePalette(artDir, hash, paletteOf(resized));
   return hash;
 }
 

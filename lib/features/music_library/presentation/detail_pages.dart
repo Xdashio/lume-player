@@ -6,6 +6,7 @@ import 'package:lume/core/theme/lume_icons.dart';
 import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/core/widgets/album_art.dart';
+import 'package:lume/core/widgets/art_colour.dart';
 import 'package:lume/core/widgets/tag_style.dart';
 import 'package:lume/data/db/daos/library_dao.dart';
 import 'package:lume/data/db/database.dart';
@@ -52,6 +53,7 @@ class AlbumPage extends ConsumerWidget {
         if (width < LumeDetail.splitFrom) {
           return _Page(
             storageKey: 'album-$albumId',
+            artHash: summary.artHash,
             children: [
               _DetailHeader(
                 art: _albumArt(summary, LumeSizes.detailArt),
@@ -68,37 +70,49 @@ class AlbumPage extends ConsumerWidget {
           );
         }
         return Scaffold(
-          body: Padding(
-            padding: LumeLayout.subPagePadding,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                SizedBox(
-                  key: const Key('album-art-column'),
-                  width: LumeDetail.artColumn,
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsets.only(bottom: LumeSpacing.xxl),
-                    child: _AlbumColumn(
-                      summary: summary,
-                      facts: facts,
-                      format: format,
-                      tracks: tracks,
+          body: Stack(
+            children: [
+              Positioned(
+                top: 0,
+                left: 0,
+                right: 0,
+                child: ArtBand(artHash: summary.artHash),
+              ),
+              Padding(
+                padding: LumeLayout.subPagePadding,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SizedBox(
+                      key: const Key('album-art-column'),
+                      width: LumeDetail.artColumn,
+                      child: SingleChildScrollView(
+                        padding: const EdgeInsets.only(bottom: LumeSpacing.xxl),
+                        child: _AlbumColumn(
+                          summary: summary,
+                          facts: facts,
+                          format: format,
+                          tracks: tracks,
+                        ),
+                      ),
                     ),
-                  ),
-                ),
-                const SizedBox(width: LumeDetail.columnGap),
-                Expanded(
-                  child: PageStorage(
-                    bucket: navPageStorage,
-                    child: ListView(
-                      key: PageStorageKey('album-$albumId'),
-                      padding: const EdgeInsets.only(bottom: LumeSpacing.xxl),
-                      children: songs,
+                    const SizedBox(width: LumeDetail.columnGap),
+                    Expanded(
+                      child: PageStorage(
+                        bucket: navPageStorage,
+                        child: ListView(
+                          key: PageStorageKey('album-$albumId'),
+                          padding: const EdgeInsets.only(
+                            bottom: LumeSpacing.xxl,
+                          ),
+                          children: songs,
+                        ),
+                      ),
                     ),
-                  ),
+                  ],
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         );
       },
@@ -307,6 +321,7 @@ class ArtistPage extends ConsumerWidget {
         ];
         return _Page(
           storageKey: 'artist-$artistId',
+          artHash: summary.artHash,
           children: [
             _DetailHeader(
               art: AlbumArt(
@@ -453,9 +468,12 @@ class _SongColumns extends StatelessWidget {
 /// A scrolling detail page. The toolbar's trail and Back lead out of it
 /// (D-05), and its scroll offset comes back when the user returns.
 class _Page extends StatelessWidget {
-  const _Page({required this.children, this.storageKey});
+  const _Page({required this.children, this.storageKey, this.artHash});
 
   final List<Widget> children;
+
+  /// The cover whose colour bands the top of the page (D-14).
+  final String? artHash;
 
   /// Names this page's saved scroll offset; none for a page that is gone.
   final String? storageKey;
@@ -463,13 +481,25 @@ class _Page extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: PageStorage(
-        bucket: navPageStorage,
-        child: ListView(
-          key: storageKey == null ? null : PageStorageKey(storageKey),
-          padding: LumeLayout.subPagePadding.copyWith(bottom: LumeSpacing.xxl),
-          children: children,
-        ),
+      body: Stack(
+        children: [
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            child: ArtBand(artHash: artHash),
+          ),
+          PageStorage(
+            bucket: navPageStorage,
+            child: ListView(
+              key: storageKey == null ? null : PageStorageKey(storageKey),
+              padding: LumeLayout.subPagePadding.copyWith(
+                bottom: LumeSpacing.xxl,
+              ),
+              children: children,
+            ),
+          ),
+        ],
       ),
     );
   }

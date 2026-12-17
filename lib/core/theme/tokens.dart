@@ -519,6 +519,25 @@ abstract final class LumeDetail {
   static const mostPlayed = 10;
 }
 
+/// Colour from album covers (docs/06 — Art colour, D-14). Only art-driven
+/// surfaces take it; chrome stays neutral and amber stays the one accent.
+abstract final class LumeArtColour {
+  /// Height of the band of cover colour behind an album or artist header,
+  /// from the top of the page.
+  static const bandHeight = 420.0;
+
+  /// Strength of that band at the top of the page, in dark and light.
+  static const bandDark = 0.34;
+  static const bandLight = 0.22;
+
+  /// Strength of the Now Playing background wash, in dark and light.
+  static const washDark = 0.55;
+  static const washLight = 0.30;
+
+  /// How long a colour change fades when the song changes.
+  static const fade = LumeMotion.slow;
+}
+
 /// The Songs table (D-09).
 abstract final class LumeSongsTable {
   /// Artist and Album column widths by default.

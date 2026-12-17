@@ -182,6 +182,15 @@ Extra colors: `controlHover` `#FFFFFF14`, `knob` `#FFFFFF`.
   two columns from 960 of content width, 24 apart, with the album under each title in place of the
   artist.
 
+## Art colour (`LumeArtColour`, D-14)
+- Each cached cover gets a palette beside it (`<sha1>.palette`, two hex colours) when the cover is cached, worked out in the cover-art isolate. Covers cached before D-14 get theirs on first read (`artPaletteProvider`).
+- **Base**: the colour covering most of the cover. **Vivid**: the most colourful colour it has a fair amount of (2% or more); grey covers keep base.
+- Both are eased before use: lightness 0.32 to 0.52, saturation at most 0.62, hue kept. When base is a grey (saturation under 0.15) and vivid is a colour (0.3 or more), the wash takes vivid, so a black cover with an orange stripe washes orange.
+- Band and wash are small opaque pictures worked out in Dart and stretched smoothly, not gradient shaders: software GL (llvmpipe) cut tall faint gradients off part way.
+- Album and artist pages: a band of base from the top of the page, 420 tall, fading out (34% dark, 22% light). Pages without a cover keep the plain surface.
+- Now Playing: vivid from the top left and base from the bottom right over the surface (55% dark, 30% light), fading over 320 ms when the song changes. Replaces the blurred cover.
+- Chrome stays neutral and amber stays the one accent, so the mini bar's progress stays amber.
+
 ## Songs table (`LumeSongsTable`, D-09)
 
 - Columns: # · Title · Artist · Album · Length. Title takes what is left; Artist 180 and Album 220 by

@@ -6,6 +6,7 @@ import 'package:lume/core/theme/lume_icons.dart';
 import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/core/widgets/album_art.dart';
+import 'package:lume/core/widgets/art_colour.dart';
 import 'package:lume/core/widgets/lume_slider.dart';
 import 'package:lume/data/db/database.dart' show Track;
 import 'package:lume/features/music_library/application/music_playback.dart';
@@ -16,8 +17,6 @@ import 'package:lume/features/now_playing/presentation/now_playing_panel.dart';
 import 'package:lume/features/video_player/presentation/time_format.dart';
 import 'package:lume/features/video_player/presentation/widgets/seek_bar.dart';
 import 'package:lume/l10n/generated/app_localizations.dart';
-import 'package:lume/services/cover_art.dart';
-import 'package:lume/services/library_service.dart';
 import 'package:lume/services/player_controller.dart';
 import 'package:lume/services/player_state.dart';
 import 'package:material_ui/material_ui.dart';
@@ -126,7 +125,7 @@ class _NowPlayingViewState extends ConsumerState<NowPlayingView> {
           child: Stack(
             fit: StackFit.expand,
             children: [
-              _BlurredArt(artHash: track.artHash),
+              ArtWash(artHash: track.artHash),
               SafeArea(
                 child: LayoutBuilder(
                   builder: (context, box) {
@@ -206,35 +205,6 @@ class _NowPlayingViewState extends ConsumerState<NowPlayingView> {
             ],
           ),
         ),
-      ),
-    );
-  }
-}
-
-/// The album cover stretched over the view, blurred and at 30% opacity.
-/// Albums without a cover leave the plain surface.
-class _BlurredArt extends ConsumerWidget {
-  const _BlurredArt({required this.artHash});
-
-  final String? artHash;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final hash = artHash;
-    final dir = hash == null ? null : ref.watch(coverArtDirProvider).value;
-    if (hash == null || dir == null) return const SizedBox.shrink();
-    // A tiny decode stretched over the window with smooth scaling is
-    // already blurred, and costs next to nothing. At 30% over the dark
-    // surface the text and controls stay clear without a scrim.
-    return SizedBox.expand(
-      child: Image.file(
-        coverFile(dir, hash),
-        fit: BoxFit.cover,
-        cacheWidth: 8,
-        filterQuality: FilterQuality.high,
-        opacity: const AlwaysStoppedAnimation(0.3),
-        gaplessPlayback: true,
-        errorBuilder: (_, _, _) => const SizedBox.shrink(),
       ),
     );
   }
