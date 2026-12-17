@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:lume/core/theme/tokens.dart';
+import 'package:lume/core/widgets/focus_ring.dart';
 import 'package:lume/core/widgets/toast.dart';
 import 'package:lume/features/home/application/recent_controller.dart';
 import 'package:lume/features/open_files/presentation/open_files_scope.dart';
@@ -128,46 +129,49 @@ class RecentVideoCard extends ConsumerWidget {
       child: GestureDetector(
         onSecondaryTapUp: (details) =>
             unawaited(_showMenu(context, ref, details.globalPosition)),
-        child: InkWell(
+        child: FocusRing(
           borderRadius: BorderRadius.circular(LumeRadius.md),
-          hoverColor: LumeColors.controlHover,
-          onTap: () => openDroppedFiles(context, ref, [video.path]),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              AspectRatio(
-                aspectRatio: 16 / 9,
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(LumeRadius.md),
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      _Thumbnail(video: video),
-                      Align(
-                        alignment: Alignment.bottomCenter,
-                        child: _Progress(value: video.progress),
-                      ),
-                    ],
+          child: InkWell(
+            borderRadius: BorderRadius.circular(LumeRadius.md),
+            hoverColor: LumeColors.controlHover,
+            onTap: () => openDroppedFiles(context, ref, [video.path]),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                AspectRatio(
+                  aspectRatio: 16 / 9,
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(LumeRadius.md),
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        _Thumbnail(video: video),
+                        Align(
+                          alignment: Alignment.bottomCenter,
+                          child: _Progress(value: video.progress),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(height: LumeSpacing.sm),
-              Text(
-                video.title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: LumeType.bodyStrong.copyWith(
-                  color: LumeColors.textPrimary,
+                const SizedBox(height: LumeSpacing.sm),
+                Text(
+                  video.title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: LumeType.bodyStrong.copyWith(
+                    color: LumeColors.textPrimary,
+                  ),
                 ),
-              ),
-              Text(
-                caption,
-                maxLines: 1,
-                style: LumeType.caption.copyWith(
-                  color: LumeColors.textSecondary,
+                Text(
+                  caption,
+                  maxLines: 1,
+                  style: LumeType.caption.copyWith(
+                    color: LumeColors.textSecondary,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

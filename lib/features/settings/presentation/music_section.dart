@@ -74,20 +74,23 @@ class MusicSettingsSection extends ConsumerWidget {
           const SizedBox(height: LumeSpacing.lg),
           const Divider(height: 1, color: LumeColors.divider),
           const SizedBox(height: LumeSpacing.lg),
-          Row(
-            children: [
-              Expanded(
-                child: _Label(
-                  title: l10n.settingsGapless,
-                  hint: l10n.settingsGaplessHint,
+          // One node, so a screen reader reads the switch with its name.
+          MergeSemantics(
+            child: Row(
+              children: [
+                Expanded(
+                  child: _Label(
+                    title: l10n.settingsGapless,
+                    hint: l10n.settingsGaplessHint,
+                  ),
                 ),
-              ),
-              Switch(
-                value: settings.musicGapless,
-                onChanged: (on) =>
-                    unawaited(controller.setMusicGapless(enabled: on)),
-              ),
-            ],
+                Switch(
+                  value: settings.musicGapless,
+                  onChanged: (on) =>
+                      unawaited(controller.setMusicGapless(enabled: on)),
+                ),
+              ],
+            ),
           ),
         ],
       ),

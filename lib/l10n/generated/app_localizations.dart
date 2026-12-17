@@ -1908,6 +1908,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Save'**
   String get actionSave;
+
+  /// Tooltip on the music search box, with its shortcut.
+  ///
+  /// In en, this message translates to:
+  /// **'Search ({mod}+F)'**
+  String musicSearchTooltip(String mod);
 }
 
 class _AppLocalizationsDelegate

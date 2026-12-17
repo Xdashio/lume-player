@@ -1,4 +1,5 @@
 import 'package:lume/core/theme/tokens.dart';
+import 'package:lume/core/widgets/focus_ring.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// A step button on the delay and offset pages (±ms, ±s): `tile` fill,
@@ -22,19 +23,22 @@ class PanelStepButton extends StatelessWidget {
       child: Material(
         color: LumeColors.tile,
         borderRadius: BorderRadius.circular(LumeRadius.sm),
-        child: InkWell(
-          onTap: onPressed,
+        child: FocusRing(
           borderRadius: BorderRadius.circular(LumeRadius.sm),
-          hoverColor: LumeColors.tileHover,
-          splashFactory: NoSplash.splashFactory,
-          child: SizedBox(
-            height: LumeSizes.minHit,
-            child: Center(
-              child: Text(
-                label,
-                style: LumeType.body.copyWith(
-                  color: LumeColors.textPrimary,
-                  fontFeatures: const [FontFeature.tabularFigures()],
+          child: InkWell(
+            onTap: onPressed,
+            borderRadius: BorderRadius.circular(LumeRadius.sm),
+            hoverColor: LumeColors.tileHover,
+            splashFactory: NoSplash.splashFactory,
+            child: SizedBox(
+              height: LumeSizes.minHit,
+              child: Center(
+                child: Text(
+                  label,
+                  style: LumeType.body.copyWith(
+                    color: LumeColors.textPrimary,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
                 ),
               ),
             ),

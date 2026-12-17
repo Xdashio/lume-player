@@ -1,4 +1,5 @@
 import 'package:lume/core/theme/tokens.dart';
+import 'package:lume/core/widgets/focus_ring.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// One choice of a [PanelSegmented].
@@ -44,28 +45,31 @@ class PanelSegmented<T> extends StatelessWidget {
               child: Semantics(
                 button: true,
                 selected: segment.value == selected,
-                child: InkWell(
-                  onTap: () => onChanged(segment.value),
+                child: FocusRing(
                   borderRadius: inner,
-                  hoverColor: LumeColors.controlHover,
-                  splashFactory: NoSplash.splashFactory,
-                  child: AnimatedContainer(
-                    duration: duration,
-                    height: LumeSizes.segmentHeight,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: segment.value == selected
-                          ? LumeColors.segmentSelected
-                          : null,
-                      borderRadius: inner,
-                    ),
-                    child: Text(
-                      segment.label,
-                      maxLines: 1,
-                      style: LumeType.body.copyWith(
+                  child: InkWell(
+                    onTap: () => onChanged(segment.value),
+                    borderRadius: inner,
+                    hoverColor: LumeColors.controlHover,
+                    splashFactory: NoSplash.splashFactory,
+                    child: AnimatedContainer(
+                      duration: duration,
+                      height: LumeSizes.segmentHeight,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
                         color: segment.value == selected
-                            ? LumeColors.textPrimary
-                            : LumeColors.textSecondary,
+                            ? LumeColors.segmentSelected
+                            : null,
+                        borderRadius: inner,
+                      ),
+                      child: Text(
+                        segment.label,
+                        maxLines: 1,
+                        style: LumeType.body.copyWith(
+                          color: segment.value == selected
+                              ? LumeColors.textPrimary
+                              : LumeColors.textSecondary,
+                        ),
                       ),
                     ),
                   ),

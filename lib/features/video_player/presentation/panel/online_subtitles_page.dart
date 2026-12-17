@@ -6,6 +6,7 @@ import 'package:lume/core/errors.dart';
 import 'package:lume/core/filename_parser.dart';
 import 'package:lume/core/result.dart';
 import 'package:lume/core/theme/tokens.dart';
+import 'package:lume/core/widgets/focus_ring.dart';
 import 'package:lume/core/widgets/toast.dart';
 import 'package:lume/data/api/opensubtitles_client.dart';
 import 'package:lume/features/video_player/application/online_subtitles.dart';
@@ -339,75 +340,82 @@ class OnlineResultRow extends StatelessWidget {
     return Semantics(
       button: true,
       selected: selected,
-      child: InkWell(
-        onTap: onTap,
+      child: FocusRing(
         borderRadius: BorderRadius.circular(LumeRadius.sm),
-        hoverColor: LumeColors.controlHover,
-        focusColor: LumeColors.controlHover,
-        splashFactory: NoSplash.splashFactory,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: LumeSpacing.sm),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      name,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: LumeType.body.copyWith(
-                        color: LumeColors.textPrimary,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(LumeRadius.sm),
+          hoverColor: LumeColors.controlHover,
+          focusColor: LumeColors.controlHover,
+          splashFactory: NoSplash.splashFactory,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: LumeSpacing.sm),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        name,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: LumeType.body.copyWith(
+                          color: LumeColors.textPrimary,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text.rich(
-                      TextSpan(
-                        children: [
-                          if (subtitle.hashMatch)
+                      const SizedBox(height: 2),
+                      Text.rich(
+                        TextSpan(
+                          children: [
+                            if (subtitle.hashMatch)
+                              TextSpan(
+                                text: '${l10n.onlineExactMatch} · ',
+                                style: caption.copyWith(
+                                  color: LumeColors.accentHover,
+                                ),
+                              ),
+                            if (subtitle.hearingImpaired)
+                              TextSpan(
+                                text: '${l10n.onlineHearingImpaired} · ',
+                              ),
                             TextSpan(
-                              text: '${l10n.onlineExactMatch} · ',
-                              style: caption.copyWith(
-                                color: LumeColors.accentHover,
+                              text: l10n.onlineDownloads(
+                                subtitle.downloadCount,
                               ),
                             ),
-                          if (subtitle.hearingImpaired)
-                            TextSpan(text: '${l10n.onlineHearingImpaired} · '),
-                          TextSpan(
-                            text: l10n.onlineDownloads(subtitle.downloadCount),
-                          ),
-                        ],
+                          ],
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: caption,
                       ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: caption,
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: LumeSpacing.sm),
-              if (busy)
-                const SizedBox.square(
-                  dimension: LumeSizes.panelRowIcon,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    color: LumeColors.accent,
+                    ],
                   ),
-                )
-              else if (selected)
-                const Icon(
-                  LucideIcons.check,
-                  size: LumeSizes.panelRowIcon,
-                  color: LumeColors.accent,
-                )
-              else
-                const Icon(
-                  LucideIcons.download,
-                  size: LumeSizes.panelRowIcon,
-                  color: LumeColors.textSecondary,
                 ),
-            ],
+                const SizedBox(width: LumeSpacing.sm),
+                if (busy)
+                  const SizedBox.square(
+                    dimension: LumeSizes.panelRowIcon,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: LumeColors.accent,
+                    ),
+                  )
+                else if (selected)
+                  const Icon(
+                    LucideIcons.check,
+                    size: LumeSizes.panelRowIcon,
+                    color: LumeColors.accent,
+                  )
+                else
+                  const Icon(
+                    LucideIcons.download,
+                    size: LumeSizes.panelRowIcon,
+                    color: LumeColors.textSecondary,
+                  ),
+              ],
+            ),
           ),
         ),
       ),

@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:lume/core/result.dart';
 import 'package:lume/core/theme/tokens.dart';
+import 'package:lume/core/widgets/focus_ring.dart';
 import 'package:lume/core/widgets/toast.dart';
 import 'package:lume/data/db/daos/playlist_dao.dart';
 import 'package:lume/features/music_library/presentation/music_screen.dart';
@@ -153,51 +154,55 @@ class _PlaylistRowState extends State<_PlaylistRow> {
         cursor: SystemMouseCursors.click,
         onEnter: (_) => setState(() => _hover = true),
         onExit: (_) => setState(() => _hover = false),
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: () =>
+        child: FocusTapTarget(
+          onActivate: () =>
               unawaited(context.push('/music/playlist/${playlist.id}')),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: LumeSpacing.sm),
-            decoration: BoxDecoration(
-              color: _hover ? LumeColors.controlHover : null,
-              borderRadius: BorderRadius.circular(LumeRadius.sm),
-            ),
-            child: Row(
-              children: [
-                const SizedBox(
-                  width: LumeSizes.trackNumber,
-                  child: Icon(
-                    LucideIcons.listMusic,
-                    size: 16,
-                    color: LumeColors.textSecondary,
-                  ),
-                ),
-                const SizedBox(width: LumeSpacing.md),
-                Expanded(
-                  child: Text(
-                    playlist.name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: LumeType.body.copyWith(
-                      color: LumeColors.textPrimary,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () =>
+                unawaited(context.push('/music/playlist/${playlist.id}')),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: LumeSpacing.sm),
+              decoration: BoxDecoration(
+                color: _hover ? LumeColors.controlHover : null,
+                borderRadius: BorderRadius.circular(LumeRadius.sm),
+              ),
+              child: Row(
+                children: [
+                  const SizedBox(
+                    width: LumeSizes.trackNumber,
+                    child: Icon(
+                      LucideIcons.listMusic,
+                      size: 16,
+                      color: LumeColors.textSecondary,
                     ),
                   ),
-                ),
-                Text(
-                  facts,
-                  style: LumeType.caption.copyWith(
-                    color: LumeColors.textSecondary,
+                  const SizedBox(width: LumeSpacing.md),
+                  Expanded(
+                    child: Text(
+                      playlist.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: LumeType.body.copyWith(
+                        color: LumeColors.textPrimary,
+                      ),
+                    ),
                   ),
-                ),
-                SizedBox(
-                  width: LumeSizes.minHit,
-                  child: PlaylistMenuButton(
-                    id: playlist.id,
-                    name: playlist.name,
+                  Text(
+                    facts,
+                    style: LumeType.caption.copyWith(
+                      color: LumeColors.textSecondary,
+                    ),
                   ),
-                ),
-              ],
+                  SizedBox(
+                    width: LumeSizes.minHit,
+                    child: PlaylistMenuButton(
+                      id: playlist.id,
+                      name: playlist.name,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

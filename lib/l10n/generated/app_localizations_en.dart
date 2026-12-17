@@ -1085,4 +1085,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get actionSave => 'Save';
+
+  @override
+  String musicSearchTooltip(String mod) {
+    return 'Search ($mod+F)';
+  }
 }

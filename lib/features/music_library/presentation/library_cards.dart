@@ -1,6 +1,7 @@
 import 'package:go_router/go_router.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/core/widgets/album_art.dart';
+import 'package:lume/core/widgets/focus_ring.dart';
 import 'package:lume/data/db/daos/library_dao.dart';
 import 'package:lume/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
@@ -72,35 +73,38 @@ class _Card extends StatelessWidget {
       button: true,
       label: label,
       excludeSemantics: true,
-      child: InkWell(
+      child: FocusRing(
         borderRadius: BorderRadius.circular(LumeRadius.md),
-        hoverColor: LumeColors.controlHover,
-        onTap: onTap,
-        child: LayoutBuilder(
-          builder: (context, constraints) => Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              art(constraints.maxWidth),
-              const SizedBox(height: LumeSpacing.sm),
-              Text(
-                title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                textAlign: align,
-                style: LumeType.bodyStrong.copyWith(
-                  color: LumeColors.textPrimary,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(LumeRadius.md),
+          hoverColor: LumeColors.controlHover,
+          onTap: onTap,
+          child: LayoutBuilder(
+            builder: (context, constraints) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                art(constraints.maxWidth),
+                const SizedBox(height: LumeSpacing.sm),
+                Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: align,
+                  style: LumeType.bodyStrong.copyWith(
+                    color: LumeColors.textPrimary,
+                  ),
                 ),
-              ),
-              Text(
-                subtitle,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                textAlign: align,
-                style: LumeType.caption.copyWith(
-                  color: LumeColors.textSecondary,
+                Text(
+                  subtitle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: align,
+                  style: LumeType.caption.copyWith(
+                    color: LumeColors.textSecondary,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

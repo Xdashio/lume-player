@@ -1,4 +1,5 @@
 import 'package:lume/core/theme/tokens.dart';
+import 'package:lume/core/widgets/focus_ring.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// On/off switch (docs/06 — Toggle): 36×20 pill. On = `accent` with a white
@@ -24,31 +25,34 @@ class PanelToggle extends StatelessWidget {
       toggled: value,
       label: semanticLabel,
       excludeSemantics: true,
-      child: InkWell(
-        onTap: onChanged == null ? null : () => onChanged(!value),
-        customBorder: const StadiumBorder(),
-        splashFactory: NoSplash.splashFactory,
-        child: AnimatedContainer(
-          duration: duration,
-          curve: LumeMotion.fastCurve,
-          width: LumeSizes.toggleWidth,
-          height: LumeSizes.toggleHeight,
-          padding: const EdgeInsets.all(LumeSizes.toggleInset),
-          decoration: BoxDecoration(
-            color: value ? LumeColors.accent : LumeColors.tile,
-            borderRadius: BorderRadius.circular(LumeRadius.pill),
-          ),
-          child: AnimatedAlign(
+      child: FocusRing(
+        borderRadius: const BorderRadius.all(Radius.circular(999)),
+        child: InkWell(
+          onTap: onChanged == null ? null : () => onChanged(!value),
+          customBorder: const StadiumBorder(),
+          splashFactory: NoSplash.splashFactory,
+          child: AnimatedContainer(
             duration: duration,
             curve: LumeMotion.fastCurve,
-            alignment: value ? Alignment.centerRight : Alignment.centerLeft,
-            child: AnimatedContainer(
+            width: LumeSizes.toggleWidth,
+            height: LumeSizes.toggleHeight,
+            padding: const EdgeInsets.all(LumeSizes.toggleInset),
+            decoration: BoxDecoration(
+              color: value ? LumeColors.accent : LumeColors.tile,
+              borderRadius: BorderRadius.circular(LumeRadius.pill),
+            ),
+            child: AnimatedAlign(
               duration: duration,
-              width: knob,
-              height: knob,
-              decoration: BoxDecoration(
-                color: value ? LumeColors.knob : LumeColors.textSecondary,
-                shape: BoxShape.circle,
+              curve: LumeMotion.fastCurve,
+              alignment: value ? Alignment.centerRight : Alignment.centerLeft,
+              child: AnimatedContainer(
+                duration: duration,
+                width: knob,
+                height: knob,
+                decoration: BoxDecoration(
+                  color: value ? LumeColors.knob : LumeColors.textSecondary,
+                  shape: BoxShape.circle,
+                ),
               ),
             ),
           ),

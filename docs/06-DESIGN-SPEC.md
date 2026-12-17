@@ -25,9 +25,10 @@ palette is added to this doc in P8-07, before any code.
 | `divider` | `#FFFFFF` @ 8% | |
 | `textPrimary` | `#F2F3F7` | |
 | `textSecondary` | `#9EA1AE` | labels, captions |
-| `textTertiary` | `#6B6E7B` | min/max slider labels |
+| `textTertiary` | `#7F8290` | min/max slider labels, column headings (was `#6B6E7B`, raised to 4.5:1 in P8-04) |
 | `accent` | `#6E73D6` | toggles, slider fill, selected, primary button |
 | `accentHover` | `#7F84E2` | |
+| `accentFill` | `#5A5FC8` | filled (primary) button fill; white label 4.85:1 (P8-04) |
 | `accentMuted` | `#6E73D6` @ 20% | selected row background |
 | `progressTrack` | `#FFFFFF` @ 25% | seek bar track |
 | `progressBuffered` | `#FFFFFF` @ 45% | |
