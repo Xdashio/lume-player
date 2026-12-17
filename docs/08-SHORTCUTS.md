@@ -61,3 +61,9 @@ On-screen OSD (top-left, 1s) confirms: "Subtitle offset +0.3s", "Speed 1.5x", "V
 | Right-click video | Context menu: subtitles, audio, speed, screenshot, mini-player |
 | Drop video | Open |
 | Drop subtitle | Load subtitle |
+
+### As built (P8-03)
+- **N / Shift+N:** with several files opened together, moves through those. A video opened alone moves to the next or previous video in its folder, in natural order (`Episode 2` before `Episode 10`). The note says `Next: <name>`, or that it is the last (first) video.
+- **End of a video:** an episode (`S01E02`, `1x02`, `Show - 02`) opened alone moves on to the next episode in the folder. A film stops.
+- **S:** saves `<video name> HH-MM-SS.png` to `<Pictures>/Lume` (on Linux the `XDG_PICTURES_DIR`), with a "Show in folder" toast. The picture is the video frame: Lume draws subtitles itself, so they are not in it.
+- **Right-click menu:** Subtitles (Off and each track), Audio, Speed, Screenshot. The mini-player item comes with the mini-player (P8-01).

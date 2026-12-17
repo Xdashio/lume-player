@@ -2388,6 +2388,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Play from here'**
   String get lyricsLineHint;
+
+  /// Note when N opens the next video in the folder.
+  ///
+  /// In en, this message translates to:
+  /// **'Next: {name}'**
+  String osdNextVideo(String name);
+
+  /// Note when Shift+N opens the previous video in the folder.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous: {name}'**
+  String osdPreviousVideo(String name);
+
+  /// Note when N is pressed on the last video.
+  ///
+  /// In en, this message translates to:
+  /// **'Last video in this folder'**
+  String get osdLastInFolder;
+
+  /// Note when Shift+N is pressed on the first video.
+  ///
+  /// In en, this message translates to:
+  /// **'First video in this folder'**
+  String get osdFirstInFolder;
+
+  /// Toast after S saves a screenshot.
+  ///
+  /// In en, this message translates to:
+  /// **'Screenshot saved'**
+  String get screenshotSaved;
+
+  /// Button on the screenshot toast.
+  ///
+  /// In en, this message translates to:
+  /// **'Show in folder'**
+  String get screenshotShowInFolder;
+
+  /// Toast when a screenshot can't be saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save the screenshot'**
+  String get screenshotFailed;
+
+  /// Video right-click menu: subtitle tracks.
+  ///
+  /// In en, this message translates to:
+  /// **'Subtitles'**
+  String get videoMenuSubtitles;
+
+  /// Video right-click menu: audio tracks.
+  ///
+  /// In en, this message translates to:
+  /// **'Audio'**
+  String get videoMenuAudio;
+
+  /// Video right-click menu: playback speed.
+  ///
+  /// In en, this message translates to:
+  /// **'Speed'**
+  String get videoMenuSpeed;
+
+  /// Video right-click menu: save a screenshot.
+  ///
+  /// In en, this message translates to:
+  /// **'Screenshot'**
+  String get videoMenuScreenshot;
+
+  /// Video right-click menu: subtitles off.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get videoMenuOff;
+
+  /// Video right-click menu: the video has no such tracks.
+  ///
+  /// In en, this message translates to:
+  /// **'None in this video'**
+  String get videoMenuNone;
+
+  /// Video right-click menu: one speed.
+  ///
+  /// In en, this message translates to:
+  /// **'{speed}×'**
+  String videoMenuSpeedValue(String speed);
 }
 
 class _AppLocalizationsDelegate
