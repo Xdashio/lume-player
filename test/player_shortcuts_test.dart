@@ -23,6 +23,7 @@ void main() {
   late List<String> messages;
   late int fullscreen;
   late int panelToggles;
+  late int miniToggles;
 
   PlayerState read() => container.read(playerControllerProvider);
   List<String> calls() => engine.calls.map((c) => c.toString()).toList();
@@ -37,6 +38,7 @@ void main() {
     messages = [];
     fullscreen = 0;
     panelToggles = 0;
+    miniToggles = 0;
   });
 
   tearDown(() async {
@@ -48,6 +50,7 @@ void main() {
     WidgetTester tester, {
     bool isFullscreen = false,
     bool isPanelOpen = false,
+    bool isMiniPlayer = false,
   }) async {
     await tester.pumpWidget(
       UncontrolledProviderScope(
@@ -61,6 +64,8 @@ void main() {
             isFullscreen: isFullscreen,
             isPanelOpen: isPanelOpen,
             onTogglePanel: () => panelToggles++,
+            isMiniPlayer: isMiniPlayer,
+            onToggleMiniPlayer: () => miniToggles++,
             child: const SizedBox.expand(),
           ),
         ),
@@ -351,14 +356,39 @@ void main() {
       ]);
     });
 
-    testWidgets('keys for later phases do nothing yet', (tester) async {
+    testWidgets('S does nothing yet', (tester) async {
       await pump(tester);
       await load(tester);
-      for (final key in [LogicalKeyboardKey.keyS, LogicalKeyboardKey.keyP]) {
-        await press(tester, key);
-      }
+      await press(tester, LogicalKeyboardKey.keyS);
       expect(calls(), isEmpty);
       expect(messages, isEmpty);
+    });
+
+    testWidgets('P turns the mini-player on and off', (tester) async {
+      await pump(tester);
+      await load(tester);
+      await press(tester, LogicalKeyboardKey.keyP);
+      expect(miniToggles, 1);
+      await pump(tester, isMiniPlayer: true);
+      await press(tester, LogicalKeyboardKey.keyP);
+      expect(miniToggles, 2);
+      expect(calls(), isEmpty);
+    });
+
+    testWidgets('Esc leaves the mini-player after the panel', (tester) async {
+      await pump(tester);
+      await press(tester, LogicalKeyboardKey.escape);
+      expect(miniToggles, 0);
+
+      await pump(tester, isMiniPlayer: true, isPanelOpen: true);
+      await press(tester, LogicalKeyboardKey.escape);
+      expect(panelToggles, 1);
+      expect(miniToggles, 0);
+
+      await pump(tester, isMiniPlayer: true);
+      await press(tester, LogicalKeyboardKey.escape);
+      expect(miniToggles, 1);
+      expect(fullscreen, 0);
     });
 
     testWidgets('G opens and closes the settings panel', (tester) async {

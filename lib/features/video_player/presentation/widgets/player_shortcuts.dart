@@ -107,8 +107,7 @@ class ScreenshotIntent extends Intent {
   const ScreenshotIntent();
 }
 
-// TODO(P4): Mini-player (docs/07).
-/// Mini-player (P). Not wired yet.
+/// Mini-player on/off (P).
 class MiniPlayerIntent extends Intent {
   const MiniPlayerIntent();
 }
@@ -217,6 +216,8 @@ class PlayerShortcuts extends ConsumerWidget {
     required this.isFullscreen,
     this.isPanelOpen = false,
     this.onTogglePanel,
+    this.isMiniPlayer = false,
+    this.onToggleMiniPlayer,
     super.key,
   });
 
@@ -230,6 +231,12 @@ class PlayerShortcuts extends ConsumerWidget {
 
   /// G key: open or close the settings panel.
   final VoidCallback? onTogglePanel;
+
+  /// Whether the mini-player is on: Esc then goes back to the full window.
+  final bool isMiniPlayer;
+
+  /// Mini-player on/off (P, and Esc while it is on).
+  final VoidCallback? onToggleMiniPlayer;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -312,6 +319,8 @@ class PlayerShortcuts extends ConsumerWidget {
           onTogglePanel?.call();
         } else if (isFullscreen) {
           onToggleFullscreen();
+        } else if (isMiniPlayer) {
+          onToggleMiniPlayer?.call();
         }
       }),
       ToggleSubtitlesIntent: on<ToggleSubtitlesIntent>((_) {
@@ -365,11 +374,11 @@ class PlayerShortcuts extends ConsumerWidget {
       PlaylistIntent: on<PlaylistIntent>(
         (i) => run(i.next ? controller.next : controller.previous),
       ),
-      // Not wired yet: the keys are claimed so they don't reach anything
-      // else, and do nothing until their phase. Like the others they stand
-      // aside while a text box has focus, so S and P can be typed.
+      // Not wired yet: the key is claimed so it doesn't reach anything
+      // else, and does nothing until its phase. Like the others it stands
+      // aside while a text box has focus, so S can be typed.
       ScreenshotIntent: on<ScreenshotIntent>((_) {}),
-      MiniPlayerIntent: on<MiniPlayerIntent>((_) {}),
+      MiniPlayerIntent: on<MiniPlayerIntent>((_) => onToggleMiniPlayer?.call()),
       SettingsPanelIntent: on<SettingsPanelIntent>(
         (_) => onTogglePanel?.call(),
       ),

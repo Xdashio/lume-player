@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/features/open_files/presentation/file_drop_target.dart';
+import 'package:lume/features/video_player/application/mini_player.dart';
 import 'package:lume/features/video_player/application/sleep_timer.dart';
 import 'package:lume/features/video_player/application/subtitle_style.dart';
 import 'package:lume/features/video_player/presentation/panel/audio_page.dart'
@@ -13,6 +14,7 @@ import 'package:lume/features/video_player/presentation/panel/floating_panel.dar
 import 'package:lume/features/video_player/presentation/panel/panel_home.dart';
 import 'package:lume/features/video_player/presentation/widgets/auto_hide.dart';
 import 'package:lume/features/video_player/presentation/widgets/control_bar.dart';
+import 'package:lume/features/video_player/presentation/widgets/mini_player_view.dart';
 import 'package:lume/features/video_player/presentation/widgets/player_osd.dart';
 import 'package:lume/features/video_player/presentation/widgets/player_shortcuts.dart';
 import 'package:lume/features/video_player/presentation/widgets/player_top_bar.dart';
@@ -33,6 +35,8 @@ import 'package:window_manager/window_manager.dart';
 /// - Keys and the top-left note: [PlayerShortcuts], [PlayerOsd] (docs/08).
 /// - Gear button or G opens the [FloatingPanel]; Esc, a click outside it or
 ///   the gear again closes it (docs/06).
+/// - P or the control bar button shrinks the window into the mini-player
+///   ([MiniPlayerView], P8-01); P, Esc or ↗ brings the full window back.
 class PlayerScreen extends ConsumerStatefulWidget {
   const PlayerScreen({super.key});
 
@@ -40,8 +44,11 @@ class PlayerScreen extends ConsumerStatefulWidget {
   ConsumerState<PlayerScreen> createState() => _PlayerScreenState();
 }
 
-class _PlayerScreenState extends ConsumerState<PlayerScreen> {
+class _PlayerScreenState extends ConsumerState<PlayerScreen>
+    with WindowListener {
   late final VideoController _videoController;
+  late final MiniPlayerController _mini;
+  Timer? _rememberMini;
   final _osd = OsdController();
   bool _isFullscreen = false;
   bool _panelOpen = false;
@@ -55,15 +62,67 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
     // The engine made the video output before the first open (see
     // PlayerEngine.videoController); a new one here would miss that file.
     _videoController = ref.read(playerServiceProvider).engine.videoController;
+    _mini = ref.read(miniPlayerProvider.notifier);
+    windowManager.addListener(this);
   }
 
   @override
   void dispose() {
+    windowManager.removeListener(this);
+    _rememberMini?.cancel();
+    // Leaving the player (a new file, Home) brings the full window back.
+    if (_mini.isOn) unawaited(_mini.exit());
     _osd.dispose();
     super.dispose();
   }
 
+  // Saves the mini-player's place soon after it is moved or resized.
+  void _onMiniMoved() {
+    if (!_mini.isOn) return;
+    _rememberMini?.cancel();
+    _rememberMini = Timer(
+      const Duration(milliseconds: 400),
+      () => unawaited(_mini.remember()),
+    );
+  }
+
+  @override
+  void onWindowMoved() => _onMiniMoved();
+
+  @override
+  void onWindowResized() => _onMiniMoved();
+
+  /// P, the control bar button, ↗ and Esc: the mini-player on or off.
+  Future<void> _toggleMiniPlayer() async {
+    try {
+      if (_mini.isOn) {
+        final wasFullscreen = await _mini.exit();
+        if (wasFullscreen && mounted) await _toggleFullscreen();
+      } else {
+        setState(() {
+          _panelOpen = false;
+          // The mini-player leaves fullscreen itself.
+          _isFullscreen = false;
+        });
+        await _mini.enter();
+      }
+    } on Object catch (_) {
+      // Window manager unavailable (e.g. tests): stay as we are.
+    }
+  }
+
+  /// The mini-player's close button: full window back, video stopped.
+  Future<void> _closeMiniPlayer() async {
+    try {
+      await _mini.exit();
+    } on Object catch (_) {
+      // Window manager unavailable: still leave.
+    }
+    await _leave();
+  }
+
   Future<void> _toggleFullscreen() async {
+    if (_mini.isOn) return;
     final next = !_isFullscreen;
     try {
       await windowManager.setFullScreen(next);
@@ -158,13 +217,39 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
       }
     });
 
+    final mini = ref.watch(miniPlayerProvider);
     return PlayerShortcuts(
       onMessage: _osd.show,
       onToggleFullscreen: () => unawaited(_toggleFullscreen()),
       isFullscreen: _isFullscreen,
       isPanelOpen: _panelOpen,
-      onTogglePanel: _togglePanel,
-      child: _buildScreen(player, l10n, fade),
+      onTogglePanel: mini ? null : _togglePanel,
+      isMiniPlayer: mini,
+      onToggleMiniPlayer: () => unawaited(_toggleMiniPlayer()),
+      child: mini
+          ? _buildMiniPlayer(player, l10n)
+          : _buildScreen(player, l10n, fade),
+    );
+  }
+
+  Widget _buildMiniPlayer(PlayerState player, AppLocalizations l10n) {
+    return Scaffold(
+      backgroundColor: LumeColors.bg,
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          MiniPlayerView(
+            state: player,
+            video: _buildVideo(player),
+            subtitles: _buildSubtitles(player, l10n, aboveControls: false),
+            onPlayPause: () => unawaited(_controller.playOrPause()),
+            onSeek: (position) => unawaited(_controller.seek(position)),
+            onRestore: () => unawaited(_toggleMiniPlayer()),
+            onClose: () => unawaited(_closeMiniPlayer()),
+          ),
+          PlayerOsd(controller: _osd),
+        ],
+      ),
     );
   }
 
@@ -271,22 +356,22 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
         onTap: () => unawaited(_controller.playOrPause()),
         onDoubleTap: () => unawaited(_toggleFullscreen()),
         behavior: HitTestBehavior.opaque,
-        // Lume draws the subtitles itself (SubtitleOverlay).
-        child: Video(
-          controller: _videoController,
-          controls: null,
-          fit: switch (player.zoom) {
-            ZoomMode.original => BoxFit.contain,
-            ZoomMode.fill => BoxFit.cover,
-            ZoomMode.stretch => BoxFit.fill,
-          },
-          subtitleViewConfiguration: const SubtitleViewConfiguration(
-            visible: false,
-          ),
-        ),
+        child: _buildVideo(player),
       ),
     );
   }
+
+  // Lume draws the subtitles itself (SubtitleOverlay).
+  Widget _buildVideo(PlayerState player) => Video(
+    controller: _videoController,
+    controls: null,
+    fit: switch (player.zoom) {
+      ZoomMode.original => BoxFit.contain,
+      ZoomMode.fill => BoxFit.cover,
+      ZoomMode.stretch => BoxFit.fill,
+    },
+    subtitleViewConfiguration: const SubtitleViewConfiguration(visible: false),
+  );
 
   Widget _buildScrims() {
     return const IgnorePointer(
@@ -333,6 +418,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
           onToggleMute: () => unawaited(_controller.toggleMute()),
           onToggleFullscreen: () => unawaited(_toggleFullscreen()),
           onSettings: _togglePanel,
+          onMiniPlayer: () => unawaited(_toggleMiniPlayer()),
         ),
       ),
     );
