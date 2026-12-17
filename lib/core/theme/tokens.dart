@@ -512,16 +512,21 @@ abstract final class LumeCommandPalette {
 
 /// The Recent page (docs/06 — Recent, D-11).
 abstract final class LumeRecent {
-  /// Content width from which the other unfinished videos sit beside the
-  /// large one; narrower, they go under it.
-  static const stripBeside = 760.0;
+  /// Narrowest a Continue watching card gets (V-03): the row shows as
+  /// many cards as fit at this width or wider, all the same size.
+  static const continueMinCard = 200.0;
 
-  /// Widest the large unfinished video gets, so the strip never fills
-  /// the window.
-  static const leadMaxWidth = 480.0;
+  /// Gap between Continue watching cards.
+  static const continueGap = 16.0;
 
-  /// Width of a thumbnail in the strip beside the large video.
-  static const stripThumb = 160.0;
+  /// Behind the time left on a thumbnail, readable over any frame.
+  static const chipScrim = Color(0xC0000000);
+
+  /// Text on the time-left chip.
+  static const chipText = Color(0xFFFFFFFF);
+
+  /// The play button shown over a hovered thumbnail.
+  static const hoverPlay = 44.0;
 
   /// Room over every grid card for a series card's stacked edges.
   static const stack = 6.0;

@@ -349,6 +349,18 @@ abstract class AppLocalizations {
   /// **'Episode {episode}'**
   String videoEpisodeOnly(int episode);
 
+  /// When a video was last watched, earlier today (V-03).
+  ///
+  /// In en, this message translates to:
+  /// **'Today, {time}'**
+  String videoToday(String time);
+
+  /// When a video was last watched: yesterday (V-03).
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get videoYesterday;
+
   /// Heading over unfinished videos on Recent (D-11).
   ///
   /// In en, this message translates to:

@@ -1,0 +1,54 @@
+import 'package:intl/intl.dart';
+import 'package:lume/core/filename_parser.dart';
+import 'package:lume/features/home/application/recent_controller.dart';
+import 'package:lume/l10n/generated/app_localizations.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// What the file name says beside the title (V-01): "S1 E4" for an
+/// episode, the year for a film, or null when it says neither.
+String? videoDetail(AppLocalizations l10n, ParsedName name) {
+  final episode = name.episode;
+  if (episode != null) {
+    final season = name.season;
+    return season == null
+        ? l10n.videoEpisodeOnly(episode)
+        : l10n.videoEpisode(season, episode);
+  }
+  return name.year?.toString();
+}
+
+/// How much of [video] is left, like "42 min left" (D-11: state, not a
+/// label). Null when Lume doesn't know its length.
+String? timeLeft(AppLocalizations l10n, RecentVideo video) {
+  if (video.duration <= Duration.zero) return null;
+  final left = video.duration - video.position;
+  if (left <= Duration.zero) return null;
+  final minutes = (left.inSeconds / 60).ceil();
+  if (minutes < 60) return l10n.recentMinutesLeft(minutes);
+  return l10n.recentHoursLeft(minutes ~/ 60, minutes % 60);
+}
+
+/// The time of day in the user's clock, like "00:12" or "12:12 AM".
+String clockTime(BuildContext context, DateTime when) =>
+    MaterialLocalizations.of(context).formatTimeOfDay(
+      TimeOfDay.fromDateTime(when),
+      alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context),
+    );
+
+/// When a video was last watched, as short as it can be said (V-03):
+/// "Today, 00:12", "Yesterday", "Mon" within the week, "Dec 12" this
+/// year, else "Dec 12, 2025".
+String lastWatchedLabel(BuildContext context, DateTime when, {DateTime? now}) {
+  final l10n = AppLocalizations.of(context);
+  final locale = Localizations.localeOf(context).toLanguageTag();
+  final today = _day(now ?? DateTime.now());
+  final day = _day(when);
+  final days = (today.difference(day).inHours / 24).round();
+  if (days <= 0) return l10n.videoToday(clockTime(context, when));
+  if (days == 1) return l10n.videoYesterday;
+  if (days < 7) return DateFormat.E(locale).format(when);
+  if (when.year == today.year) return DateFormat.MMMd(locale).format(when);
+  return DateFormat.yMMMd(locale).format(when);
+}
+
+DateTime _day(DateTime t) => DateTime(t.year, t.month, t.day);

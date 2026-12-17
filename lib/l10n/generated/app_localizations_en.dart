@@ -150,6 +150,14 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String videoToday(String time) {
+    return 'Today, $time';
+  }
+
+  @override
+  String get videoYesterday => 'Yesterday';
+
+  @override
   String get recentContinue => 'Continue watching';
 
   @override

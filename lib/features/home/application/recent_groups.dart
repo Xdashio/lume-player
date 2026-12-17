@@ -1,8 +1,8 @@
 import 'package:lume/features/home/application/recent_controller.dart';
 
-/// Most unfinished videos Continue watching shows: one large, the rest
-/// beside it (D-11).
-const continueWatchingMax = 5;
+/// Most unfinished videos Continue watching holds (V-03). The row shows
+/// as many as fit the window, all the same size.
+const continueWatchingMax = 12;
 
 /// The show an episode belongs to, read from names like
 /// "Harbor.Lights.S01E02", "Harbor Lights - 1x02". Null when [title]
