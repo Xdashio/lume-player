@@ -108,7 +108,14 @@ screen, the video shows "This is how subtitles will look".
 - **Songs:** virtualized table with a sticky header: # · Title · Artist · Album · Length. Click a heading to
   sort, again to flip it. Drag a column's left edge to resize Artist or Album. Comfortable or compact rows
   from the Sort menu. Size and density are kept (D-09).
-- **Albums/Artists:** grids; detail pages with header art, Play, Shuffle.
+- **Albums/Artists:** grids of cards.
+- **Album page (D-10):** on a wide window the art column (cover, title, artist, year, song count,
+  length, file format such as FLAC · 96 kHz, Play, Shuffle) stays put on the left while the songs
+  scroll on the right. Albums on more than one disc get a Disc N heading over each. Narrower, the art
+  sits above the songs.
+- **Artist page (D-10):** header with Play and Shuffle, then their albums as one shelf oldest first
+  with the year under each, then Most played (up to 10 songs that have been played) and All songs.
+  On a wide window the songs run in two columns.
 - **Playlists:** list + "New playlist"; detail with drag reorder; import/export .m3u.
   Import reads UTF-8 (BOM or not), UTF-16 with a BOM, else Latin-1; takes
   `file://` entries; on Windows matches library paths in any letter case.

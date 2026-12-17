@@ -11,9 +11,13 @@ import 'package:material_ui/material_ui.dart';
 /// An album in a grid (docs/06 — Album card): square art, title, and
 /// album artist. Click opens the album.
 class AlbumCard extends StatelessWidget {
-  const AlbumCard({required this.album, super.key});
+  const AlbumCard({required this.album, this.subtitle, super.key});
 
   final AlbumSummary album;
+
+  /// The line under the title; the album artist when null. An artist's
+  /// own page shows the year instead (D-10).
+  final String? subtitle;
 
   @override
   Widget build(BuildContext context) {
@@ -27,7 +31,7 @@ class AlbumCard extends StatelessWidget {
         radius: LumeRadius.md,
       ),
       title: album.title,
-      subtitle: album.albumArtist,
+      subtitle: subtitle ?? album.albumArtist,
     );
   }
 }

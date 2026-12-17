@@ -7,6 +7,7 @@ import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/core/widgets/album_art.dart';
 import 'package:lume/core/widgets/tag_style.dart';
+import 'package:lume/data/db/daos/library_dao.dart';
 import 'package:lume/data/db/database.dart';
 import 'package:lume/features/music_library/application/library_views.dart';
 import 'package:lume/features/music_library/application/music_playback.dart';
@@ -16,8 +17,10 @@ import 'package:lume/features/music_library/presentation/track_row.dart';
 import 'package:lume/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// An album's page (docs/07 — Music): art, title, artist, year, song
-/// count and length, Play and Shuffle, then its songs in order.
+/// An album's page (docs/07 — Music, D-10). On a wide window it splits:
+/// the art and everything about the album held still on the left, the
+/// songs scrolling on the right, grouped by disc. Narrower, the art sits
+/// above the songs.
 class AlbumPage extends ConsumerWidget {
   const AlbumPage({required this.albumId, super.key});
 
@@ -40,38 +43,232 @@ class AlbumPage extends ConsumerWidget {
       l10n.musicSongCount(summary.trackCount),
       trackLength(summary.durationMs),
     ].join(' · ');
-    return _Page(
-      storageKey: 'album-$albumId',
-      children: [
-        _DetailHeader(
-          art: AlbumArt(
-            artHash: summary.artHash,
-            seed: albumArtSeed(summary.title, summary.albumArtist),
-            size: LumeSizes.detailArt,
-            radius: LumeRadius.md,
+    final format = albumFormat(tracks, l10n);
+    final songs = _albumSongs(ref, tracks, l10n);
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width =
+            constraints.maxWidth - LumeLayout.subPagePadding.horizontal;
+        if (width < LumeDetail.splitFrom) {
+          return _Page(
+            storageKey: 'album-$albumId',
+            children: [
+              _DetailHeader(
+                art: _albumArt(summary, LumeSizes.detailArt),
+                kind: l10n.musicSortAlbum,
+                title: summary.title,
+                subtitle: summary.albumArtist,
+                facts: facts,
+                format: format,
+                tracks: tracks,
+              ),
+              const SizedBox(height: LumeSpacing.xxl),
+              ...songs,
+            ],
+          );
+        }
+        return Scaffold(
+          body: Padding(
+            padding: LumeLayout.subPagePadding,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SizedBox(
+                  key: const Key('album-art-column'),
+                  width: LumeDetail.artColumn,
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.only(bottom: LumeSpacing.xxl),
+                    child: _AlbumColumn(
+                      summary: summary,
+                      facts: facts,
+                      format: format,
+                      tracks: tracks,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: LumeDetail.columnGap),
+                Expanded(
+                  child: PageStorage(
+                    bucket: navPageStorage,
+                    child: ListView(
+                      key: PageStorageKey('album-$albumId'),
+                      padding: const EdgeInsets.only(bottom: LumeSpacing.xxl),
+                      children: songs,
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
-          kind: l10n.musicSortAlbum,
-          title: summary.title,
-          subtitle: summary.albumArtist,
-          facts: facts,
-          tracks: tracks,
+        );
+      },
+    );
+  }
+}
+
+Widget _albumArt(AlbumSummary summary, double size) => AlbumArt(
+  artHash: summary.artHash,
+  seed: albumArtSeed(summary.title, summary.albumArtist),
+  size: size,
+  radius: LumeRadius.md,
+);
+
+/// The file format an album's songs share, quietly, like "FLAC · 96 kHz"
+/// or "MP3 · 320 kbps". Null when they differ or the files don't say.
+String? albumFormat(List<Track> tracks, AppLocalizations l10n) {
+  if (tracks.isEmpty) return null;
+  final codecs = {for (final t in tracks) t.codec?.toUpperCase()};
+  final codec = codecs.length == 1 ? codecs.single : null;
+  if (codec == null || codec.isEmpty) return null;
+  const lossless = {'FLAC', 'WAV', 'AIFF', 'AIF', 'APE', 'WV', 'ALAC'};
+  if (lossless.contains(codec)) {
+    final rates = {for (final t in tracks) t.sampleRate};
+    final rate = rates.length == 1 ? rates.single : null;
+    if (rate == null || rate <= 0) return codec;
+    final khz = (rate / 1000)
+        .toStringAsFixed(1)
+        .replaceFirst(RegExp(r'\.0$'), '');
+    return '$codec · ${l10n.musicKhz(khz)}';
+  }
+  final rates = {for (final t in tracks) t.bitrate};
+  final rate = rates.length == 1 ? rates.single : null;
+  if (rate == null || rate <= 0) return codec;
+  // Tags give bits per second; a few readers give kilobits.
+  final kbps = rate >= 2000 ? (rate / 1000).round() : rate;
+  return '$codec · ${l10n.musicKbps(kbps)}';
+}
+
+/// An album's songs in order, with a heading over each disc when there
+/// is more than one.
+List<Widget> _albumSongs(
+  WidgetRef ref,
+  List<Track> tracks,
+  AppLocalizations l10n,
+) {
+  final discs = {
+    for (final t in tracks)
+      if (t.discNo != null) t.discNo,
+  };
+  final grouped = discs.length > 1;
+  int? disc;
+  return [
+    for (final (index, track) in tracks.indexed) ...[
+      if (grouped && track.discNo != null && track.discNo != disc) ...[
+        _DiscHeading(
+          number: disc = track.discNo!,
+          first: index == 0,
+          label: l10n.musicDisc(track.discNo!),
         ),
-        const SizedBox(height: LumeSpacing.xxl),
-        for (final (index, track) in tracks.indexed)
-          TrackRow(
-            key: ValueKey(track.id),
-            track: track,
-            number: track.trackNo,
-            showAlbum: false,
-            onPlay: () => _play(ref, tracks, index),
+      ],
+      TrackRow(
+        key: ValueKey(track.id),
+        track: track,
+        number: track.trackNo,
+        showAlbum: false,
+        onPlay: () => _play(ref, tracks, index),
+      ),
+    ],
+  ];
+}
+
+class _DiscHeading extends StatelessWidget {
+  const _DiscHeading({
+    required this.number,
+    required this.first,
+    required this.label,
+  });
+
+  final int number;
+  final bool first;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      key: Key('disc-$number'),
+      padding: EdgeInsets.fromLTRB(
+        LumeSpacing.sm,
+        first ? 0 : LumeSpacing.xl,
+        LumeSpacing.sm,
+        LumeSpacing.sm,
+      ),
+      child: Text(
+        label,
+        style: LumeType.bodyStrong.copyWith(color: context.lume.textSecondary),
+      ),
+    );
+  }
+}
+
+/// The album page's left column on a wide window: the cover, what the
+/// album is, Play and Shuffle.
+class _AlbumColumn extends StatelessWidget {
+  const _AlbumColumn({
+    required this.summary,
+    required this.facts,
+    required this.format,
+    required this.tracks,
+  });
+
+  final AlbumSummary summary;
+  final String facts;
+  final String? format;
+  final List<Track> tracks;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final format = this.format;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _albumArt(summary, LumeDetail.artColumn),
+        const SizedBox(height: LumeSpacing.xl),
+        Text(
+          l10n.musicSortAlbum,
+          style: LumeType.caption.copyWith(color: context.lume.textTertiary),
+        ),
+        const SizedBox(height: LumeSpacing.xs),
+        Text(
+          summary.title,
+          maxLines: 3,
+          overflow: TextOverflow.ellipsis,
+          style: LumeType.titleL.copyWith(
+            color: tagColor(summary.title, context.lume.textPrimary),
+            fontSize: 28,
+            height: 1.2,
           ),
+        ),
+        const SizedBox(height: LumeSpacing.xs),
+        Text(
+          summary.albumArtist,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: LumeType.title.copyWith(
+            color: tagColor(summary.albumArtist, context.lume.textSecondary),
+          ),
+        ),
+        const SizedBox(height: LumeSpacing.sm),
+        Text(
+          facts,
+          style: LumeType.caption.copyWith(color: context.lume.textSecondary),
+        ),
+        if (format != null)
+          Text(
+            format,
+            key: const Key('album-format'),
+            style: LumeType.caption.copyWith(color: context.lume.textTertiary),
+          ),
+        const SizedBox(height: LumeSpacing.lg),
+        _PlayButtons(tracks: tracks),
       ],
     );
   }
 }
 
-/// An artist's page: art, name, album and song counts, Play and
-/// Shuffle, their albums, then all their songs.
+/// An artist's page (D-10): art, name, album and song counts, Play and
+/// Shuffle; their albums as a shelf by year; then their most played
+/// songs and all their songs, in two columns on a wide window.
 class ArtistPage extends ConsumerWidget {
   const ArtistPage({required this.artistId, super.key});
 
@@ -91,41 +288,163 @@ class ArtistPage extends ConsumerWidget {
     final tracks = tracksValue.requireValue;
     final summary = artist.requireValue;
     if (summary == null) return _Gone(message: l10n.musicArtistGone);
-    return _Page(
-      storageKey: 'artist-$artistId',
-      children: [
-        _DetailHeader(
-          art: AlbumArt(
-            artHash: summary.artHash,
-            seed: summary.name,
-            kind: ArtKind.artist,
-            size: LumeSizes.detailArt,
-            radius: LumeSizes.detailArt / 2,
-          ),
-          kind: l10n.musicSortArtist,
-          title: summary.name,
-          facts: [
-            l10n.musicAlbumCount(albums.length),
-            l10n.musicSongCount(summary.trackCount),
-          ].join(' · '),
-          tracks: tracks,
+    final mostPlayed = mostPlayedTracks(tracks);
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final twoColumns =
+            constraints.maxWidth - LumeLayout.subPagePadding.horizontal >=
+            LumeDetail.twoColumnsFrom;
+        List<Widget> rows(List<Track> list) => [
+          for (final (index, track) in list.indexed)
+            TrackRow(
+              key: ValueKey(track.id),
+              track: track,
+              number: index + 1,
+              showAlbum: !twoColumns,
+              albumUnderTitle: twoColumns,
+              onPlay: () => _play(ref, list, index),
+            ),
+        ];
+        return _Page(
+          storageKey: 'artist-$artistId',
+          children: [
+            _DetailHeader(
+              art: AlbumArt(
+                artHash: summary.artHash,
+                seed: summary.name,
+                kind: ArtKind.artist,
+                size: LumeSizes.detailArt,
+                radius: LumeSizes.detailArt / 2,
+              ),
+              kind: l10n.musicSortArtist,
+              title: summary.name,
+              facts: [
+                l10n.musicAlbumCount(albums.length),
+                l10n.musicSongCount(summary.trackCount),
+              ].join(' · '),
+              tracks: tracks,
+            ),
+            if (albums.isNotEmpty) ...[
+              const SizedBox(height: LumeSpacing.xxl),
+              SectionTitle(l10n.musicAlbumsHeading),
+              _AlbumShelf(artistId: artistId, albums: albums),
+            ],
+            if (mostPlayed.isNotEmpty) ...[
+              const SizedBox(height: LumeSpacing.xxl),
+              SectionTitle(l10n.musicMostPlayed),
+              _SongColumns(
+                key: const Key('artist-most-played'),
+                twoColumns: twoColumns,
+                children: rows(mostPlayed),
+              ),
+            ],
+            const SizedBox(height: LumeSpacing.xxl),
+            SectionTitle(
+              mostPlayed.isEmpty ? l10n.musicSongsHeading : l10n.musicAllSongs,
+            ),
+            _SongColumns(
+              key: const Key('artist-songs'),
+              twoColumns: twoColumns,
+              children: rows(tracks),
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+/// An artist's songs that have been played, most first, at most
+/// [LumeDetail.mostPlayed]. Ties keep album order.
+List<Track> mostPlayedTracks(List<Track> tracks) {
+  final played = [
+    for (final t in tracks)
+      if (t.playCount > 0) t,
+  ];
+  // List.sort isn't stable, so ties go back to album order by index.
+  final order = {for (final (i, t) in tracks.indexed) t.id: i};
+  played.sort((a, b) {
+    final byCount = b.playCount.compareTo(a.playCount);
+    return byCount != 0 ? byCount : order[a.id]!.compareTo(order[b.id]!);
+  });
+  return played.take(LumeDetail.mostPlayed).toList();
+}
+
+/// An artist's albums in one row that scrolls sideways, oldest first,
+/// each with its year.
+class _AlbumShelf extends StatefulWidget {
+  const _AlbumShelf({required this.artistId, required this.albums});
+
+  final int artistId;
+  final List<AlbumSummary> albums;
+
+  @override
+  State<_AlbumShelf> createState() => _AlbumShelfState();
+}
+
+class _AlbumShelfState extends State<_AlbumShelf> {
+  final _scroll = ScrollController();
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return SizedBox(
+      height: LumeDetail.shelfCard + LumeSizes.albumCardText,
+      child: Scrollbar(
+        controller: _scroll,
+        child: ListView.separated(
+          key: PageStorageKey('artist-${widget.artistId}-albums'),
+          controller: _scroll,
+          scrollDirection: Axis.horizontal,
+          itemCount: widget.albums.length,
+          separatorBuilder: (_, _) => const SizedBox(width: LumeSpacing.lg),
+          itemBuilder: (context, index) {
+            final album = widget.albums[index];
+            return SizedBox(
+              width: LumeDetail.shelfCard,
+              child: AlbumCard(
+                album: album,
+                subtitle:
+                    album.year?.toString() ??
+                    l10n.musicSongCount(album.trackCount),
+              ),
+            );
+          },
         ),
-        if (albums.isNotEmpty) ...[
-          const SizedBox(height: LumeSpacing.xxl),
-          SectionTitle(l10n.musicAlbumsHeading),
-          CardWrap(
-            children: [for (final album in albums) AlbumCard(album: album)],
-          ),
-        ],
-        const SizedBox(height: LumeSpacing.xxl),
-        SectionTitle(l10n.musicSongsHeading),
-        for (final (index, track) in tracks.indexed)
-          TrackRow(
-            key: ValueKey(track.id),
-            track: track,
-            number: index + 1,
-            onPlay: () => _play(ref, tracks, index),
-          ),
+      ),
+    );
+  }
+}
+
+/// Song rows in one column, or split down the middle into two.
+class _SongColumns extends StatelessWidget {
+  const _SongColumns({
+    required this.twoColumns,
+    required this.children,
+    super.key,
+  });
+
+  final bool twoColumns;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!twoColumns || children.length < 2) {
+      return Column(children: children);
+    }
+    final half = (children.length + 1) ~/ 2;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(child: Column(children: children.sublist(0, half))),
+        const SizedBox(width: LumeSpacing.xxl),
+        Expanded(child: Column(children: children.sublist(half))),
       ],
     );
   }
@@ -186,6 +505,7 @@ class _DetailHeader extends ConsumerWidget {
     required this.facts,
     required this.tracks,
     this.subtitle,
+    this.format,
   });
 
   /// The songs Play and Shuffle play.
@@ -196,11 +516,12 @@ class _DetailHeader extends ConsumerWidget {
   final String title;
   final String? subtitle;
   final String facts;
+  final String? format;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context);
     final subtitle = this.subtitle;
+    final format = this.format;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
@@ -243,38 +564,57 @@ class _DetailHeader extends ConsumerWidget {
                   color: context.lume.textSecondary,
                 ),
               ),
+              if (format != null)
+                Text(
+                  format,
+                  key: const Key('album-format'),
+                  style: LumeType.caption.copyWith(
+                    color: context.lume.textTertiary,
+                  ),
+                ),
               const SizedBox(height: LumeSpacing.lg),
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  FilledButton.icon(
-                    onPressed: tracks.isEmpty
-                        ? null
-                        : () => _play(ref, tracks, 0),
-                    icon: const Icon(LucideIcons.play, size: 18),
-                    label: Text(l10n.musicPlay),
-                    // The one amber button: Play (D-02).
-                    style: FilledButton.styleFrom(
-                      backgroundColor: context.lume.accent,
-                      foregroundColor: context.lume.onAccent,
-                    ),
-                  ),
-                  const SizedBox(width: LumeSpacing.md),
-                  OutlinedButton.icon(
-                    onPressed: tracks.isEmpty
-                        ? null
-                        : () => unawaited(
-                            ref
-                                .read(musicPlaybackProvider.notifier)
-                                .play(tracks, shuffle: true),
-                          ),
-                    icon: const Icon(LucideIcons.shuffle, size: 18),
-                    label: Text(l10n.musicShuffle),
-                  ),
-                ],
-              ),
+              _PlayButtons(tracks: tracks),
             ],
           ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Play (the one amber button, D-02) and Shuffle for a page's songs.
+class _PlayButtons extends ConsumerWidget {
+  const _PlayButtons({required this.tracks});
+
+  final List<Track> tracks;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    // Wraps rather than overflows in the narrow art column.
+    return Wrap(
+      spacing: LumeSpacing.md,
+      runSpacing: LumeSpacing.sm,
+      children: [
+        FilledButton.icon(
+          onPressed: tracks.isEmpty ? null : () => _play(ref, tracks, 0),
+          icon: const Icon(LucideIcons.play, size: 18),
+          label: Text(l10n.musicPlay),
+          style: FilledButton.styleFrom(
+            backgroundColor: context.lume.accent,
+            foregroundColor: context.lume.onAccent,
+          ),
+        ),
+        OutlinedButton.icon(
+          onPressed: tracks.isEmpty
+              ? null
+              : () => unawaited(
+                  ref
+                      .read(musicPlaybackProvider.notifier)
+                      .play(tracks, shuffle: true),
+                ),
+          icon: const Icon(LucideIcons.shuffle, size: 18),
+          label: Text(l10n.musicShuffle),
         ),
       ],
     );

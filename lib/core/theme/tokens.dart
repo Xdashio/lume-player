@@ -482,6 +482,29 @@ abstract final class LumeCommandPalette {
   static const buttonWidth = 240.0;
 }
 
+/// Album and artist pages (docs/06 — Album and artist pages, D-10).
+abstract final class LumeDetail {
+  /// The album page's art column: the cover and everything about the
+  /// album, held still while the songs scroll.
+  static const artColumn = 280.0;
+
+  /// Content width from which the album page splits into art and songs;
+  /// narrower, the art sits above them.
+  static const splitFrom = 880.0;
+
+  /// Gap between the art column and the songs.
+  static const columnGap = LumeSpacing.xxxl;
+
+  /// Width of an album on the artist page's shelf.
+  static const shelfCard = 176.0;
+
+  /// Content width from which the artist page sets songs in two columns.
+  static const twoColumnsFrom = 960.0;
+
+  /// Most songs in the artist page's Most played group.
+  static const mostPlayed = 10;
+}
+
 /// The Songs table (D-09).
 abstract final class LumeSongsTable {
   /// Artist and Album column widths by default.

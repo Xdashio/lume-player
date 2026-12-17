@@ -913,6 +913,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get musicSongsHeading => 'Songs';
 
   @override
+  String musicDisc(int number) {
+    return 'Disc $number';
+  }
+
+  @override
+  String get musicMostPlayed => 'Most played';
+
+  @override
+  String get musicAllSongs => 'All songs';
+
+  @override
+  String musicKbps(int rate) {
+    return '$rate kbps';
+  }
+
+  @override
+  String musicKhz(String rate) {
+    return '$rate kHz';
+  }
+
+  @override
   String get musicAlbumGone => 'This album is no longer in your library.';
 
   @override

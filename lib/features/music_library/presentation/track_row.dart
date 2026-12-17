@@ -38,6 +38,7 @@ class TrackRow extends ConsumerStatefulWidget {
     required this.track,
     required this.number,
     this.showAlbum = true,
+    this.albumUnderTitle = false,
     this.table,
     this.onPlay,
     super.key,
@@ -60,6 +61,10 @@ class TrackRow extends ConsumerStatefulWidget {
   /// Whether the album column is shown (not on an album's own page).
   final bool showAlbum;
 
+  /// Puts the album under the title in place of the artist, for an
+  /// artist's own page, where the artist is the same on every row (D-10).
+  final bool albumUnderTitle;
+
   @override
   ConsumerState<TrackRow> createState() => _TrackRowState();
 }
@@ -79,6 +84,7 @@ class _TrackRowState extends ConsumerState<TrackRow> {
     final isCurrent = music.current?.path == track.path;
     final playing = isCurrent && music.loaded && music.playing;
     final play = isCurrent ? _toggle : widget.onPlay;
+    final under = widget.albumUnderTitle ? track.album : track.artist;
     // The menu sits outside the row's focus ring, so its own focus
     // doesn't light the ring while it is open.
     return LumeMenu(
@@ -237,12 +243,12 @@ class _TrackRowState extends ConsumerState<TrackRow> {
                                 ),
                               ),
                               Text(
-                                track.artist,
+                                under,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: LumeType.caption.copyWith(
                                   color: tagColor(
-                                    track.artist,
+                                    under,
                                     context.lume.textSecondary,
                                   ),
                                 ),

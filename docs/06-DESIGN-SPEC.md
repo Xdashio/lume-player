@@ -163,6 +163,15 @@ Extra colors: `controlHover` `#FFFFFF14`, `knob` `#FFFFFF`.
 - Section: its name in `titleL`, then rows 16 above and below with a `divider` hairline under each.
   No card, no capitals. Content 680 wide at most, left-aligned.
 
+## Album and artist pages (`LumeDetail`, D-10)
+
+- Album page splits from 880 of content width: art column 280 (cover 280 square), a 32 gap, songs fill
+  the rest. Title 28 in `titleL`, artist in `title`, facts in `caption`, format in `caption`
+  `textTertiary`. Disc headings in `bodyStrong` `textSecondary`, 24 above.
+- Artist page: albums shelf of 176 wide cards that scrolls sideways, year as the second line. Songs in
+  two columns from 960 of content width, 24 apart, with the album under each title in place of the
+  artist.
+
 ## Songs table (`LumeSongsTable`, D-09)
 
 - Columns: # · Title · Artist · Album · Length. Title takes what is left; Artist 180 and Album 220 by

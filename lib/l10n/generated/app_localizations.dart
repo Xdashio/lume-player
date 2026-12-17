@@ -1591,6 +1591,36 @@ abstract class AppLocalizations {
   /// **'Songs'**
   String get musicSongsHeading;
 
+  /// Heading over one disc's songs on an album page with more than one disc.
+  ///
+  /// In en, this message translates to:
+  /// **'Disc {number}'**
+  String musicDisc(int number);
+
+  /// Heading over an artist's most played songs on their page.
+  ///
+  /// In en, this message translates to:
+  /// **'Most played'**
+  String get musicMostPlayed;
+
+  /// Heading over all of an artist's songs, under Most played.
+  ///
+  /// In en, this message translates to:
+  /// **'All songs'**
+  String get musicAllSongs;
+
+  /// A lossy file's bitrate on an album page, like 320 kbps.
+  ///
+  /// In en, this message translates to:
+  /// **'{rate} kbps'**
+  String musicKbps(int rate);
+
+  /// A sample rate on an album page, like 44.1 kHz.
+  ///
+  /// In en, this message translates to:
+  /// **'{rate} kHz'**
+  String musicKhz(String rate);
+
   /// Album page when the album was removed.
   ///
   /// In en, this message translates to:

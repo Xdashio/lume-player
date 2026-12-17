@@ -1300,6 +1300,41 @@
   "@musicSongsHeading": {
     "description": "Heading over the songs on an artist page."
   },
+  "musicDisc": "Disc {number}",
+  "@musicDisc": {
+    "description": "Heading over one disc's songs on an album page with more than one disc.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "musicMostPlayed": "Most played",
+  "@musicMostPlayed": {
+    "description": "Heading over an artist's most played songs on their page."
+  },
+  "musicAllSongs": "All songs",
+  "@musicAllSongs": {
+    "description": "Heading over all of an artist's songs, under Most played."
+  },
+  "musicKbps": "{rate} kbps",
+  "@musicKbps": {
+    "description": "A lossy file's bitrate on an album page, like 320 kbps.",
+    "placeholders": {
+      "rate": {
+        "type": "int"
+      }
+    }
+  },
+  "musicKhz": "{rate} kHz",
+  "@musicKhz": {
+    "description": "A sample rate on an album page, like 44.1 kHz.",
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
   "musicAlbumGone": "This album is no longer in your library.",
   "@musicAlbumGone": {
     "description": "Album page when the album was removed."

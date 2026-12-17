@@ -57,27 +57,34 @@ class NavToolbar extends ConsumerWidget {
                   : null,
             ),
             const SizedBox(width: LumeSpacing.md),
-            for (final (index, step) in trail.indexed) ...[
-              if (index > 0)
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: LumeSpacing.xs,
-                  ),
-                  child: Icon(
-                    LucideIcons.chevronRight,
-                    size: 12,
-                    color: context.lume.textTertiary,
-                  ),
-                ),
-              Flexible(
-                child: _TrailStep(
-                  label: step.label,
-                  last: index == trail.length - 1,
-                  onTap: step.onTap,
-                ),
+            // The trail takes the free space itself, so Search stays at
+            // the right edge whether or not a page has a trail.
+            Expanded(
+              child: Row(
+                children: [
+                  for (final (index, step) in trail.indexed) ...[
+                    if (index > 0)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: LumeSpacing.xs,
+                        ),
+                        child: Icon(
+                          LucideIcons.chevronRight,
+                          size: 12,
+                          color: context.lume.textTertiary,
+                        ),
+                      ),
+                    Flexible(
+                      child: _TrailStep(
+                        label: step.label,
+                        last: index == trail.length - 1,
+                        onTap: step.onTap,
+                      ),
+                    ),
+                  ],
+                ],
               ),
-            ],
-            const Spacer(),
+            ),
             const PaletteButton(),
           ],
         ),
