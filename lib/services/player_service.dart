@@ -90,6 +90,9 @@ class PlayerService {
 
   Future<void> pause() => _engine.pause();
 
+  /// Stops and unloads what plays (docs/04): no sound keeps going.
+  Future<void> stop() => _engine.stop();
+
   Future<void> seek(Duration position) => _engine.seek(position);
 
   /// Relative seek in seconds (docs/04 — ±10s = relative).

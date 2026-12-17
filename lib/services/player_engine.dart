@@ -43,6 +43,10 @@ abstract interface class PlayerEngine {
   /// Opens a list of media paths at [index].
   Future<void> open(List<String> paths, {int index = 0});
 
+  /// Stops playback and unloads the playlist: nothing is open after it,
+  /// and the playlist event reports an empty list.
+  Future<void> stop();
+
   /// Adds [path] at the end of the playlist, without stopping what plays.
   Future<void> add(String path);
 

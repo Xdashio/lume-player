@@ -73,6 +73,14 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
     }
   }
 
+  /// Back: the video stops (its place is saved) and Home shows. Without
+  /// the stop its sound went on playing behind Home.
+  Future<void> _leave() async {
+    if (_isFullscreen) await _toggleFullscreen();
+    await _controller.stopVideo();
+    if (mounted) context.go('/home');
+  }
+
   void _togglePanel() => setState(() => _panelOpen = !_panelOpen);
 
   void _closePanel() {
@@ -220,7 +228,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                       _buildScrims(),
                       PlayerTopBar(
                         backTooltip: l10n.playerBack,
-                        onBack: () => context.go('/home'),
+                        onBack: _leave,
                         title: pausedTitle(player),
                       ),
                       _buildControlBar(player),
