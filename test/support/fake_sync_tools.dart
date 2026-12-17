@@ -10,7 +10,10 @@ import 'package:path/path.dart' as p;
 /// alass shifts every SRT/VTT time by `shiftMs` (default −2 s) into its
 /// output file. Write `fail`, `hang` or `nooutput` with [setMode] to make
 /// it exit 1, sleep or write nothing. ffmpeg writes a two-cue SRT (first
-/// cue at 3 s) to its last argument. Every call is logged to [calls].
+/// cue at 3 s) to its last argument; asked for sound on `pipe:1`, it
+/// writes 8 kHz 16-bit mono with loud stretches where [speechAt] says
+/// (hum elsewhere), and in `hang` mode sleeps. ffprobe prints what
+/// [probe] set, as JSON. Every call is logged to [calls].
 class FakeSyncTools {
   FakeSyncTools._(this.dir);
 
@@ -51,6 +54,34 @@ class FakeSyncTools {
 
   void setMode(String mode) =>
       File(p.join(dir.path, 'mode')).writeAsStringSync(mode);
+
+  /// Where the stand-in ffmpeg's sound has speech, and how long it runs.
+  void speechAt(List<(double, double)> spans, {required double length}) =>
+      File(p.join(dir.path, 'speech.json')).writeAsStringSync(
+        jsonEncode({
+          'length': length,
+          'spans': [
+            for (final (a, b) in spans) [a, b],
+          ],
+        }),
+      );
+
+  /// What the stand-in ffmpeg takes out of the video as its subtitles
+  /// (two short lines when never set).
+  void embeddedSubtitles(String srt) =>
+      File(p.join(dir.path, 'embedded.srt')).writeAsStringSync(srt);
+
+  /// What the stand-in ffprobe reports: the audio's channels and start,
+  /// and the file's start, in seconds.
+  void probe({int channels = 2, double audioStart = 0, double fileStart = 0}) =>
+      File(p.join(dir.path, 'probe.json')).writeAsStringSync(
+        jsonEncode({
+          'streams': [
+            {'channels': channels, 'start_time': '$audioStart'},
+          ],
+          'format': {'start_time': '$fileStart'},
+        }),
+      );
 
   /// Each tool call: `tool`, `args`, and for alass the ALASS_* variables.
   List<Map<String, dynamic>> get calls {
@@ -94,10 +125,27 @@ open(args[2], "w", encoding="utf-8").write(text)
 
 const _ffmpeg = r'''
 #!/usr/bin/env python3
-import json, os, sys
+import array, json, math, os, random, sys, time
 d = "@DIR@"
 with open(os.path.join(d, "log.jsonl"), "a") as f:
     f.write(json.dumps({"tool": "ffmpeg", "args": sys.argv[1:]}) + "\n")
+if sys.argv[-1] == "pipe:1":
+    if open(os.path.join(d, "mode")).read().strip() == "hang":
+        time.sleep(60)
+    spec = json.load(open(os.path.join(d, "speech.json")))
+    rate = 8000
+    n = int(spec["length"] * rate)
+    rnd = random.Random(7)
+    out = array.array("h", (rnd.randint(-60, 60) for _ in range(n)))
+    for a, b in spec["spans"]:
+        for i in range(max(0, int(a * rate)), min(n, int(b * rate))):
+            out[i] = int(9000 * math.sin(i * 0.9)) + rnd.randint(-60, 60)
+    sys.stdout.buffer.write(out.tobytes())
+    sys.exit(0)
+embedded = os.path.join(d, "embedded.srt")
+if os.path.exists(embedded):
+    open(sys.argv[-1], "w").write(open(embedded).read())
+    sys.exit(0)
 open(sys.argv[-1], "w").write(
     "1\n00:00:03,000 --> 00:00:05,000\nHello\n\n"
     "2\n00:00:08,000 --> 00:00:09,500\nAgain\n")
@@ -105,5 +153,6 @@ open(sys.argv[-1], "w").write(
 
 const _ffprobe = '''
 #!/bin/sh
+cat "@DIR@/probe.json" 2>/dev/null
 exit 0
 ''';

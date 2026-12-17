@@ -107,7 +107,7 @@ class _WatchSessionScopeState extends ConsumerState<WatchSessionScope> {
     unawaited(
       showToast(
         context,
-        l10n.syncFailed,
+        report.error?.cause is SyncNoMatch ? l10n.syncNoMatch : l10n.syncFailed,
         actions: [
           if (report.mode == SyncMode.quick)
             (

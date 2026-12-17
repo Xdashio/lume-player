@@ -82,9 +82,20 @@ class SubtitleSync extends _$SubtitleSync {
 
     final dir = await ref.read(syncedDirProvider)(key);
     if (!ref.mounted) return;
+    // mpv counts audio tracks from 1, ffmpeg from 0: listen to the one
+    // that is playing.
+    final aid = int.tryParse(
+      ref.read(playerControllerProvider).selectedAudioId ?? '',
+    );
     final job = _job = ref
         .read(syncServiceProvider)
-        .sync(video: video, input: input, mode: mode, outDir: dir);
+        .sync(
+          video: video,
+          input: input,
+          mode: mode,
+          outDir: dir,
+          audioTrack: aid == null || aid < 1 ? null : aid - 1,
+        );
     final result = await job.result;
     _job = null;
     if (!ref.mounted) return;

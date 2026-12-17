@@ -23,16 +23,14 @@ import 'package:mocktail/mocktail.dart';
 import 'package:path/path.dart' as p;
 
 import 'support/fake_sync_tools.dart';
+import 'support/talk.dart';
 
 class MockPlayer extends Mock implements Player {}
 
 const _key = '8e245d9679d31e12';
 
-const _srt = '''
-1
-00:00:05,000 --> 00:00:07,000
-Hello
-''';
+/// When the video's lines are spoken; its subtitles show them 2 s late.
+final _lines = talk(5);
 
 void main() {
   late FakeEngine engine;
@@ -52,7 +50,8 @@ void main() {
     video = p.join(dir.path, 'Talk.mkv');
     File(video).writeAsStringSync('video');
     sidecar = p.join(dir.path, 'Talk.en.srt');
-    File(sidecar).writeAsStringSync(_srt);
+    File(sidecar).writeAsStringSync(srtOf(_lines, shift: 2));
+    tools.speechAt(_lines, length: _lines.last.$2 + 10);
     final player = MockPlayer();
     when(player.dispose).thenAnswer((_) async {});
     engine = FakeEngine(player: player);
@@ -189,8 +188,10 @@ void main() {
     await tester.pump();
     final synced = p.join(dir.path, 'synced', _key, 'Talk.en.synced.srt');
     expect(syncState().report?.outcome?.path, synced);
-    final alass = (tools.calls.single['args'] as List).cast<String>();
-    expect(alass, [video, sidecar, isNotEmpty, '--no-splits']);
+    // Matched in Lume: ffmpeg reads the sound, no alass.
+    final ffmpeg = (tools.calls.single['args'] as List).cast<String>();
+    expect(ffmpeg, containsAllInOrder(['-i', video]));
+    expect(ffmpeg.last, 'pipe:1');
     expect(calls(), contains('command([[sub-add, $synced, select]])'));
     expect(calls(), contains('setProperty([sub-delay, 0.0])'));
     final rows = await tester.runAsync(
@@ -217,12 +218,13 @@ void main() {
   });
 
   testWidgets('embedded subtitles are taken out and synced', (tester) async {
+    tools.embeddedSubtitles(srtOf(_lines, shift: 2));
     track(external: false, ffIndex: 2);
     await pump(tester);
     await tester.tap(find.byKey(const ValueKey('sync-start')));
     await waitFor(tester, () => syncState().report != null);
     await tester.pump();
-    expect(tools.calls.map((c) => c['tool']), ['ffmpeg', 'alass']);
+    expect(tools.calls.map((c) => c['tool']), ['ffmpeg', 'ffmpeg']);
     expect(
       syncState().report?.outcome?.path,
       p.join(dir.path, 'synced', _key, 'Talk.synced.srt'),
@@ -250,12 +252,16 @@ void main() {
     tester,
   ) async {
     track(file: sidecar);
-    tools.setMode('fail');
+    // A video with no sound: fails for another reason than a mismatch.
+    tools
+      ..setMode('fail')
+      ..speechAt(const [], length: 0);
     await pump(tester);
     await tester.tap(find.byKey(const ValueKey('sync-start')));
     await waitFor(tester, () => syncState().report != null);
     await tester.pump();
     expect(syncState().report?.succeeded, isFalse);
+    expect(find.text("Couldn't sync these subtitles."), findsOneWidget);
     expect(find.text('Try Deep sync'), findsOneWidget);
     expect(find.text('Adjust manually'), findsOneWidget);
 
@@ -283,6 +289,25 @@ void main() {
     await finish(tester);
   });
 
+  testWidgets("subtitles for another cut say they don't match", (tester) async {
+    File(sidecar).writeAsStringSync(srtOf(talk(77)));
+    track(file: sidecar);
+    await pump(tester);
+    await tester.tap(find.byKey(const ValueKey('sync-start')));
+    await waitFor(tester, () => syncState().report != null);
+    await tester.pump();
+    expect(syncState().report?.error?.cause, isA<SyncNoMatch>());
+    expect(
+      find.text(
+        "These subtitles don't match the speech. They may be for another "
+        'version of the video.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Try Deep sync'), findsOneWidget);
+    await finish(tester);
+  });
+
   testWidgets('missing tools say so', (tester) async {
     container.updateOverrides([
       secureStoreProvider.overrideWithValue(MemorySecureStore()),
@@ -290,7 +315,7 @@ void main() {
       appDatabaseProvider.overrideWithValue(database),
       mediaKeyHasherProvider.overrideWithValue((path) async => _key),
       syncServiceProvider.overrideWithValue(
-        SyncService(tools: tools.locatorWithout('alass-cli')),
+        SyncService(tools: tools.locatorWithout('ffmpeg')),
       ),
       syncedDirProvider.overrideWithValue(
         (key) async => Directory(p.join(dir.path, 'synced', key)),

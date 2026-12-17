@@ -1,14 +1,17 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lume/core/errors.dart';
 import 'package:lume/core/result.dart';
+import 'package:lume/services/audio_sync.dart';
 import 'package:lume/services/sync_service.dart';
 import 'package:lume/services/tool_locator.dart';
 import 'package:path/path.dart' as p;
 
 import 'support/fake_sync_tools.dart';
+import 'support/talk.dart';
 
 const _srt = '''
 1
@@ -53,9 +56,196 @@ void main() {
       .sync(video: video, input: input, mode: mode, outDir: out)
       .result;
 
-  group('SyncService', () {
-    test('quick sync runs alass with --no-splits and the tool paths', () async {
-      final result = await run(SyncFile(sub));
+  group('SyncService quick sync', () {
+    final lines = talk(1);
+    late String late2;
+
+    setUp(() {
+      // The subtitles show every line 2 s after it is spoken.
+      tools.speechAt(lines, length: lines.last.$2 + 10);
+      late2 = p.join(work.path, 'Movie.late.srt');
+      File(late2).writeAsStringSync(srtOf(lines, shift: 2));
+    });
+
+    test('moves the lines onto the speech without alass', () async {
+      final quick = SyncService(tools: tools.locatorWithout('alass-cli'));
+      final result = await run(SyncFile(late2), using: quick);
+      final outcome = (result as Success<SyncOutcome, LumeError>).value;
+      expect(outcome.path, p.join(out.path, 'Movie.late.synced.srt'));
+      expect(
+        (outcome.shift! + const Duration(seconds: 2)).inMilliseconds.abs(),
+        lessThanOrEqualTo(50),
+      );
+      final synced = parseCues(File(outcome.path).readAsStringSync());
+      for (final (i, cue) in synced.indexed) {
+        final error = cue.start.inMilliseconds - lines[i].$1 * 1000;
+        expect(error.abs(), lessThanOrEqualTo(50), reason: 'line ${i + 1}');
+      }
+      // Text and numbering are kept.
+      expect(File(outcome.path).readAsStringSync(), contains('\nLine 7\n'));
+
+      final call = tools.calls.single;
+      expect(call['tool'], 'ffmpeg');
+      final args = (call['args'] as List).cast<String>();
+      expect(args, containsAllInOrder(['-i', video, '-map', '0:a:0?']));
+      expect(args, containsAllInOrder(['-ac', '1']));
+      expect(args.last, 'pipe:1');
+      expect(out.listSync().map((e) => p.basename(e.path)), [
+        'Movie.late.synced.srt',
+      ]);
+    });
+
+    test('listens to the audio track that is playing', () async {
+      final job = service().sync(
+        video: video,
+        input: SyncFile(late2),
+        mode: SyncMode.quick,
+        outDir: out,
+        audioTrack: 1,
+      );
+      expect(await job.result, isA<Success<SyncOutcome, LumeError>>());
+      final args = (tools.calls.single['args'] as List).cast<String>();
+      expect(args, containsAllInOrder(['-map', '0:a:1?']));
+    });
+
+    test('keeps only the centre channel of surround sound', () async {
+      tools.probe(channels: 6);
+      expect(
+        await run(SyncFile(late2)),
+        isA<Success<SyncOutcome, LumeError>>(),
+      );
+      final args = (tools.calls.single['args'] as List).cast<String>();
+      expect(args, isNot(contains('-ac')));
+      expect(
+        args[args.indexOf('-af') + 1],
+        'atrim=start=0.000000,pan=mono|c0=FC,highpass=f=250,lowpass=f=3400',
+      );
+    });
+
+    test('starts the sound at the 0:00 the player shows', () async {
+      // MPEG-TS: the file's clock starts at 1.4 s and its sound at 1.9 s,
+      // so what ffmpeg hands over begins 0.5 s into the film.
+      tools
+        ..probe(audioStart: 1.9, fileStart: 1.4)
+        ..speechAt([
+          for (final (a, b) in lines) (a - 0.5, b - 0.5),
+        ], length: lines.last.$2 + 10);
+      final result = await run(SyncFile(late2));
+      final outcome = (result as Success<SyncOutcome, LumeError>).value;
+      expect(
+        (outcome.shift! + const Duration(seconds: 2)).inMilliseconds.abs(),
+        lessThanOrEqualTo(50),
+      );
+      final args = (tools.calls.single['args'] as List).cast<String>();
+      expect(args.indexOf('-copyts'), lessThan(args.indexOf('-i')));
+      expect(
+        args[args.indexOf('-af') + 1],
+        startsWith('atrim=start=1.400000,'),
+      );
+    });
+
+    test('fixes a subtitle made for 25 fps on a 23.976 fps video', () async {
+      final fast = p.join(work.path, 'Movie.pal.srt');
+      // Each time t shows at t × 23.976/25 + 1 s.
+      File(fast).writeAsStringSync(
+        srtOf([for (final (a, b) in lines) (a * 0.95904 + 1, b * 0.95904 + 1)]),
+      );
+      final result = await run(SyncFile(fast));
+      final outcome = (result as Success<SyncOutcome, LumeError>).value;
+      final synced = parseCues(File(outcome.path).readAsStringSync());
+      for (final (i, cue) in synced.indexed) {
+        final error = cue.start.inMilliseconds - lines[i].$1 * 1000;
+        expect(error.abs(), lessThanOrEqualTo(60), reason: 'line ${i + 1}');
+      }
+    });
+
+    test('refuses subtitles that match none of the speech', () async {
+      final other = p.join(work.path, 'Other.srt');
+      File(other).writeAsStringSync(srtOf(talk(99)));
+      final result = await run(SyncFile(other));
+      final error = (result as Failure<SyncOutcome, LumeError>).error;
+      expect(error.code, LumeErrorCode.syncFailed);
+      expect(error.cause, isA<SyncNoMatch>());
+      expect(out.listSync(), isEmpty);
+    });
+
+    test('writes a Windows-1252 file back as it was, BOMs too', () async {
+      final latin = p.join(work.path, 'Film.fr.srt');
+      final text = srtOf(lines, shift: 2).replaceAll('Line 3', 'Déjà vu');
+      File(latin).writeAsBytesSync(latin1.encode(text));
+      final result = await run(SyncFile(latin));
+      final path = (result as Success<SyncOutcome, LumeError>).value.path;
+      final bytes = File(path).readAsBytesSync();
+      expect(latin1.decode(bytes), contains('Déjà vu'));
+      expect(() => utf8.decode(bytes), throwsFormatException);
+
+      final bom = p.join(work.path, 'Film.en.srt');
+      File(bom).writeAsBytesSync([
+        0xEF,
+        0xBB,
+        0xBF,
+        ...utf8.encode(srtOf(lines, shift: 2)),
+      ]);
+      final again = await run(SyncFile(bom));
+      final withBom = File(
+        (again as Success<SyncOutcome, LumeError>).value.path,
+      ).readAsBytesSync();
+      expect(withBom.take(3), [0xEF, 0xBB, 0xBF]);
+      expect(withBom[3], isNot(0xEF));
+    });
+
+    test('embedded subtitles are taken out, then matched', () async {
+      tools.embeddedSubtitles(srtOf(lines, shift: 2));
+      final result = await run(const SyncEmbedded(3));
+      final outcome = (result as Success<SyncOutcome, LumeError>).value;
+      expect(outcome.path, p.join(out.path, 'Movie.synced.srt'));
+      expect(
+        (outcome.shift! + const Duration(seconds: 2)).inMilliseconds.abs(),
+        lessThanOrEqualTo(50),
+      );
+      final [extract, sound] = tools.calls;
+      expect(extract['args'] as List, containsAllInOrder(['-map', '0:3']));
+      expect((sound['args'] as List).last, 'pipe:1');
+    });
+
+    test('two lines are too few to trust', () async {
+      final result = await run(const SyncEmbedded(3));
+      final error = (result as Failure<SyncOutcome, LumeError>).error;
+      expect(error.cause, isA<SyncNoMatch>());
+      expect(out.listSync(), isEmpty);
+    });
+
+    test('needs ffmpeg', () async {
+      final missing = SyncService(tools: tools.locatorWithout('ffmpeg'));
+      final result = await run(SyncFile(late2), using: missing);
+      final error = (result as Failure<SyncOutcome, LumeError>).error;
+      expect(error.code, LumeErrorCode.toolMissing);
+      expect(error.message, contains('ffmpeg'));
+    });
+
+    test('cancel stops ffmpeg at once', () async {
+      tools.setMode('hang');
+      final job = service().sync(
+        video: video,
+        input: SyncFile(late2),
+        mode: SyncMode.quick,
+        outDir: out,
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 600));
+      final watch = Stopwatch()..start();
+      job.cancel();
+      final result = await job.result;
+      expect(watch.elapsed, lessThan(const Duration(seconds: 5)));
+      expect(
+        (result as Failure<SyncOutcome, LumeError>).error.code,
+        LumeErrorCode.cancelled,
+      );
+    });
+  }, skip: Platform.isWindows ? 'stand-in tools are POSIX scripts' : null);
+
+  group('SyncService deep sync', () {
+    test('runs alass with splits on and the tool paths', () async {
+      final result = await run(SyncFile(sub), mode: SyncMode.deep);
       final outcome = (result as Success<SyncOutcome, LumeError>).value;
       expect(outcome.path, p.join(out.path, 'Movie.en.synced.srt'));
       expect(outcome.shift, const Duration(seconds: -2));
@@ -67,9 +257,10 @@ void main() {
       final call = tools.calls.single;
       expect(call['tool'], 'alass');
       final args = (call['args'] as List).cast<String>();
+      expect(args, hasLength(3));
       expect(args[0], video);
       expect(args[1], sub);
-      expect(args.last, '--no-splits');
+      expect(args, isNot(contains('--no-splits')));
       expect(call['ffmpeg'], endsWith('/app/tools/ffmpeg'));
       expect(call['ffprobe'], endsWith('/app/tools/ffprobe'));
       // Only the synced file is left in the folder.
@@ -78,15 +269,8 @@ void main() {
       ]);
     });
 
-    test('deep sync leaves splits on', () async {
-      await run(SyncFile(sub), mode: SyncMode.deep);
-      final args = (tools.calls.single['args'] as List).cast<String>();
-      expect(args, hasLength(3));
-      expect(args, isNot(contains('--no-splits')));
-    });
-
     test('embedded subtitles are taken out with ffmpeg first', () async {
-      final result = await run(const SyncEmbedded(3));
+      final result = await run(const SyncEmbedded(3), mode: SyncMode.deep);
       final outcome = (result as Success<SyncOutcome, LumeError>).value;
       expect(outcome.path, p.join(out.path, 'Movie.synced.srt'));
       expect(outcome.shift, const Duration(seconds: -2));
@@ -102,9 +286,9 @@ void main() {
     });
 
     test('syncing a synced file again replaces it', () async {
-      final first = await run(SyncFile(sub));
+      final first = await run(SyncFile(sub), mode: SyncMode.deep);
       final path = (first as Success<SyncOutcome, LumeError>).value.path;
-      final second = await run(SyncFile(path));
+      final second = await run(SyncFile(path), mode: SyncMode.deep);
       final again = (second as Success<SyncOutcome, LumeError>).value;
       expect(again.path, path);
       expect(
@@ -115,7 +299,7 @@ void main() {
 
     test('a failing alass gives syncFailed with its last lines', () async {
       tools.setMode('fail');
-      final result = await run(SyncFile(sub));
+      final result = await run(SyncFile(sub), mode: SyncMode.deep);
       final error = (result as Failure<SyncOutcome, LumeError>).error;
       expect(error.code, LumeErrorCode.syncFailed);
       expect(error.message, contains('no audio stream found'));
@@ -124,7 +308,7 @@ void main() {
 
     test('alass that writes nothing is a failure', () async {
       tools.setMode('nooutput');
-      final result = await run(SyncFile(sub));
+      final result = await run(SyncFile(sub), mode: SyncMode.deep);
       expect(
         (result as Failure<SyncOutcome, LumeError>).error.code,
         LumeErrorCode.syncFailed,
@@ -136,7 +320,7 @@ void main() {
       final job = service().sync(
         video: video,
         input: SyncFile(sub),
-        mode: SyncMode.quick,
+        mode: SyncMode.deep,
         outDir: out,
       );
       await Future<void>.delayed(const Duration(milliseconds: 600));
@@ -154,6 +338,7 @@ void main() {
       tools.setMode('hang');
       final result = await run(
         SyncFile(sub),
+        mode: SyncMode.deep,
         using: service(timeout: const Duration(milliseconds: 800)),
       );
       final error = (result as Failure<SyncOutcome, LumeError>).error;
@@ -163,7 +348,11 @@ void main() {
 
     test('a missing tool is reported before anything runs', () async {
       final missing = SyncService(tools: tools.locatorWithout('ffprobe'));
-      final result = await run(SyncFile(sub), using: missing);
+      final result = await run(
+        SyncFile(sub),
+        mode: SyncMode.deep,
+        using: missing,
+      );
       final error = (result as Failure<SyncOutcome, LumeError>).error;
       expect(error.code, LumeErrorCode.toolMissing);
       expect(error.message, contains('ffprobe'));
@@ -171,7 +360,10 @@ void main() {
     });
 
     test('a subtitle file that is gone is fileNotFound', () async {
-      final result = await run(SyncFile(p.join(work.path, 'nope.srt')));
+      final result = await run(
+        SyncFile(p.join(work.path, 'nope.srt')),
+        mode: SyncMode.deep,
+      );
       expect(
         (result as Failure<SyncOutcome, LumeError>).error.code,
         LumeErrorCode.fileNotFound,
@@ -234,7 +426,7 @@ void main() {
             .sync(
               video: p.join(media.path, 'multi.mkv'),
               input: SyncFile(offset),
-              mode: SyncMode.quick,
+              mode: SyncMode.deep,
               outDir: Directory(p.join(media.path, 'synced')),
             )
             .result;
