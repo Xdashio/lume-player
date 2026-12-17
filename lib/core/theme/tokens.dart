@@ -538,6 +538,49 @@ abstract final class LumeArtColour {
   static const fade = LumeMotion.slow;
 }
 
+/// Covers Lume draws when there is no picture (docs/06 — Drawn covers,
+/// D-15): the title set in type on one of twelve muted pigments.
+abstract final class LumeDrawnArt {
+  /// The pigments, picked by a hash of album and artist. Dark and muted,
+  /// so real covers stand out beside them and the ink reads on all.
+  static const pigments = <Color>[
+    Color(0xFF3F5B4B), // moss
+    Color(0xFF5A3D52), // plum
+    Color(0xFF2F4A5E), // slate
+    Color(0xFF6B4A2E), // umber
+    Color(0xFF4B4F2A), // olive
+    Color(0xFF5C3434), // oxblood
+    Color(0xFF2E5355), // teal
+    Color(0xFF46406A), // dusk
+    Color(0xFF6A5530), // ochre
+    Color(0xFF3C4650), // graphite
+    Color(0xFF5B4636), // walnut
+    Color(0xFF4A3A5C), // aubergine
+  ];
+
+  /// The pigment for unknown albums and artists: quiet, not colourful.
+  static const unknown = Color(0xFF3A3936);
+
+  /// The type and mark on a pigment.
+  static const ink = Color(0xFFF2EFE6);
+
+  /// Size from which a drawn cover sets its title and artist; smaller ones
+  /// show the title's first letter.
+  static const fullFrom = 96.0;
+
+  /// Space around the type, as a share of the cover's side.
+  static const inset = 0.09;
+
+  /// Title size, as a share of the cover's side.
+  static const title = 0.15;
+
+  /// Artist size, as a share of the cover's side.
+  static const artist = 0.075;
+
+  /// The mark's size, as a share of the cover's side.
+  static const mark = 0.12;
+}
+
 /// The Songs table (D-09).
 abstract final class LumeSongsTable {
   /// Artist and Album column widths by default.

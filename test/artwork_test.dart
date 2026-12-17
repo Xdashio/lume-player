@@ -5,42 +5,92 @@ import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/core/widgets/album_art.dart';
 import 'package:lume/core/widgets/lume_mark.dart';
 import 'package:lume/core/widgets/tag_style.dart';
+import 'package:lume/data/db/daos/library_dao.dart';
 import 'package:lume/services/library_scanner.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
-  group('made-up art', () {
-    test('the same album always gets the same tint', () {
+  group('drawn covers (D-15)', () {
+    test('the same album always gets the same pigment', () {
       final seed = albumArtSeed('Harmattan', 'Ama Owusu');
-      expect(ArtTint.of(seed), ArtTint.of(seed));
+      expect(pigmentOf(seed), pigmentOf(seed));
       expect(
         stableHash(seed),
         stableHash(albumArtSeed('Harmattan', 'Ama Owusu')),
       );
+      expect(LumeDrawnArt.pigments, contains(pigmentOf(seed)));
     });
 
-    test('different albums get varied tints, so lists are not uniform', () {
-      final tints = {
+    test('a run of like-named albums gets varied pigments', () {
+      final pigments = {
         for (var i = 1; i <= 12; i++)
-          ArtTint.of(albumArtSeed('Tape Archive Vol. $i', 'Tape Archive')),
+          pigmentOf(albumArtSeed('Tape Archive Vol. $i', 'Tape Archive')),
       };
-      expect(tints.length, greaterThanOrEqualTo(6));
-      expect(tints.map((t) => t.hue).toSet().length, greaterThanOrEqualTo(4));
+      expect(pigments.length, greaterThanOrEqualTo(6));
+      expect(LumeDrawnArt.pigments, hasLength(12));
     });
 
-    test('unknown albums and artists get the quiet grey tint', () {
+    test('unknown albums and artists get the quiet grey pigment', () {
       expect(
-        ArtTint.of(albumArtSeed(unknownAlbum, unknownArtist)).neutral,
-        isTrue,
+        pigmentOf(albumArtSeed(unknownAlbum, unknownArtist)),
+        LumeDrawnArt.unknown,
       );
-      expect(ArtTint.of(unknownArtist).neutral, isTrue);
-      expect(ArtTint.of('').neutral, isTrue);
-      expect(ArtTint.of('Ama Owusu').neutral, isFalse);
-      // An album that is really called "Unknown Album Vol. 2" is still a name.
+      expect(pigmentOf(unknownArtist), LumeDrawnArt.unknown);
+      expect(pigmentOf(''), LumeDrawnArt.unknown);
+      expect(pigmentOf('Ama Owusu'), isNot(LumeDrawnArt.unknown));
+      // An album that is really called "Unknown Album Vol. 2" is a name.
       expect(
-        ArtTint.of(albumArtSeed('Unknown Album Vol. 2', 'Ada')).neutral,
-        isFalse,
+        pigmentOf(albumArtSeed('Unknown Album Vol. 2', 'Ada')),
+        isNot(LumeDrawnArt.unknown),
       );
+    });
+
+    test('the ink reads on every pigment', () {
+      double luminance(Color c) => c.computeLuminance();
+      for (final pigment in [...LumeDrawnArt.pigments, LumeDrawnArt.unknown]) {
+        final ratio =
+            (luminance(LumeDrawnArt.ink) + 0.05) / (luminance(pigment) + 0.05);
+        expect(ratio, greaterThanOrEqualTo(4.5), reason: '$pigment');
+      }
+    });
+
+    testWidgets('a large cover sets title and artist, a small one a letter', (
+      tester,
+    ) async {
+      final seed = albumArtSeed('Harmattan', 'Ama Owusu');
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: Row(
+            children: [
+              PlaceholderArt(seed: seed, size: 160),
+              PlaceholderArt(seed: seed),
+            ],
+          ),
+        ),
+      );
+      final type = tester.widget<CustomPaint>(
+        find.byWidgetPredicate(
+          (w) => w is CustomPaint && w.painter is TypeCoverPainter,
+        ),
+      );
+      final painter = type.painter! as TypeCoverPainter;
+      expect((painter.title, painter.artist), ('Harmattan', 'Ama Owusu'));
+      final letter = tester.widget<CustomPaint>(
+        find.byWidgetPredicate(
+          (w) => w is CustomPaint && w.painter is LettersPainter,
+        ),
+      );
+      expect((letter.painter! as LettersPainter).text, 'H');
+      expect(find.byType(LumeMark), findsOneWidget);
+      // A cover is a picture: its words don't show up as text.
+      expect(find.text('Harmattan'), findsNothing);
+    });
+
+    test('an artist collage uses up to four covers in a steady order', () {
+      expect(artistCovers(null), isEmpty);
+      expect(artistCovers('c,a,b'), ['a', 'b', 'c']);
+      expect(artistCovers('e,d,c,b,a'), ['a', 'b', 'c', 'd']);
     });
 
     test('artist initials take the first and last words', () {

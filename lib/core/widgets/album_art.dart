@@ -2,7 +2,6 @@ import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lume/core/theme/lume_icons.dart';
-import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/core/widgets/lume_mark.dart';
 import 'package:lume/services/cover_art.dart';
@@ -10,12 +9,12 @@ import 'package:lume/services/library_scanner.dart';
 import 'package:lume/services/library_service.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Which kind of art to make up when there is no cover (P8-10).
+/// Which kind of cover to draw when there is no picture (D-15).
 enum ArtKind {
-  /// A disc on a tinted tile, for albums and songs.
+  /// The title in type, for albums and songs.
   album,
 
-  /// Initials on a tinted circle, for artists.
+  /// Initials, for artists.
   artist,
 }
 
@@ -28,11 +27,16 @@ class AlbumArt extends ConsumerWidget {
     this.kind = ArtKind.album,
     this.size = 48,
     this.radius = LumeRadius.sm,
+    this.artHashes = const [],
     super.key,
   });
 
   /// The album's `art_hash`; null shows [PlaceholderArt].
   final String? artHash;
+
+  /// Two or more covers make a [CoverMosaic] in place of [artHash]: an
+  /// artist's albums (D-15).
+  final List<String> artHashes;
 
   /// What the made-up art is drawn from: an album key ([albumArtSeed]) or
   /// an artist's name. The same seed always gives the same art.
@@ -44,9 +48,17 @@ class AlbumArt extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final placeholder = PlaceholderArt(seed: seed, kind: kind, size: size);
+    if (artHashes.length > 1) {
+      return CoverMosaic(
+        artHashes: artHashes,
+        fallback: placeholder,
+        size: size,
+        radius: radius,
+      );
+    }
     final hash = artHash;
     final dir = hash == null ? null : ref.watch(coverArtDirProvider).value;
-    final placeholder = PlaceholderArt(seed: seed, kind: kind, size: size);
     final Widget child;
     if (hash == null || dir == null) {
       child = placeholder;
@@ -84,79 +96,27 @@ int stableHash(String value) {
   return hash;
 }
 
-/// One tint of made-up art: a hue on Lume's indigo side of the wheel, and
-/// the corner its light comes from.
-@immutable
-class ArtTint {
-  const ArtTint({required this.hue, required this.light, this.neutral = false});
-
-  /// Picks a tint for [seed]; unknown albums and artists get the neutral
-  /// grey one, so missing tags read as quiet rather than colourful.
-  factory ArtTint.of(String seed) {
-    final unknown =
-        seed.isEmpty ||
-        seed.startsWith('$unknownAlbum\u0000') ||
-        seed == unknownArtist;
-    final hash = stableHash(seed);
-    return ArtTint(
-      hue: hues[hash % hues.length],
-      light: lights[(hash ~/ hues.length) % lights.length],
-      neutral: unknown,
-    );
-  }
-
-  /// Eight hues around Lume's accent (indigo 236°), kept dusky so real
-  /// covers still stand out next to them.
-  static const hues = <double>[236, 258, 212, 282, 196, 248, 302, 224];
-
-  /// Where the light falls from.
-  static const lights = <Alignment>[
-    Alignment.topLeft,
-    Alignment.topCenter,
-    Alignment.topRight,
-    Alignment.centerLeft,
-  ];
-
-  final double hue;
-  final Alignment light;
-  final bool neutral;
-
-  double get _saturation => neutral ? 0.05 : 0.34;
-
-  /// The lit corner of the tile.
-  Color get top =>
-      HSLColor.fromAHSL(1, hue, _saturation, neutral ? 0.22 : 0.3).toColor();
-
-  /// The far corner of the tile.
-  Color get bottom => HSLColor.fromAHSL(
-    1,
-    (hue + 18) % 360,
-    _saturation + 0.04,
-    neutral ? 0.13 : 0.15,
-  ).toColor();
-
-  /// The disc label, and the artist initials' glow.
-  Color get label => HSLColor.fromAHSL(
-    1,
-    hue,
-    neutral ? 0.06 : 0.45,
-    neutral ? 0.42 : 0.62,
-  ).toColor();
-
-  @override
-  bool operator ==(Object other) =>
-      other is ArtTint &&
-      other.hue == hue &&
-      other.light == light &&
-      other.neutral == neutral;
-
-  @override
-  int get hashCode => Object.hash(hue, light, neutral);
+/// The pigment a drawn cover sits on (D-15): one of
+/// [LumeDrawnArt.pigments] picked by a hash of [seed], or
+/// [LumeDrawnArt.unknown] for unknown albums and artists, so missing tags
+/// read as quiet rather than colourful.
+Color pigmentOf(String seed) {
+  if (isUnknownSeed(seed)) return LumeDrawnArt.unknown;
+  const pigments = LumeDrawnArt.pigments;
+  return pigments[stableHash(seed) % pigments.length];
 }
 
-/// Branded art for anything without a cover (P8-10, replaces the plain
-/// grey square): a disc with the Lume beam on its label for albums and
-/// songs, initials for artists. Varies by [seed] so lists aren't uniform.
+/// Whether [seed] names no album or artist Lume knows.
+bool isUnknownSeed(String seed) =>
+    seed.isEmpty ||
+    seed.startsWith('$unknownAlbum\u0000') ||
+    seed == unknownArtist;
+
+/// A cover Lume draws for anything without a picture (D-15, replaces the
+/// P8-10 disc): the album title set in type on its pigment, the artist
+/// above it and the Lume mark in the corner. Small covers show the
+/// title's first letter; artists show their initials. The same [seed]
+/// always draws the same cover.
 class PlaceholderArt extends StatelessWidget {
   const PlaceholderArt({
     this.seed = '',
@@ -171,123 +131,281 @@ class PlaceholderArt extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tint = ArtTint.of(seed);
-    final tile = DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: tint.light,
-          end: -tint.light,
-          colors: [tint.top, tint.bottom],
-        ),
+    final unknown = isUnknownSeed(seed);
+    return ColoredBox(
+      color: pigmentOf(seed),
+      child: SizedBox.square(
+        dimension: size,
+        child: switch (kind) {
+          _ when unknown => _UnknownFace(kind: kind, size: size),
+          ArtKind.artist => _Letters(text: initialsOf(seed), size: size),
+          ArtKind.album => _TypeFace(seed: seed, size: size),
+        },
       ),
-      child: SizedBox.square(dimension: size),
     );
-    return SizedBox.square(
-      dimension: size,
+  }
+}
+
+/// The title, artist and mark of a drawn album cover, or its first
+/// letter when small. Painted, not laid out as text: a cover is a
+/// picture, and its card already says what it is.
+class _TypeFace extends StatelessWidget {
+  const _TypeFace({required this.seed, required this.size});
+
+  final String seed;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final parts = seed.split('\u0000');
+    final title = parts.first.trim();
+    final artist = parts.length > 1 ? parts[1].trim() : '';
+    if (size < LumeDrawnArt.fullFrom) {
+      return _Letters(
+        text: initialsOf(title).characters.take(1).string,
+        size: size,
+      );
+    }
+    final inset = size * LumeDrawnArt.inset;
+    final mark = size * LumeDrawnArt.mark;
+    return Padding(
+      padding: EdgeInsets.all(inset),
       child: Stack(
         fit: StackFit.expand,
         children: [
-          tile,
-          if (kind == ArtKind.album)
-            CustomPaint(painter: DiscPainter(tint: tint))
-          else
-            _ArtistFace(name: seed, tint: tint, size: size),
+          CustomPaint(
+            painter: TypeCoverPainter(
+              title: title,
+              artist: artist,
+              size: size,
+              markRoom: mark + inset / 2,
+            ),
+          ),
+          Align(
+            alignment: Alignment.topRight,
+            child: LumeMark.glyph(
+              size: mark,
+              color: LumeDrawnArt.ink.withValues(alpha: 0.85),
+            ),
+          ),
         ],
       ),
     );
   }
 }
 
-/// A record seen from above: grooves, a sheen on the side the light comes
-/// from, and a label carrying the Lume beam.
-class DiscPainter extends CustomPainter {
-  const DiscPainter({required this.tint});
+/// Paints a drawn cover's artist at the top left and title at the bottom
+/// left, inside its padding.
+class TypeCoverPainter extends CustomPainter {
+  const TypeCoverPainter({
+    required this.title,
+    required this.artist,
+    required this.size,
+    required this.markRoom,
+  });
 
-  final ArtTint tint;
+  final String title;
+  final String artist;
+
+  /// The whole cover's side, which the type is sized from.
+  final double size;
+
+  /// Room kept right of the artist for the mark.
+  final double markRoom;
 
   @override
-  void paint(Canvas canvas, Size size) {
-    final s = size.shortestSide;
-    final center = size.center(Offset.zero);
-    final small = s < 40;
-    canvas.drawCircle(
-      center,
-      s * 0.36,
-      Paint()..color = const Color(0x47000000),
-    );
-    if (!small) {
-      final groove = Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = math.max(1, s * 0.006)
-        ..color = const Color(0x12FFFFFF);
-      for (final r in [0.31, 0.26, 0.21]) {
-        canvas.drawCircle(center, s * r, groove);
-      }
-      // The sheen faces the tile's light.
-      final towardLight = math.atan2(tint.light.y, tint.light.x);
-      canvas.drawArc(
-        Rect.fromCircle(center: center, radius: s * 0.285),
-        towardLight - 0.45,
-        0.9,
-        false,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = s * 0.03
-          ..strokeCap = StrokeCap.round
-          ..color = const Color(0x1AFFFFFF),
-      );
-    }
-    final labelRadius = s * (small ? 0.16 : 0.135);
-    canvas.drawCircle(center, labelRadius, Paint()..color = tint.label);
-    // The Lume mark on the label, its 100-unit box fitted inside the label.
-    final markSide = labelRadius * 1.5;
-    canvas
-      ..save()
-      ..translate(center.dx - markSide / 2, center.dy - markSide / 2);
-    LumeMarkPainter(
-      color: tint.neutral ? const Color(0xCCFFFFFF) : const Color(0xF2FFFFFF),
-    ).paint(canvas, Size.square(markSide));
-    canvas.restore();
+  void paint(Canvas canvas, Size box) {
+    final artistText = TextPainter(
+      text: TextSpan(
+        text: artist,
+        style: LumeType.caption.copyWith(
+          fontSize: size * LumeDrawnArt.artist,
+          fontWeight: FontWeight.w600,
+          height: 1.2,
+          color: LumeDrawnArt.ink.withValues(alpha: 0.75),
+        ),
+      ),
+      maxLines: 1,
+      ellipsis: '…',
+      textDirection: TextDirection.ltr,
+    )..layout(maxWidth: math.max(0, box.width - markRoom));
+    final titleSize = size * LumeDrawnArt.title;
+    final titleText = TextPainter(
+      text: TextSpan(
+        text: title,
+        style: LumeType.titleL.copyWith(
+          fontSize: titleSize,
+          fontWeight: FontWeight.w800,
+          height: 1.05,
+          letterSpacing: -0.02 * titleSize,
+          color: LumeDrawnArt.ink,
+        ),
+      ),
+      maxLines: 3,
+      ellipsis: '…',
+      textDirection: TextDirection.ltr,
+    )..layout(maxWidth: box.width);
+    artistText.paint(canvas, Offset.zero);
+    titleText.paint(canvas, Offset(0, box.height - titleText.height));
+    artistText.dispose();
+    titleText.dispose();
   }
 
   @override
-  bool shouldRepaint(DiscPainter oldDelegate) => oldDelegate.tint != tint;
+  bool shouldRepaint(TypeCoverPainter old) =>
+      old.title != title ||
+      old.artist != artist ||
+      old.size != size ||
+      old.markRoom != markRoom;
 }
 
-class _ArtistFace extends StatelessWidget {
-  const _ArtistFace({
-    required this.name,
-    required this.tint,
-    required this.size,
-  });
+/// One or two letters set large in the middle: a small album cover's
+/// first letter, or an artist's initials.
+class _Letters extends StatelessWidget {
+  const _Letters({required this.text, required this.size});
 
-  final String name;
-  final ArtTint tint;
+  final String text;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => CustomPaint(
+    painter: LettersPainter(text: text, size: size),
+  );
+}
+
+/// Paints [text] large and centred: a small cover's letter or an artist's
+/// initials.
+class LettersPainter extends CustomPainter {
+  const LettersPainter({required this.text, required this.size});
+
+  final String text;
+  final double size;
+
+  @override
+  void paint(Canvas canvas, Size box) {
+    final painter = TextPainter(
+      text: TextSpan(
+        text: text,
+        style: LumeType.titleL.copyWith(
+          fontSize: size * (text.characters.length > 1 ? 0.34 : 0.44),
+          fontWeight: FontWeight.w800,
+          height: 1,
+          letterSpacing: 0,
+          color: LumeDrawnArt.ink,
+        ),
+      ),
+      maxLines: 1,
+      textDirection: TextDirection.ltr,
+    )..layout();
+    painter.paint(
+      canvas,
+      box.center(Offset.zero) - Offset(painter.width / 2, painter.height / 2),
+    );
+    painter.dispose();
+  }
+
+  @override
+  bool shouldRepaint(LettersPainter old) =>
+      old.text != text || old.size != size;
+}
+
+/// Unknown albums show the Lume mark, unknown artists a person, both
+/// quiet on the grey pigment.
+class _UnknownFace extends StatelessWidget {
+  const _UnknownFace({required this.kind, required this.size});
+
+  final ArtKind kind;
   final double size;
 
   @override
   Widget build(BuildContext context) {
-    if (tint.neutral) {
-      return Center(
-        child: Icon(
-          LumeIcons.user,
-          size: size * 0.38,
-          color: context.lume.textTertiary,
-        ),
-      );
-    }
+    final ink = LumeDrawnArt.ink.withValues(alpha: 0.45);
     return Center(
-      child: Text(
-        initialsOf(name),
-        maxLines: 1,
-        style: LumeType.titleL.copyWith(
-          fontSize: size * 0.34,
-          height: 1,
-          letterSpacing: 0,
-          color: const Color(0xE6FFFFFF),
-          shadows: [Shadow(color: tint.label, blurRadius: size * 0.2)],
+      child: kind == ArtKind.artist
+          ? Icon(LumeIcons.user, size: size * 0.38, color: ink)
+          : LumeMark.glyph(size: size * 0.36, color: ink),
+    );
+  }
+}
+
+/// Up to four covers in one square (D-15): one fills it, two sit side by
+/// side, three put the first on the left and two stacked on the right,
+/// four make a 2x2 grid. For artists (their albums) and playlists.
+class CoverMosaic extends ConsumerWidget {
+  const CoverMosaic({
+    required this.artHashes,
+    required this.fallback,
+    this.size = 48,
+    this.radius = LumeRadius.sm,
+    super.key,
+  });
+
+  /// The covers, first four used.
+  final List<String> artHashes;
+
+  /// Shown when there is no cover, the cache isn't ready, or a file is
+  /// gone.
+  final Widget fallback;
+
+  final double size;
+  final double radius;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final dir = ref.watch(coverArtDirProvider).value;
+    final hashes = artHashes.take(4).toList();
+    final Widget child;
+    if (dir == null || hashes.isEmpty) {
+      child = fallback;
+    } else {
+      final ratio = MediaQuery.devicePixelRatioOf(context);
+      Widget cover(String hash, double side) => Image.file(
+        coverFile(dir, hash),
+        fit: BoxFit.cover,
+        width: double.infinity,
+        height: double.infinity,
+        cacheWidth: (side * ratio).round(),
+        gaplessPlayback: true,
+        errorBuilder: (_, _, _) => fallback,
+      );
+      final half = size / 2;
+      child = switch (hashes.length) {
+        1 => cover(hashes[0], size),
+        2 => Row(
+          children: [
+            for (final hash in hashes) Expanded(child: cover(hash, size)),
+          ],
         ),
-      ),
+        3 => Row(
+          children: [
+            Expanded(child: cover(hashes[0], size)),
+            Expanded(
+              child: Column(
+                children: [
+                  Expanded(child: cover(hashes[1], half)),
+                  Expanded(child: cover(hashes[2], half)),
+                ],
+              ),
+            ),
+          ],
+        ),
+        _ => Column(
+          children: [
+            for (final row in [hashes.sublist(0, 2), hashes.sublist(2, 4)])
+              Expanded(
+                child: Row(
+                  children: [
+                    for (final hash in row) Expanded(child: cover(hash, half)),
+                  ],
+                ),
+              ),
+          ],
+        ),
+      };
+    }
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(radius),
+      child: SizedBox.square(dimension: size, child: child),
     );
   }
 }

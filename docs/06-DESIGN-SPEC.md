@@ -314,8 +314,25 @@ Found while testing on Linux (2026-12-13); details are designed in each task:
   plain grey square today. Replace it with branded art built from the Lume mark: an
   album-disc style for albums and songs, an artist style for artists. "Unknown Artist"
   and "Unknown Album" read as missing data; show them quieter, and let very long mix
-  titles wrap or truncate cleanly in rows, the mini bar and Now Playing.
+  titles wrap or truncate cleanly in rows, the mini bar and Now Playing. D-15 replaced
+  the disc with drawn covers, below.
 - **Mark:** see "Mark and wordmark" below (D-12 replaced the lens mark).
+
+## Drawn covers (`LumeDrawnArt`, D-15)
+- **Albums and songs with no picture:** the album title in Plus Jakarta Sans ExtraBold at the
+  foot (15% of the side, up to 3 lines), the artist at the top (7.5%, SemiBold, 75% ink) and the
+  Beam glyph top right (12%), all inset 9%, in ink `#F2EFE6`. Painted, not laid out as text.
+- **Pigments:** twelve dark muted colours, one per album by a hash of album and artist, so a run of
+  "Tape Archive" albums is varied: moss `#3F5B4B`, plum `#5A3D52`, slate `#2F4A5E`, umber
+  `#6B4A2E`, olive `#4B4F2A`, oxblood `#5C3434`, teal `#2E5355`, dusk `#46406A`, ochre `#6A5530`,
+  graphite `#3C4650`, walnut `#5B4636`, aubergine `#4A3A5C`. The ink passes 4.5:1 on each.
+- **Small (under 96):** the title's first letter, centred. **Unknown album:** the Beam glyph at
+  45% ink on `#3A3936`.
+- **Artists:** a collage of their album covers (up to four distinct, steady order): one fills the
+  circle, two side by side, three as one plus two stacked, four as 2x2. With none, initials on
+  their pigment; unknown artist, a person icon.
+- **Playlists:** the page header shows a mosaic of the first four different album covers, in
+  playlist order; an empty playlist gets a drawn cover of its name.
 
 ## Mark and wordmark (D-12)
 - **Mark, Beam:** a lamp slot (rounded bar, 14×52 in a 100 box, radius 7) throwing a beam that
@@ -327,7 +344,7 @@ Found while testing on Linux (2026-12-13); details are designed in each task:
   (22%, fading out) across the word. `LumeWordmark` in the open sidebar; `lume-wordmark.svg`
   (light backgrounds) and `lume-wordmark-dark.svg` hold it as outlines.
 - **Where:** wordmark at the top of the open sidebar, the mark alone (30) in the collapsed one,
-  empty states and the label of placeholder discs. Amber here is the brand, not a state.
+  empty states. Amber here is the brand, not a state. Drawn covers carry it in their ink.
 
 ## App icon
 `assets/branding/lume-mark.svg`: the Beam mark in amber `#F2A541` on a dark rounded tile

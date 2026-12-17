@@ -111,6 +111,21 @@ void main() {
     expect(artists.map((a) => a.name), ['Ada North', 'Bo Lake']);
     expect(ada.trackCount, 3);
     expect(ada.albumCount, 2);
+    expect(ada.artHashes, isEmpty);
+  });
+
+  test("an artist's collage takes each album cover once (D-15)", () async {
+    await db.customStatement(
+      "UPDATE tracks SET art_hash = 'n' "
+      "WHERE album = 'Night Lines'",
+    );
+    await db.customStatement(
+      "UPDATE tracks SET art_hash = 'l' "
+      "WHERE album = 'Second Light'",
+    );
+    final artists = await db.libraryDao.watchArtistSummaries().first;
+    final ada = artists.firstWhere((a) => a.name == 'Ada North');
+    expect(ada.artHashes, ['l', 'n']);
   });
 
   test('an album page lists its songs in track order', () async {

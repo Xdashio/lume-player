@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:lume/core/theme/lume_icons.dart';
 import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
+import 'package:lume/core/widgets/album_art.dart';
 import 'package:lume/core/widgets/focus_ring.dart';
 import 'package:lume/core/widgets/page_frame.dart';
 import 'package:lume/core/widgets/toast.dart';
@@ -183,17 +184,14 @@ class _Header extends ConsumerWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
-        Container(
-          width: LumeSizes.detailArt,
-          height: LumeSizes.detailArt,
-          decoration: BoxDecoration(
-            color: context.lume.tile,
-            borderRadius: BorderRadius.circular(LumeRadius.md),
-          ),
-          child: Icon(
-            LumeIcons.listMusic,
-            size: LumeSizes.emptyIcon,
-            color: context.lume.textTertiary,
+        CoverMosaic(
+          key: const Key('playlist-art'),
+          artHashes: playlistCovers(tracks),
+          size: LumeSizes.detailArt,
+          radius: LumeRadius.md,
+          fallback: PlaceholderArt(
+            seed: albumArtSeed(name, ''),
+            size: LumeSizes.detailArt,
           ),
         ),
         const SizedBox(width: LumeSpacing.xxl),
@@ -407,4 +405,19 @@ class _ItemRowState extends State<_ItemRow> {
       ),
     );
   }
+}
+
+/// Most covers in a playlist's mosaic.
+const _mosaicCovers = 4;
+
+/// The first four different album covers of [tracks], in playlist order,
+/// for the playlist's mosaic (D-15).
+List<String> playlistCovers(List<Track> tracks) {
+  final covers = <String>{};
+  for (final track in tracks) {
+    final hash = track.artHash;
+    if (hash != null) covers.add(hash);
+    if (covers.length == _mosaicCovers) break;
+  }
+  return covers.toList();
 }

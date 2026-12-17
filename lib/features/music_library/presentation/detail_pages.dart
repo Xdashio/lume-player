@@ -326,6 +326,7 @@ class ArtistPage extends ConsumerWidget {
             _DetailHeader(
               art: AlbumArt(
                 artHash: summary.artHash,
+                artHashes: summary.artHashes,
                 seed: summary.name,
                 kind: ArtKind.artist,
                 size: LumeSizes.detailArt,

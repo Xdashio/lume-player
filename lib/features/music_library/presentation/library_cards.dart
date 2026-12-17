@@ -52,6 +52,7 @@ class ArtistCard extends StatelessWidget {
       onTap: () => context.push('/music/artist/${artist.id}'),
       art: (size) => AlbumArt(
         artHash: artist.artHash,
+        artHashes: artist.artHashes,
         seed: artist.name,
         kind: ArtKind.artist,
         size: size,

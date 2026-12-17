@@ -285,7 +285,8 @@ class LibraryDao extends DatabaseAccessor<AppDatabase> with _$LibraryDaoMixin {
   static const _artistSummary =
       'SELECT ar.id, ar.name, COUNT(t.id) AS track_count, '
       'COUNT(DISTINCT t.album_id) AS album_count, '
-      'MAX(t.art_hash) AS art_hash '
+      'MAX(t.art_hash) AS art_hash, '
+      'GROUP_CONCAT(DISTINCT t.art_hash) AS art_hashes '
       'FROM artists ar JOIN tracks t ON t.artist_id = ar.id';
 
   AlbumSummary _albumRow(QueryRow row) => AlbumSummary(
@@ -304,6 +305,7 @@ class LibraryDao extends DatabaseAccessor<AppDatabase> with _$LibraryDaoMixin {
     trackCount: row.read<int>('track_count'),
     albumCount: row.read<int>('album_count'),
     artHash: row.readNullable<String>('art_hash'),
+    artHashes: artistCovers(row.readNullable<String>('art_hashes')),
   );
 }
 
@@ -336,6 +338,7 @@ class ArtistSummary {
     required this.trackCount,
     required this.albumCount,
     required this.artHash,
+    this.artHashes = const [],
   });
 
   final int id;
@@ -343,6 +346,22 @@ class ArtistSummary {
   final int trackCount;
   final int albumCount;
   final String? artHash;
+
+  /// Up to four covers of their albums, for their collage (D-15), in a
+  /// stable order.
+  final List<String> artHashes;
+}
+
+/// Most covers in an artist's collage.
+const artistCoverLimit = 4;
+
+/// The covers in [joined] (SQLite's GROUP_CONCAT, comma separated) for
+/// an artist's collage: sorted so it doesn't shuffle, first
+/// [artistCoverLimit].
+List<String> artistCovers(String? joined) {
+  if (joined == null || joined.isEmpty) return const [];
+  final hashes = joined.split(',').where((h) => h.isNotEmpty).toList()..sort();
+  return hashes.take(artistCoverLimit).toList();
 }
 
 /// The words of a search box, ready for SQL LIKE: trimmed, split on
