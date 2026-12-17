@@ -1,4 +1,4 @@
-# ADR 0006 — Quick sync matched in Lume, alass kept for Deep sync
+# ADR 0007 — Quick sync matched in Lume, alass kept for Deep sync
 
 **Status:** Accepted · 2026-12-17 (amends ADR 0003)
 

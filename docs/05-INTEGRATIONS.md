@@ -112,7 +112,7 @@ alass needs ffmpeg/ffprobe; pass their paths via env `ALASS_FFMPEG_PATH`,
    stream's index in the file):
    `ffmpeg -y -nostdin -i <video> -map 0:<n> -c:s srt <tmp>.srt`
 3. Run:
-   - **Quick sync** (default) is matched in Lume itself (ADR 0006,
+   - **Quick sync** (default) is matched in Lume itself (ADR 0007,
      `lib/services/audio_sync.dart`), the way ffsubsync works. ffprobe gives the
      channel count and start times; ffmpeg writes the playing audio track as 8 kHz
      mono to a pipe:
