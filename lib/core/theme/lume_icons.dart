@@ -18,8 +18,9 @@ abstract final class LumeIcons {
   static const _regular = 'PhosphorRegular';
   static const _fill = 'PhosphorFill';
 
-  /// Lyrics are shown as quotation marks, not a microphone.
-  static const lyrics = IconData(0xe660, fontFamily: _regular);
+  /// Lyrics are a plain microphone, as in most music apps; the hand-held
+  /// stage microphone ([micVocal]) stays the Artists icon (UX-02).
+  static const lyrics = IconData(0xe326, fontFamily: _regular);
 
   static const arrowDown = IconData(0xe03e, fontFamily: _regular);
   static const arrowLeft = IconData(0xe058, fontFamily: _regular);

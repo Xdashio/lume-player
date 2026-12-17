@@ -285,8 +285,8 @@ abstract final class LumeSizes {
   /// Width of the mini bar's song title column.
   static const miniBarInfo = 240.0;
 
-  /// Below this bar width the mini bar drops its times and equalizer and
-  /// narrows the song column to [miniBarInfoCompact].
+  /// Below this bar width the mini bar drops its equalizer, shuffle and
+  /// repeat buttons.
   static const miniBarFull = 900.0;
 
   /// Below this the seek bar and volume give way to a thin progress line
@@ -296,7 +296,13 @@ abstract final class LumeSizes {
   /// Below this only the song, Play and Next stay, with the queue.
   static const miniBarTight = 420.0;
 
-  /// Song column width between [miniBarMedium] and [miniBarFull].
+  /// From this bar width the volume slider stays open, the times show
+  /// beside the seek bar and the song column is [miniBarInfo] wide; below
+  /// it the column is [miniBarInfoCompact], to leave the seek bar room
+  /// beside shuffle and repeat (UX-02).
+  static const miniBarWide = 1100.0;
+
+  /// Song column width between [miniBarMedium] and [miniBarWide].
   static const miniBarInfoCompact = 180.0;
 
   /// Height of the narrow mini bar's progress line.

@@ -1774,6 +1774,56 @@
       }
     }
   },
+  "miniBarShuffleOn": "Shuffle is on ({mod}+S)",
+  "@miniBarShuffleOn": {
+    "description": "Mini bar shuffle button tooltip while shuffle is on; mod is Ctrl or ⌘.",
+    "placeholders": {
+      "mod": {
+        "type": "String",
+        "example": "Ctrl"
+      }
+    }
+  },
+  "miniBarShuffleOff": "Shuffle is off ({mod}+S)",
+  "@miniBarShuffleOff": {
+    "description": "Mini bar shuffle button tooltip while shuffle is off; mod is Ctrl or ⌘.",
+    "placeholders": {
+      "mod": {
+        "type": "String",
+        "example": "Ctrl"
+      }
+    }
+  },
+  "miniBarRepeatOff": "Repeat is off ({mod}+R)",
+  "@miniBarRepeatOff": {
+    "description": "Mini bar repeat button tooltip; a click repeats the queue. mod is Ctrl or ⌘.",
+    "placeholders": {
+      "mod": {
+        "type": "String",
+        "example": "Ctrl"
+      }
+    }
+  },
+  "miniBarRepeatAll": "Repeating the queue ({mod}+R)",
+  "@miniBarRepeatAll": {
+    "description": "Mini bar repeat button tooltip while the queue repeats; a click repeats this song. mod is Ctrl or ⌘.",
+    "placeholders": {
+      "mod": {
+        "type": "String",
+        "example": "Ctrl"
+      }
+    }
+  },
+  "miniBarRepeatOne": "Repeating this song ({mod}+R)",
+  "@miniBarRepeatOne": {
+    "description": "Mini bar repeat button tooltip while one song repeats; a click turns repeat off. mod is Ctrl or ⌘.",
+    "placeholders": {
+      "mod": {
+        "type": "String",
+        "example": "Ctrl"
+      }
+    }
+  },
   "miniBarQueue": "Queue",
   "@miniBarQueue": {
     "description": "Mini bar queue button tooltip."
