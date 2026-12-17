@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
@@ -8,6 +10,7 @@ import 'package:lume/core/shell/nav_history.dart';
 import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/core/widgets/focus_ring.dart';
+import 'package:lume/features/command_palette/presentation/command_palette.dart';
 import 'package:lume/features/music_library/application/library_views.dart';
 import 'package:lume/features/playlists/application/playlists.dart';
 import 'package:lume/l10n/generated/app_localizations.dart';
@@ -72,6 +75,8 @@ class NavToolbar extends ConsumerWidget {
                 ),
               ),
             ],
+            const Spacer(),
+            const PaletteButton(),
           ],
         ),
       ),
@@ -176,6 +181,96 @@ class _TrailStep extends StatelessWidget {
           child: text,
         ),
       ),
+    );
+  }
+}
+
+/// The search button at the toolbar's right: opens the command palette,
+/// like Ctrl+K (D-06).
+class PaletteButton extends StatelessWidget {
+  const PaletteButton({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final palette = context.lume;
+    final radius = BorderRadius.circular(LumeRadius.sm);
+    return Tooltip(
+      message: l10n.paletteButtonTooltip('$paletteModifier+K'),
+      child: FocusRing(
+        borderRadius: radius,
+        child: Material(
+          color: palette.tile,
+          borderRadius: radius,
+          child: InkWell(
+            key: const Key('palette-open'),
+            borderRadius: radius,
+            hoverColor: palette.tileHover,
+            onTap: () => unawaited(showCommandPalette(context)),
+            child: SizedBox(
+              width: LumeCommandPalette.buttonWidth,
+              height: 32,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: LumeSpacing.sm),
+                child: Row(
+                  children: [
+                    Icon(
+                      LucideIcons.search,
+                      size: 16,
+                      color: palette.textSecondary,
+                    ),
+                    const SizedBox(width: LumeSpacing.sm),
+                    Expanded(
+                      child: Text(
+                        l10n.paletteButton,
+                        style: LumeType.body.copyWith(
+                          color: palette.textSecondary,
+                        ),
+                      ),
+                    ),
+                    Text(
+                      '$paletteModifier K',
+                      style: LumeType.caption.copyWith(
+                        color: palette.textTertiary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// App-wide keys in the shell (docs/08): Ctrl+K and Ctrl+F the palette,
+/// Ctrl+1–4 Recent, Songs, Albums, Artists, Ctrl+, Settings, Ctrl+Shift+Q
+/// the queue.
+class AppShortcuts extends ConsumerWidget {
+  const AppShortcuts({required this.child, super.key});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final mac = defaultTargetPlatform == TargetPlatform.macOS;
+    SingleActivator mod(LogicalKeyboardKey key, {bool shift = false}) =>
+        SingleActivator(key, control: !mac, meta: mac, shift: shift);
+    return CallbackShortcuts(
+      bindings: {
+        paletteActivator: () => unawaited(showCommandPalette(context)),
+        findActivator: () => unawaited(showCommandPalette(context)),
+        mod(LogicalKeyboardKey.digit1): () => context.go('/home'),
+        mod(LogicalKeyboardKey.digit2): () => openMusicSection(context, ref, 0),
+        mod(LogicalKeyboardKey.digit3): () => openMusicSection(context, ref, 1),
+        mod(LogicalKeyboardKey.digit4): () => openMusicSection(context, ref, 2),
+        mod(LogicalKeyboardKey.comma): () => context.go('/settings'),
+        mod(LogicalKeyboardKey.keyQ, shift: true): () =>
+            context.go('/music/queue'),
+      },
+      child: child,
     );
   }
 }

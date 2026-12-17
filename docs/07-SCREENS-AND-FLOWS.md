@@ -24,6 +24,17 @@ Music **mini bar** stays at the bottom of every screen except the video player.
 - The video player is never an entry. Its Back returns to the page shown before it (Home if none).
 - Each page's scroll offset is kept, so Back lands where the user left it.
 
+### Command palette (D-06)
+- Ctrl+K (⌘K), Ctrl+F, or the Search button at the toolbar's right. One box over grouped results.
+- Empty box: Recent searches (last 6 chosen from), Pages (Recent, Songs, Albums, Artists, Playlists,
+  Queue, Settings, with their shortcuts), Actions (Open file, Add music folder, Show or hide the
+  sidebar, Theme: Dark / Light / Follow system).
+- Typing (after 120 ms): matching Pages, Actions and Settings sections, then Videos (Recent), Folders
+  (of recent videos, shown in the file manager), Songs (play), Albums, Artists and Playlists (open),
+  5 each. Every word must appear; a match at the start ranks first. "Nothing matches “…”" when empty.
+- Keyboard: ↑ ↓ or Tab / Shift+Tab move, Enter chooses, Esc closes. Hover moves the selection too.
+  A recent search fills the box instead of closing.
+
 ## Home
 - Empty state: big drop zone "Drop a video here or **Open file** (Ctrl+O)".
 - Recent: grid of cards (thumbnail from `screenshot` at 10%, title, progress bar,
@@ -93,7 +104,7 @@ screen, the video shows "This is how subtitles will look".
   Import reads UTF-8 (BOM or not), UTF-16 with a BOM, else Latin-1; takes
   `file://` entries; on Windows matches library paths in any letter case.
 - **Context menu (track):** Play next · Add to queue · Add to playlist › · Go to album · Go to artist · Show in folder.
-- **Search (Ctrl+F):** one box, results grouped Songs / Albums / Artists.
+- **Search:** in the command palette (Ctrl+K, Ctrl+F or the toolbar's Search button, D-06); Music has no search box of its own.
 
 ### Now Playing
 Left: large art (blurred art fills background at 30% opacity). Title, artist, album.

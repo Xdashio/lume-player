@@ -1645,18 +1645,6 @@ abstract class AppLocalizations {
   /// **'More'**
   String get musicMore;
 
-  /// Placeholder in the Music search box (Ctrl+F).
-  ///
-  /// In en, this message translates to:
-  /// **'Search songs, albums, artists'**
-  String get musicSearchHint;
-
-  /// Tooltip on the X in the Music search box.
-  ///
-  /// In en, this message translates to:
-  /// **'Clear search'**
-  String get musicSearchClear;
-
   /// Music search found nothing.
   ///
   /// In en, this message translates to:
@@ -2509,12 +2497,6 @@ abstract class AppLocalizations {
   /// **'{speed}×'**
   String videoMenuSpeedValue(String speed);
 
-  /// Tooltip on the music search box, with its shortcut.
-  ///
-  /// In en, this message translates to:
-  /// **'Search ({mod}+F)'**
-  String musicSearchTooltip(String mod);
-
   /// Settings → Appearance (P8-07).
   ///
   /// In en, this message translates to:
@@ -2562,6 +2544,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Listen'**
   String get navListen;
+
+  /// Toolbar button that opens the command palette (D-06).
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get paletteButton;
+
+  /// Hint in the command palette's search box.
+  ///
+  /// In en, this message translates to:
+  /// **'Search videos, music, pages and actions'**
+  String get paletteHint;
+
+  /// Command palette group: searches the user chose a result from before.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent searches'**
+  String get paletteRecentSearches;
+
+  /// Command palette group: places in the app.
+  ///
+  /// In en, this message translates to:
+  /// **'Pages'**
+  String get palettePages;
+
+  /// Command palette group: things the app can do.
+  ///
+  /// In en, this message translates to:
+  /// **'Actions'**
+  String get paletteActions;
+
+  /// Command palette group: recent videos.
+  ///
+  /// In en, this message translates to:
+  /// **'Videos'**
+  String get paletteVideos;
+
+  /// Command palette group: folders recent videos are in.
+  ///
+  /// In en, this message translates to:
+  /// **'Folders'**
+  String get paletteFolders;
+
+  /// Command palette action that shows the file dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Open file'**
+  String get paletteOpenFile;
+
+  /// Command palette action that adds a folder to the music library.
+  ///
+  /// In en, this message translates to:
+  /// **'Add music folder'**
+  String get paletteAddMusicFolder;
+
+  /// Command palette action that collapses or opens the sidebar.
+  ///
+  /// In en, this message translates to:
+  /// **'Show or hide the sidebar'**
+  String get paletteToggleSidebar;
+
+  /// Command palette action that switches to the dark theme.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme: Dark'**
+  String get paletteThemeDark;
+
+  /// Command palette action that switches to the light theme.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme: Light'**
+  String get paletteThemeLight;
+
+  /// Command palette action that follows the system theme.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme: Follow system'**
+  String get paletteThemeSystem;
+
+  /// Command palette footer, after the up and down key caps.
+  ///
+  /// In en, this message translates to:
+  /// **'to move'**
+  String get paletteMove;
+
+  /// Command palette footer, after the Enter key cap.
+  ///
+  /// In en, this message translates to:
+  /// **'to choose'**
+  String get paletteChoose;
+
+  /// Command palette footer, after the Esc key cap.
+  ///
+  /// In en, this message translates to:
+  /// **'to close'**
+  String get paletteClose;
+
+  /// Tooltip on the toolbar search button, with its shortcut.
+  ///
+  /// In en, this message translates to:
+  /// **'Search Lume ({shortcut})'**
+  String paletteButtonTooltip(String shortcut);
 
   /// Toolbar button that goes to the page shown before (D-05).
   ///

@@ -940,12 +940,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get musicMore => 'More';
 
   @override
-  String get musicSearchHint => 'Search songs, albums, artists';
-
-  @override
-  String get musicSearchClear => 'Clear search';
-
-  @override
   String musicNoResults(String query) {
     return 'Nothing matches “$query”';
   }
@@ -1423,11 +1417,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String musicSearchTooltip(String mod) {
-    return 'Search ($mod+F)';
-  }
-
-  @override
   String get settingsAppearance => 'Appearance';
 
   @override
@@ -1451,6 +1440,59 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get navListen => 'Listen';
+
+  @override
+  String get paletteButton => 'Search';
+
+  @override
+  String get paletteHint => 'Search videos, music, pages and actions';
+
+  @override
+  String get paletteRecentSearches => 'Recent searches';
+
+  @override
+  String get palettePages => 'Pages';
+
+  @override
+  String get paletteActions => 'Actions';
+
+  @override
+  String get paletteVideos => 'Videos';
+
+  @override
+  String get paletteFolders => 'Folders';
+
+  @override
+  String get paletteOpenFile => 'Open file';
+
+  @override
+  String get paletteAddMusicFolder => 'Add music folder';
+
+  @override
+  String get paletteToggleSidebar => 'Show or hide the sidebar';
+
+  @override
+  String get paletteThemeDark => 'Theme: Dark';
+
+  @override
+  String get paletteThemeLight => 'Theme: Light';
+
+  @override
+  String get paletteThemeSystem => 'Theme: Follow system';
+
+  @override
+  String get paletteMove => 'to move';
+
+  @override
+  String get paletteChoose => 'to choose';
+
+  @override
+  String get paletteClose => 'to close';
+
+  @override
+  String paletteButtonTooltip(String shortcut) {
+    return 'Search Lume ($shortcut)';
+  }
 
   @override
   String get navBack => 'Back';

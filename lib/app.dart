@@ -81,38 +81,40 @@ class AppShell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SidebarShortcut(
-      child: HistoryShortcuts(
-        child: MusicShortcuts(
-          child: Scaffold(
-            body: Stack(
-              fit: StackFit.expand,
-              children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Expanded(
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Sidebar(currentPath: currentPath),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                NavToolbar(currentPath: currentPath),
-                                Expanded(child: child),
-                              ],
+      child: AppShortcuts(
+        child: HistoryShortcuts(
+          child: MusicShortcuts(
+            child: Scaffold(
+              body: Stack(
+                fit: StackFit.expand,
+                children: [
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Expanded(
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Sidebar(currentPath: currentPath),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  NavToolbar(currentPath: currentPath),
+                                  Expanded(child: child),
+                                ],
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
-                    ),
-                    MiniBar(currentPath: currentPath),
-                  ],
-                ),
-                // Opened from the mini bar; covers the sidebar and the bar too.
-                const NowPlayingOverlay(),
-              ],
+                      MiniBar(currentPath: currentPath),
+                    ],
+                  ),
+                  // Opened from the mini bar; covers the sidebar and the bar.
+                  const NowPlayingOverlay(),
+                ],
+              ),
             ),
           ),
         ),

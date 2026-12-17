@@ -2,7 +2,6 @@ import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:flutter/gestures.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -207,8 +206,6 @@ void main() {
         .select(index);
     await tester.pumpAndSettle();
   }
-
-  final section = find.byKey(const Key('music-section'));
 
   List<String> songTitles(WidgetTester tester) => [
     for (final row in tester.widgetList<TrackRow>(find.byType(TrackRow)))
@@ -444,93 +441,6 @@ void main() {
       find.text('This album is no longer in your library.'),
       findsOneWidget,
     );
-  });
-
-  group('search', () {
-    final box = find.byType(TextField);
-
-    musicTest('waits for a pause in typing, then shows grouped results', (
-      tester,
-    ) async {
-      await seedLibrary(db);
-      await pump(tester);
-
-      await tester.enterText(box, 'ada');
-      await tester.pump(const Duration(milliseconds: 100));
-      expect(section, findsOneWidget, reason: 'not yet');
-
-      await tester.pump(const Duration(milliseconds: 60));
-      await tester.pumpAndSettle();
-
-      expect(section, findsNothing);
-      expect(songTitles(tester), ['Amber', 'Blue Hour', 'Coastline']);
-      expect(find.byType(AlbumCard), findsNWidgets(2));
-      expect(find.byType(ArtistCard), findsOneWidget);
-      expect(find.text('Artists'), findsOneWidget);
-    });
-
-    musicTest('Ctrl+F puts the cursor in the search box', (tester) async {
-      await seedLibrary(db);
-      await pump(tester);
-
-      await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
-      await tester.sendKeyEvent(LogicalKeyboardKey.keyF);
-      await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
-      await tester.pump();
-
-      final field = tester.widget<TextField>(box);
-      expect(field.focusNode!.hasFocus, isTrue);
-    });
-
-    musicTest('says when nothing matches', (tester) async {
-      await seedLibrary(db);
-      await pump(tester);
-
-      await tester.enterText(box, 'zzz');
-      await tester.pumpAndSettle(searchDebounce);
-
-      expect(find.text('Nothing matches “zzz”'), findsOneWidget);
-    });
-
-    musicTest('the X and Esc bring the tabs back', (tester) async {
-      await seedLibrary(db);
-      await pump(tester);
-
-      await tester.enterText(box, 'tides');
-      await tester.pumpAndSettle(searchDebounce);
-      expect(section, findsNothing);
-
-      await tester.tap(find.byTooltip('Clear search'));
-      await tester.pumpAndSettle();
-      expect(section, findsOneWidget);
-      expect(tester.widget<TextField>(box).controller!.text, isEmpty);
-
-      await tester.enterText(box, 'tides');
-      await tester.pumpAndSettle(searchDebounce);
-      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
-      await tester.pumpAndSettle();
-      expect(section, findsOneWidget);
-    });
-
-    musicTest('an album in the results opens its page', (tester) async {
-      await seedLibrary(db);
-      await pump(tester);
-
-      await tester.enterText(box, 'night');
-      await tester.pumpAndSettle(searchDebounce);
-      await tester.tap(find.widgetWithText(AlbumCard, 'Night Lines'));
-      await tester.pumpAndSettle();
-
-      expect(find.byType(AlbumPage), findsOneWidget);
-    });
-
-    musicTest('there is no search box before a folder is added', (
-      tester,
-    ) async {
-      await pump(tester);
-
-      expect(box, findsNothing);
-    });
   });
 
   group('playlists', () {

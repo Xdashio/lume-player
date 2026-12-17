@@ -466,6 +466,22 @@ abstract final class LumeLayout {
   static const headerGap = LumeSpacing.lg;
 }
 
+/// The command palette (docs/06 — Command palette, D-06).
+abstract final class LumeCommandPalette {
+  /// Widest the palette grows, and its tallest.
+  static const width = 600.0;
+  static const maxHeight = 480.0;
+
+  /// Space between the window's top and the palette.
+  static const topInset = 96.0;
+
+  /// Height of a result row.
+  static const row = 40.0;
+
+  /// Width of the search button in the toolbar.
+  static const buttonWidth = 240.0;
+}
+
 /// The sidebar (docs/06 — Sidebar, D-04).
 abstract final class LumeSidebar {
   /// Width when open, by default.

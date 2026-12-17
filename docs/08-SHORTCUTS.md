@@ -7,8 +7,13 @@ Use `Ctrl` on Linux/Windows, `Cmd` on macOS. Shortcuts are handled with Flutter
 | Key | Action |
 |-----|--------|
 | Ctrl+O | Open file |
+| Ctrl+K | Command palette (search everything, D-06) |
+| Ctrl+F | Command palette too |
+| Ctrl+1 / 2 / 3 / 4 | Recent / Songs / Albums / Artists |
 | Ctrl+, | Settings |
-| Ctrl+F | Search (music) |
+| Ctrl+Shift+Q | Queue |
+| Ctrl+B | Show or hide the sidebar (D-04) |
+| Alt+← / Alt+→ | Back / forward (also mouse side buttons; ⌘[ / ⌘] on macOS, D-05) |
 | Ctrl+Q | Quit |
 | Media keys | Play/pause, next, previous (via OS media controls) |
 

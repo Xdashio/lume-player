@@ -37,6 +37,7 @@ abstract final class SettingKeys {
   static const uiMiniPlayerBounds = 'ui.miniPlayerBounds';
   static const uiSidebarWidth = 'ui.sidebarWidth';
   static const uiSidebarCollapsed = 'ui.sidebarCollapsed';
+  static const uiRecentSearches = 'ui.recentSearches';
   static const openSubtitlesUsername = 'opensubtitles.username';
 
   /// What Settings → Reset to defaults clears: every key but the

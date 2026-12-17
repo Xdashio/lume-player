@@ -1,7 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -23,9 +21,6 @@ import 'package:lume/l10n/generated/app_localizations.dart';
 import 'package:lume/services/library_service.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Ctrl, or ⌘ on macOS, for tooltips that name a shortcut.
-String get _mod => defaultTargetPlatform == TargetPlatform.macOS ? '⌘' : 'Ctrl';
-
 /// Music (docs/07 — Music): Songs, Albums, Artists and Playlists tabs
 /// under a header with scan progress and Add folder. With no folders
 /// yet it is the "Add your music folder" first-run screen. The tabs fill
@@ -39,215 +34,34 @@ class MusicScreen extends ConsumerStatefulWidget {
 }
 
 class _MusicScreenState extends ConsumerState<MusicScreen> {
-  final _search = TextEditingController();
-  final _searchFocus = FocusNode(debugLabel: 'music search');
-
-  @override
-  void dispose() {
-    _search.dispose();
-    _searchFocus.dispose();
-    super.dispose();
-  }
-
-  void _focusSearch() {
-    _searchFocus.requestFocus();
-    _search.selection = TextSelection(
-      baseOffset: 0,
-      extentOffset: _search.text.length,
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final folders = ref.watch(libraryFolderListProvider);
     final hasFolders = folders.value?.isNotEmpty ?? false;
-    final searching = ref.watch(musicSearchProvider).isNotEmpty;
     final Widget body;
     if (!folders.hasValue) {
       body = const SizedBox.shrink();
     } else if (!hasFolders) {
       body = const _FirstRun();
-    } else if (searching) {
-      body = const _SearchResults();
     } else {
       body = const _Tabs();
     }
-    return CallbackShortcuts(
-      bindings: {if (hasFolders) searchActivator: _focusSearch},
-      // Holds focus so Ctrl+F works before anything is clicked.
-      child: Focus(
-        autofocus: true,
-        child: Scaffold(
-          body: PageFrame(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                _Header(
-                  showAdd: hasFolders,
-                  search: hasFolders
-                      ? MusicSearchField(
-                          controller: _search,
-                          focusNode: _searchFocus,
-                        )
-                      : null,
-                ),
-                const SizedBox(height: LumeLayout.headerGap),
-                Expanded(child: body),
-              ],
-            ),
+    // Holds focus so the music keys work before anything is clicked.
+    // Search lives in the command palette (Ctrl+K or Ctrl+F, D-06).
+    return Focus(
+      autofocus: true,
+      child: Scaffold(
+        body: PageFrame(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _Header(showAdd: hasFolders),
+              const SizedBox(height: LumeLayout.headerGap),
+              Expanded(child: body),
+            ],
           ),
         ),
       ),
-    );
-  }
-}
-
-/// Ctrl+F, or ⌘F on macOS: search the music library (docs/08).
-SingleActivator get searchActivator => SingleActivator(
-  LogicalKeyboardKey.keyF,
-  control: defaultTargetPlatform != TargetPlatform.macOS,
-  meta: defaultTargetPlatform == TargetPlatform.macOS,
-);
-
-/// The search box in the Music header. Typing searches after a short
-/// pause; the X or Esc clears it and brings the tabs back.
-class MusicSearchField extends ConsumerWidget {
-  const MusicSearchField({
-    required this.controller,
-    required this.focusNode,
-    super.key,
-  });
-
-  final TextEditingController controller;
-  final FocusNode focusNode;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context);
-    final search = ref.read(musicSearchProvider.notifier);
-    void clear() {
-      controller.clear();
-      search.clear();
-      focusNode.unfocus();
-    }
-
-    return SizedBox(
-      width: LumeSizes.musicSearchWidth,
-      child: CallbackShortcuts(
-        bindings: {const SingleActivator(LogicalKeyboardKey.escape): clear},
-        child: Tooltip(
-          message: l10n.musicSearchTooltip(_mod),
-          child: TextField(
-            controller: controller,
-            focusNode: focusNode,
-            onChanged: search.type,
-            style: LumeType.body.copyWith(color: context.lume.textPrimary),
-            cursorColor: context.lume.accent,
-            decoration: InputDecoration(
-              isDense: true,
-              hintText: l10n.musicSearchHint,
-              // On the tile fill, tertiary falls under 4.5:1.
-              hintStyle: LumeType.body.copyWith(
-                color: context.lume.textSecondary,
-              ),
-              prefixIcon: Icon(
-                LucideIcons.search,
-                size: 16,
-                color: context.lume.textSecondary,
-              ),
-              suffixIcon: ListenableBuilder(
-                listenable: controller,
-                builder: (context, _) => controller.text.isEmpty
-                    ? const SizedBox.shrink()
-                    : IconButton(
-                        tooltip: l10n.musicSearchClear,
-                        iconSize: 16,
-                        color: context.lume.textSecondary,
-                        icon: const Icon(LucideIcons.x),
-                        onPressed: clear,
-                      ),
-              ),
-              filled: true,
-              fillColor: context.lume.tile,
-              contentPadding: const EdgeInsets.symmetric(
-                horizontal: LumeSpacing.sm,
-                vertical: LumeSpacing.sm,
-              ),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(LumeRadius.sm),
-                borderSide: BorderSide.none,
-              ),
-              focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(LumeRadius.sm),
-                borderSide: BorderSide(
-                  color: context.lume.accent,
-                  width: LumeSizes.focusRing,
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Search results in place of the tabs, grouped Songs / Albums / Artists.
-/// The last results stay up while the next search runs.
-class _SearchResults extends ConsumerWidget {
-  const _SearchResults();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context);
-    final found = ref.watch(musicSearchResultsProvider).value;
-    if (found == null) return const SizedBox.shrink();
-    if (found.isEmpty) {
-      return MusicEmptyState(
-        icon: LucideIcons.searchX,
-        title: l10n.musicNoResults(ref.watch(musicSearchProvider)),
-        body: l10n.musicNoResultsBody,
-      );
-    }
-    return ListView(
-      padding: const EdgeInsets.only(
-        top: LumeSpacing.md,
-        bottom: LumeSpacing.xxl,
-      ),
-      children: [
-        if (found.songs.isNotEmpty) ...[
-          SectionTitle(l10n.musicSongsHeading),
-          for (final (index, track) in found.songs.indexed)
-            TrackRow(
-              key: ValueKey(track.id),
-              track: track,
-              number: index + 1,
-              onPlay: () => unawaited(
-                ref
-                    .read(musicPlaybackProvider.notifier)
-                    .play(found.songs, index: index),
-              ),
-            ),
-        ],
-        if (found.albums.isNotEmpty) ...[
-          const SizedBox(height: LumeSpacing.xxl),
-          SectionTitle(l10n.musicAlbumsHeading),
-          CardWrap(
-            children: [
-              for (final album in found.albums) AlbumCard(album: album),
-            ],
-          ),
-        ],
-        if (found.artists.isNotEmpty) ...[
-          const SizedBox(height: LumeSpacing.xxl),
-          SectionTitle(l10n.musicArtistsHeading),
-          CardWrap(
-            children: [
-              for (final artist in found.artists) ArtistCard(artist: artist),
-            ],
-          ),
-        ],
-      ],
     );
   }
 }
@@ -262,10 +76,9 @@ Future<void> addFolder(BuildContext context, WidgetRef ref) async {
 }
 
 class _Header extends ConsumerWidget {
-  const _Header({required this.showAdd, this.search});
+  const _Header({required this.showAdd});
 
   final bool showAdd;
-  final Widget? search;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -282,10 +95,6 @@ class _Header extends ConsumerWidget {
             },
       actions: [
         const ScanStatus(),
-        if (search case final search?) ...[
-          const SizedBox(width: LumeSpacing.lg),
-          search,
-        ],
         const SizedBox(width: LumeSpacing.md),
         IconButton(
           tooltip: l10n.queueOpen,

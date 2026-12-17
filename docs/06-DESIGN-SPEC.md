@@ -145,6 +145,17 @@ Extra colors: `controlHover` `#FFFFFF14`, `knob` `#FFFFFF`.
   `textTertiary` when they can't move), then the trail on a detail page: section in `textSecondary`
   (clickable), `›` in `textTertiary`, the page's name in `textPrimary`. No trail on top-level pages.
 - Pages under it take 8 on top (`pagePadding`, `subPagePadding`). Detail pages have no back arrow.
+- Search button at its right: 240×32, `tile` fill, search icon and "Search" in `textSecondary`,
+  "Ctrl K" in `textTertiary`. Opens the command palette.
+
+## Command palette (`LumeCommandPalette`, D-06)
+- Dialog at the top, 96 from the window's top, 600 wide at most, 480 tall at most. `panel` fill,
+  `panelBorder` hairline, radius `lg`, barrier black at 32%.
+- Box: 16/22 · 500, search icon, no border; a divider under it. Group titles in small capitals
+  (`caption`, `textTertiary`). Rows 40 high: 16px icon in `textSecondary`, title `body`, subtitle
+  `caption` in `textSecondary`, shortcut as key caps (`tile`, `divider` hairline) at the right.
+  Selected row: `controlHover` fill with an ↵ hint. No amber.
+- Footer: key caps with "to move", "to choose", "to close".
 
 ## Components
 

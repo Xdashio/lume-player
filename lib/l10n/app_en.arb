@@ -1336,14 +1336,6 @@
   "@musicMore": {
     "description": "Tooltip on the button that opens a song's menu."
   },
-  "musicSearchHint": "Search songs, albums, artists",
-  "@musicSearchHint": {
-    "description": "Placeholder in the Music search box (Ctrl+F)."
-  },
-  "musicSearchClear": "Clear search",
-  "@musicSearchClear": {
-    "description": "Tooltip on the X in the Music search box."
-  },
   "musicNoResults": "Nothing matches “{query}”",
   "@musicNoResults": {
     "description": "Music search found nothing.",
@@ -1925,16 +1917,6 @@
       }
     }
   },
-  "musicSearchTooltip": "Search ({mod}+F)",
-  "@musicSearchTooltip": {
-    "description": "Tooltip on the music search box, with its shortcut.",
-    "placeholders": {
-      "mod": {
-        "type": "String",
-        "example": "Ctrl"
-      }
-    }
-  },
   "settingsAppearance": "Appearance",
   "@settingsAppearance": {
     "description": "Settings → Appearance (P8-07)."
@@ -1966,6 +1948,79 @@
   "navListen": "Listen",
   "@navListen": {
     "description": "Sidebar group of music pages."
+  },
+  "paletteButton": "Search",
+  "@paletteButton": {
+    "description": "Toolbar button that opens the command palette (D-06)."
+  },
+  "paletteHint": "Search videos, music, pages and actions",
+  "@paletteHint": {
+    "description": "Hint in the command palette's search box."
+  },
+  "paletteRecentSearches": "Recent searches",
+  "@paletteRecentSearches": {
+    "description": "Command palette group: searches the user chose a result from before."
+  },
+  "palettePages": "Pages",
+  "@palettePages": {
+    "description": "Command palette group: places in the app."
+  },
+  "paletteActions": "Actions",
+  "@paletteActions": {
+    "description": "Command palette group: things the app can do."
+  },
+  "paletteVideos": "Videos",
+  "@paletteVideos": {
+    "description": "Command palette group: recent videos."
+  },
+  "paletteFolders": "Folders",
+  "@paletteFolders": {
+    "description": "Command palette group: folders recent videos are in."
+  },
+  "paletteOpenFile": "Open file",
+  "@paletteOpenFile": {
+    "description": "Command palette action that shows the file dialog."
+  },
+  "paletteAddMusicFolder": "Add music folder",
+  "@paletteAddMusicFolder": {
+    "description": "Command palette action that adds a folder to the music library."
+  },
+  "paletteToggleSidebar": "Show or hide the sidebar",
+  "@paletteToggleSidebar": {
+    "description": "Command palette action that collapses or opens the sidebar."
+  },
+  "paletteThemeDark": "Theme: Dark",
+  "@paletteThemeDark": {
+    "description": "Command palette action that switches to the dark theme."
+  },
+  "paletteThemeLight": "Theme: Light",
+  "@paletteThemeLight": {
+    "description": "Command palette action that switches to the light theme."
+  },
+  "paletteThemeSystem": "Theme: Follow system",
+  "@paletteThemeSystem": {
+    "description": "Command palette action that follows the system theme."
+  },
+  "paletteMove": "to move",
+  "@paletteMove": {
+    "description": "Command palette footer, after the up and down key caps."
+  },
+  "paletteChoose": "to choose",
+  "@paletteChoose": {
+    "description": "Command palette footer, after the Enter key cap."
+  },
+  "paletteClose": "to close",
+  "@paletteClose": {
+    "description": "Command palette footer, after the Esc key cap."
+  },
+  "paletteButtonTooltip": "Search Lume ({shortcut})",
+  "@paletteButtonTooltip": {
+    "description": "Tooltip on the toolbar search button, with its shortcut.",
+    "placeholders": {
+      "shortcut": {
+        "type": "String"
+      }
+    }
   },
   "navBack": "Back",
   "@navBack": {
