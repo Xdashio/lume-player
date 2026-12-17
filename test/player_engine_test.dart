@@ -25,6 +25,7 @@ void main() {
         'sub-ass': 'yes',
         'video-timing-offset': '0',
         'audio-delay': '0.035',
+        'demuxer-max-back-bytes': '8388608',
         'slang': 'en',
         'alang': 'en',
       });

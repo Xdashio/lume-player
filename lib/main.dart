@@ -1,11 +1,13 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:lume/app.dart';
 import 'package:lume/core/media_files.dart';
+import 'package:lume/core/perf_timer.dart';
 import 'package:lume/core/router.dart';
 import 'package:lume/data/db/database.dart';
 import 'package:lume/features/equalizer/application/eq_controller.dart';
@@ -28,6 +30,7 @@ import 'package:window_manager/window_manager.dart';
 /// exits), MediaKit, window, database and services, then the app. Files
 /// named on the command line open once the first frame is up.
 Future<void> main(List<String> args) async {
+  StartupTimer.start();
   WidgetsFlutterBinding.ensureInitialized();
 
   final files = filesFromArgs(args);
@@ -36,8 +39,10 @@ Future<void> main(List<String> args) async {
   final isRunningInstance = await instance.claim(files, onArgs: forwarded.add);
   if (!isRunningInstance) exit(0);
 
+  StartupTimer.mark('single instance');
   MediaKit.ensureInitialized();
   await windowManager.ensureInitialized();
+  StartupTimer.mark('window');
 
   // Reference one glyph per Lucide font so release builds subset them.
   LucideIcons.forceCompileTimeTreeShaking();
@@ -47,10 +52,7 @@ Future<void> main(List<String> args) async {
   final settings =
       (await SettingsService(database).loadAll()).valueOrNull ??
       const AppSettings();
-
-  // Initialize logging service.
-  final logging = LoggingService();
-  await logging.initialize();
+  StartupTimer.mark('database');
 
   // Create provider container with overrides.
   final container = ProviderContainer(
@@ -65,13 +67,13 @@ Future<void> main(List<String> args) async {
     ],
   );
 
-  // Ensure services are initialized.
-  await container.read(settingsServiceProvider).loadAll();
-  await container.read(loggingServiceProvider).initialize();
-  _logTools(container);
+  // The log opens once, through the provider everything else reads.
+  final log = container.read(loggingServiceProvider);
+  await log.initialize();
 
   final openFiles = container.read(openFilesControllerProvider.notifier);
 
+  StartupTimer.mark('services');
   runApp(
     UncontrolledProviderScope(
       container: container,
@@ -79,8 +81,20 @@ Future<void> main(List<String> args) async {
     ),
   );
 
+  // Cold start ends when Home is on screen (docs/01: under 1.5 s).
+  unawaited(
+    WidgetsBinding.instance.waitUntilFirstFrameRasterized.then((_) {
+      StartupTimer.mark('first frame');
+      return log.info('startup', StartupTimer.summary());
+    }),
+  );
+
+  if (Platform.environment['LUME_PERF'] == '1') _logFrames(log);
+
   // The app listens for opens once it is built.
   WidgetsBinding.instance.addPostFrameCallback((_) {
+    // Probing for the sync tools touches the disk, so it waits too.
+    _logTools(container);
     if (files.isNotEmpty) unawaited(openFiles.openPaths(files));
     _rescanLibrary(container);
     // The queue from last time waits, paused (P6-02).
@@ -116,6 +130,23 @@ void _logTools(ProviderContainer container) {
         : '${where.source.name} ${where.path}';
     unawaited(log.info('tools', '${tool.bundledName}: $text'));
   }
+}
+
+/// Logs frame times every 5 s (run with `LUME_PERF=1`, P8-05).
+void _logFrames(LoggingService log) {
+  final stats = FrameStats();
+  SchedulerBinding.instance.addTimingsCallback((timings) {
+    for (final t in timings) {
+      stats.add(
+        buildUs: t.buildDuration.inMicroseconds,
+        rasterUs: t.rasterDuration.inMicroseconds,
+      );
+    }
+  });
+  Timer.periodic(const Duration(seconds: 5), (_) {
+    final line = stats.takeSummary();
+    if (line != null) unawaited(log.info('frames', line));
+  });
 }
 
 /// Rescans the music folders in the background on launch (P5-01).
