@@ -105,7 +105,7 @@ class _ResetAll extends ConsumerWidget {
             ? null
             : ref.read(playerControllerProvider.notifier).resetColors,
         style: TextButton.styleFrom(
-          foregroundColor: context.lume.accentHover,
+          foregroundColor: context.lume.textPrimary,
           disabledForegroundColor: context.lume.textTertiary,
           textStyle: LumeType.caption,
           minimumSize: const Size(LumeSizes.minHit, LumeSizes.minHit),

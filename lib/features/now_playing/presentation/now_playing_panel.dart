@@ -72,7 +72,7 @@ class NowPlayingPanel extends ConsumerWidget {
                             ? () => unawaited(controller.clear())
                             : null,
                         style: TextButton.styleFrom(
-                          foregroundColor: context.lume.accent,
+                          foregroundColor: context.lume.textPrimary,
                           textStyle: LumeType.bodyStrong,
                         ),
                         child: Text(l10n.queueClear),

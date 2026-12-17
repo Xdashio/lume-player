@@ -52,7 +52,7 @@ class RecentVideos extends ConsumerWidget {
                   '${l10n.homeOpenShortcut(openFileShortcutLabel(l10n))}',
                 ),
                 style: TextButton.styleFrom(
-                  foregroundColor: context.lume.accent,
+                  foregroundColor: context.lume.textPrimary,
                   textStyle: LumeType.bodyStrong,
                 ),
               ),

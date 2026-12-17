@@ -143,7 +143,7 @@ class _ResetOffset extends ConsumerWidget {
       child: TextButton(
         onPressed: atZero ? null : () => unawaited(_setOffset(ref, 0)),
         style: TextButton.styleFrom(
-          foregroundColor: context.lume.accentHover,
+          foregroundColor: context.lume.textPrimary,
           disabledForegroundColor: context.lume.textTertiary,
           textStyle: LumeType.caption,
           minimumSize: const Size(LumeSizes.minHit, LumeSizes.minHit),
@@ -243,7 +243,7 @@ class _AutoSync extends ConsumerWidget {
   }
 
   static ButtonStyle _linkStyle(BuildContext context) => TextButton.styleFrom(
-    foregroundColor: context.lume.accentHover,
+    foregroundColor: context.lume.textPrimary,
     textStyle: LumeType.caption,
     minimumSize: const Size(LumeSizes.minHit, LumeSizes.minHit),
     padding: const EdgeInsets.symmetric(horizontal: LumeSpacing.sm),

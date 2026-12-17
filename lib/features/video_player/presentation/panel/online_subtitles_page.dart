@@ -233,7 +233,7 @@ class OnlineStatusRow extends StatelessWidget {
             TextButton(
               onPressed: onRetry,
               style: TextButton.styleFrom(
-                foregroundColor: context.lume.accentHover,
+                foregroundColor: context.lume.textPrimary,
                 textStyle: LumeType.caption,
                 minimumSize: const Size(LumeSizes.minHit, LumeSizes.minHit),
               ),

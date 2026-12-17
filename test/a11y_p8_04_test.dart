@@ -111,7 +111,10 @@ void main() {
         expect(side!.color, LumeColors.accent);
         expect(side.width, LumeSizes.focusRing);
         expect(side.strokeAlign, BorderSide.strokeAlignOutside);
-        expect(style.side!.resolve({}), isNull);
+        // Segments keep a hairline border when unfocused (D-02).
+        if (style != theme.segmentedButtonTheme.style) {
+          expect(style.side!.resolve({}), isNull);
+        }
       }
     });
 

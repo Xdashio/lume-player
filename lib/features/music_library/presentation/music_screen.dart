@@ -303,7 +303,7 @@ class _Header extends ConsumerWidget {
               icon: const Icon(LucideIcons.folderPlus, size: 18),
               label: Text(l10n.musicAddFolder),
               style: TextButton.styleFrom(
-                foregroundColor: context.lume.accent,
+                foregroundColor: context.lume.textPrimary,
                 textStyle: LumeType.bodyStrong,
               ),
             ),

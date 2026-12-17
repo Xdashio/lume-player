@@ -172,7 +172,7 @@ class _CustomizeAction extends StatelessWidget {
         onPressed: () =>
             PanelNavigator.of(context).push(subtitleStylePage(l10n)),
         style: TextButton.styleFrom(
-          foregroundColor: context.lume.accentHover,
+          foregroundColor: context.lume.textPrimary,
           textStyle: LumeType.caption,
           minimumSize: const Size(LumeSizes.minHit, LumeSizes.minHit),
           padding: const EdgeInsets.symmetric(horizontal: LumeSpacing.sm),

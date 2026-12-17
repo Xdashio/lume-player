@@ -65,7 +65,16 @@ ThemeData lumeTheme([LumePalette palette = LumePalette.dark]) {
     iconTheme: IconThemeData(color: palette.textSecondary),
     dividerTheme: DividerThemeData(color: palette.divider),
     iconButtonTheme: IconButtonThemeData(style: focusRing),
-    textButtonTheme: TextButtonThemeData(style: focusRing),
+    // Text buttons are ink, not amber: amber is only for what plays (D-02).
+    textButtonTheme: TextButtonThemeData(
+      style: focusRing.copyWith(
+        foregroundColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.disabled)
+              ? palette.textTertiary
+              : palette.textPrimary,
+        ),
+      ),
+    ),
     filledButtonTheme: FilledButtonThemeData(
       style: focusRing.copyWith(
         backgroundColor: WidgetStateProperty.resolveWith(
@@ -92,7 +101,24 @@ ThemeData lumeTheme([LumePalette palette = LumePalette.dark]) {
             states.contains(WidgetState.focused) ? LumeSizes.focusRing : null,
       ),
     ),
-    segmentedButtonTheme: SegmentedButtonThemeData(style: focusRing),
+    // Selected segment: a lifted neutral, not a tint (docs/06, D-02).
+    segmentedButtonTheme: SegmentedButtonThemeData(
+      style: focusRing.copyWith(
+        backgroundColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? palette.segmentSelected
+              : palette.tile,
+        ),
+        foregroundColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? palette.textPrimary
+              : palette.textSecondary,
+        ),
+        side: WidgetStateProperty.resolveWith(
+          (states) => ring(states) ?? BorderSide(color: palette.panelBorder),
+        ),
+      ),
+    ),
     menuButtonTheme: MenuButtonThemeData(style: focusRing),
     hoverColor: palette.tileHover,
     focusColor: palette.accentMuted,
