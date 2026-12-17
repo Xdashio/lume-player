@@ -1,17 +1,19 @@
 import 'package:lume/core/theme/palette.dart';
+import 'package:lume/core/theme/tokens.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The Lume mark (P8-10, docs/06 — Mark): light through a lens. A soft lens
-/// on the left and the light leaving it as a play-shaped beam.
+/// The Lume mark, Beam (D-12, docs/06 — Mark): a lamp slot throwing a beam of
+/// light, with a play notch cut out of the beam. The slot is also the "l" of
+/// the wordmark.
 ///
-/// Drawn from the same 100×100 path data as `assets/branding/lume-mark.svg`
+/// Drawn from the same 100×100 shapes as `assets/branding/lume-mark.svg`
 /// (see [LumeMarkGeometry]); a test keeps the two in step.
 class LumeMark extends StatelessWidget {
-  /// The mark on its indigo→periwinkle tile, as in the rail and app icon.
+  /// The mark on its dark tile, as in the app icon.
   const LumeMark({this.size = 44, super.key}) : color = null, tiled = true;
 
-  /// The mark alone in [color], for empty states and placeholder art.
-  /// [color] defaults to the palette's accent.
+  /// The mark alone in [color], for the sidebar, empty states and
+  /// placeholder art. [color] defaults to the palette's accent.
   const LumeMark.glyph({this.size = 44, this.color, super.key}) : tiled = false;
 
   final double size;
@@ -32,92 +34,207 @@ class LumeMark extends StatelessWidget {
   );
 }
 
-/// The mark's shapes in a 100×100 box, written as SVG path data so the
-/// branding files can be checked against them.
+/// The mark's shapes in a 100×100 box, written as SVG values so the branding
+/// files can be checked against them.
 abstract final class LumeMarkGeometry {
-  static const tileRadius = 24.0;
-  static const tileTop = Color(0xFF3A3E9C);
-  static const tileBottom = Color(0xFF8E94F0);
+  static const tileRadius = 22.0;
+  static const tileTop = Color(0xFF252320);
+  static const tileBottom = Color(0xFF0E0D0C);
 
-  /// `M28 20Q40 50 28 80Q16 50 28 20Z`: a lens standing on its edge.
-  static const lensPath = 'M28 20Q40 50 28 80Q16 50 28 20Z';
+  /// Amber of the light on the tile (the dark palette's accent).
+  static const tileLight = Color(0xFFF2A541);
 
-  /// `M42 32L74 50L42 68Z`, drawn with a 6-unit round join: the beam.
-  static const beamPath = 'M42 32L74 50L42 68Z';
-  static const beamStroke = 6.0;
+  /// The lamp slot: `<rect x="22" y="24" width="14" height="52" rx="7"/>`.
+  static const slot = Rect.fromLTWH(22, 24, 14, 52);
+  static const slotRadius = 7.0;
 
-  /// How much the beam fades toward its tip.
-  static const beamTipOpacity = 0.78;
-  static const lensOpacityOnTile = 0.3;
-  static const lensOpacityGlyph = 0.45;
+  /// `M36 30L86 10L86 90L36 70Z`: the beam, widening as it leaves the slot.
+  static const beamPath = 'M36 30L86 10L86 90L36 70Z';
 
-  static Path lens(double scale) => Path()
-    ..moveTo(28 * scale, 20 * scale)
-    ..quadraticBezierTo(40 * scale, 50 * scale, 28 * scale, 80 * scale)
-    ..quadraticBezierTo(16 * scale, 50 * scale, 28 * scale, 20 * scale)
-    ..close();
+  /// How strong the beam is at the slot; it fades to nothing at its end.
+  static const beamOpacity = 0.78;
+
+  /// The play notch cut out of the beam: the triangle 52,40 68,50 52,60
+  /// with its corners rounded by 2.
+  static const notchPath =
+      'M53.06 38.3L69.06 48.3A2 2 0 0 1 69.06 51.7L53.06 61.7A2 2 0 0 1 '
+      '50 60L50 40A2 2 0 0 1 53.06 38.3Z';
+
+  static RRect slotRRect(double scale) => RRect.fromRectAndRadius(
+    Rect.fromLTWH(
+      slot.left * scale,
+      slot.top * scale,
+      slot.width * scale,
+      slot.height * scale,
+    ),
+    Radius.circular(slotRadius * scale),
+  );
 
   static Path beam(double scale) => Path()
-    ..moveTo(42 * scale, 32 * scale)
-    ..lineTo(74 * scale, 50 * scale)
-    ..lineTo(42 * scale, 68 * scale)
+    ..moveTo(36 * scale, 30 * scale)
+    ..lineTo(86 * scale, 10 * scale)
+    ..lineTo(86 * scale, 90 * scale)
+    ..lineTo(36 * scale, 70 * scale)
     ..close();
+
+  static Path notch(double scale) {
+    final corner = Radius.circular(2 * scale);
+    Offset at(double x, double y) => Offset(x * scale, y * scale);
+    return Path()
+      ..moveTo(53.06 * scale, 38.3 * scale)
+      ..lineTo(69.06 * scale, 48.3 * scale)
+      ..arcToPoint(at(69.06, 51.7), radius: corner)
+      ..lineTo(53.06 * scale, 61.7 * scale)
+      ..arcToPoint(at(50, 60), radius: corner)
+      ..lineTo(50 * scale, 40 * scale)
+      ..arcToPoint(at(53.06, 38.3), radius: corner)
+      ..close();
+  }
 }
 
 /// Paints the mark into its square; also used inside placeholder art.
 class LumeMarkPainter extends CustomPainter {
   const LumeMarkPainter({this.color});
 
-  /// Null paints the tiled mark in white on the gradient tile.
+  /// Null paints the mark in amber on its dark tile.
   final Color? color;
 
   @override
   void paint(Canvas canvas, Size size) {
     final scale = size.shortestSide / 100;
-    final ink = color ?? const Color(0xFFFFFFFF);
+    final box = Offset.zero & Size.square(100 * scale);
+    final light = color ?? LumeMarkGeometry.tileLight;
     if (color == null) {
       final tile = RRect.fromRectAndRadius(
-        Offset.zero & Size.square(100 * scale),
+        box,
         Radius.circular(LumeMarkGeometry.tileRadius * scale),
       );
       canvas.drawRRect(
         tile,
         Paint()
           ..shader = const LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
             colors: [LumeMarkGeometry.tileTop, LumeMarkGeometry.tileBottom],
           ).createShader(tile.outerRect),
       );
     }
-    final lensOpacity = color == null
-        ? LumeMarkGeometry.lensOpacityOnTile
-        : LumeMarkGeometry.lensOpacityGlyph;
-    canvas.drawPath(
-      LumeMarkGeometry.lens(scale),
-      Paint()
-        ..isAntiAlias = true
-        ..color = ink.withValues(alpha: ink.a * lensOpacity),
-    );
-    final beamShader = LinearGradient(
-      colors: [
-        ink,
-        ink.withValues(alpha: ink.a * LumeMarkGeometry.beamTipOpacity),
-      ],
-    ).createShader(Rect.fromLTRB(42 * scale, 0, 74 * scale, 100 * scale));
-    final beam = LumeMarkGeometry.beam(scale);
+    // The beam and its notch go in a layer of their own so the notch cuts
+    // through to whatever is under the mark.
     canvas
-      ..drawPath(beam, Paint()..shader = beamShader)
+      ..saveLayer(box, Paint())
       ..drawPath(
-        beam,
+        LumeMarkGeometry.beam(scale),
         Paint()
-          ..shader = beamShader
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = LumeMarkGeometry.beamStroke * scale
-          ..strokeJoin = StrokeJoin.round,
-      );
+          ..shader = LinearGradient(
+            colors: [
+              light.withValues(alpha: light.a * LumeMarkGeometry.beamOpacity),
+              light.withValues(alpha: 0),
+            ],
+          ).createShader(Rect.fromLTRB(36 * scale, 0, 86 * scale, 0)),
+      )
+      ..drawPath(
+        LumeMarkGeometry.notch(scale),
+        Paint()
+          ..isAntiAlias = true
+          ..blendMode = BlendMode.dstOut,
+      )
+      ..restore()
+      ..drawRRect(LumeMarkGeometry.slotRRect(scale), Paint()..color = light);
   }
 
   @override
   bool shouldRepaint(LumeMarkPainter oldDelegate) => oldDelegate.color != color;
+}
+
+/// The wordmark: the slot stands in for the "l" and its light falls across
+/// "ume". Used at the top of the open sidebar.
+class LumeWordmark extends StatelessWidget {
+  const LumeWordmark({this.fontSize = 20, super.key});
+
+  final double fontSize;
+
+  @override
+  Widget build(BuildContext context) {
+    final lume = context.lume;
+    final style = LumeType.title.copyWith(
+      color: lume.textPrimary,
+      fontSize: fontSize,
+      fontWeight: FontWeight.w700,
+      height: 1,
+      letterSpacing: -fontSize * 0.02,
+    );
+    final slotWidth = fontSize * 0.2;
+    final slotHeight = fontSize * 0.74;
+    return Semantics(
+      label: 'Lume',
+      excludeSemantics: true,
+      child: CustomPaint(
+        painter: _WordmarkGlow(
+          color: lume.accent,
+          start: slotWidth,
+          slotHeight: slotHeight,
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Padding(
+              padding: EdgeInsets.only(bottom: fontSize * 0.04),
+              child: Container(
+                key: const Key('wordmark-slot'),
+                width: slotWidth,
+                height: slotHeight,
+                decoration: BoxDecoration(
+                  color: lume.accent,
+                  borderRadius: BorderRadius.circular(slotWidth / 2),
+                ),
+              ),
+            ),
+            SizedBox(width: fontSize * 0.12),
+            Text('ume', style: style),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The soft light from the slot over "ume".
+class _WordmarkGlow extends CustomPainter {
+  const _WordmarkGlow({
+    required this.color,
+    required this.start,
+    required this.slotHeight,
+  });
+
+  final Color color;
+  final double start;
+  final double slotHeight;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final top = size.height - slotHeight;
+    final mid = top + slotHeight * 0.3;
+    final end = size.width;
+    final path = Path()
+      ..moveTo(start, mid - slotHeight * 0.18)
+      ..lineTo(end, mid - slotHeight * 0.55)
+      ..lineTo(end, mid + slotHeight * 0.55)
+      ..lineTo(start, mid + slotHeight * 0.18)
+      ..close();
+    canvas.drawPath(
+      path,
+      Paint()
+        ..shader = LinearGradient(
+          colors: [color.withValues(alpha: 0.22), color.withValues(alpha: 0)],
+        ).createShader(Rect.fromLTRB(start, 0, end, 0)),
+    );
+  }
+
+  @override
+  bool shouldRepaint(_WordmarkGlow oldDelegate) =>
+      oldDelegate.color != color ||
+      oldDelegate.start != start ||
+      oldDelegate.slotHeight != slotHeight;
 }

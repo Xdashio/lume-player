@@ -77,18 +77,47 @@ void main() {
   });
 
   test('the branding SVGs carry the same shapes the app draws', () {
-    for (final name in ['lume-mark.svg', 'lume-mark-glyph.svg']) {
+    const g = LumeMarkGeometry.slot;
+    for (final name in [
+      'lume-mark.svg',
+      'lume-mark-glyph.svg',
+      'lume-wordmark.svg',
+      'lume-wordmark-dark.svg',
+    ]) {
       final svg = File('assets/branding/$name').readAsStringSync();
-      expect(svg, contains('d="${LumeMarkGeometry.lensPath}"'), reason: name);
-      expect(svg, contains('d="${LumeMarkGeometry.beamPath}"'), reason: name);
+      if (name.startsWith('lume-mark')) {
+        expect(
+          svg,
+          contains(
+            'd="${LumeMarkGeometry.beamPath} ${LumeMarkGeometry.notchPath}"',
+          ),
+          reason: name,
+        );
+      }
       expect(
         svg,
-        contains('stroke-width="${LumeMarkGeometry.beamStroke.toInt()}"'),
+        contains(
+          '<rect x="${g.left.toInt()}" y="${g.top.toInt()}" '
+          'width="${g.width.toInt()}" height="${g.height.toInt()}" '
+          'rx="${LumeMarkGeometry.slotRadius.toInt()}"',
+        ),
         reason: name,
       );
     }
     final tiled = File('assets/branding/lume-mark.svg').readAsStringSync();
     expect(tiled, contains('rx="${LumeMarkGeometry.tileRadius.toInt()}"'));
+  });
+
+  testWidgets('the wordmark reads as Lume and lights its slot', (tester) async {
+    await tester.pumpWidget(
+      const Directionality(
+        textDirection: TextDirection.ltr,
+        child: Center(child: LumeWordmark()),
+      ),
+    );
+    expect(find.text('ume'), findsOneWidget);
+    expect(find.byKey(const Key('wordmark-slot')), findsOneWidget);
+    expect(find.bySemanticsLabel('Lume'), findsOneWidget);
   });
 
   testWidgets('the mark keeps the size it is given', (tester) async {

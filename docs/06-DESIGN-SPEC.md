@@ -299,12 +299,24 @@ Found while testing on Linux (2026-12-13); details are designed in each task:
   album-disc style for albums and songs, an artist style for artists. "Unknown Artist"
   and "Unknown Album" read as missing data; show them quieter, and let very long mix
   titles wrap or truncate cleanly in rows, the mini bar and Now Playing.
-- **Mark:** a signature Lume mark (the "light through a lens" idea below) used in the
-  rail, empty states and placeholder art; P9-01 exports it as the app icon.
+- **Mark:** see "Mark and wordmark" below (D-12 replaced the lens mark).
+
+## Mark and wordmark (D-12)
+- **Mark, Beam:** a lamp slot (rounded bar, 14×52 in a 100 box, radius 7) throwing a beam that
+  widens to the right and fades from 78% to nothing, with a play notch cut out of the beam.
+  Light is the theme accent; the notch shows whatever is under the mark. Drawn by `LumeMark` from
+  `LumeMarkGeometry`; `assets/branding/lume-mark.svg` (on its tile) and `lume-mark-glyph.svg`
+  carry the same shapes, and a test keeps them in step.
+- **Wordmark:** the slot is the "l", then "ume" in Plus Jakarta Sans Bold, with the beam's light
+  (22%, fading out) across the word. `LumeWordmark` in the open sidebar; `lume-wordmark.svg`
+  (light backgrounds) and `lume-wordmark-dark.svg` hold it as outlines.
+- **Where:** wordmark at the top of the open sidebar, the mark alone (30) in the collapsed one,
+  empty states and the label of placeholder discs. Amber here is the brand, not a state.
 
 ## App icon
-Abstract "light through a lens": a rounded square, deep indigo→periwinkle gradient,
-with a soft play-shaped light beam. No text. Export 16–1024px, .ico, .icns.
+`assets/branding/lume-mark.svg`: the Beam mark in amber `#F2A541` on a dark rounded tile
+(radius 22 of 100, `#252320` to `#0E0D0C` top to bottom). No text. P9-01 exports 16–1024 px,
+.ico and .icns from it. At 16 px the notch still reads; nothing smaller is needed.
 
 ## Platform notes
 - **Linux title bar:** GTK dark theme preference is set in `linux/runner/my_application.cc`

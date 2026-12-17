@@ -202,12 +202,7 @@ class _SidebarContent extends ConsumerWidget {
         SizedBox(
           height: 64,
           child: collapsed
-              ? Center(
-                  child: LumeMark.glyph(
-                    size: 28,
-                    color: context.lume.textPrimary,
-                  ),
-                )
+              ? const Center(child: LumeMark.glyph(size: 30))
               : Padding(
                   padding: const EdgeInsets.only(
                     left: LumeSpacing.xxl,
@@ -309,26 +304,12 @@ class _SidebarContent extends ConsumerWidget {
   }
 }
 
-/// "Lume" next to the mark, at the top of the open sidebar.
+/// The Lume wordmark at the top of the open sidebar.
 class _Wordmark extends StatelessWidget {
   const _Wordmark();
 
   @override
-  Widget build(BuildContext context) => Row(
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      LumeMark.glyph(size: 26, color: context.lume.textPrimary),
-      const SizedBox(width: LumeSpacing.sm),
-      Text(
-        'Lume',
-        style: LumeType.title.copyWith(
-          color: context.lume.textPrimary,
-          fontSize: 18,
-          fontWeight: FontWeight.w700,
-        ),
-      ),
-    ],
-  );
+  Widget build(BuildContext context) => const LumeWordmark();
 }
 
 /// A group's name in small capitals; a hairline when collapsed.
