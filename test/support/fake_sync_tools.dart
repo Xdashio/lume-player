@@ -72,16 +72,23 @@ class FakeSyncTools {
       File(p.join(dir.path, 'embedded.srt')).writeAsStringSync(srt);
 
   /// What the stand-in ffprobe reports: the audio's channels and start,
-  /// and the file's start, in seconds.
-  void probe({int channels = 2, double audioStart = 0, double fileStart = 0}) =>
-      File(p.join(dir.path, 'probe.json')).writeAsStringSync(
-        jsonEncode({
-          'streams': [
-            {'channels': channels, 'start_time': '$audioStart'},
-          ],
-          'format': {'start_time': '$fileStart'},
-        }),
-      );
+  /// and the file's start and length, in seconds.
+  void probe({
+    int channels = 2,
+    double audioStart = 0,
+    double fileStart = 0,
+    double? duration,
+  }) => File(p.join(dir.path, 'probe.json')).writeAsStringSync(
+    jsonEncode({
+      'streams': [
+        {'channels': channels, 'start_time': '$audioStart'},
+      ],
+      'format': {
+        'start_time': '$fileStart',
+        if (duration != null) 'duration': '$duration',
+      },
+    }),
+  );
 
   /// Each tool call: `tool`, `args`, and for alass the ALASS_* variables.
   List<Map<String, dynamic>> get calls {

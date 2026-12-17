@@ -8,6 +8,7 @@ import 'package:lume/features/video_player/application/subtitle_sync.dart';
 import 'package:lume/features/video_player/application/watch_session.dart';
 import 'package:lume/features/video_player/presentation/panel/floating_panel.dart';
 import 'package:lume/features/video_player/presentation/panel/panel_step_button.dart';
+import 'package:lume/features/video_player/presentation/sync_report_text.dart';
 import 'package:lume/features/video_player/presentation/widgets/player_shortcuts.dart'
     show formatOffset;
 import 'package:lume/l10n/generated/app_localizations.dart';
@@ -167,6 +168,7 @@ class _AutoSync extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final running = ref.watch(subtitleSyncProvider.select((s) => s.running));
+    final progress = ref.watch(subtitleSyncProvider.select((s) => s.progress));
     final sync = ref.read(subtitleSyncProvider.notifier);
 
     if (running != null) {
@@ -189,7 +191,7 @@ class _AutoSync extends ConsumerWidget {
                 child: Text(
                   running == SyncMode.deep
                       ? l10n.panelDeepSyncing
-                      : l10n.panelSyncing,
+                      : _stageText(l10n, progress),
                   style: LumeType.body.copyWith(
                     color: context.lume.textPrimary,
                   ),
@@ -207,9 +209,29 @@ class _AutoSync extends ConsumerWidget {
       );
     }
 
+    final report = ref.watch(subtitleSyncProvider.select((s) => s.report));
+    final media = ref.watch(playerControllerProvider.select((s) => s.media));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        // How the last sync of this video ended, beside the 0.0s offset it
+        // leaves (the synced file carries the fix, not the offset).
+        if (report != null && report.media == media) ...[
+          Semantics(
+            liveRegion: true,
+            child: Text(
+              syncReportText(l10n, report),
+              key: const ValueKey('sync-result'),
+              textAlign: TextAlign.center,
+              style: LumeType.caption.copyWith(
+                color: report.succeeded
+                    ? context.lume.textSecondary
+                    : context.lume.danger,
+              ),
+            ),
+          ),
+          const SizedBox(height: LumeSpacing.sm),
+        ],
         SizedBox(
           height: LumeSizes.minHit,
           child: FilledButton(
@@ -241,6 +263,16 @@ class _AutoSync extends ConsumerWidget {
       ],
     );
   }
+
+  /// The quick sync's spinner text: what it is doing and, while it reads
+  /// the sound, how far it has got.
+  static String _stageText(AppLocalizations l10n, SyncProgress? progress) =>
+      switch (progress) {
+        SyncProgress(stage: SyncStage.reading, :final fraction?) =>
+          l10n.panelSyncReading((fraction * 100).floor()),
+        SyncProgress(stage: SyncStage.matching) => l10n.panelSyncMatching,
+        _ => l10n.panelSyncing,
+      };
 
   static ButtonStyle _linkStyle(BuildContext context) => TextButton.styleFrom(
     foregroundColor: context.lume.textPrimary,

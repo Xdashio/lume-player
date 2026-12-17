@@ -95,6 +95,57 @@ void main() {
       ]);
     });
 
+    test('reports its stages and how much sound it has read', () async {
+      final length = lines.last.$2 + 10;
+      tools.probe(duration: length);
+      final seen = <SyncProgress>[];
+      final log = <String>[];
+      final job = SyncService(tools: tools.locator, log: log.add).sync(
+        video: video,
+        input: SyncFile(late2),
+        mode: SyncMode.quick,
+        outDir: out,
+        onProgress: seen.add,
+      );
+      final outcome =
+          (await job.result as Success<SyncOutcome, LumeError>).value;
+      expect(outcome.ratio, 1);
+      expect(outcome.stretched, isFalse);
+      expect(seen.first.stage, SyncStage.preparing);
+      expect(seen.last.stage, SyncStage.matching);
+      final read = [
+        for (final s in seen)
+          if (s.stage == SyncStage.reading && s.fraction != null) s.fraction!,
+      ];
+      expect(read, isNotEmpty);
+      expect(read, orderedEquals([...read]..sort()));
+      expect(read.last, closeTo(1, 0.01));
+      // One line per stage, so a sync that goes wrong can be looked into.
+      expect(log.first, startsWith('start quick sync: video Movie.mkv'));
+      expect(log, contains(startsWith('quick sync: sound has 2 channels')));
+      expect(log, contains(startsWith('quick sync: read ')));
+      expect(log.last, startsWith('quick sync done in '));
+    });
+
+    test('a frame rate fix is reported as a stretch', () async {
+      const ratio = 25 / 23.976;
+      final spans = talk(5, count: 120);
+      tools.speechAt(spans, length: spans.last.$2 + 10);
+      final pal = p.join(work.path, 'Movie.pal.srt');
+      File(pal).writeAsStringSync(
+        srtOf([for (final (a, b) in spans) (a / ratio, b / ratio)]),
+      );
+      final outcome =
+          (await run(SyncFile(pal)) as Success<SyncOutcome, LumeError>).value;
+      expect(outcome.ratio, closeTo(ratio, 1e-9));
+      expect(outcome.stretched, isTrue);
+      final synced = parseCues(File(outcome.path).readAsStringSync());
+      expect(
+        (synced.last.start.inMilliseconds - spans.last.$1 * 1000).abs(),
+        lessThanOrEqualTo(60),
+      );
+    });
+
     test('listens to the audio track that is playing', () async {
       final job = service().sync(
         video: video,

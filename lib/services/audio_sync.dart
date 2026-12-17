@@ -250,6 +250,13 @@ class Alignment {
       margin >= minMargin &&
       overlapAfter >= overlapBefore - 0.02;
 
+  /// Why [confident] is false, for the log; empty when it is true.
+  String get doubt => [
+    if (confidence < minConfidence) 'confidence under $minConfidence',
+    if (margin < minMargin) 'margin under $minMargin',
+    if (overlapAfter < overlapBefore - 0.02) 'less overlap than before',
+  ].join(', ');
+
   /// This fit with [extra] added to its shift.
   Alignment shiftedBy(Duration extra) => Alignment(
     ratio: ratio,
