@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/core/widgets/album_art.dart';
+import 'package:lume/core/widgets/tag_style.dart';
 import 'package:lume/features/equalizer/application/eq_controller.dart';
 import 'package:lume/features/equalizer/presentation/equalizer_dialog.dart';
 import 'package:lume/features/music_library/application/music_playback.dart';
@@ -93,7 +94,10 @@ class MiniBar extends ConsumerWidget {
         padding: const EdgeInsets.symmetric(horizontal: LumeSpacing.lg),
         child: Row(
           children: [
-            AlbumArt(artHash: track.artHash),
+            AlbumArt(
+              artHash: track.artHash,
+              seed: albumArtSeed(track.album, track.albumArtist),
+            ),
             const SizedBox(width: LumeSpacing.md),
             SizedBox(
               width: LumeSizes.miniBarInfo,
@@ -114,7 +118,7 @@ class MiniBar extends ConsumerWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: LumeType.caption.copyWith(
-                      color: LumeColors.textSecondary,
+                      color: tagColor(track.artist, LumeColors.textSecondary),
                     ),
                   ),
                 ],

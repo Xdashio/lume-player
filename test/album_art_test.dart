@@ -3,7 +3,6 @@ import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:lume/core/widgets/album_art.dart';
 import 'package:lume/services/cover_art.dart';
 import 'package:lume/services/library_service.dart';
@@ -27,7 +26,7 @@ void main() {
     await tester.pump();
   }
 
-  final disc = find.byIcon(LucideIcons.discAlbum);
+  final disc = find.byType(PlaceholderArt);
 
   testWidgets('an album without a cover shows the placeholder', (tester) async {
     await show(tester, null);

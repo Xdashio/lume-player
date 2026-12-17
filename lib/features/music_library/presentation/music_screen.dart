@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:lume/core/theme/tokens.dart';
+import 'package:lume/core/widgets/lume_mark.dart';
 import 'package:lume/core/widgets/toast.dart';
 import 'package:lume/data/db/database.dart';
 import 'package:lume/features/music_library/application/library_views.dart';
@@ -341,6 +342,7 @@ class _FirstRun extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     return MusicEmptyState(
       icon: LucideIcons.music,
+      graphic: const LumeMark.glyph(size: LumeSizes.emptyMark),
       title: l10n.musicEmptyTitle,
       body: l10n.musicEmptyBody,
       action: FilledButton.icon(
@@ -357,12 +359,16 @@ class MusicEmptyState extends StatelessWidget {
   const MusicEmptyState({
     required this.icon,
     required this.title,
+    this.graphic,
     this.body,
     this.action,
     super.key,
   });
 
   final IconData icon;
+
+  /// Drawn in place of [icon] when set, like the Lume mark on first run.
+  final Widget? graphic;
   final String title;
   final String? body;
   final Widget? action;
@@ -375,7 +381,12 @@ class MusicEmptyState extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: LumeSizes.emptyIcon, color: LumeColors.textTertiary),
+          graphic ??
+              Icon(
+                icon,
+                size: LumeSizes.emptyIcon,
+                color: LumeColors.textTertiary,
+              ),
           const SizedBox(height: LumeSpacing.lg),
           Text(
             title,

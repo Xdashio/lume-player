@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:lume/core/theme/tokens.dart';
+import 'package:lume/core/widgets/tag_style.dart';
 import 'package:lume/core/widgets/toast.dart';
 import 'package:lume/data/db/database.dart';
 import 'package:lume/features/music_library/application/library_views.dart';
@@ -139,7 +140,10 @@ class _TrackRowState extends ConsumerState<TrackRow> {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: LumeType.caption.copyWith(
-                          color: LumeColors.textSecondary,
+                          color: tagColor(
+                            track.artist,
+                            LumeColors.textSecondary,
+                          ),
                         ),
                       ),
                     ],
@@ -153,7 +157,9 @@ class _TrackRowState extends ConsumerState<TrackRow> {
                       track.album,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: secondary,
+                      style: secondary.copyWith(
+                        color: tagColor(track.album, LumeColors.textSecondary),
+                      ),
                     ),
                   ),
                 ],

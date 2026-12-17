@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/core/widgets/album_art.dart';
+import 'package:lume/core/widgets/tag_style.dart';
 import 'package:lume/data/db/database.dart';
 import 'package:lume/features/music_library/application/library_views.dart';
 import 'package:lume/features/music_library/application/music_playback.dart';
@@ -41,6 +42,7 @@ class AlbumPage extends ConsumerWidget {
         _DetailHeader(
           art: AlbumArt(
             artHash: summary.artHash,
+            seed: albumArtSeed(summary.title, summary.albumArtist),
             size: LumeSizes.detailArt,
             radius: LumeRadius.md,
           ),
@@ -85,6 +87,8 @@ class ArtistPage extends ConsumerWidget {
         _DetailHeader(
           art: AlbumArt(
             artHash: summary.artHash,
+            seed: summary.name,
+            kind: ArtKind.artist,
             size: LumeSizes.detailArt,
             radius: LumeSizes.detailArt / 2,
           ),
@@ -223,7 +227,7 @@ class _DetailHeader extends ConsumerWidget {
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: LumeType.titleL.copyWith(
-                  color: LumeColors.textPrimary,
+                  color: tagColor(title, LumeColors.textPrimary),
                   fontSize: 32,
                   height: 1.2,
                 ),
@@ -234,7 +238,7 @@ class _DetailHeader extends ConsumerWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: LumeType.title.copyWith(
-                    color: LumeColors.textSecondary,
+                    color: tagColor(subtitle, LumeColors.textSecondary),
                   ),
                 ),
               const SizedBox(height: LumeSpacing.sm),

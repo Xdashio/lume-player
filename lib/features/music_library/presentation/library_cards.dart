@@ -1,6 +1,7 @@
 import 'package:go_router/go_router.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/core/widgets/album_art.dart';
+import 'package:lume/core/widgets/tag_style.dart';
 import 'package:lume/data/db/daos/library_dao.dart';
 import 'package:lume/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
@@ -17,8 +18,12 @@ class AlbumCard extends StatelessWidget {
     return _Card(
       label: '${album.title}, ${album.albumArtist}',
       onTap: () => context.push('/music/album/${album.id}'),
-      art: (size) =>
-          AlbumArt(artHash: album.artHash, size: size, radius: LumeRadius.md),
+      art: (size) => AlbumArt(
+        artHash: album.artHash,
+        seed: albumArtSeed(album.title, album.albumArtist),
+        size: size,
+        radius: LumeRadius.md,
+      ),
       title: album.title,
       subtitle: album.albumArtist,
     );
@@ -39,8 +44,13 @@ class ArtistCard extends StatelessWidget {
     return _Card(
       label: '${artist.name}, $songs',
       onTap: () => context.push('/music/artist/${artist.id}'),
-      art: (size) =>
-          AlbumArt(artHash: artist.artHash, size: size, radius: size / 2),
+      art: (size) => AlbumArt(
+        artHash: artist.artHash,
+        seed: artist.name,
+        kind: ArtKind.artist,
+        size: size,
+        radius: size / 2,
+      ),
       title: artist.name,
       subtitle: songs,
       centered: true,
@@ -88,7 +98,7 @@ class _Card extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 textAlign: align,
                 style: LumeType.bodyStrong.copyWith(
-                  color: LumeColors.textPrimary,
+                  color: tagColor(title, LumeColors.textPrimary),
                 ),
               ),
               Text(
@@ -97,7 +107,7 @@ class _Card extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 textAlign: align,
                 style: LumeType.caption.copyWith(
-                  color: LumeColors.textSecondary,
+                  color: tagColor(subtitle, LumeColors.textSecondary),
                 ),
               ),
             ],

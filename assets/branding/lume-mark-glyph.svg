@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="512" height="512">
+  <!-- Lume mark without its tile, for empty states and placeholder art.
+       Same paths as lume-mark.svg, in the accent colour. -->
+  <defs>
+    <linearGradient id="beam" gradientUnits="userSpaceOnUse" x1="42" y1="50" x2="74" y2="50">
+      <stop offset="0" stop-color="#6E73D6"/>
+      <stop offset="1" stop-color="#6E73D6" stop-opacity="0.78"/>
+    </linearGradient>
+  </defs>
+  <path d="M28 20Q40 50 28 80Q16 50 28 20Z" fill="#6E73D6" fill-opacity="0.45"/>
+  <path d="M42 32L74 50L42 68Z" fill="url(#beam)" stroke="url(#beam)" stroke-width="6" stroke-linejoin="round"/>
+</svg>

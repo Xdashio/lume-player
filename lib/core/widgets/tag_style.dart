@@ -1,0 +1,17 @@
+import 'package:lume/core/theme/tokens.dart';
+import 'package:lume/services/library_scanner.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// Whether [value] is the scanner's stand-in for a missing tag
+/// ("Unknown Artist", "Unknown Album").
+bool isUnknownTag(String value) =>
+    value == unknownArtist || value == unknownAlbum;
+
+/// The colour for a tag shown in [normal]: one step quieter when the tag is
+/// missing, so "Unknown Artist" doesn't read like a real name (P8-10).
+Color tagColor(String value, Color normal) {
+  if (!isUnknownTag(value)) return normal;
+  return normal == LumeColors.textPrimary
+      ? LumeColors.textSecondary
+      : LumeColors.textTertiary;
+}

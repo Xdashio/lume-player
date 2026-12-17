@@ -2,6 +2,7 @@ import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:lume/core/theme/theme.dart';
 import 'package:lume/core/theme/tokens.dart';
+import 'package:lume/core/widgets/lume_mark.dart';
 import 'package:lume/features/music_library/presentation/mini_bar.dart';
 import 'package:lume/features/open_files/presentation/open_files_scope.dart';
 import 'package:lume/features/video_player/presentation/watch_session_scope.dart';
@@ -129,22 +130,7 @@ class _RailLogo extends StatelessWidget {
   const _RailLogo();
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 44,
-      height: 44,
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [LumeColors.accent, LumeColors.accentHover],
-        ),
-        borderRadius: BorderRadius.circular(LumeRadius.md),
-      ),
-      alignment: Alignment.center,
-      child: const Icon(LucideIcons.play, color: LumeColors.textPrimary),
-    );
-  }
+  Widget build(BuildContext context) => const LumeMark();
 }
 
 /// One navigation entry: icon over label; selected entries get the

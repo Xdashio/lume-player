@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:lume/core/theme/tokens.dart';
+import 'package:lume/core/widgets/tag_style.dart';
 import 'package:lume/data/db/database.dart';
 import 'package:lume/features/music_library/application/music_playback.dart';
 import 'package:lume/features/music_library/presentation/library_cards.dart';
@@ -293,8 +294,30 @@ class _QueueRowState extends State<_QueueRow> {
                               : LumeColors.textPrimary,
                         ),
                       ),
-                      Text(
-                        '${track.artist} · ${track.album}',
+                      Text.rich(
+                        TextSpan(
+                          children: [
+                            TextSpan(
+                              text: track.artist,
+                              style: TextStyle(
+                                color: tagColor(
+                                  track.artist,
+                                  LumeColors.textSecondary,
+                                ),
+                              ),
+                            ),
+                            const TextSpan(text: ' · '),
+                            TextSpan(
+                              text: track.album,
+                              style: TextStyle(
+                                color: tagColor(
+                                  track.album,
+                                  LumeColors.textSecondary,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: LumeType.caption.copyWith(

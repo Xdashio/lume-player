@@ -1,8 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:lume/core/theme/tokens.dart';
+import 'package:lume/core/widgets/lume_mark.dart';
 import 'package:lume/features/home/application/recent_controller.dart';
 import 'package:lume/features/home/presentation/recent_videos.dart';
 import 'package:lume/features/open_files/presentation/file_drop_target.dart';
@@ -103,9 +103,8 @@ class HomeDropZone extends ConsumerWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(
-            LucideIcons.film,
-            size: LumeSizes.dropZoneIcon,
+          LumeMark.glyph(
+            size: LumeSizes.emptyMark,
             color: dragging ? LumeColors.accent : LumeColors.textTertiary,
           ),
           const SizedBox(height: LumeSpacing.lg),
