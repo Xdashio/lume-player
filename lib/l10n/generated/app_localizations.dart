@@ -1908,6 +1908,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Save'**
   String get actionSave;
+
+  /// Screen reader label of the Now Playing view.
+  ///
+  /// In en, this message translates to:
+  /// **'Now Playing'**
+  String get nowPlayingTitle;
+
+  /// Tooltip on the mini bar's art and song name, which open Now Playing.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Now Playing'**
+  String get nowPlayingOpen;
+
+  /// Button that closes Now Playing, with its shortcut.
+  ///
+  /// In en, this message translates to:
+  /// **'Close (Esc)'**
+  String get nowPlayingClose;
+
+  /// Now Playing volume icon tooltip when sound is on.
+  ///
+  /// In en, this message translates to:
+  /// **'Mute'**
+  String get nowPlayingMute;
+
+  /// Now Playing volume icon tooltip when muted.
+  ///
+  /// In en, this message translates to:
+  /// **'Unmute'**
+  String get nowPlayingUnmute;
 }
 
 class _AppLocalizationsDelegate

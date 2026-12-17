@@ -10,6 +10,7 @@ import 'package:lume/core/widgets/album_art.dart';
 import 'package:lume/features/equalizer/application/eq_controller.dart';
 import 'package:lume/features/equalizer/presentation/equalizer_dialog.dart';
 import 'package:lume/features/music_library/application/music_playback.dart';
+import 'package:lume/features/now_playing/application/now_playing.dart';
 import 'package:lume/features/video_player/presentation/time_format.dart';
 import 'package:lume/features/video_player/presentation/widgets/player_shortcuts.dart'
     show isTyping;
@@ -50,7 +51,7 @@ const queuePath = '/music/queue';
 /// Music mini bar (docs/06 — Mini bar): 72 high at the bottom of every
 /// screen but the video player, while there is a song in the queue.
 ///
-/// Art · title and artist · previous, play/pause, next · seek with times ·
+/// Art · title and artist (a click opens Now Playing) · previous, play/pause, next · seek with times ·
 /// volume · lyrics (arrives with Now Playing) · queue.
 class MiniBar extends ConsumerWidget {
   const MiniBar({required this.currentPath, super.key});
@@ -93,28 +94,36 @@ class MiniBar extends ConsumerWidget {
         padding: const EdgeInsets.symmetric(horizontal: LumeSpacing.lg),
         child: Row(
           children: [
-            AlbumArt(artHash: track.artHash),
-            const SizedBox(width: LumeSpacing.md),
-            SizedBox(
-              width: LumeSizes.miniBarInfo,
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.start,
+            _OpenNowPlaying(
+              tooltip: l10n.nowPlayingOpen,
+              onTap: ref.read(nowPlayingProvider.notifier).open,
+              child: Row(
                 children: [
-                  Text(
-                    track.title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: LumeType.bodyStrong.copyWith(
-                      color: LumeColors.textPrimary,
-                    ),
-                  ),
-                  Text(
-                    track.artist,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: LumeType.caption.copyWith(
-                      color: LumeColors.textSecondary,
+                  AlbumArt(artHash: track.artHash),
+                  const SizedBox(width: LumeSpacing.md),
+                  SizedBox(
+                    width: LumeSizes.miniBarInfo,
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          track.title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: LumeType.bodyStrong.copyWith(
+                            color: LumeColors.textPrimary,
+                          ),
+                        ),
+                        Text(
+                          track.artist,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: LumeType.caption.copyWith(
+                            color: LumeColors.textSecondary,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ],
@@ -188,6 +197,38 @@ class MiniBar extends ConsumerWidget {
               },
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The art and song name: a click opens Now Playing.
+class _OpenNowPlaying extends StatelessWidget {
+  const _OpenNowPlaying({
+    required this.tooltip,
+    required this.onTap,
+    required this.child,
+  });
+
+  final String tooltip;
+  final VoidCallback onTap;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: tooltip,
+      child: Semantics(
+        button: true,
+        label: tooltip,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(LumeRadius.sm),
+          child: Padding(
+            padding: const EdgeInsets.all(LumeSpacing.xs),
+            child: child,
+          ),
         ),
       ),
     );

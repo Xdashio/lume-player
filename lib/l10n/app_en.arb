@@ -1478,5 +1478,30 @@
   "actionSave": "Save",
   "@actionSave": {
     "description": "Button that confirms a dialog's change."
+  },
+  "nowPlayingTitle": "Now Playing",
+  "@nowPlayingTitle": {
+    "description": "Screen reader label of the Now Playing view.",
+    "type": "text"
+  },
+  "nowPlayingOpen": "Open Now Playing",
+  "@nowPlayingOpen": {
+    "description": "Tooltip on the mini bar's art and song name, which open Now Playing.",
+    "type": "text"
+  },
+  "nowPlayingClose": "Close (Esc)",
+  "@nowPlayingClose": {
+    "description": "Button that closes Now Playing, with its shortcut.",
+    "type": "text"
+  },
+  "nowPlayingMute": "Mute",
+  "@nowPlayingMute": {
+    "description": "Now Playing volume icon tooltip when sound is on.",
+    "type": "text"
+  },
+  "nowPlayingUnmute": "Unmute",
+  "@nowPlayingUnmute": {
+    "description": "Now Playing volume icon tooltip when muted.",
+    "type": "text"
   }
 }

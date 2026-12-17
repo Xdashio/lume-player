@@ -1085,4 +1085,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get actionSave => 'Save';
+
+  @override
+  String get nowPlayingTitle => 'Now Playing';
+
+  @override
+  String get nowPlayingOpen => 'Open Now Playing';
+
+  @override
+  String get nowPlayingClose => 'Close (Esc)';
+
+  @override
+  String get nowPlayingMute => 'Mute';
+
+  @override
+  String get nowPlayingUnmute => 'Unmute';
 }

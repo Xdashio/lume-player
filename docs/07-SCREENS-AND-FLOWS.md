@@ -91,6 +91,15 @@ Seek, controls, shuffle/repeat, volume.
 Right tabs: **Lyrics** (synced: current line `textPrimary` + scaled 1.05, others
 `textSecondary`, auto-scroll, click = seek; plain: scrollable text; none: "No lyrics found" + Retry) · **Queue** (drag reorder, remove, clear, "Up next").
 
+As built (P7-02): opens from the mini bar's art and song name and covers the whole
+window, rail and bar included (`NowPlayingOverlay` in the shell, open state in
+`nowPlayingProvider`). It rises in over `slow` (fades only with reduce motion); Esc
+or the close button closes it, and it closes when the queue empties or a video
+opens. The background is the cover decoded tiny and stretched at 30% opacity: a
+blur filter or a full-window gradient drew a hard band under Linux software
+rendering. Music keys keep working while it is open. The right-hand tabs come in
+P7-03; until then the left column sits in the middle.
+
 ### Equalizer dialog
 Opened with Ctrl+E (music keys), the mini bar's equalizer button, or the video
 panel's Equalizer row.

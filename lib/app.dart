@@ -3,6 +3,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:lume/core/theme/theme.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/features/music_library/presentation/mini_bar.dart';
+import 'package:lume/features/now_playing/presentation/now_playing_view.dart';
 import 'package:lume/features/open_files/presentation/open_files_scope.dart';
 import 'package:lume/features/video_player/presentation/watch_session_scope.dart';
 import 'package:lume/l10n/generated/app_localizations.dart';
@@ -35,7 +36,8 @@ class LumeApp extends StatelessWidget {
 }
 
 /// App shell: left rail (Home · Music · Settings) + routed content, with
-/// the music mini bar along the bottom and the music keys (docs/08).
+/// the music mini bar along the bottom, Now Playing over it all when open,
+/// and the music keys (docs/08).
 ///
 /// Rendered by the `ShellRoute` for `/home`, `/music` and `/settings`.
 /// The `/player` route sits outside the shell — the video player never
@@ -55,19 +57,26 @@ class AppShell extends StatelessWidget {
   Widget build(BuildContext context) {
     return MusicShortcuts(
       child: Scaffold(
-        body: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+        body: Stack(
+          fit: StackFit.expand,
           children: [
-            Expanded(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  AppRail(currentPath: currentPath),
-                  Expanded(child: child),
-                ],
-              ),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      AppRail(currentPath: currentPath),
+                      Expanded(child: child),
+                    ],
+                  ),
+                ),
+                MiniBar(currentPath: currentPath),
+              ],
             ),
-            MiniBar(currentPath: currentPath),
+            // Opened from the mini bar; covers the rail and the bar too.
+            const NowPlayingOverlay(),
           ],
         ),
       ),
