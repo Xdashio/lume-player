@@ -111,6 +111,22 @@ and leaves the on/off switch alone. No preamp row on Windows (docs/04).
 | Accounts | OpenSubtitles sign-in, own API key (advanced), remaining downloads |
 | About | Version, licenses (`showLicensePage` + bundled tools), GitHub link |
 
+**As built (P8-02):** every section is on one page in that order, then **Reset to
+defaults** (asked first; clears every docs/03 key but the OpenSubtitles account and the
+per-speaker audio delays, then mpv and the equalizer follow). General has only the
+open-with help for now: start page, remember window size and single instance have no
+setting key yet, and Theme comes in P8-07. Playback: hardware decoding, seek step
+(5/10/15/30 s), resume (ask/always/never), default speed (applied when a video opens).
+Subtitles: show subtitles when a video opens (`subs.enabled`), load subtitle files next
+to the video (`sub-auto`), preferred languages (chips in order with Add language; mpv
+gets each code with its three-letter forms, `en` → `en,eng`), and Reset look (the look
+itself is edited in the player's panel). Audio: preferred audio languages and Open
+equalizer. Library: folders (missing ones marked "Folder not found"), Add folder,
+Remove (asked first), Rescan with progress. About: version, Source code (GitHub),
+Licenses (`showLicensePage` with the sections of `THIRD_PARTY_NOTICES.md` and Inter's
+OFL added through `LicenseRegistry`), Open log folder. Volume and volume boost stay in
+the player.
+
 ### Accounts (P4-04)
 Only this section exists until P8-02. One OpenSubtitles card:
 - **Signed out:** "Sign in to download more subtitles: 20 a day with a free account,

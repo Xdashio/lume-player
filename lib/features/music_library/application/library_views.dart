@@ -164,6 +164,20 @@ class LibraryActions extends _$LibraryActions {
   /// Shows [path] in its folder (track menu → Show in folder).
   Future<bool> showInFolder(String path) =>
       ref.read(fileManagerProvider).reveal(path);
+
+  /// Stops watching folder [id] (Settings → Library); its songs leave the
+  /// library and the files stay.
+  Future<void> removeFolder(int id) =>
+      ref.read(libraryServiceProvider).removeFolder(id);
+
+  /// Scans every folder again (Settings → Library → Rescan).
+  Future<void> rescan() async {
+    try {
+      await ref.read(libraryServiceProvider).scanAll();
+    } on Object {
+      // The scan reports its own progress; a failed one just stops.
+    }
+  }
 }
 
 /// How long the search box waits after a key press before it searches.

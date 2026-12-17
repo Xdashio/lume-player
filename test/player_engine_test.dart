@@ -25,8 +25,8 @@ void main() {
         'sub-ass': 'yes',
         'video-timing-offset': '0',
         'audio-delay': '0.035',
-        'slang': 'en',
-        'alang': 'en',
+        'slang': 'en,eng',
+        'alang': 'en,eng',
       });
     });
 

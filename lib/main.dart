@@ -7,6 +7,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:lume/app.dart';
 import 'package:lume/core/media_files.dart';
 import 'package:lume/core/router.dart';
+import 'package:lume/core/third_party_licenses.dart';
 import 'package:lume/data/db/database.dart';
 import 'package:lume/features/equalizer/application/eq_controller.dart';
 import 'package:lume/features/media_session/application/media_session_controller.dart';
@@ -31,6 +32,7 @@ import 'package:window_manager/window_manager.dart';
 /// named on the command line open once the first frame is up.
 Future<void> main(List<String> args) async {
   WidgetsFlutterBinding.ensureInitialized();
+  registerThirdPartyLicenses();
 
   final files = filesFromArgs(args);
   final forwarded = StreamController<List<String>>();

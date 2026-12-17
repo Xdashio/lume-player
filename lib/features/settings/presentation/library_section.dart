@@ -1,0 +1,133 @@
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:lume/core/theme/tokens.dart';
+import 'package:lume/data/db/database.dart';
+import 'package:lume/features/music_library/application/library_views.dart';
+import 'package:lume/features/music_library/presentation/music_screen.dart'
+    show ScanStatus, addFolder;
+import 'package:lume/features/settings/application/settings_actions.dart';
+import 'package:lume/features/settings/presentation/confirm_dialog.dart';
+import 'package:lume/features/settings/presentation/settings_tiles.dart';
+import 'package:lume/l10n/generated/app_localizations.dart';
+import 'package:lume/services/library_service.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:path/path.dart' as p;
+
+/// Settings → Library (docs/07): the watched music folders, with Add
+/// folder, Remove (asked first) and Rescan.
+class LibrarySettingsSection extends ConsumerWidget {
+  const LibrarySettingsSection({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final folders = ref.watch(libraryFolderListProvider).value ?? const [];
+    final scanning =
+        ref.watch(libraryScanProgressProvider).value?.running ?? false;
+    return SettingsSection(
+      title: l10n.settingsLibrary,
+      children: [
+        if (folders.isEmpty)
+          Text(
+            l10n.settingsNoFolders,
+            style: LumeType.body.copyWith(color: LumeColors.textSecondary),
+          )
+        else
+          Column(
+            children: [
+              for (final folder in folders) _FolderRow(folder: folder),
+            ],
+          ),
+        Row(
+          children: [
+            OutlinedButton.icon(
+              key: const Key('settings-add-folder'),
+              onPressed: () => unawaited(addFolder(context, ref)),
+              icon: const Icon(LucideIcons.folderPlus, size: 16),
+              label: Text(l10n.musicAddFolder),
+            ),
+            const SizedBox(width: LumeSpacing.sm),
+            OutlinedButton.icon(
+              key: const Key('settings-rescan'),
+              onPressed: folders.isEmpty || scanning
+                  ? null
+                  : () => unawaited(
+                      ref.read(libraryActionsProvider.notifier).rescan(),
+                    ),
+              icon: const Icon(LucideIcons.refreshCw, size: 16),
+              label: Text(l10n.settingsRescan),
+            ),
+            const Spacer(),
+            const ScanStatus(),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _FolderRow extends ConsumerWidget {
+  const _FolderRow({required this.folder});
+
+  final LibraryFolder folder;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final missing = !folderExists(folder.path);
+    final name = p.basename(folder.path);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: LumeSpacing.xs),
+      child: Row(
+        children: [
+          Icon(
+            missing ? LucideIcons.folderX : LucideIcons.folder,
+            size: 18,
+            color: missing ? LumeColors.warning : LumeColors.textSecondary,
+          ),
+          const SizedBox(width: LumeSpacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  folder.path,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: LumeType.body.copyWith(color: LumeColors.textPrimary),
+                ),
+                if (missing)
+                  Text(
+                    l10n.settingsFolderMissing,
+                    style: LumeType.caption.copyWith(color: LumeColors.warning),
+                  ),
+              ],
+            ),
+          ),
+          IconButton(
+            key: Key('remove-folder-${folder.id}'),
+            tooltip: l10n.settingsRemoveFolder(name),
+            icon: const Icon(LucideIcons.trash2, size: 16),
+            color: LumeColors.textSecondary,
+            onPressed: () => unawaited(_remove(context, ref, name)),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _remove(BuildContext context, WidgetRef ref, String name) async {
+    final l10n = AppLocalizations.of(context);
+    final ok = await showSettingsConfirm(
+      context,
+      title: l10n.settingsRemoveFolderTitle(name),
+      body: l10n.settingsRemoveFolderBody,
+      confirmLabel: l10n.settingsRemove,
+    );
+    if (ok ?? false) {
+      await ref.read(libraryActionsProvider.notifier).removeFolder(folder.id);
+    }
+  }
+}

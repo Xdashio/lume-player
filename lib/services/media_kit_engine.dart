@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:lume/core/languages.dart';
 import 'package:lume/services/player_engine.dart';
 import 'package:lume/services/settings_service.dart';
 import 'package:media_kit/media_kit.dart';
@@ -344,8 +345,8 @@ int mpvMoveTarget(int from, int to) => from < to ? to + 1 : to;
 
 /// mpv options set once when the engine starts (docs/04 - Init options).
 Map<String, String> initOptions(AppSettings settings) {
-  final slang = settings.subsPreferredLangs.join(',');
-  final alang = settings.audioPreferredLangs.join(',');
+  final slang = mpvLanguageList(settings.subsPreferredLangs);
+  final alang = mpvLanguageList(settings.audioPreferredLangs);
   return {
     'hwdec': settings.hwdec,
     'keep-open': 'yes',

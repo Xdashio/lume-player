@@ -54,8 +54,9 @@ void main() {
     await pump(tester);
 
     expect(find.text('PLAYBACK'), findsOneWidget);
+    // The first choice in the section is Hardware decoding.
     SegmentedButton<String> choice() => tester.widget<SegmentedButton<String>>(
-      find.byType(SegmentedButton<String>),
+      find.byType(SegmentedButton<String>).first,
     );
     expect(choice().selected, {hwdecFast});
 
@@ -77,6 +78,28 @@ void main() {
       engine.calls.map((c) => c.toString()),
       contains('setProperty([hwdec, auto-copy-safe])'),
     );
+    await close(tester);
+  });
+
+  testWidgets('seek step, resume and default speed are saved', (tester) async {
+    await pump(tester);
+
+    await tester.tap(find.text('30 s'));
+    await tester.tap(find.text('Never'));
+    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('settings-default-speed')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('1.5×').last);
+    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+    await tester.pumpAndSettle();
+
+    final settings = await saved(tester);
+    expect(settings.seekStepS, 30);
+    expect(settings.resume, 'never');
+    expect(settings.defaultSpeed, 1.5);
+    expect(find.text('1.5×'), findsOneWidget);
     await close(tester);
   });
 

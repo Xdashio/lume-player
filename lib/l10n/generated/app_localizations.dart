@@ -1956,6 +1956,318 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Save'**
   String get actionSave;
+
+  /// Settings section for app-wide choices.
+  ///
+  /// In en, this message translates to:
+  /// **'General'**
+  String get settingsGeneral;
+
+  /// Title of the help about opening files with Lume from the file manager.
+  ///
+  /// In en, this message translates to:
+  /// **'Open files with Lume'**
+  String get settingsOpenWith;
+
+  /// How to make Lume open files from the file manager.
+  ///
+  /// In en, this message translates to:
+  /// **'In your file manager, right-click a video or song, choose Open with, then pick Lume Video Player. Tick “Always use this app” to make Lume the default.'**
+  String get settingsOpenWithHint;
+
+  /// Settings → Playback: how far the arrow keys jump.
+  ///
+  /// In en, this message translates to:
+  /// **'Seek step'**
+  String get settingsSeekStep;
+
+  /// Hint under Seek step.
+  ///
+  /// In en, this message translates to:
+  /// **'How far ← and → jump in a video.'**
+  String get settingsSeekStepHint;
+
+  /// A number of seconds, short.
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds} s'**
+  String settingsSeconds(int seconds);
+
+  /// Settings → Playback: what happens when a video was watched before.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume where you left off'**
+  String get settingsResume;
+
+  /// Hint under Resume.
+  ///
+  /// In en, this message translates to:
+  /// **'What happens when you open a video you stopped partway through.'**
+  String get settingsResumeHint;
+
+  /// Resume choice: ask each time.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask'**
+  String get settingsResumeAsk;
+
+  /// Resume choice: always resume.
+  ///
+  /// In en, this message translates to:
+  /// **'Always'**
+  String get settingsResumeAlways;
+
+  /// Resume choice: always start from the beginning.
+  ///
+  /// In en, this message translates to:
+  /// **'Never'**
+  String get settingsResumeNever;
+
+  /// Settings → Playback: the speed a video starts at.
+  ///
+  /// In en, this message translates to:
+  /// **'Default speed'**
+  String get settingsDefaultSpeed;
+
+  /// Hint under Default speed.
+  ///
+  /// In en, this message translates to:
+  /// **'The speed each video starts at.'**
+  String get settingsDefaultSpeedHint;
+
+  /// Settings section for subtitles.
+  ///
+  /// In en, this message translates to:
+  /// **'Subtitles'**
+  String get settingsSubtitles;
+
+  /// Settings → Subtitles: whether subtitles show when a video opens.
+  ///
+  /// In en, this message translates to:
+  /// **'Show subtitles'**
+  String get settingsShowSubtitles;
+
+  /// Hint under Show subtitles.
+  ///
+  /// In en, this message translates to:
+  /// **'Whether subtitles show when you start watching. C switches them while you watch.'**
+  String get settingsShowSubtitlesHint;
+
+  /// Settings → Subtitles: load .srt and similar files from the video's folder.
+  ///
+  /// In en, this message translates to:
+  /// **'Load subtitle files next to the video'**
+  String get settingsSidecar;
+
+  /// Hint under the sidecar setting.
+  ///
+  /// In en, this message translates to:
+  /// **'Picks up .srt, .ass and .vtt files with the same name as the video.'**
+  String get settingsSidecarHint;
+
+  /// Settings → Subtitles: languages tried first, in order.
+  ///
+  /// In en, this message translates to:
+  /// **'Preferred subtitle languages'**
+  String get settingsSubtitleLangs;
+
+  /// Settings → Audio: languages tried first, in order.
+  ///
+  /// In en, this message translates to:
+  /// **'Preferred audio languages'**
+  String get settingsAudioLangs;
+
+  /// Hint under the preferred language lists.
+  ///
+  /// In en, this message translates to:
+  /// **'Lume picks the first one a video has.'**
+  String get settingsLangsHint;
+
+  /// Button that adds a language to a preferred list.
+  ///
+  /// In en, this message translates to:
+  /// **'Add language'**
+  String get settingsAddLanguage;
+
+  /// Screen-reader name of the button that takes a language off the list.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {language}'**
+  String settingsRemoveLanguage(String language);
+
+  /// Settings → Subtitles: the size, colour and background of subtitles.
+  ///
+  /// In en, this message translates to:
+  /// **'Subtitle look'**
+  String get settingsSubtitleStyle;
+
+  /// Hint under Subtitle look.
+  ///
+  /// In en, this message translates to:
+  /// **'Change it while a video plays, from the subtitle panel (G).'**
+  String get settingsSubtitleStyleHint;
+
+  /// Button that puts the subtitle look back to the default.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset look'**
+  String get settingsResetStyle;
+
+  /// Settings section for audio.
+  ///
+  /// In en, this message translates to:
+  /// **'Audio'**
+  String get settingsAudio;
+
+  /// Hint beside the Equalizer button in Settings → Audio.
+  ///
+  /// In en, this message translates to:
+  /// **'Shape the sound with ten bands and presets.'**
+  String get settingsEqualizerHint;
+
+  /// Button that opens the equalizer.
+  ///
+  /// In en, this message translates to:
+  /// **'Open equalizer'**
+  String get settingsOpenEqualizer;
+
+  /// Settings section for the music library folders.
+  ///
+  /// In en, this message translates to:
+  /// **'Library'**
+  String get settingsLibrary;
+
+  /// Settings → Library when no folder is watched.
+  ///
+  /// In en, this message translates to:
+  /// **'No music folders yet.'**
+  String get settingsNoFolders;
+
+  /// Under a library folder that no longer exists, such as an unplugged drive.
+  ///
+  /// In en, this message translates to:
+  /// **'Folder not found'**
+  String get settingsFolderMissing;
+
+  /// Screen-reader name of the button that stops watching a folder.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {folder}'**
+  String settingsRemoveFolder(String folder);
+
+  /// Title of the dialog that confirms removing a library folder.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {folder}?'**
+  String settingsRemoveFolderTitle(String folder);
+
+  /// Body of the remove-folder dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Its songs leave your library. The files stay where they are.'**
+  String get settingsRemoveFolderBody;
+
+  /// Confirm button of the remove-folder dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get settingsRemove;
+
+  /// Button that scans the music folders again.
+  ///
+  /// In en, this message translates to:
+  /// **'Rescan'**
+  String get settingsRescan;
+
+  /// Settings section with the version and licenses.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get settingsAbout;
+
+  /// The app version in Settings → About.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version}'**
+  String settingsVersion(String version);
+
+  /// Button that opens the open-source licenses page.
+  ///
+  /// In en, this message translates to:
+  /// **'Licenses'**
+  String get settingsLicenses;
+
+  /// Button that opens the open-source licenses page.
+  ///
+  /// In en, this message translates to:
+  /// **'View licenses'**
+  String get settingsViewLicenses;
+
+  /// Hint beside the Licenses button.
+  ///
+  /// In en, this message translates to:
+  /// **'Lume is built on open-source software, including mpv, FFmpeg and alass.'**
+  String get settingsLicensesHint;
+
+  /// Button that opens Lume's GitHub page.
+  ///
+  /// In en, this message translates to:
+  /// **'Source code'**
+  String get settingsSourceCode;
+
+  /// Button that shows Lume's log files in the file manager.
+  ///
+  /// In en, this message translates to:
+  /// **'Open log folder'**
+  String get settingsOpenLogs;
+
+  /// Settings → About: the row with the Open log folder button.
+  ///
+  /// In en, this message translates to:
+  /// **'Log files'**
+  String get settingsLogFiles;
+
+  /// Hint beside Open log folder.
+  ///
+  /// In en, this message translates to:
+  /// **'The log helps when you report a problem.'**
+  String get settingsOpenLogsHint;
+
+  /// Toast when a folder or web page couldn't be opened.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open that.'**
+  String get settingsCouldNotOpen;
+
+  /// Button that puts every setting back to its default.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset to defaults'**
+  String get settingsReset;
+
+  /// Title of the dialog that confirms Reset to defaults.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset every setting?'**
+  String get settingsResetTitle;
+
+  /// Body of the Reset to defaults dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Playback, subtitles, audio, music and the equalizer go back to their defaults. Your library, playlists and OpenSubtitles sign-in stay.'**
+  String get settingsResetBody;
+
+  /// Toast after Reset to defaults.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings are back to their defaults.'**
+  String get settingsResetDone;
+
+  /// Toast when Reset to defaults failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t reset the settings.'**
+  String get settingsResetFailed;
 }
 
 class _AppLocalizationsDelegate

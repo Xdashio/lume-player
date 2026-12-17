@@ -1110,4 +1110,179 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get actionSave => 'Save';
+
+  @override
+  String get settingsGeneral => 'General';
+
+  @override
+  String get settingsOpenWith => 'Open files with Lume';
+
+  @override
+  String get settingsOpenWithHint =>
+      'In your file manager, right-click a video or song, choose Open with, then pick Lume Video Player. Tick “Always use this app” to make Lume the default.';
+
+  @override
+  String get settingsSeekStep => 'Seek step';
+
+  @override
+  String get settingsSeekStepHint => 'How far ← and → jump in a video.';
+
+  @override
+  String settingsSeconds(int seconds) {
+    return '$seconds s';
+  }
+
+  @override
+  String get settingsResume => 'Resume where you left off';
+
+  @override
+  String get settingsResumeHint =>
+      'What happens when you open a video you stopped partway through.';
+
+  @override
+  String get settingsResumeAsk => 'Ask';
+
+  @override
+  String get settingsResumeAlways => 'Always';
+
+  @override
+  String get settingsResumeNever => 'Never';
+
+  @override
+  String get settingsDefaultSpeed => 'Default speed';
+
+  @override
+  String get settingsDefaultSpeedHint => 'The speed each video starts at.';
+
+  @override
+  String get settingsSubtitles => 'Subtitles';
+
+  @override
+  String get settingsShowSubtitles => 'Show subtitles';
+
+  @override
+  String get settingsShowSubtitlesHint =>
+      'Whether subtitles show when you start watching. C switches them while you watch.';
+
+  @override
+  String get settingsSidecar => 'Load subtitle files next to the video';
+
+  @override
+  String get settingsSidecarHint =>
+      'Picks up .srt, .ass and .vtt files with the same name as the video.';
+
+  @override
+  String get settingsSubtitleLangs => 'Preferred subtitle languages';
+
+  @override
+  String get settingsAudioLangs => 'Preferred audio languages';
+
+  @override
+  String get settingsLangsHint => 'Lume picks the first one a video has.';
+
+  @override
+  String get settingsAddLanguage => 'Add language';
+
+  @override
+  String settingsRemoveLanguage(String language) {
+    return 'Remove $language';
+  }
+
+  @override
+  String get settingsSubtitleStyle => 'Subtitle look';
+
+  @override
+  String get settingsSubtitleStyleHint =>
+      'Change it while a video plays, from the subtitle panel (G).';
+
+  @override
+  String get settingsResetStyle => 'Reset look';
+
+  @override
+  String get settingsAudio => 'Audio';
+
+  @override
+  String get settingsEqualizerHint =>
+      'Shape the sound with ten bands and presets.';
+
+  @override
+  String get settingsOpenEqualizer => 'Open equalizer';
+
+  @override
+  String get settingsLibrary => 'Library';
+
+  @override
+  String get settingsNoFolders => 'No music folders yet.';
+
+  @override
+  String get settingsFolderMissing => 'Folder not found';
+
+  @override
+  String settingsRemoveFolder(String folder) {
+    return 'Remove $folder';
+  }
+
+  @override
+  String settingsRemoveFolderTitle(String folder) {
+    return 'Remove $folder?';
+  }
+
+  @override
+  String get settingsRemoveFolderBody =>
+      'Its songs leave your library. The files stay where they are.';
+
+  @override
+  String get settingsRemove => 'Remove';
+
+  @override
+  String get settingsRescan => 'Rescan';
+
+  @override
+  String get settingsAbout => 'About';
+
+  @override
+  String settingsVersion(String version) {
+    return 'Version $version';
+  }
+
+  @override
+  String get settingsLicenses => 'Licenses';
+
+  @override
+  String get settingsViewLicenses => 'View licenses';
+
+  @override
+  String get settingsLicensesHint =>
+      'Lume is built on open-source software, including mpv, FFmpeg and alass.';
+
+  @override
+  String get settingsSourceCode => 'Source code';
+
+  @override
+  String get settingsOpenLogs => 'Open log folder';
+
+  @override
+  String get settingsLogFiles => 'Log files';
+
+  @override
+  String get settingsOpenLogsHint => 'The log helps when you report a problem.';
+
+  @override
+  String get settingsCouldNotOpen => 'Couldn\'t open that.';
+
+  @override
+  String get settingsReset => 'Reset to defaults';
+
+  @override
+  String get settingsResetTitle => 'Reset every setting?';
+
+  @override
+  String get settingsResetBody =>
+      'Playback, subtitles, audio, music and the equalizer go back to their defaults. Your library, playlists and OpenSubtitles sign-in stay.';
+
+  @override
+  String get settingsResetDone => 'Settings are back to their defaults.';
+
+  @override
+  String get settingsResetFailed => 'Couldn\'t reset the settings.';
 }

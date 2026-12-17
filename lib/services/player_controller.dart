@@ -194,6 +194,7 @@ class PlayerController extends _$PlayerController {
       // The queue's repeat is for music; a video plays once.
       if (mode == PlaybackMode.video) await _service.setRepeat(QueueRepeat.off);
     }
+    if (mode == PlaybackMode.video) await _applyVideoDefaults();
     await _service.open(paths, index: index);
   }
 
@@ -205,6 +206,25 @@ class PlayerController extends _$PlayerController {
     await _service.pause();
     await _service.stop();
   }
+
+  /// A video starts at the default speed (`player.defaultSpeed`). The
+  /// first one also shows or hides subtitles as Settings say
+  /// (`subs.enabled`); after that C and the Settings switch decide, so a
+  /// choice made while watching carries on to the next video. Settings
+  /// load at startup; until they have, nothing changes and open isn't held
+  /// up.
+  Future<void> _applyVideoDefaults() async {
+    final settings = ref.read(appSettingsControllerProvider).value;
+    final first = !_subsDefaultApplied;
+    _subsDefaultApplied = true;
+    if (settings == null) return;
+    if (first) state = state.copyWith(subtitlesVisible: settings.subsEnabled);
+    if (state.speed != settings.defaultSpeed) {
+      await setRate(settings.defaultSpeed);
+    }
+  }
+
+  bool _subsDefaultApplied = false;
 
   /// Pauses whatever plays.
   Future<void> pause() => _service.pause();
@@ -363,7 +383,14 @@ class PlayerController extends _$PlayerController {
   /// selected track: Lume draws subtitles itself from mpv's `sub-text`, so
   /// this hides that layer and leaves mpv's `sub-visibility` at `no`.
   void toggleSubtitles() {
+    _subsDefaultApplied = true;
     state = state.copyWith(subtitlesVisible: !state.subtitlesVisible);
+  }
+
+  /// Shows or hides subtitles (Settings → Show subtitles).
+  void setSubtitlesVisible({required bool visible}) {
+    _subsDefaultApplied = true;
+    state = state.copyWith(subtitlesVisible: visible);
   }
 
   /// Shows subtitle track [id], or none for null (the Subtitles page).

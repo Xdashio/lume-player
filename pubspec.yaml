@@ -85,6 +85,11 @@ flutter:
   # the material Icons class.
   uses-material-design: true
 
+  # Shown on the Licenses page (Settings → About, P8-02).
+  assets:
+    - THIRD_PARTY_NOTICES.md
+    - assets/fonts/OFL.txt
+
   # Inter (OFL-1.1) — see assets/fonts/OFL.txt. Weights per docs/06-DESIGN-SPEC.md.
   fonts:
     - family: Inter
