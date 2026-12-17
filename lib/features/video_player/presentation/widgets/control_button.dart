@@ -5,12 +5,14 @@ import 'package:material_ui/material_ui.dart';
 ///
 /// Icon 22 in `textPrimary`, 36×36 hit area, `controlHover` circle on hover,
 /// 2px `accent` focus ring. Activates with click, Enter or Space when focused.
-/// A null [onPressed] keeps the button visible but inert.
+/// A null [onPressed] keeps the button visible but inert. [active] tints
+/// the icon `accent` while what the button opens is showing.
 class ControlButton extends StatefulWidget {
   const ControlButton({
     required this.icon,
     required this.tooltip,
     required this.onPressed,
+    this.active = false,
     super.key,
   });
 
@@ -19,6 +21,9 @@ class ControlButton extends StatefulWidget {
   /// Tooltip and semantics label, with the shortcut in brackets.
   final String tooltip;
   final VoidCallback? onPressed;
+
+  /// Whether the thing this button opens is showing now.
+  final bool active;
 
   @override
   State<ControlButton> createState() => _ControlButtonState();
@@ -38,6 +43,7 @@ class _ControlButtonState extends State<ControlButton> {
       child: Semantics(
         button: true,
         enabled: widget.onPressed != null,
+        toggled: widget.active ? true : null,
         label: widget.tooltip,
         excludeSemantics: true,
         child: FocusableActionDetector(
@@ -72,7 +78,9 @@ class _ControlButtonState extends State<ControlButton> {
               ),
               child: Icon(
                 widget.icon,
-                color: LumeColors.textPrimary,
+                color: widget.active
+                    ? LumeColors.accent
+                    : LumeColors.textPrimary,
                 size: LumeSizes.controlIcon,
               ),
             ),

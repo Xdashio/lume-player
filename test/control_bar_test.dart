@@ -15,6 +15,8 @@ class _Calls {
   int playPause = 0;
   int mute = 0;
   int fullscreen = 0;
+  int subtitles = 0;
+  int settings = 0;
   final seeks = <Duration>[];
   final relative = <int>[];
   final volumes = <double>[];
@@ -24,6 +26,8 @@ Future<_Calls> _pump(
   WidgetTester tester, {
   PlayerState state = const PlayerState(duration: _tenMinutes),
   bool isFullscreen = false,
+  bool withPanelButtons = false,
+  bool subtitlesActive = false,
 }) async {
   final calls = _Calls();
   await tester.pumpWidget(
@@ -43,6 +47,9 @@ Future<_Calls> _pump(
             onVolumeChanged: calls.volumes.add,
             onToggleMute: () => calls.mute++,
             onToggleFullscreen: () => calls.fullscreen++,
+            onSubtitles: withPanelButtons ? () => calls.subtitles++ : null,
+            onSettings: withPanelButtons ? () => calls.settings++ : null,
+            subtitlesActive: subtitlesActive,
           ),
         ),
       ),
@@ -100,14 +107,37 @@ void main() {
       expect(find.byTooltip('Exit fullscreen (F)'), findsOneWidget);
     });
 
-    testWidgets('mini-player, CC and gear are shown but inert', (tester) async {
-      final calls = await _pump(tester);
-      for (final tip in ['Mini-player (P)', 'Subtitles (C)', 'Settings (G)']) {
-        expect(find.byTooltip(tip), findsOneWidget);
-        await tester.tap(find.byTooltip(tip));
+    testWidgets('buttons without a feature are hidden, not dead', (
+      tester,
+    ) async {
+      await _pump(tester);
+      for (final tip in ['Mini-player (P)', 'Subtitles', 'Settings (G)']) {
+        expect(find.byTooltip(tip), findsNothing);
       }
+    });
+
+    testWidgets('CC and gear report taps; CC shows when its page is open', (
+      tester,
+    ) async {
+      final calls = await _pump(tester, withPanelButtons: true);
+      expect(find.byTooltip('Mini-player (P)'), findsNothing);
+      await tester.tap(find.byTooltip('Subtitles'));
+      await tester.tap(find.byTooltip('Settings (G)'));
       await tester.pump();
-      expect(calls.playPause + calls.mute + calls.fullscreen, 0);
+      expect(calls.subtitles, 1);
+      expect(calls.settings, 1);
+
+      Color? ccColor() => tester
+          .widget<Icon>(
+            find.descendant(
+              of: find.byKey(const ValueKey('control-subtitles')),
+              matching: find.byType(Icon),
+            ),
+          )
+          .color;
+      expect(ccColor(), LumeColors.textPrimary);
+      await _pump(tester, withPanelButtons: true, subtitlesActive: true);
+      expect(ccColor(), LumeColors.accent);
     });
 
     testWidgets('muted shows unmute', (tester) async {

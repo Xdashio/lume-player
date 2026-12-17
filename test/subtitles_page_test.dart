@@ -11,6 +11,8 @@ import 'package:lume/features/video_player/presentation/panel/panel_home.dart';
 import 'package:lume/features/video_player/presentation/panel/panel_row.dart';
 import 'package:lume/features/video_player/presentation/panel/subtitle_sync_page.dart';
 import 'package:lume/features/video_player/presentation/panel/subtitles_page.dart';
+import 'package:lume/features/video_player/presentation/player_screen.dart'
+    show PanelStart, panelAfterPress;
 import 'package:lume/l10n/generated/app_localizations.dart';
 import 'package:lume/services/fake_engine.dart';
 import 'package:lume/services/player_controller.dart';
@@ -139,6 +141,64 @@ void main() {
   PanelRow row(WidgetTester tester, String label) => tester.widget<PanelRow>(
     find.ancestor(of: find.text(label), matching: find.byType(PanelRow)),
   );
+
+  testWidgets('CC opens the panel straight on the Subtitles page (P8-08)', (
+    tester,
+  ) async {
+    tester.view
+      ..physicalSize = const Size(800, 900)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: Center(
+              child: Builder(
+                builder: (context) => FloatingPanel(
+                  home: subtitlesPage(AppLocalizations.of(context)),
+                  semanticLabel: 'p',
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    engine
+      ..emit(const EngineEvent.duration(Duration(minutes: 1)))
+      ..emit(const EngineEvent.tracks(_tracks));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Subtitles'), findsOneWidget);
+    // It is the panel's first page, so there is nothing to go back to.
+    expect(find.byTooltip('Back'), findsNothing);
+    for (final label in [
+      'Off',
+      'Upload subtitle file',
+      'Sync subtitle to audio',
+      'Search online',
+    ]) {
+      expect(find.text(label), findsOneWidget, reason: label);
+    }
+  });
+
+  test('CC and gear: same button closes, other button switches', () {
+    expect(panelAfterPress(null, PanelStart.subtitles), PanelStart.subtitles);
+    expect(panelAfterPress(PanelStart.subtitles, PanelStart.subtitles), isNull);
+    expect(
+      panelAfterPress(PanelStart.home, PanelStart.subtitles),
+      PanelStart.subtitles,
+    );
+    expect(
+      panelAfterPress(PanelStart.subtitles, PanelStart.home),
+      PanelStart.home,
+    );
+    expect(panelAfterPress(PanelStart.home, PanelStart.home), isNull);
+  });
 
   testWidgets('lists Off and the real tracks with ✓ on the one shown', (
     tester,
