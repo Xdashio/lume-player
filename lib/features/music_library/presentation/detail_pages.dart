@@ -259,6 +259,11 @@ class _DetailHeader extends ConsumerWidget {
                         : () => _play(ref, tracks, 0),
                     icon: const Icon(LucideIcons.play, size: 18),
                     label: Text(l10n.musicPlay),
+                    // The one amber button: Play (D-02).
+                    style: FilledButton.styleFrom(
+                      backgroundColor: context.lume.accent,
+                      foregroundColor: context.lume.onAccent,
+                    ),
                   ),
                   const SizedBox(width: LumeSpacing.md),
                   OutlinedButton.icon(

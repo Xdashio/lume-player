@@ -126,7 +126,9 @@ class HomeDropZone extends ConsumerWidget {
                   child: Text(
                     l10n.homeOpenFile,
                     style: LumeType.bodyStrong.copyWith(
-                      color: context.lume.accent,
+                      color: context.lume.textPrimary,
+                      decoration: TextDecoration.underline,
+                      decorationColor: context.lume.textTertiary,
                     ),
                   ),
                 ),

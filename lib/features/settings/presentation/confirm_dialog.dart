@@ -40,7 +40,9 @@ Future<bool?> showSettingsConfirm(
           onPressed: () => Navigator.of(context).pop(true),
           child: Text(
             confirmLabel,
-            style: LumeType.bodyStrong.copyWith(color: context.lume.accent),
+            style: LumeType.bodyStrong.copyWith(
+              color: context.lume.textPrimary,
+            ),
           ),
         ),
       ],

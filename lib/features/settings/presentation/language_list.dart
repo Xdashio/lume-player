@@ -70,12 +70,16 @@ class LanguageList extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(LucideIcons.plus, size: 16, color: context.lume.accent),
+                  Icon(
+                    LucideIcons.plus,
+                    size: 16,
+                    color: context.lume.textPrimary,
+                  ),
                   const SizedBox(width: LumeSpacing.xs),
                   Text(
                     l10n.settingsAddLanguage,
                     style: LumeType.bodyStrong.copyWith(
-                      color: context.lume.accent,
+                      color: context.lume.textPrimary,
                     ),
                   ),
                 ],

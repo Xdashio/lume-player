@@ -348,7 +348,7 @@ class _TrackRowState extends ConsumerState<TrackRow> {
           value: newPlaylist,
           child: Text(
             '${l10n.musicNewPlaylist}…',
-            style: LumeType.body.copyWith(color: context.lume.accent),
+            style: LumeType.body.copyWith(color: context.lume.textPrimary),
           ),
         ),
         if (playlists.isNotEmpty) const PopupMenuDivider(),

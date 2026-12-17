@@ -460,7 +460,7 @@ class _ControlButton extends StatelessWidget {
   );
 }
 
-/// The big round play button: a white circle with a dark icon.
+/// The big round play button: amber with a dark icon (D-02).
 class _PlayButton extends StatelessWidget {
   const _PlayButton({
     required this.playing,
@@ -475,10 +475,10 @@ class _PlayButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => IconButton(
     tooltip: tooltip,
-    color: context.lume.surface,
+    color: context.lume.onAccent,
     style: IconButton.styleFrom(
-      backgroundColor: context.lume.textPrimary,
-      hoverColor: context.lume.textSecondary,
+      backgroundColor: context.lume.accent,
+      hoverColor: context.lume.accentHover,
       fixedSize: const Size.square(64),
     ),
     icon: Icon(playing ? LucideIcons.pause : LucideIcons.play, size: 28),

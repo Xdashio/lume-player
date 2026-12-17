@@ -267,7 +267,7 @@ class _BarButton extends StatelessWidget {
   final String tooltip;
   final VoidCallback? onPressed;
 
-  /// The play button: a white circle with a dark icon.
+  /// The play button: an amber circle with a dark icon (D-02).
   final bool filled;
   final bool selected;
 
@@ -280,16 +280,16 @@ class _BarButton extends StatelessWidget {
       color: selected
           ? context.lume.accent
           : filled
-          ? context.lume.surface
+          ? context.lume.onAccent
           : context.lume.textPrimary,
       disabledColor: context.lume.textTertiary,
       style: IconButton.styleFrom(
         backgroundColor: filled
-            ? context.lume.textPrimary
+            ? context.lume.accent
             : selected
             ? context.lume.accentMuted
             : null,
-        hoverColor: filled ? context.lume.textSecondary : null,
+        hoverColor: filled ? context.lume.accentHover : null,
       ),
       icon: Icon(icon, size: filled ? 18 : 20),
     );

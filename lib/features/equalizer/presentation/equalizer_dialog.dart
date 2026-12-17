@@ -95,7 +95,9 @@ class EqualizerDialog extends ConsumerWidget {
           onPressed: () => saved(controller.reset()),
           child: Text(
             l10n.equalizerReset,
-            style: LumeType.bodyStrong.copyWith(color: context.lume.accent),
+            style: LumeType.bodyStrong.copyWith(
+              color: context.lume.textPrimary,
+            ),
           ),
         ),
       ],

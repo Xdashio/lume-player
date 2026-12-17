@@ -614,7 +614,11 @@ class SongsHeader extends ConsumerWidget {
                             ),
                           ),
                           if (sort == order.by)
-                            Icon(arrow, size: 14, color: context.lume.accent),
+                            Icon(
+                              arrow,
+                              size: 14,
+                              color: context.lume.textPrimary,
+                            ),
                         ],
                       ),
                     ),

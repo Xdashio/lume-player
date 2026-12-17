@@ -116,7 +116,9 @@ class _NameDialogState extends State<_NameDialog> {
           onPressed: _typed.trim().isEmpty ? null : _confirm,
           child: Text(
             widget.confirmLabel,
-            style: LumeType.bodyStrong.copyWith(color: context.lume.accent),
+            style: LumeType.bodyStrong.copyWith(
+              color: context.lume.textPrimary,
+            ),
           ),
         ),
       ],
@@ -154,7 +156,9 @@ class _DeleteDialog extends StatelessWidget {
           onPressed: () => Navigator.of(context).pop(true),
           child: Text(
             l10n.musicPlaylistDelete,
-            style: LumeType.bodyStrong.copyWith(color: context.lume.accent),
+            style: LumeType.bodyStrong.copyWith(
+              color: context.lume.textPrimary,
+            ),
           ),
         ),
       ],

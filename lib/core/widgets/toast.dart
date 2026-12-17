@@ -33,7 +33,7 @@ Future<SnackBarClosedReason?> showToast(
         },
         child: Text(
           action.label,
-          style: LumeType.bodyStrong.copyWith(color: context.lume.accent),
+          style: LumeType.bodyStrong.copyWith(color: context.lume.textPrimary),
         ),
       ),
   ];
