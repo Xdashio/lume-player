@@ -26,8 +26,8 @@ void main() {
   Set<int> ids() => container.read(trackSelectionProvider('songs')).ids;
 
   setUp(() {
-    container = ProviderContainer();
-    container.listen(trackSelectionProvider('songs'), (_, _) {});
+    container = ProviderContainer()
+      ..listen(trackSelectionProvider('songs'), (_, _) {});
     selection = container.read(trackSelectionProvider('songs').notifier);
   });
   tearDown(() => container.dispose());
@@ -40,8 +40,9 @@ void main() {
   });
 
   test('Ctrl adds and removes, Shift picks a run either way', () {
-    selection.click(tracks, 1);
-    selection.click(tracks, 4, toggle: true);
+    selection
+      ..click(tracks, 1)
+      ..click(tracks, 4, toggle: true);
     expect(ids(), {2, 5});
     selection.click(tracks, 1, toggle: true);
     expect(ids(), {5});
@@ -54,17 +55,19 @@ void main() {
 
   test('a right-click keeps the picks it lands on, else picks only its '
       'row', () {
-    selection.click(tracks, 0);
-    selection.click(tracks, 2, range: true);
-    selection.pickForMenu(tracks, 1);
+    selection
+      ..click(tracks, 0)
+      ..click(tracks, 2, range: true)
+      ..pickForMenu(tracks, 1);
     expect(ids(), {1, 2, 3});
     selection.pickForMenu(tracks, 5);
     expect(ids(), {6});
   });
 
   test('picks come back in list order and Ctrl+A, Esc work', () {
-    selection.click(tracks, 4);
-    selection.click(tracks, 0, toggle: true);
+    selection
+      ..click(tracks, 4)
+      ..click(tracks, 0, toggle: true);
     expect(selection.picked(tracks).map((t) => t.id), [1, 5]);
     selection.selectAll(tracks);
     expect(ids().length, 6);
