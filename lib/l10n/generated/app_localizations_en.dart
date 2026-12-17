@@ -70,9 +70,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get playerExitFullscreen => 'Exit fullscreen (F)';
 
   @override
-  String get homeDropPrompt => 'Drop a video here or';
-
-  @override
   String get homeOpenFile => 'Open file';
 
   @override
@@ -131,6 +128,37 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get recentPlay => 'Play';
+
+  @override
+  String get homeWelcome => 'Drop a video anywhere here, or open one.';
+
+  @override
+  String get homeWelcomeMusic =>
+      'Music lives in its own library. Add a folder and Lume keeps it up to date.';
+
+  @override
+  String get homeAddMusicFolder => 'Add music folder';
+
+  @override
+  String get recentContinue => 'Continue watching';
+
+  @override
+  String get recentEarlier => 'Earlier';
+
+  @override
+  String recentMinutesLeft(int minutes) {
+    return '$minutes min left';
+  }
+
+  @override
+  String recentHoursLeft(int hours, int minutes) {
+    return '$hours h $minutes min left';
+  }
+
+  @override
+  String recentSeries(int count, int watched) {
+    return '$count episodes, $watched watched';
+  }
 
   @override
   String get recentRemove => 'Remove from recent';

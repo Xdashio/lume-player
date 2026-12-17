@@ -100,11 +100,6 @@
     "description": "Control bar button that leaves fullscreen, with its shortcut.",
     "type": "text"
   },
-  "homeDropPrompt": "Drop a video here or",
-  "@homeDropPrompt": {
-    "description": "Home empty state drop zone text, before the Open file button.",
-    "type": "text"
-  },
   "homeOpenFile": "Open file",
   "@homeOpenFile": {
     "description": "Home empty state button that shows the file dialog.",
@@ -212,6 +207,59 @@
   "@recentPlay": {
     "description": "Recent video card: the video has no saved position yet.",
     "type": "text"
+  },
+  "homeWelcome": "Drop a video anywhere here, or open one.",
+  "@homeWelcome": {
+    "description": "First run line on Home, before anything has played (D-11)."
+  },
+  "homeWelcomeMusic": "Music lives in its own library. Add a folder and Lume keeps it up to date.",
+  "@homeWelcomeMusic": {
+    "description": "Second line on first run, next to Add music folder."
+  },
+  "homeAddMusicFolder": "Add music folder",
+  "@homeAddMusicFolder": {
+    "description": "First run button that adds a music folder to the library."
+  },
+  "recentContinue": "Continue watching",
+  "@recentContinue": {
+    "description": "Heading over unfinished videos on Recent (D-11)."
+  },
+  "recentEarlier": "Earlier",
+  "@recentEarlier": {
+    "description": "Heading over the other recent videos, under Continue watching."
+  },
+  "recentMinutesLeft": "{minutes} min left",
+  "@recentMinutesLeft": {
+    "description": "How much of a video is left, under an hour.",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "recentHoursLeft": "{hours} h {minutes} min left",
+  "@recentHoursLeft": {
+    "description": "How much of a video is left, an hour or more.",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "recentSeries": "{count} episodes, {watched} watched",
+  "@recentSeries": {
+    "description": "Under a series card on Recent: episodes played and how many were watched to the end.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "watched": {
+        "type": "int"
+      }
+    }
   },
   "recentRemove": "Remove from recent",
   "@recentRemove": {

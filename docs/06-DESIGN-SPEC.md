@@ -163,6 +163,16 @@ Extra colors: `controlHover` `#FFFFFF14`, `knob` `#FFFFFF`.
 - Section: its name in `titleL`, then rows 16 above and below with a `divider` hairline under each.
   No card, no capitals. Content 680 wide at most, left-aligned.
 
+## Recent (`LumeRecent`, D-11)
+
+- Continue watching: the large card takes three fifths, at most 480 wide, and the rows fill the rest, from 760 of
+  content width. Row thumbnails 160 wide, title up to two lines.
+- Progress: amber while unfinished, a full `textTertiary` bar once watched.
+- Series card: two stacked edges, 2 thick, over the frame (`panelBorder` and `textTertiary`), inset
+  16 and 8. Every grid card keeps the same 6 above its frame so rows line up.
+- First run: welcome line in `display`, left-aligned in the reading width; drop glow is an amber
+  edge with a soft amber fade inward, never a dashed box.
+
 ## Album and artist pages (`LumeDetail`, D-10)
 
 - Album page splits from 880 of content width: art column 280 (cover 280 square), a 32 gap, songs fill

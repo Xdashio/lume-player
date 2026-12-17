@@ -211,12 +211,6 @@ abstract class AppLocalizations {
   /// **'Exit fullscreen (F)'**
   String get playerExitFullscreen;
 
-  /// Home empty state drop zone text, before the Open file button.
-  ///
-  /// In en, this message translates to:
-  /// **'Drop a video here or'**
-  String get homeDropPrompt;
-
   /// Home empty state button that shows the file dialog.
   ///
   /// In en, this message translates to:
@@ -324,6 +318,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Play'**
   String get recentPlay;
+
+  /// First run line on Home, before anything has played (D-11).
+  ///
+  /// In en, this message translates to:
+  /// **'Drop a video anywhere here, or open one.'**
+  String get homeWelcome;
+
+  /// Second line on first run, next to Add music folder.
+  ///
+  /// In en, this message translates to:
+  /// **'Music lives in its own library. Add a folder and Lume keeps it up to date.'**
+  String get homeWelcomeMusic;
+
+  /// First run button that adds a music folder to the library.
+  ///
+  /// In en, this message translates to:
+  /// **'Add music folder'**
+  String get homeAddMusicFolder;
+
+  /// Heading over unfinished videos on Recent (D-11).
+  ///
+  /// In en, this message translates to:
+  /// **'Continue watching'**
+  String get recentContinue;
+
+  /// Heading over the other recent videos, under Continue watching.
+  ///
+  /// In en, this message translates to:
+  /// **'Earlier'**
+  String get recentEarlier;
+
+  /// How much of a video is left, under an hour.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min left'**
+  String recentMinutesLeft(int minutes);
+
+  /// How much of a video is left, an hour or more.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} h {minutes} min left'**
+  String recentHoursLeft(int hours, int minutes);
+
+  /// Under a series card on Recent: episodes played and how many were watched to the end.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} episodes, {watched} watched'**
+  String recentSeries(int count, int watched);
 
   /// Recent video card menu item.
   ///

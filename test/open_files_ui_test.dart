@@ -56,7 +56,7 @@ Future<void> drop(WidgetTester tester, List<String> paths) async {
         codec.encodeMethodCall(MethodCall(method, arguments)),
         (_) {},
       );
-  final center = tester.getCenter(find.byType(HomeDropZone));
+  final center = tester.getCenter(find.byType(HomeWelcome));
   await send('entered', [center.dx, center.dy]);
   await tester.pump();
   await send('performOperation', paths);
@@ -108,13 +108,17 @@ void main() {
     dir.deleteSync(recursive: true);
   });
 
-  testWidgets('Home shows the drop zone with Open file and Ctrl+O', (
+  testWidgets('Home welcomes with Open file and Ctrl+O, no box', (
     tester,
   ) async {
     await pumpApp(tester);
 
-    expect(find.byType(HomeDropZone), findsOneWidget);
-    expect(find.text('Drop a video here or'), findsOneWidget);
+    expect(find.byType(HomeWelcome), findsOneWidget);
+    expect(
+      find.text('Drop a video anywhere here, or open one.'),
+      findsOneWidget,
+    );
+    expect(find.text('Add music folder'), findsOneWidget);
     expect(find.text('Open file'), findsOneWidget);
     expect(find.text('(Ctrl+O)'), findsOneWidget);
   });
@@ -155,10 +159,10 @@ void main() {
     expect(find.byType(PlayerStandIn), findsOneWidget);
   });
 
-  testWidgets('dragging over Home lights the drop zone', (tester) async {
+  testWidgets('dragging over Home makes its edges glow', (tester) async {
     await pumpApp(tester);
     const codec = StandardMethodCodec();
-    final center = tester.getCenter(find.byType(HomeDropZone));
+    final center = tester.getCenter(find.byType(HomeWelcome));
 
     await tester.binding.defaultBinaryMessenger.handlePlatformMessage(
       'desktop_drop',
@@ -168,7 +172,7 @@ void main() {
     await tester.pump();
 
     expect(find.text('Drop to play'), findsOneWidget);
-    expect(find.text('Open file'), findsNothing);
+    expect(find.byKey(const Key('home-drop-glow')), findsOneWidget);
 
     await tester.binding.defaultBinaryMessenger.handlePlatformMessage(
       'desktop_drop',
@@ -177,6 +181,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    expect(find.byKey(const Key('home-drop-glow')), findsNothing);
     expect(find.text('Open file'), findsOneWidget);
   });
 

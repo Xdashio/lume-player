@@ -322,12 +322,6 @@ abstract final class LumeSizes {
   /// Most a toast grows to (docs/06 — Toast).
   static const toastMaxWidth = 420.0;
 
-  /// Home drop zone (docs/07 — Home empty state).
-  static const dropZoneWidth = 560.0;
-
-  /// Height of the Home drop zone.
-  static const dropZoneHeight = 280.0;
-
   /// Icon in the Home drop zone.
   static const dropZoneIcon = 40.0;
 
@@ -480,6 +474,26 @@ abstract final class LumeCommandPalette {
 
   /// Width of the search button in the toolbar.
   static const buttonWidth = 240.0;
+}
+
+/// The Recent page (docs/06 — Recent, D-11).
+abstract final class LumeRecent {
+  /// Content width from which the other unfinished videos sit beside the
+  /// large one; narrower, they go under it.
+  static const stripBeside = 760.0;
+
+  /// Widest the large unfinished video gets, so the strip never fills
+  /// the window.
+  static const leadMaxWidth = 480.0;
+
+  /// Width of a thumbnail in the strip beside the large video.
+  static const stripThumb = 160.0;
+
+  /// Room over every grid card for a series card's stacked edges.
+  static const stack = 6.0;
+
+  /// Thickness of each stacked edge over a series card.
+  static const stackEdge = 2.0;
 }
 
 /// Album and artist pages (docs/06 — Album and artist pages, D-10).

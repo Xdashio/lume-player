@@ -3,18 +3,18 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
-import 'package:lume/core/widgets/lume_mark.dart';
+import 'package:lume/core/widgets/page_frame.dart';
 import 'package:lume/features/home/application/recent_controller.dart';
 import 'package:lume/features/home/presentation/recent_videos.dart';
+import 'package:lume/features/music_library/presentation/music_screen.dart';
 import 'package:lume/features/open_files/presentation/file_drop_target.dart';
 import 'package:lume/features/open_files/presentation/open_files_scope.dart';
 import 'package:lume/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Home: Recent videos, "Open file" and a drop zone (docs/07 — Home).
-///
-/// With nothing played yet, Home is the big drop zone. The whole screen
-/// takes dropped files either way.
+/// Home: Recent videos, or on first run a short welcome (docs/07 —
+/// Home, D-11). The whole page takes dropped files; while files hover,
+/// its edges glow and it says what a drop does.
 class HomeScreen extends ConsumerWidget {
   /// Creates the Home screen.
   const HomeScreen({super.key});
@@ -29,17 +29,13 @@ class HomeScreen extends ConsumerWidget {
           if (!recent.hasValue && recent.isLoading) {
             return const SizedBox.shrink();
           }
-          if (videos.isEmpty) return _EmptyHome(dragging: dragging);
           return Stack(
             children: [
-              RecentVideos(videos: videos),
-              if (dragging)
-                Positioned.fill(
-                  child: ColoredBox(
-                    color: context.lume.surface,
-                    child: Center(child: HomeDropZone(dragging: dragging)),
-                  ),
-                ),
+              if (videos.isEmpty)
+                const HomeWelcome()
+              else
+                RecentVideos(videos: videos),
+              if (dragging) const Positioned.fill(child: DropGlow()),
             ],
           );
         },
@@ -48,97 +44,124 @@ class HomeScreen extends ConsumerWidget {
   }
 }
 
-class _EmptyHome extends StatelessWidget {
-  const _EmptyHome({required this.dragging});
-
-  final bool dragging;
+/// First run, before anything has played: what Lume does, left-aligned
+/// like every page, with Open file and Add music folder as plain text
+/// buttons. No box: the whole page is the drop target.
+class HomeWelcome extends ConsumerWidget {
+  /// Creates the welcome.
+  const HomeWelcome({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final secondary = LumeType.body.copyWith(color: context.lume.textSecondary);
+    final link = TextButton.styleFrom(
+      foregroundColor: context.lume.textPrimary,
+      textStyle: LumeType.bodyStrong,
+      padding: const EdgeInsets.symmetric(horizontal: LumeSpacing.sm),
+    );
+    return PageFrame(
+      child: ListView(
         children: [
-          HomeDropZone(dragging: dragging),
-          if (kDebugMode) ...[
-            const SizedBox(height: LumeSpacing.lg),
-            OutlinedButton(
-              onPressed: () => context.go('/spike'),
-              child: const Text('Open /spike (P0-04)'),
+          const SizedBox(height: LumeSpacing.xxxl),
+          ReadingWidth(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l10n.homeWelcome,
+                  style: LumeType.display.copyWith(
+                    color: context.lume.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: LumeSpacing.md),
+                Wrap(
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: LumeSpacing.xs,
+                  children: [
+                    Transform.translate(
+                      offset: const Offset(-LumeSpacing.sm, 0),
+                      child: TextButton(
+                        key: const Key('home-open-file'),
+                        style: link,
+                        onPressed: () => pickAndOpenFiles(context, ref),
+                        child: Text(l10n.homeOpenFile),
+                      ),
+                    ),
+                    Transform.translate(
+                      offset: const Offset(-LumeSpacing.lg, 0),
+                      child: Text(
+                        l10n.homeOpenShortcut(openFileShortcutLabel(l10n)),
+                        style: secondary,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: LumeSpacing.xxl),
+                Text(l10n.homeWelcomeMusic, style: secondary),
+                Transform.translate(
+                  offset: const Offset(-LumeSpacing.sm, 0),
+                  child: TextButton(
+                    key: const Key('home-add-music'),
+                    style: link,
+                    onPressed: () async {
+                      await addFolder(context, ref);
+                      if (context.mounted) context.go('/music');
+                    },
+                    child: Text(l10n.homeAddMusicFolder),
+                  ),
+                ),
+                if (kDebugMode) ...[
+                  const SizedBox(height: LumeSpacing.xxl),
+                  OutlinedButton(
+                    onPressed: () => context.go('/spike'),
+                    child: const Text('Open /spike (P0-04)'),
+                  ),
+                ],
+              ],
             ),
-          ],
+          ),
         ],
       ),
     );
   }
 }
 
-/// The big empty-state drop zone: "Drop a video here or **Open file**
-/// (Ctrl+O)". Lights up while files are dragged over Home.
-class HomeDropZone extends ConsumerWidget {
-  /// Creates the drop zone; [dragging] lights it up.
-  const HomeDropZone({required this.dragging, super.key});
-
-  /// Whether files are being dragged over Home.
-  final bool dragging;
+/// What Home shows while files hover over it: a glow along its edges
+/// and one line, not a box to aim at.
+class DropGlow extends StatelessWidget {
+  /// Creates the glow.
+  const DropGlow({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final duration = LumeMotion.durationOf(context, LumeMotion.fast);
-    final secondary = LumeType.body.copyWith(color: context.lume.textSecondary);
-
-    return AnimatedContainer(
-      duration: duration,
-      curve: LumeMotion.fastCurve,
-      width: LumeSizes.dropZoneWidth,
-      height: LumeSizes.dropZoneHeight,
-      decoration: BoxDecoration(
-        color: dragging ? context.lume.accentMuted : context.lume.surface,
-        borderRadius: BorderRadius.circular(LumeRadius.lg),
-        border: Border.all(
-          color: dragging ? context.lume.accent : context.lume.divider,
-          width: LumeSizes.dropZoneBorder,
-        ),
-      ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          LumeMark.glyph(
-            size: LumeSizes.emptyMark,
-            color: dragging ? context.lume.accent : context.lume.textTertiary,
+    final accent = context.lume.accent;
+    return IgnorePointer(
+      child: DecoratedBox(
+        key: const Key('home-drop-glow'),
+        decoration: BoxDecoration(
+          color: context.lume.surface.withValues(alpha: 0.85),
+          border: Border.all(color: accent, width: LumeSizes.dropZoneBorder),
+          gradient: RadialGradient(
+            radius: 1.1,
+            colors: [
+              accent.withValues(alpha: 0),
+              accent.withValues(alpha: 0.14),
+            ],
+            stops: const [0.55, 1],
           ),
-          const SizedBox(height: LumeSpacing.lg),
-          if (dragging)
-            Text(
+        ),
+        child: Padding(
+          padding: LumeLayout.pagePadding.copyWith(top: LumeSpacing.xxxl),
+          child: Align(
+            alignment: Alignment.topLeft,
+            child: Text(
               l10n.homeDropRelease,
-              style: LumeType.title.copyWith(color: context.lume.textPrimary),
-            )
-          else
-            Wrap(
-              alignment: WrapAlignment.center,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              spacing: LumeSpacing.xs,
-              children: [
-                Text(l10n.homeDropPrompt, style: secondary),
-                TextButton(
-                  onPressed: () => pickAndOpenFiles(context, ref),
-                  child: Text(
-                    l10n.homeOpenFile,
-                    style: LumeType.bodyStrong.copyWith(
-                      color: context.lume.textPrimary,
-                      decoration: TextDecoration.underline,
-                      decorationColor: context.lume.textTertiary,
-                    ),
-                  ),
-                ),
-                Text(
-                  l10n.homeOpenShortcut(openFileShortcutLabel(l10n)),
-                  style: secondary,
-                ),
-              ],
+              style: LumeType.display.copyWith(color: context.lume.textPrimary),
             ),
-        ],
+          ),
+        ),
       ),
     );
   }

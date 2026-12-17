@@ -3,7 +3,7 @@
 ## Navigation map
 ```
 App shell (sidebar: Watch · Listen · Playlists · Settings, D-04)
-├── Home ............ recent videos, "Open file", drop zone
+├── Home ............ Recent: continue watching, the rest; first run welcome
 ├── Video player .... full window, own route, hides the sidebar
 │     └── Panel pages (see below)
 ├── Music
@@ -43,9 +43,17 @@ Music **mini bar** stays at the bottom of every screen except the video player.
   panel hides while the window is too narrow and comes back when it widens.
 
 ## Home
-- Empty state: big drop zone "Drop a video here or **Open file** (Ctrl+O)".
-- Recent: grid of cards (thumbnail from `screenshot` at 10%, title, progress bar,
-  "Resume 1:02:13"). Right-click → Remove from recent, Show in folder.
+- First run (nothing played): a left-aligned welcome, "Drop a video anywhere here, or open one.",
+  with **Open file** (Ctrl+O) and **Add music folder** as plain text buttons. No box: the whole page
+  takes drops, and while files hover its edges glow and it says "Drop to play" (D-11).
+- Recent (D-11): Continue watching first, the newest unfinished video large with up to four more
+  beside it (under it on a narrow window). Then Earlier, a grid that adds columns as the window
+  widens. Thumbnails are the frame at 10% of the length.
+- Cards say state, not labels: "42 min left" on an unfinished video, nothing on a new one. A
+  watched video has a quiet full bar instead of the word.
+- Episodes of one show (names like Show.S01E02 or Show 1x02) stack into one card, "8 episodes,
+  2 watched", which plays the newest episode not yet watched.
+- Right-click a card → Remove from recent, Show in folder (a show's card: Remove from recent).
 
 ## Video player
 Layers (bottom→top): video · scrims · top bar · control bar · panel · toasts.

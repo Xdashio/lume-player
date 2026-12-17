@@ -114,14 +114,35 @@ void main() {
     dir.deleteSync(recursive: true);
   });
 
-  testWidgets('with nothing played, Home is the drop zone', (tester) async {
+  testWidgets('with nothing played, Home is the welcome', (tester) async {
     await pumpHome(tester, const []);
 
-    expect(find.byType(HomeDropZone), findsOneWidget);
+    expect(find.byType(HomeWelcome), findsOneWidget);
     expect(find.byType(RecentVideoCard), findsNothing);
   });
 
-  testWidgets('Recent shows a card per video with where it resumes', (
+  testWidgets("a show's episodes stack into one card that plays on", (
+    tester,
+  ) async {
+    await pumpHome(tester, [
+      videoAt('Harbor.Lights.S01E02', completed: true),
+      videoAt('Harbor.Lights.S01E01', completed: true),
+      videoAt('Heat'),
+      videoAt('Harbor Lights - 1x03'),
+    ]);
+
+    expect(find.byType(RecentSeriesCard), findsOneWidget);
+    expect(find.text('Harbor Lights'), findsOneWidget);
+    expect(find.text('3 episodes, 2 watched'), findsOneWidget);
+    expect(find.byType(RecentVideoCard), findsOneWidget);
+
+    await tester.tap(find.byType(RecentSeriesCard));
+    await tester.pumpAndSettle();
+    // The newest episode not yet watched.
+    expect(engine.calls.single.toString(), contains('Harbor Lights - 1x03'));
+  });
+
+  testWidgets('Recent says how much is left, nothing for new or watched', (
     tester,
   ) async {
     await pumpHome(tester, [
@@ -141,11 +162,21 @@ void main() {
 
     expect(find.text('Recent'), findsOneWidget);
     expect(find.byType(RecentVideoCard), findsNWidgets(3));
-    expect(find.text('Resume 1:02:13'), findsOneWidget);
-    expect(find.text('Watched'), findsOneWidget);
-    expect(find.text('Play'), findsOneWidget);
+    // Arrival is unfinished: it leads Continue watching.
+    expect(find.text('Continue watching'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('recent-lead')),
+        matching: find.text('Arrival'),
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('58 min left'), findsOneWidget);
+    expect(find.text('Earlier'), findsOneWidget);
+    expect(find.text('Watched'), findsNothing);
+    expect(find.text('Play'), findsNothing);
     expect(find.textContaining('Open file'), findsOneWidget);
-    expect(find.byType(HomeDropZone), findsNothing);
+    expect(find.byType(HomeWelcome), findsNothing);
   });
 
   testWidgets('clicking a card opens the video in the player', (tester) async {
