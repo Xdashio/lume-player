@@ -14,8 +14,8 @@ import 'package:material_ui/material_ui.dart';
 
 /// The queue (docs/01 — M3; docs/07 — Queue): the song playing now, then
 /// "Up next" to drag into order, remove from, or clear. Shuffle and
-/// repeat sit in the header. The Now Playing view takes it in as a tab in
-/// P7-03.
+/// repeat sit in the header. Now Playing shows the same [QueueList] in
+/// its Queue tab.
 class QueueScreen extends ConsumerWidget {
   const QueueScreen({super.key});
 
@@ -97,21 +97,43 @@ class QueueScreen extends ConsumerWidget {
                   body: l10n.queueEmptyHint,
                 ),
               )
-            else ...[
-              SectionTitle(l10n.queueNowPlaying),
-              _QueueRow(
-                track: current,
-                current: true,
-                playing: music.loaded && music.playing,
-                onTap: () => unawaited(controller.toggle()),
-              ),
-              const SizedBox(height: LumeSpacing.xxl),
-              SectionTitle(l10n.queueUpNext),
-              Expanded(child: _UpNext(music: music)),
-            ],
+            else
+              Expanded(child: QueueList(music: music)),
           ],
         ),
       ),
+    );
+  }
+}
+
+/// The song playing now, then "Up next" to drag into order or remove
+/// from. Used by the queue page and Now Playing's Queue tab (P7-03); the
+/// rows are see-through, so it sits on any background.
+class QueueList extends ConsumerWidget {
+  const QueueList({required this.music, super.key});
+
+  final MusicPlayback music;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final controller = ref.read(musicPlaybackProvider.notifier);
+    final current = music.current;
+    if (current == null) return const SizedBox.shrink();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SectionTitle(l10n.queueNowPlaying),
+        _QueueRow(
+          track: current,
+          current: true,
+          playing: music.loaded && music.playing,
+          onTap: () => unawaited(controller.toggle()),
+        ),
+        const SizedBox(height: LumeSpacing.xxl),
+        SectionTitle(l10n.queueUpNext),
+        Expanded(child: _UpNext(music: music)),
+      ],
     );
   }
 }
@@ -141,6 +163,18 @@ class _UpNext extends ConsumerWidget {
       buildDefaultDragHandles: false,
       padding: const EdgeInsets.only(bottom: LumeSpacing.xxl),
       itemCount: count,
+      // The row being dragged gets its own solid card, so it hides the
+      // rows it passes over whatever the background.
+      proxyDecorator: (child, index, animation) => AnimatedBuilder(
+        animation: animation,
+        builder: (context, child) => Material(
+          color: LumeColors.tile,
+          elevation: 6 * animation.value,
+          borderRadius: BorderRadius.circular(LumeRadius.sm),
+          child: child,
+        ),
+        child: child,
+      ),
       onReorderItem: (from, to) =>
           unawaited(controller.move(first + from, first + to)),
       itemBuilder: (context, i) {
@@ -262,13 +296,7 @@ class _QueueRowState extends State<_QueueRow> {
             height: LumeSizes.trackRow,
             padding: const EdgeInsets.symmetric(horizontal: LumeSpacing.sm),
             decoration: BoxDecoration(
-              // Opaque, so a row being dragged hides the rows under it.
-              color: _hover
-                  ? Color.alphaBlend(
-                      LumeColors.controlHover,
-                      LumeColors.surface,
-                    )
-                  : LumeColors.surface,
+              color: _hover ? LumeColors.controlHover : null,
               borderRadius: BorderRadius.circular(LumeRadius.sm),
             ),
             child: Row(

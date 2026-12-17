@@ -1098,7 +1098,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get miniBarLyrics => 'Lyrics · Coming soon';
+  String miniBarLyrics(String mod) {
+    return 'Lyrics ($mod+L)';
+  }
 
   @override
   String get miniBarQueue => 'Queue';
@@ -1304,4 +1306,50 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get nowPlayingUnmute => 'Unmute';
+
+  @override
+  String miniBarCloseLyrics(String mod) {
+    return 'Close lyrics ($mod+L)';
+  }
+
+  @override
+  String get nowPlayingLyricsTab => 'Lyrics';
+
+  @override
+  String get nowPlayingQueueTab => 'Queue';
+
+  @override
+  String get lyricsLoading => 'Looking for lyrics…';
+
+  @override
+  String get lyricsNone => 'No lyrics found';
+
+  @override
+  String get lyricsNoneHint =>
+      'Lume looked in the song\'s tags, for a .lrc file beside it, and on LRCLIB.';
+
+  @override
+  String get lyricsOffline =>
+      'Couldn\'t reach LRCLIB. Check your connection, then try again.';
+
+  @override
+  String get lyricsRetry => 'Retry';
+
+  @override
+  String get lyricsInstrumental => 'Instrumental';
+
+  @override
+  String get lyricsInstrumentalHint => 'This song has no words.';
+
+  @override
+  String get lyricsFromEmbedded => 'Lyrics from the song\'s tags';
+
+  @override
+  String get lyricsFromFile => 'Lyrics from a .lrc file';
+
+  @override
+  String get lyricsFromLrclib => 'Lyrics from LRCLIB';
+
+  @override
+  String get lyricsLineHint => 'Play from here';
 }

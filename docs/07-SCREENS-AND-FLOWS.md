@@ -99,8 +99,19 @@ window, rail and bar included (`NowPlayingOverlay` in the shell, open state in
 or the close button closes it, and it closes when the queue empties or a video
 opens. The background is the cover decoded tiny and stretched at 30% opacity: a
 blur filter or a full-window gradient drew a hard band under Linux software
-rendering. Music keys keep working while it is open. The right-hand tabs come in
-P7-03; until then the left column sits in the middle.
+rendering. Music keys keep working while it is open.
+
+As built (P7-03): the tabs sit in a glass card on the right from 880 wide, and
+under the song in narrower windows (`NowPlayingPanel`; the tab is kept in
+`nowPlayingTabProvider`). Lyrics come from `songLyricsProvider` (LyricsService,
+looked up when the tab shows the song). Synced: the current line sits 35% down
+the list and the list follows it, waiting 4 s after the user scrolls; a click
+seeks; a line without words shows ♪. Plain lyrics scroll as text. A small credit
+says where the lyrics came from. "No lyrics found" says where Lume looked (or that
+LRCLIB couldn't be reached) and Retry asks every source again. Instrumental songs
+say so. The Queue tab is the queue page's list (`QueueList`) with Clear in the
+tab bar. Ctrl+L and the mini bar's lyrics button open Now Playing on Lyrics, and
+close it when Lyrics already shows.
 
 ### Equalizer dialog
 Opened with Ctrl+E (music keys), the mini bar's equalizer button, or the video

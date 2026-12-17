@@ -166,11 +166,12 @@ void main() {
     expect(find.text('0:30'), findsOneWidget);
     expect(find.text('3:00'), findsOneWidget);
     expect(find.byTooltip('Play (Space)'), findsOneWidget);
-    // Lyrics come with Now Playing.
+    // Lyrics open Now Playing on its Lyrics tab.
     final lyrics = tester.widget<IconButton>(
       find.widgetWithIcon(IconButton, LucideIcons.micVocal),
     );
-    expect(lyrics.onPressed, isNull);
+    expect(lyrics.onPressed, isNotNull);
+    expect(find.byTooltip('Lyrics (Ctrl+L)'), findsOneWidget);
   });
 
   testWidgets('previous, play and next reach the music', (tester) async {

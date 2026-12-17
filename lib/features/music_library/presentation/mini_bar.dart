@@ -52,7 +52,7 @@ const queuePath = '/music/queue';
 /// screen but the video player, while there is a song in the queue.
 ///
 /// Art · title and artist (a click opens Now Playing) · previous, play/pause, next · seek with times ·
-/// volume · lyrics (arrives with Now Playing) · queue.
+/// volume · equalizer · lyrics (opens Now Playing on Lyrics) · queue.
 class MiniBar extends ConsumerWidget {
   const MiniBar({required this.currentPath, super.key});
 
@@ -177,10 +177,21 @@ class MiniBar extends ConsumerWidget {
               ),
               onPressed: () => unawaited(showEqualizerDialog(context)),
             ),
-            _BarButton(
-              icon: LucideIcons.micVocal,
-              tooltip: l10n.miniBarLyrics,
-              onPressed: null,
+            Builder(
+              builder: (context) {
+                // The bar sits under Now Playing, so this mostly opens it.
+                final showing =
+                    ref.watch(nowPlayingProvider) &&
+                    ref.watch(nowPlayingTabProvider) == NowPlayingTab.lyrics;
+                return _BarButton(
+                  icon: LucideIcons.micVocal,
+                  tooltip: showing
+                      ? l10n.miniBarCloseLyrics(_mod)
+                      : l10n.miniBarLyrics(_mod),
+                  selected: showing,
+                  onPressed: ref.read(nowPlayingProvider.notifier).toggleLyrics,
+                );
+              },
             ),
             _BarButton(
               icon: LucideIcons.listMusic,
@@ -282,7 +293,7 @@ class _BarButton extends StatelessWidget {
 /// Music keys from docs/08, on every screen with the rail. Text fields keep
 /// their own keys, so typing a space in the search box doesn't pause.
 ///
-/// Ctrl+L (lyrics) and Ctrl+E (equalizer) come with those views.
+/// Ctrl+L opens Now Playing on its Lyrics tab, or closes it from there.
 class MusicShortcuts extends ConsumerStatefulWidget {
   const MusicShortcuts({required this.child, super.key});
 
@@ -348,6 +359,7 @@ class _MusicShortcutsState extends ConsumerState<MusicShortcuts> {
         key(LogicalKeyboardKey.keyE): const _MusicKey(
           _MusicKeyAction.equalizer,
         ),
+        key(LogicalKeyboardKey.keyL): const _MusicKey(_MusicKeyAction.lyrics),
       },
       child: Actions(
         actions: {
@@ -362,6 +374,9 @@ class _MusicShortcutsState extends ConsumerState<MusicShortcuts> {
               _MusicKeyAction.shuffle => music.toggleShuffle(),
               _MusicKeyAction.repeat => music.cycleRepeat(),
               _MusicKeyAction.equalizer => showEqualizerDialog(context),
+              _MusicKeyAction.lyrics => Future.sync(
+                ref.read(nowPlayingProvider.notifier).toggleLyrics,
+              ),
             }),
           ),
         },
@@ -380,6 +395,7 @@ enum _MusicKeyAction {
   shuffle,
   repeat,
   equalizer,
+  lyrics,
 }
 
 class _MusicKey extends Intent {

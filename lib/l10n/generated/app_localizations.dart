@@ -1927,11 +1927,11 @@ abstract class AppLocalizations {
   /// **'Next ({mod}+→)'**
   String miniBarNext(String mod);
 
-  /// Mini bar lyrics button tooltip; lyrics arrive in a later phase.
+  /// Mini bar lyrics button tooltip; opens Now Playing on the Lyrics tab. mod is Ctrl or ⌘.
   ///
   /// In en, this message translates to:
-  /// **'Lyrics · Coming soon'**
-  String get miniBarLyrics;
+  /// **'Lyrics ({mod}+L)'**
+  String miniBarLyrics(String mod);
 
   /// Mini bar queue button tooltip.
   ///
@@ -2304,6 +2304,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Unmute'**
   String get nowPlayingUnmute;
+
+  /// Mini bar lyrics button tooltip while the lyrics show; mod is Ctrl or ⌘.
+  ///
+  /// In en, this message translates to:
+  /// **'Close lyrics ({mod}+L)'**
+  String miniBarCloseLyrics(String mod);
+
+  /// Now Playing tab with the song's lyrics.
+  ///
+  /// In en, this message translates to:
+  /// **'Lyrics'**
+  String get nowPlayingLyricsTab;
+
+  /// Now Playing tab with the queue.
+  ///
+  /// In en, this message translates to:
+  /// **'Queue'**
+  String get nowPlayingQueueTab;
+
+  /// Lyrics tab while the lookup runs.
+  ///
+  /// In en, this message translates to:
+  /// **'Looking for lyrics…'**
+  String get lyricsLoading;
+
+  /// Lyrics tab when no source has lyrics for the song.
+  ///
+  /// In en, this message translates to:
+  /// **'No lyrics found'**
+  String get lyricsNone;
+
+  /// Under 'No lyrics found'.
+  ///
+  /// In en, this message translates to:
+  /// **'Lume looked in the song\'s tags, for a .lrc file beside it, and on LRCLIB.'**
+  String get lyricsNoneHint;
+
+  /// Under 'No lyrics found' when LRCLIB couldn't be reached.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t reach LRCLIB. Check your connection, then try again.'**
+  String get lyricsOffline;
+
+  /// Button that looks for lyrics again, LRCLIB included.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get lyricsRetry;
+
+  /// Lyrics tab for a song without words.
+  ///
+  /// In en, this message translates to:
+  /// **'Instrumental'**
+  String get lyricsInstrumental;
+
+  /// Under 'Instrumental'.
+  ///
+  /// In en, this message translates to:
+  /// **'This song has no words.'**
+  String get lyricsInstrumentalHint;
+
+  /// Small credit under the lyrics.
+  ///
+  /// In en, this message translates to:
+  /// **'Lyrics from the song\'s tags'**
+  String get lyricsFromEmbedded;
+
+  /// Small credit under the lyrics.
+  ///
+  /// In en, this message translates to:
+  /// **'Lyrics from a .lrc file'**
+  String get lyricsFromFile;
+
+  /// Small credit under the lyrics.
+  ///
+  /// In en, this message translates to:
+  /// **'Lyrics from LRCLIB'**
+  String get lyricsFromLrclib;
+
+  /// Screen reader hint on a synced lyrics line; a click seeks there.
+  ///
+  /// In en, this message translates to:
+  /// **'Play from here'**
+  String get lyricsLineHint;
 }
 
 class _AppLocalizationsDelegate

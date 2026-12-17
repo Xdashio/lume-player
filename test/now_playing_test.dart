@@ -7,13 +7,17 @@ import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:lume/app.dart';
 import 'package:lume/core/theme/theme.dart';
+import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/data/db/database.dart' hide Playlist;
 import 'package:lume/features/music_library/application/music_playback.dart';
 import 'package:lume/features/music_library/presentation/mini_bar.dart';
+import 'package:lume/features/now_playing/application/lyrics.dart';
 import 'package:lume/features/now_playing/application/now_playing.dart';
+import 'package:lume/features/now_playing/presentation/now_playing_panel.dart';
 import 'package:lume/features/now_playing/presentation/now_playing_view.dart';
 import 'package:lume/l10n/generated/app_localizations.dart';
 import 'package:lume/services/fake_engine.dart';
+import 'package:lume/services/lyrics_service.dart';
 import 'package:lume/services/player_controller.dart';
 import 'package:lume/services/player_service.dart';
 import 'package:material_ui/material_ui.dart';
@@ -108,6 +112,10 @@ void main() {
         overrides: [
           playerEngineProvider.overrideWithValue(engine),
           musicPlaybackProvider.overrideWith(() => recording),
+          // The Lyrics tab shows too; it finds nothing here.
+          lyricsLookupProvider.overrideWithValue(
+            (_, {retry = false}) async => const LyricsResult.none(),
+          ),
         ],
         child: MaterialApp.router(
           routerConfig: router,
@@ -276,5 +284,13 @@ void main() {
           .value,
       1,
     );
+  });
+
+  test('the panel fill is the panel colour at 60%, not a fixed colour', () {
+    final fill = NowPlayingPanel.fillFrom(LumeColors.panel);
+    expect(fill.toARGB32(), 0x9916171F);
+    // A light panel colour gives a light glass, so light mode reads.
+    final light = NowPlayingPanel.fillFrom(const Color(0xFFFFFFFF));
+    expect(light.toARGB32(), 0x99FFFFFF);
   });
 }
