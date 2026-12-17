@@ -85,7 +85,12 @@ class NavToolbar extends ConsumerWidget {
                 ],
               ),
             ),
-            const PaletteButton(),
+            // On a very narrow page Search keeps only its icon.
+            PaletteButton(
+              compact:
+                  MediaQuery.sizeOf(context).width <
+                  LumeCommandPalette.compactBelow,
+            ),
           ],
         ),
       ),
@@ -204,7 +209,10 @@ class _TrailStep extends StatelessWidget {
 /// The search button at the toolbar's right: opens the command palette,
 /// like Ctrl+K (D-06).
 class PaletteButton extends StatelessWidget {
-  const PaletteButton({super.key});
+  const PaletteButton({this.compact = false, super.key});
+
+  /// Only the search icon, for a narrow window.
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
@@ -224,35 +232,45 @@ class PaletteButton extends StatelessWidget {
             hoverColor: palette.tileHover,
             onTap: () => unawaited(showCommandPalette(context)),
             child: SizedBox(
-              width: LumeCommandPalette.buttonWidth,
+              width: compact
+                  ? LumeSizes.minHit
+                  : LumeCommandPalette.buttonWidth,
               height: 32,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: LumeSpacing.sm),
-                child: Row(
-                  children: [
-                    Icon(
+              child: compact
+                  ? Icon(
                       LumeIcons.search,
                       size: 16,
                       color: palette.textSecondary,
-                    ),
-                    const SizedBox(width: LumeSpacing.sm),
-                    Expanded(
-                      child: Text(
-                        l10n.paletteButton,
-                        style: LumeType.body.copyWith(
-                          color: palette.textSecondary,
-                        ),
+                    )
+                  : Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: LumeSpacing.sm,
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(
+                            LumeIcons.search,
+                            size: 16,
+                            color: palette.textSecondary,
+                          ),
+                          const SizedBox(width: LumeSpacing.sm),
+                          Expanded(
+                            child: Text(
+                              l10n.paletteButton,
+                              style: LumeType.body.copyWith(
+                                color: palette.textSecondary,
+                              ),
+                            ),
+                          ),
+                          Text(
+                            '$paletteModifier K',
+                            style: LumeType.caption.copyWith(
+                              color: palette.textTertiary,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                    Text(
-                      '$paletteModifier K',
-                      style: LumeType.caption.copyWith(
-                        color: palette.textTertiary,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
             ),
           ),
         ),

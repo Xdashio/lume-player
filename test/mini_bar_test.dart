@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -294,5 +295,41 @@ void main() {
     final back = loading.copyWith(resumeAt: () => null);
     final there = player.copyWith(position: const Duration(seconds: 31));
     expect(musicProgress(back, there).position, const Duration(seconds: 31));
+  });
+
+  for (final width in [833.0, 700.0, 520.0, 360.0]) {
+    testWidgets('fits a ${width.toInt()} px window without overflow', (
+      tester,
+    ) async {
+      await pump(tester, waiting(), size: Size(width, 720));
+      expect(tester.takeException(), isNull);
+      expect(find.text('Blue Hour'), findsOneWidget);
+      expect(find.byTooltip('Play (Space)'), findsOneWidget);
+      // Hovering the volume opens its slider; that must fit too.
+      final volume = find.byTooltip('Mute (M)');
+      if (volume.evaluate().isNotEmpty) {
+        final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+        await mouse.addPointer(location: tester.getCenter(volume));
+        addTearDown(mouse.removePointer);
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+      }
+    });
+  }
+
+  testWidgets('a narrower bar sheds parts in steps', (tester) async {
+    await pump(tester, waiting(), size: const Size(760, 720));
+    expect(find.byType(SeekBar), findsOneWidget);
+    expect(find.text('0:30'), findsNothing);
+    expect(find.byTooltip('Equalizer (Ctrl+E)'), findsNothing);
+
+    await pump(tester, waiting(), size: const Size(520, 720));
+    expect(find.byType(SeekBar), findsNothing);
+    expect(find.byKey(const Key('mini-bar-progress')), findsOneWidget);
+    expect(find.byTooltip('Previous (Ctrl+←)'), findsOneWidget);
+
+    await pump(tester, waiting(), size: const Size(360, 720));
+    expect(find.byTooltip('Previous (Ctrl+←)'), findsNothing);
+    expect(find.byTooltip('Queue'), findsOneWidget);
   });
 }

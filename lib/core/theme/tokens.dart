@@ -285,6 +285,23 @@ abstract final class LumeSizes {
   /// Width of the mini bar's song title column.
   static const miniBarInfo = 240.0;
 
+  /// Below this bar width the mini bar drops its times and equalizer and
+  /// narrows the song column to [miniBarInfoCompact].
+  static const miniBarFull = 900.0;
+
+  /// Below this the seek bar and volume give way to a thin progress line
+  /// along the top, and the song column takes what is left.
+  static const miniBarMedium = 640.0;
+
+  /// Below this only the song, Play and Next stay, with the queue.
+  static const miniBarTight = 420.0;
+
+  /// Song column width between [miniBarMedium] and [miniBarFull].
+  static const miniBarInfoCompact = 180.0;
+
+  /// Height of the narrow mini bar's progress line.
+  static const miniBarProgress = 2.0;
+
   /// Control bar and top bar icons.
   static const controlIcon = 22.0;
 
@@ -488,6 +505,9 @@ abstract final class LumeCommandPalette {
 
   /// Width of the search button in the toolbar.
   static const buttonWidth = 240.0;
+
+  /// Windows narrower than this show Search as its icon alone.
+  static const compactBelow = 560.0;
 }
 
 /// The Recent page (docs/06 — Recent, D-11).

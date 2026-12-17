@@ -302,6 +302,11 @@ Grid min width 168.
 
 ### Mini bar (music)
 72h bottom bar: art 48 · title/artist · ⏮ ⏯ ⏭ · seek · volume · equalizer (accent while on) · lyrics · queue.
+- Narrower than 900: no times or equalizer, song column 180.
+- Narrower than 640: no seek bar or volume; a 2px accent progress line along the top, and
+  the song column takes the free space.
+- Narrower than 420: Previous and Lyrics go too.
+- Toolbar Search shows its icon alone in windows under 560.
 
 ## Icons (D-13)
 - Every icon comes from `LumeIcons` (`lib/core/theme/lume_icons.dart`); pages never name a glyph set.

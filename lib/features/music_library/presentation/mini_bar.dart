@@ -96,124 +96,198 @@ class MiniBar extends ConsumerWidget {
           color: context.lume.chrome,
           border: Border(top: BorderSide(color: context.lume.divider)),
         ),
-        padding: const EdgeInsets.symmetric(horizontal: LumeSpacing.lg),
-        child: Row(
-          children: [
-            _OpenNowPlaying(
-              tooltip: l10n.nowPlayingOpen,
-              onTap: ref.read(nowPlayingProvider.notifier).open,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final width = constraints.maxWidth;
+            // Under 900 px the bar sheds parts in steps rather than
+            // overflowing: times and equalizer first, then the seek bar
+            // and volume (a progress line takes the seek bar's place),
+            // then Previous and Lyrics.
+            final full = width >= LumeSizes.miniBarFull;
+            final medium = width >= LumeSizes.miniBarMedium;
+            final tight = width < LumeSizes.miniBarTight;
+            final info = _SongInfo(title: track.title, artist: track.artist);
+            final row = Padding(
+              padding: const EdgeInsets.symmetric(horizontal: LumeSpacing.lg),
               child: Row(
                 children: [
-                  CoverSpot(
-                    kind: CoverSpotKind.miniBar,
-                    child: AlbumArt(
-                      artHash: track.artHash,
-                      seed: albumArtSeed(track.album, track.albumArtist),
+                  _expandedIf(
+                    !medium,
+                    _OpenNowPlaying(
+                      tooltip: l10n.nowPlayingOpen,
+                      onTap: ref.read(nowPlayingProvider.notifier).open,
+                      child: Row(
+                        children: [
+                          CoverSpot(
+                            kind: CoverSpotKind.miniBar,
+                            child: AlbumArt(
+                              artHash: track.artHash,
+                              seed: albumArtSeed(
+                                track.album,
+                                track.albumArtist,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: LumeSpacing.md),
+                          if (medium)
+                            SizedBox(
+                              width: full
+                                  ? LumeSizes.miniBarInfo
+                                  : LumeSizes.miniBarInfoCompact,
+                              child: info,
+                            )
+                          else
+                            Expanded(child: info),
+                        ],
+                      ),
                     ),
                   ),
                   const SizedBox(width: LumeSpacing.md),
-                  SizedBox(
-                    width: LumeSizes.miniBarInfo,
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          track.title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: LumeType.bodyStrong.copyWith(
-                            color: context.lume.textPrimary,
-                          ),
-                        ),
-                        Text(
-                          track.artist,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: LumeType.caption.copyWith(
-                            color: tagColor(
-                              track.artist,
-                              context.lume.textSecondary,
-                            ),
-                          ),
-                        ),
-                      ],
+                  if (!tight)
+                    _BarButton(
+                      icon: LumeIcons.skipBack,
+                      tooltip: l10n.miniBarPrevious(_mod),
+                      onPressed: () => unawaited(controller.previous()),
                     ),
+                  _BarButton(
+                    icon: playing ? LumeIcons.pause : LumeIcons.play,
+                    tooltip: playing ? l10n.miniBarPause : l10n.miniBarPlay,
+                    filled: true,
+                    onPressed: () => unawaited(controller.toggle()),
+                  ),
+                  _BarButton(
+                    icon: LumeIcons.skipForward,
+                    tooltip: l10n.miniBarNext(_mod),
+                    onPressed: music.hasNext
+                        ? () => unawaited(controller.next())
+                        : null,
+                  ),
+                  if (medium) ...[
+                    const SizedBox(width: LumeSpacing.lg),
+                    if (full) ...[
+                      Text(formatPlaybackTime(progress.position), style: time),
+                      const SizedBox(width: LumeSpacing.md),
+                    ],
+                    Expanded(
+                      child: SeekBar(
+                        position: progress.position,
+                        duration: progress.duration,
+                        buffered: music.loaded ? player.buffered : 0,
+                        onSeek: (at) => unawaited(controller.seek(at)),
+                      ),
+                    ),
+                    const SizedBox(width: LumeSpacing.md),
+                    if (full) ...[
+                      Text(formatPlaybackTime(progress.duration), style: time),
+                      const SizedBox(width: LumeSpacing.md),
+                    ],
+                    VolumeButton(
+                      volume: player.volume,
+                      muted: player.muted,
+                      onToggleMute: () =>
+                          unawaited(playerController.toggleMute()),
+                      onVolumeChanged: setVolume,
+                    ),
+                  ] else
+                    const SizedBox(width: LumeSpacing.xs),
+                  if (full)
+                    _BarButton(
+                      icon: LumeIcons.slidersVertical,
+                      tooltip: l10n.miniBarEqualizer(_mod),
+                      // Accent while the equalizer is on.
+                      selected: ref.watch(
+                        eqControllerProvider.select((e) => e.enabled),
+                      ),
+                      onPressed: () => unawaited(showEqualizerDialog(context)),
+                    ),
+                  if (!tight)
+                    Builder(
+                      builder: (context) {
+                        final window = MediaQuery.sizeOf(context).width;
+                        final showing = lyricsShowing(ref, window);
+                        return _BarButton(
+                          icon: LumeIcons.lyrics,
+                          tooltip: showing
+                              ? l10n.miniBarCloseLyrics(_mod)
+                              : l10n.miniBarLyrics(_mod),
+                          selected: showing,
+                          onPressed: () => toggleLyrics(ref, window),
+                        );
+                      },
+                    ),
+                  _BarButton(
+                    icon: LumeIcons.listMusic,
+                    tooltip: queueOpen
+                        ? l10n.miniBarCloseQueue
+                        : l10n.miniBarQueue,
+                    selected: queueOpen,
+                    onPressed: () => toggleQueue(context, ref, currentPath),
                   ),
                 ],
               ),
-            ),
-            const SizedBox(width: LumeSpacing.md),
-            _BarButton(
-              icon: LumeIcons.skipBack,
-              tooltip: l10n.miniBarPrevious(_mod),
-              onPressed: () => unawaited(controller.previous()),
-            ),
-            _BarButton(
-              icon: playing ? LumeIcons.pause : LumeIcons.play,
-              tooltip: playing ? l10n.miniBarPause : l10n.miniBarPlay,
-              filled: true,
-              onPressed: () => unawaited(controller.toggle()),
-            ),
-            _BarButton(
-              icon: LumeIcons.skipForward,
-              tooltip: l10n.miniBarNext(_mod),
-              onPressed: music.hasNext
-                  ? () => unawaited(controller.next())
-                  : null,
-            ),
-            const SizedBox(width: LumeSpacing.lg),
-            Text(formatPlaybackTime(progress.position), style: time),
-            const SizedBox(width: LumeSpacing.md),
-            Expanded(
-              child: SeekBar(
-                position: progress.position,
-                duration: progress.duration,
-                buffered: music.loaded ? player.buffered : 0,
-                onSeek: (at) => unawaited(controller.seek(at)),
-              ),
-            ),
-            const SizedBox(width: LumeSpacing.md),
-            Text(formatPlaybackTime(progress.duration), style: time),
-            const SizedBox(width: LumeSpacing.md),
-            VolumeButton(
-              volume: player.volume,
-              muted: player.muted,
-              onToggleMute: () => unawaited(playerController.toggleMute()),
-              onVolumeChanged: setVolume,
-            ),
-            _BarButton(
-              icon: LumeIcons.slidersVertical,
-              tooltip: l10n.miniBarEqualizer(_mod),
-              // Accent while the equalizer is on.
-              selected: ref.watch(
-                eqControllerProvider.select((e) => e.enabled),
-              ),
-              onPressed: () => unawaited(showEqualizerDialog(context)),
-            ),
-            Builder(
-              builder: (context) {
-                final width = MediaQuery.sizeOf(context).width;
-                final showing = lyricsShowing(ref, width);
-                return _BarButton(
-                  icon: LumeIcons.lyrics,
-                  tooltip: showing
-                      ? l10n.miniBarCloseLyrics(_mod)
-                      : l10n.miniBarLyrics(_mod),
-                  selected: showing,
-                  onPressed: () => toggleLyrics(ref, width),
-                );
-              },
-            ),
-            _BarButton(
-              icon: LumeIcons.listMusic,
-              tooltip: queueOpen ? l10n.miniBarCloseQueue : l10n.miniBarQueue,
-              selected: queueOpen,
-              onPressed: () => toggleQueue(context, ref, currentPath),
-            ),
-          ],
+            );
+            if (medium) return row;
+            final fraction = progress.duration > Duration.zero
+                ? (progress.position.inMilliseconds /
+                          progress.duration.inMilliseconds)
+                      .clamp(0.0, 1.0)
+                : 0.0;
+            return Stack(
+              children: [
+                row,
+                // The seek bar's place on a narrow bar: where the song is.
+                Positioned(
+                  key: const Key('mini-bar-progress'),
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  height: LumeSizes.miniBarProgress,
+                  child: FractionallySizedBox(
+                    alignment: AlignmentDirectional.centerStart,
+                    widthFactor: fraction,
+                    child: ColoredBox(color: context.lume.accent),
+                  ),
+                ),
+              ],
+            );
+          },
         ),
       ),
+    );
+  }
+}
+
+Widget _expandedIf(bool expand, Widget child) =>
+    expand ? Expanded(child: child) : child;
+
+/// The song's title and artist, one line each.
+class _SongInfo extends StatelessWidget {
+  const _SongInfo({required this.title, required this.artist});
+
+  final String title;
+  final String artist;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          title,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: LumeType.bodyStrong.copyWith(color: context.lume.textPrimary),
+        ),
+        Text(
+          artist,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: LumeType.caption.copyWith(
+            color: tagColor(artist, context.lume.textSecondary),
+          ),
+        ),
+      ],
     );
   }
 }
