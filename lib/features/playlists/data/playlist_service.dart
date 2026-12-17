@@ -46,11 +46,15 @@ class M3uImport {
 class PlaylistService {
   /// Creates the service over [_db]; [now] stamps the rows (tests pass
   /// their own clock).
-  PlaylistService(this._db, {DateTime Function()? now})
-    : _now = now ?? DateTime.now;
+  /// [windows] says whether paths compare the Windows way (any letter
+  /// case, either slash); it defaults to the platform.
+  PlaylistService(this._db, {DateTime Function()? now, bool? windows})
+    : _now = now ?? DateTime.now,
+      _windows = windows ?? Platform.isWindows;
 
   final AppDatabase _db;
   final DateTime Function() _now;
+  final bool _windows;
 
   PlaylistDao get _playlists => _db.playlistDao;
   LibraryDao get _library => _db.libraryDao;
@@ -105,9 +109,7 @@ class PlaylistService {
       if (!file.existsSync()) {
         return _fail(LumeErrorCode.fileNotFound, path);
       }
-      text = await file.readAsString();
-    } on FormatException catch (e) {
-      return _fail(LumeErrorCode.unsupportedFormat, path, e);
+      text = decodeM3u(await file.readAsBytes());
     } on Object catch (e) {
       return _fail(LumeErrorCode.fileNotFound, path, e);
     }
@@ -120,13 +122,16 @@ class PlaylistService {
     final name = p.basenameWithoutExtension(path).trim();
     if (name.isEmpty) return _fail(LumeErrorCode.invalidSetting, 'No name');
     try {
-      final byPath = {
-        for (final track in await _library.tracksAt(wanted)) track.path: track,
-      };
+      // On Windows `C:\Music\a.mp3` and `c:/music/A.MP3` are one file,
+      // so every library path is compared by its folded form.
+      final known = _windows
+          ? await _library.listTracks()
+          : await _library.tracksAt(wanted);
+      final byPath = {for (final track in known) _pathKey(track.path): track};
       final ids = <int>[];
       var missing = 0;
       for (final wantedPath in wanted) {
-        final track = byPath[wantedPath];
+        final track = byPath[_pathKey(wantedPath)];
         if (track == null) {
           missing++;
         } else {
@@ -147,6 +152,11 @@ class PlaylistService {
       return _fail(LumeErrorCode.database, path, e);
     }
   }
+
+  /// [path] as import compares it: on Windows, slashes and letter case
+  /// folded.
+  String _pathKey(String path) =>
+      _windows ? p.windows.normalize(path).toLowerCase() : path;
 
   /// Writes playlist [id] as an .m3u at [path], its songs' paths
   /// relative to that folder, so the file travels with the music. The

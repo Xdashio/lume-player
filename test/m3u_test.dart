@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lume/features/playlists/application/playlists.dart';
 import 'package:lume/features/playlists/data/m3u.dart';
@@ -61,6 +63,58 @@ void main() {
         resolveM3uEntry(r'..\Other\2.mp3', baseDir: r'C:\Music\Lists'),
         r'C:\Music\Other\2.mp3',
       );
+    });
+  });
+
+  group('file URIs', () {
+    test('a POSIX file URI becomes its path, escapes decoded', () {
+      expect(
+        resolveM3uEntry('file:///home/a/My%20Song.mp3', baseDir: '/x'),
+        '/home/a/My Song.mp3',
+      );
+    });
+
+    test('a Windows drive URI becomes a Windows path on any folder', () {
+      expect(
+        resolveM3uEntry('file:///C:/Music/a%20b.mp3', baseDir: '/x'),
+        r'C:\Music\a b.mp3',
+      );
+      expect(
+        resolveM3uEntry('FILE:///d:/m/x.flac', baseDir: r'C:\lists'),
+        r'd:\m\x.flac',
+      );
+    });
+
+    test('a URI with a host is a UNC path', () {
+      expect(
+        resolveM3uEntry('file://nas/share/a.mp3', baseDir: '/x'),
+        r'\\nas\share\a.mp3',
+      );
+    });
+  });
+
+  group('decodeM3u', () {
+    test('reads UTF-8 with or without a BOM', () {
+      const text = '#EXTINF:1,Café\nCafé.mp3\n';
+      expect(decodeM3u(utf8.encode(text)), text);
+      expect(decodeM3u([0xEF, 0xBB, 0xBF, ...utf8.encode(text)]), text);
+    });
+
+    test('falls back to Latin-1 for bytes that are not UTF-8', () {
+      const text = 'Beyoncé/Déjà Vu.mp3';
+      expect(decodeM3u(latin1.encode(text)), text);
+    });
+
+    test('reads UTF-16 with a byte order mark', () {
+      const text = 'Ünïcode/ß.mp3';
+      final le = [0xFF, 0xFE];
+      final be = [0xFE, 0xFF];
+      for (final unit in text.codeUnits) {
+        le.addAll([unit & 0xFF, unit >> 8]);
+        be.addAll([unit >> 8, unit & 0xFF]);
+      }
+      expect(decodeM3u(le), text);
+      expect(decodeM3u(be), text);
     });
   });
 

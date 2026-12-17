@@ -1,7 +1,9 @@
 import 'dart:io' show Platform;
+import 'dart:math' as math;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lume/services/fake_engine.dart';
+import 'package:lume/services/player_engine.dart';
 import 'package:lume/services/player_service.dart';
 import 'package:lume/services/video_colors.dart';
 import 'package:media_kit/media_kit.dart';
@@ -175,6 +177,51 @@ void main() {
         defaultColorBackend(),
         Platform.isWindows ? ColorBackend.native : ColorBackend.filter,
       );
+    });
+  });
+
+  group('equalizer preamp', () {
+    final bands = <double>[6, 6, 4, 2, 0, 0, 0, 0, 0, 0];
+
+    test('a lavfi volume stage carries the preamp where mpv has one', () async {
+      final linux = PlayerService(engine, preampByVolume: false);
+      await linux.setEqualizer(bands, -6);
+      expect(calls(), contains('volume=-6dB'));
+      expect(calls(), isNot(contains('setVolume')));
+    });
+
+    test('without the volume filter (Windows) the preamp scales the volume '
+        'and readings come back without it', () async {
+      final windows = PlayerService(engine, preampByVolume: true);
+      final readings = <double>[];
+      final sub = windows.events.listen(
+        (e) => e.whenOrNullCustom(volume: readings.add),
+      );
+      await windows.setVolume(80);
+      await windows.setEqualizer(bands, -6);
+      // mpv's software volume is cubic: -6 dB is 10^(-6/60) on the volume.
+      final scaled = 80 * math.pow(10, -6 / 60);
+      final sent = engine.calls
+          .where((c) => c.method == 'setVolume')
+          .map((c) => c.args.single! as double)
+          .toList();
+      expect(sent.first, 80);
+      expect(sent.last, closeTo(scaled, 1e-9));
+      expect(calls(), isNot(contains('volume=')));
+
+      await windows.setVolume(50);
+      expect(
+        engine.calls.last.args.single! as double,
+        closeTo(50 * math.pow(10, -6 / 60), 1e-9),
+      );
+
+      engine.emit(EngineEvent.volume(50 * math.pow(10, -6 / 60).toDouble()));
+      await pumpEventQueue();
+      expect(readings.single, closeTo(50, 1e-9));
+
+      await windows.clearEqualizer();
+      expect(engine.calls.last.args.single! as double, closeTo(50, 1e-9));
+      await sub.cancel();
     });
   });
 }

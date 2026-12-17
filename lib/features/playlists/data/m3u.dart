@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:path/path.dart' as p;
 
 /// Reading and writing `.m3u` playlists (P6-04, docs/07 · Playlists).
@@ -14,14 +16,51 @@ List<String> parseM3u(String contents) => [
     if (line.trim().isNotEmpty && !line.trim().startsWith('#')) line.trim(),
 ];
 
+/// The text of an .m3u file's [bytes]. `.m3u8` files are UTF-8, but
+/// plain `.m3u` files are often in the system's legacy code page, so:
+/// UTF-16 with a byte order mark, then UTF-8 (BOM or not), and Latin-1
+/// when the bytes aren't valid UTF-8.
+String decodeM3u(List<int> bytes) {
+  if (bytes.length >= 2) {
+    final le = bytes[0] == 0xFF && bytes[1] == 0xFE;
+    final be = bytes[0] == 0xFE && bytes[1] == 0xFF;
+    if (le || be) {
+      final units = <int>[
+        for (var i = 2; i + 1 < bytes.length; i += 2)
+          if (le)
+            bytes[i] | bytes[i + 1] << 8
+          else
+            bytes[i] << 8 | bytes[i + 1],
+      ];
+      return String.fromCharCodes(units);
+    }
+  }
+  final body =
+      bytes.length >= 3 &&
+          bytes[0] == 0xEF &&
+          bytes[1] == 0xBB &&
+          bytes[2] == 0xBF
+      ? bytes.sublist(3)
+      : bytes;
+  try {
+    return utf8.decode(body);
+  } on FormatException {
+    return latin1.decode(body);
+  }
+}
+
 /// Where the entry [entry] of an .m3u saved in [baseDir] points.
 ///
 /// A path that is absolute is kept as written: a Windows drive or UNC
-/// path stays Windows-style, a POSIX path stays POSIX. A relative entry
-/// is joined to [baseDir] in [baseDir]'s own style, so `sub\a.mp3` from
-/// a Windows file resolves on Linux and `sub/a.mp3` the other way round.
+/// path stays Windows-style, a POSIX path stays POSIX. A `file://` URI
+/// becomes the path it names, in the style it is written for. A relative
+/// entry is joined to [baseDir] in [baseDir]'s own style, so `sub\a.mp3`
+/// from a Windows file resolves on Linux and `sub/a.mp3` the other way
+/// round.
 String resolveM3uEntry(String entry, {required String baseDir}) {
   final trimmed = entry.trim();
+  final fromUri = _fileUriPath(trimmed);
+  if (fromUri != null) return fromUri;
   if (p.posix.isAbsolute(trimmed)) return p.posix.normalize(trimmed);
   if (isWindowsPath(trimmed)) return p.windows.normalize(trimmed);
   final style = styleOf(baseDir);
@@ -60,6 +99,24 @@ String writeM3u(List<M3uEntry> entries, {required String baseDir}) {
       ..writeln(_relativeTo(style, entry.path, baseDir));
   }
   return out.toString();
+}
+
+/// The path a `file:` URI entry names, or null when [entry] isn't one
+/// (or can't be read as one). `file:///C:/a%20b.mp3` and
+/// `file://server/share/a.mp3` are Windows paths; `file:///home/a.mp3`
+/// is POSIX.
+String? _fileUriPath(String entry) {
+  if (!entry.toLowerCase().startsWith('file:')) return null;
+  try {
+    final uri = Uri.parse(entry);
+    final windows =
+        uri.host.isNotEmpty ||
+        RegExp(r'^/?[A-Za-z]:([/\\]|$)').hasMatch(uri.path);
+    final path = uri.toFilePath(windows: windows);
+    return windows ? p.windows.normalize(path) : p.posix.normalize(path);
+  } on Object {
+    return null;
+  }
 }
 
 /// The path style [path] is written in: Windows for a drive or UNC

@@ -82,6 +82,8 @@ screen, the video shows "This is how subtitles will look".
 - **Songs:** virtualized table; sort by title/artist/album/date added/duration.
 - **Albums/Artists:** grids; detail pages with header art, Play, Shuffle.
 - **Playlists:** list + "New playlist"; detail with drag reorder; import/export .m3u.
+  Import reads UTF-8 (BOM or not), UTF-16 with a BOM, else Latin-1; takes
+  `file://` entries; on Windows matches library paths in any letter case.
 - **Context menu (track):** Play next · Add to queue · Add to playlist › · Go to album · Go to artist · Show in folder.
 - **Search (Ctrl+F):** one box, results grouped Songs / Albums / Artists.
 
@@ -97,7 +99,8 @@ panel's Equalizer row.
 On/off toggle · preset dropdown · preamp · 10 vertical sliders ±12dB · Reset.
 Changes show at once and apply/save 150ms after the last one; a failed save shows
 a toast. Moving a slider shows "Custom" in the dropdown. Reset goes back to Flat
-and leaves the on/off switch alone. No preamp row on Windows (docs/04).
+and leaves the on/off switch alone. On Windows the preamp is applied through
+the volume (docs/04).
 
 ## Settings
 | Section | Items |
