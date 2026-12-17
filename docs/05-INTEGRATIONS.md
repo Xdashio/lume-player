@@ -112,16 +112,30 @@ alass needs ffmpeg/ffprobe; pass their paths via env `ALASS_FFMPEG_PATH`,
    stream's index in the file):
    `ffmpeg -y -nostdin -i <video> -map 0:<n> -c:s srt <tmp>.srt`
 3. Run:
-   `alass-cli <video> <sub.srt> <out.synced.srt> --no-splits` (Quick sync, default)
-   Deep sync = same without `--no-splits` (handles ad breaks / cut differences).
+   - **Quick sync** (default) is matched in Lume itself (ADR 0006,
+     `lib/services/audio_sync.dart`), the way ffsubsync works. ffprobe gives the
+     channel count and start times; ffmpeg writes the playing audio track as 8 kHz
+     mono to a pipe:
+     `ffmpeg -nostdin -copyts -i <video> -map 0:a:<n>? -vn -sn -dn -ac 1
+     -af atrim=start=<file start>,highpass=f=250,lowpass=f=3400 -ar 8000 -f s16le pipe:1`
+     (5.1 sound: `pan=mono|c0=FC` instead of `-ac 1`, the dialogue channel). Speech
+     is found per 10 ms; every shift over ±10 min and the usual frame rate ratios
+     (25/23.976, 24/23.976, 29.97/25 and back) are scored; the best is refused
+     unless it clearly stands out, so subtitles for another cut fail with "These
+     subtitles don't match the speech…" instead of moving wrongly. Only the
+     times in the file change; its encoding and BOM stay. The match is logged
+     (`[sync] quick sync: …`). Needs ffmpeg; ffprobe optional; no alass.
+   - **Deep sync**: `alass-cli <video> <sub.srt> <out>` (splits on: ad breaks and
+     cut differences).
    Output: `<appSupport>/subtitles/<mediaKey>/<stem>.synced.<ext>` (embedded:
    `<video stem>.synced.srt`); syncing a synced file again replaces it.
    Temp files are always removed.
 4. On success: `sub-add <out> select`, set `sub-delay 0`, save row
    (`source=synced`), compute shift = first cue start (new − old) → toast
    "Subtitles shifted by +1.2s".
-5. Show progress spinner with Cancel (kills process). Timeout 3 min.
-6. Non-zero exit → `syncFailed` toast with "Try Deep sync" / "Adjust manually".
+5. Show progress spinner with Cancel (kills process). Timeout 10 min.
+6. Non-zero exit or no match → `syncFailed` toast with "Try Deep sync" / "Adjust
+   manually".
 
 ---
 

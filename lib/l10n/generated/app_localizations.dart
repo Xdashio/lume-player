@@ -871,6 +871,12 @@ abstract class AppLocalizations {
   /// **'Couldn\'t sync these subtitles.'**
   String get syncFailed;
 
+  /// Toast when a quick sync finds no place where the subtitle lines fit the speech in the video's sound.
+  ///
+  /// In en, this message translates to:
+  /// **'These subtitles don\'t match the speech. They may be for another version of the video.'**
+  String get syncNoMatch;
+
   /// Toast action after a failed quick sync.
   ///
   /// In en, this message translates to:

@@ -448,6 +448,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get syncFailed => 'Couldn\'t sync these subtitles.';
 
   @override
+  String get syncNoMatch =>
+      'These subtitles don\'t match the speech. They may be for another version of the video.';
+
+  @override
   String get syncTryDeep => 'Try Deep sync';
 
   @override

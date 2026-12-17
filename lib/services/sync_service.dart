@@ -1,9 +1,14 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:isolate';
+import 'dart:math' as math;
+import 'dart:typed_data';
 
 import 'package:lume/core/errors.dart';
 import 'package:lume/core/result.dart';
+import 'package:lume/services/audio_sync.dart';
+import 'package:lume/services/logging_service.dart';
 import 'package:lume/services/subtitle_service.dart' show appSubtitlesDir;
 import 'package:lume/services/tool_locator.dart';
 import 'package:meta/meta.dart';
@@ -13,11 +18,25 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 part 'sync_service.g.dart';
 
 /// Longest a sync may run before it is stopped (docs/05 — SyncService).
-const syncTimeout = Duration(minutes: 3);
+/// Reading the sound of a long film on a slow laptop takes minutes.
+const syncTimeout = Duration(minutes: 10);
 
-/// Quick sync keeps one shift for the whole file (`--no-splits`); Deep
-/// sync also finds cuts such as ad breaks (docs/05).
+/// Quick sync matches the subtitles to the speech in Lume itself (one
+/// shift for the whole file, plus a frame rate fix: [alignCues]). Deep
+/// sync runs alass, which also finds cuts such as ad breaks (docs/05).
 enum SyncMode { quick, deep }
+
+/// Cause of a quick sync failure where the subtitles never lined up with
+/// the speech: most often they belong to another cut of the film.
+@immutable
+class SyncNoMatch {
+  const SyncNoMatch(this.alignment);
+
+  final Alignment alignment;
+
+  @override
+  String toString() => 'SyncNoMatch($alignment)';
+}
 
 /// The subtitles to line up with the audio.
 sealed class SyncInput {
@@ -83,21 +102,28 @@ class SyncService {
     required this._tools,
     this._start = _startProcess,
     this._timeout = syncTimeout,
+    this._log = _noLog,
   });
 
   final ToolLocator _tools;
   final ProcessStarter _start;
   final Duration _timeout;
+  final void Function(String message) _log;
+
+  static void _noLog(String _) {}
 
   /// Starts syncing [input] to [video]'s audio, writing into [outDir].
+  /// [audioTrack] is the video's audio stream to listen to, counted from 0
+  /// among its audio streams (the first when null).
   SyncJob sync({
     required String video,
     required SyncInput input,
     required SyncMode mode,
     required Directory outDir,
+    int? audioTrack,
   }) {
     final run = _Run();
-    final result = _sync(run, video, input, mode, outDir);
+    final result = _sync(run, video, input, mode, outDir, audioTrack);
     return SyncJob._(result, run.cancel);
   }
 
@@ -107,12 +133,16 @@ class SyncService {
     SyncInput input,
     SyncMode mode,
     Directory outDir,
+    int? audioTrack,
   ) async {
+    // Quick sync needs only ffmpeg; Deep sync runs alass, which calls
+    // ffmpeg and ffprobe itself.
     final alass = _tools.locate(BundledTool.alass);
-    if (alass == null) return _missing('alass-cli');
+    if (mode == SyncMode.deep && alass == null) return _missing('alass-cli');
     final ffmpeg = _tools.locate(BundledTool.ffmpeg);
     if (ffmpeg == null) return _missing('ffmpeg');
-    if (_tools.locate(BundledTool.ffprobe) == null) return _missing('ffprobe');
+    final ffprobe = _tools.locate(BundledTool.ffprobe);
+    if (mode == SyncMode.deep && ffprobe == null) return _missing('ffprobe');
 
     final deadline = DateTime.now().add(_timeout);
     final temps = <File>[];
@@ -167,19 +197,28 @@ class SyncService {
       final written = File(p.join(outDir.path, '.lume-sync-out$ext'));
       temps.add(written);
 
-      final failure = await _runTool(
-        run,
-        alass.path,
-        [
-          video,
-          source,
-          written.path,
-          if (mode == SyncMode.quick) '--no-splits',
-        ],
-        environment: _tools.alassEnvironment(),
-        deadline: deadline,
-      );
-      if (failure != null) return Result.failure(failure);
+      if (mode == SyncMode.quick) {
+        final failure = await _quickSync(
+          run,
+          ffmpeg: ffmpeg.path,
+          ffprobe: ffprobe?.path,
+          video: video,
+          audioTrack: audioTrack,
+          source: File(source),
+          written: written,
+          deadline: deadline,
+        );
+        if (failure != null) return Result.failure(failure);
+      } else {
+        final failure = await _runTool(
+          run,
+          alass!.path,
+          [video, source, written.path],
+          environment: _tools.alassEnvironment(),
+          deadline: deadline,
+        );
+        if (failure != null) return Result.failure(failure);
+      }
       if (!written.existsSync()) {
         return const Result.failure(
           LumeError(
@@ -214,13 +253,131 @@ class SyncService {
     }
   }
 
-  /// Runs one tool to the end; null when it exited 0.
+  /// Quick sync: finds where the speech is in [video]'s sound, slides
+  /// [source]'s lines onto it and writes the result to [written]. Null
+  /// when it worked.
+  Future<LumeError?> _quickSync(
+    _Run run, {
+    required String ffmpeg,
+    required String? ffprobe,
+    required String video,
+    required int? audioTrack,
+    required File source,
+    required File written,
+    required DateTime deadline,
+  }) async {
+    final watch = Stopwatch()..start();
+    final raw = await source.readAsBytes();
+    final file = SubtitleText.decode(raw);
+    final cues = parseCues(file.text);
+    if (cues.isEmpty) {
+      return const LumeError(
+        code: LumeErrorCode.syncFailed,
+        message: 'The subtitle file has no timed lines.',
+      );
+    }
+
+    // Films mix their dialogue into the centre channel: listen to it
+    // alone when there is one, away from the music and effects.
+    final probe = ffprobe == null
+        ? const _AudioProbe()
+        : await _probeAudio(run, ffprobe, video, audioTrack, deadline);
+    // The player's 0:00 is the file's start time when that is above 0
+    // (MPEG-TS starts at 1.4 s, say); sound that begins after it shifts
+    // the whole match by the gap.
+    final from = math.max(probe.fileStart ?? 0, 0).toDouble();
+    final gap = math.max((probe.audioStart ?? from) - from, 0).toDouble();
+    final detector = SpeechDetector();
+    final failure = await _runTool(
+      run,
+      ffmpeg,
+      speechAudioArgs(
+        video,
+        audioIndex: audioTrack,
+        centreOnly: (probe.channels ?? 0) >= 6,
+        from: from,
+      ),
+      deadline: deadline,
+      onStdout: detector.addBytes,
+    );
+    if (failure != null) return failure;
+    if (detector.windows == 0) {
+      return const LumeError(
+        code: LumeErrorCode.syncFailed,
+        message: 'The video has no sound to sync to.',
+      );
+    }
+    final speech = detector.speech();
+    final heard = watch.elapsed;
+
+    // The search takes a second or so on a long film: off the UI thread.
+    final found = await Isolate.run(() => alignCues(speech, cues));
+    final alignment = gap == 0
+        ? found
+        : found.shiftedBy(Duration(microseconds: (gap * 1e6).round()));
+    if (run.cancelled) return _cancelled;
+    _log(
+      'quick sync: ${cues.length} lines, ${speech.length ~/ 100} s of sound '
+      '(${probe.channels ?? '?'} channels, sound from ${from}s, gap ${gap}s, '
+      'read in ${heard.inSeconds} s, '
+      'matched in ${(watch.elapsed - heard).inMilliseconds} ms): $alignment',
+    );
+    if (!alignment.confident) {
+      return LumeError(
+        code: LumeErrorCode.syncFailed,
+        message: "The subtitles don't match the speech in this video.",
+        cause: SyncNoMatch(alignment),
+      );
+    }
+    await written.writeAsBytes(
+      file.encode(retimeSubtitles(file.text, alignment.apply)),
+      flush: true,
+    );
+    return null;
+  }
+
+  /// The channel count and start of [video]'s audio stream, and the
+  /// file's start time; each null when unknown.
+  Future<_AudioProbe> _probeAudio(
+    _Run run,
+    String ffprobe,
+    String video,
+    int? audioTrack,
+    DateTime deadline,
+  ) async {
+    final out = BytesBuilder(copy: false);
+    final failure = await _runTool(
+      run,
+      ffprobe,
+      [
+        '-v',
+        'error',
+        '-select_streams',
+        'a:${audioTrack ?? 0}',
+        '-show_entries',
+        'stream=channels,start_time:format=start_time',
+        '-of',
+        'json',
+        video,
+      ],
+      deadline: deadline,
+      onStdout: out.add,
+    );
+    if (failure != null) return const _AudioProbe();
+    return _AudioProbe.parse(
+      utf8.decode(out.takeBytes(), allowMalformed: true),
+    );
+  }
+
+  /// Runs one tool to the end; null when it exited 0. [onStdout] gets its
+  /// output as it comes.
   Future<LumeError?> _runTool(
     _Run run,
     String executable,
     List<String> args, {
     required DateTime deadline,
     Map<String, String>? environment,
+    void Function(List<int> bytes)? onStdout,
   }) async {
     if (run.cancelled) return _cancelled;
     final Process process;
@@ -238,7 +395,10 @@ class SyncService {
 
     final err = StringBuffer();
     final drained = Future.wait<void>([
-      process.stdout.drain<void>(),
+      if (onStdout == null)
+        process.stdout.drain<void>()
+      else
+        process.stdout.forEach(onStdout),
       process.stderr.transform(utf8.decoder).forEach(err.write),
     ]).catchError((Object _) => <void>[]);
     final left = deadline.difference(DateTime.now());
@@ -250,13 +410,17 @@ class SyncService {
     final code = await process.exitCode;
     timer.cancel();
     run.process = null;
-    await drained.timeout(const Duration(seconds: 2), onTimeout: () => []);
+    // Output still in the pipe when the tool exits is read before going on.
+    await drained.timeout(
+      Duration(seconds: onStdout == null ? 2 : 10),
+      onTimeout: () => [],
+    );
 
     if (run.cancelled) return _cancelled;
     if (timedOut) {
       return LumeError(
         code: LumeErrorCode.syncFailed,
-        message: 'Sync took longer than ${_timeout.inSeconds} seconds.',
+        message: 'Sync took longer than ${_timeout.inMinutes} minutes.',
         cause: TimeoutException('sync', _timeout),
       );
     }
@@ -301,6 +465,36 @@ class SyncService {
       stem.endsWith('.synced') ? stem.substring(0, stem.length - 7) : stem;
 }
 
+/// What ffprobe said about the sound.
+@immutable
+class _AudioProbe {
+  const _AudioProbe({this.channels, this.audioStart, this.fileStart});
+
+  factory _AudioProbe.parse(String json) {
+    try {
+      final data = jsonDecode(json);
+      if (data is! Map) return const _AudioProbe();
+      final streams = data['streams'];
+      final stream = streams is List && streams.isNotEmpty
+          ? streams.first
+          : null;
+      final format = data['format'];
+      double? seconds(Object? v) => double.tryParse('${v ?? ''}');
+      return _AudioProbe(
+        channels: stream is Map ? int.tryParse('${stream['channels']}') : null,
+        audioStart: stream is Map ? seconds(stream['start_time']) : null,
+        fileStart: format is Map ? seconds(format['start_time']) : null,
+      );
+    } on FormatException {
+      return const _AudioProbe();
+    }
+  }
+
+  final int? channels;
+  final double? audioStart;
+  final double? fileStart;
+}
+
 class _Run {
   bool cancelled = false;
   Process? process;
@@ -335,10 +529,16 @@ Duration? firstCueStart(String text) {
   return first;
 }
 
-/// Sync service for the running app.
+/// Sync service for the running app. Each quick sync logs how it matched,
+/// so a sync that goes wrong can be looked into.
 @Riverpod(keepAlive: true)
-SyncService syncService(Ref ref) =>
-    SyncService(tools: ref.watch(toolLocatorProvider));
+SyncService syncService(Ref ref) {
+  final log = ref.watch(loggingServiceProvider);
+  return SyncService(
+    tools: ref.watch(toolLocatorProvider),
+    log: (message) => unawaited(log.info('sync', message)),
+  );
+}
 
 /// Where synced files of a video go: `<appSupport>/subtitles/<mediaKey>/`
 /// (docs/02 — Persistence locations).

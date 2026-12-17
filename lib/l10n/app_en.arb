@@ -710,6 +710,10 @@
   "@syncFailed": {
     "description": "Toast when the automatic sync fails."
   },
+  "syncNoMatch": "These subtitles don't match the speech. They may be for another version of the video.",
+  "@syncNoMatch": {
+    "description": "Toast when a quick sync finds no place where the subtitle lines fit the speech in the video's sound."
+  },
   "syncTryDeep": "Try Deep sync",
   "@syncTryDeep": {
     "description": "Toast action after a failed quick sync."
