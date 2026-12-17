@@ -101,6 +101,14 @@ class FakeEngine implements PlayerEngine {
   }
 
   @override
+  Future<void> stop() async {
+    _record('stop', const []);
+    // Like media_kit: the list empties and nothing plays.
+    emit(const EngineEvent.playlist(Playlist([])));
+    emit(const EngineEvent.playing(false));
+  }
+
+  @override
   Future<void> add(String path) async => _record('add', [path]);
 
   @override

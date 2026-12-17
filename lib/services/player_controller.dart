@@ -197,6 +197,15 @@ class PlayerController extends _$PlayerController {
     await _service.open(paths, index: index);
   }
 
+  /// Stops the video and unloads it, for leaving the player (Back). It
+  /// pauses first, so the watch history saves where it was; music is left
+  /// alone, since its queue waits to resume on its own.
+  Future<void> stopVideo() async {
+    if (state.mode != PlaybackMode.video || state.media == null) return;
+    await _service.pause();
+    await _service.stop();
+  }
+
   /// Pauses whatever plays.
   Future<void> pause() => _service.pause();
 

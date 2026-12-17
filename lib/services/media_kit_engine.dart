@@ -211,6 +211,9 @@ class MediaKitEngine implements PlayerEngine {
   }
 
   @override
+  Future<void> stop() => _player.stop();
+
+  @override
   Future<void> add(String path) => _edit(() => _player.add(Media(path)));
 
   @override

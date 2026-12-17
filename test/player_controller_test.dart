@@ -179,6 +179,32 @@ void main() {
       expect(calls(), ['open([[/a.mkv, /b.mkv], 0])']);
     });
 
+    test('stopVideo pauses, then stops and unloads the video', () async {
+      // Nothing open: nothing to stop.
+      await controller().stopVideo();
+      expect(calls(), isEmpty);
+
+      await controller().open(['/a.mkv']);
+      await emit(EngineEvent.playlist(Playlist([Media('/a.mkv')])));
+      await emit(const EngineEvent.playing(true));
+      engine.clearCalls();
+
+      await controller().stopVideo();
+      await Future<void>.delayed(_tick);
+      expect(calls(), ['pause([])', 'stop([])']);
+      expect(read().media, isNull);
+      expect(read().playing, isFalse);
+    });
+
+    test('stopVideo leaves music playing', () async {
+      await controller().openMusic(['/song.flac']);
+      await emit(EngineEvent.playlist(Playlist([Media('/song.flac')])));
+      engine.clearCalls();
+
+      await controller().stopVideo();
+      expect(calls(), isEmpty);
+    });
+
     test('addSubtitle loads and selects the file', () async {
       await controller().addSubtitle('/a.srt');
       expect(calls(), ['command([[sub-add, /a.srt, select]])']);

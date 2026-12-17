@@ -237,6 +237,19 @@ void main() {
       expect((await row(b))!.lastPositionMs, 7000);
     });
 
+    test('when Back stops the video', () async {
+      await start();
+      final a = video('a.mkv');
+      await open(a);
+      await emit(const EngineEvent.playing(true));
+      await position(const Duration(seconds: 3));
+
+      await container.read(playerControllerProvider.notifier).stopVideo();
+      await Future<void>.delayed(_tick);
+      expect((await row(a))!.lastPositionMs, 3000);
+      expect(container.read(playerControllerProvider).media, isNull);
+    });
+
     test('marks the file completed at 95%', () async {
       await start();
       final a = video('a.mkv');
