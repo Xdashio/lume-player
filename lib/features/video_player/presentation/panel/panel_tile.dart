@@ -1,3 +1,4 @@
+import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -29,13 +30,13 @@ class PanelTile extends StatelessWidget {
         width: LumeSizes.tileWidth,
         height: LumeSizes.tileHeight,
         child: Material(
-          color: LumeColors.tile,
+          color: context.lume.tile,
           borderRadius: radius,
           child: InkWell(
             onTap: onTap,
             borderRadius: radius,
-            hoverColor: LumeColors.tileHover,
-            focusColor: LumeColors.tileHover,
+            hoverColor: context.lume.tileHover,
+            focusColor: context.lume.tileHover,
             splashFactory: NoSplash.splashFactory,
             child: Padding(
               padding: const EdgeInsets.all(LumeSpacing.md),
@@ -48,7 +49,7 @@ class PanelTile extends StatelessWidget {
                       Icon(
                         icon,
                         size: LumeSizes.tileIcon,
-                        color: LumeColors.textSecondary,
+                        color: context.lume.textSecondary,
                       ),
                       const SizedBox(width: LumeSpacing.xs),
                       Expanded(
@@ -57,7 +58,7 @@ class PanelTile extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: LumeType.caption.copyWith(
-                            color: LumeColors.textSecondary,
+                            color: context.lume.textSecondary,
                           ),
                         ),
                       ),
@@ -73,7 +74,7 @@ class PanelTile extends StatelessWidget {
                       maxLines: 1,
                       softWrap: false,
                       style: LumeType.bodyStrong.copyWith(
-                        color: LumeColors.textPrimary,
+                        color: context.lume.textPrimary,
                       ),
                     ),
                   ),

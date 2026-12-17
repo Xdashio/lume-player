@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/core/widgets/toast.dart';
 import 'package:lume/data/db/daos/playlist_dao.dart';
@@ -160,7 +161,7 @@ class _Frame extends StatelessWidget {
               alignment: Alignment.centerLeft,
               child: IconButton(
                 tooltip: AppLocalizations.of(context).musicBack,
-                color: LumeColors.textSecondary,
+                color: context.lume.textSecondary,
                 icon: const Icon(LucideIcons.arrowLeft, size: 20),
                 onPressed: () =>
                     context.canPop() ? context.pop() : context.go('/music'),
@@ -201,13 +202,13 @@ class _Header extends ConsumerWidget {
           width: LumeSizes.detailArt,
           height: LumeSizes.detailArt,
           decoration: BoxDecoration(
-            color: LumeColors.tile,
+            color: context.lume.tile,
             borderRadius: BorderRadius.circular(LumeRadius.md),
           ),
-          child: const Icon(
+          child: Icon(
             LucideIcons.listMusic,
             size: LumeSizes.emptyIcon,
-            color: LumeColors.textTertiary,
+            color: context.lume.textTertiary,
           ),
         ),
         const SizedBox(width: LumeSpacing.xxl),
@@ -218,7 +219,7 @@ class _Header extends ConsumerWidget {
               Text(
                 l10n.musicTabPlaylists.toUpperCase(),
                 style: LumeType.caption.copyWith(
-                  color: LumeColors.textTertiary,
+                  color: context.lume.textTertiary,
                 ),
               ),
               const SizedBox(height: LumeSpacing.xs),
@@ -226,13 +227,15 @@ class _Header extends ConsumerWidget {
                 name,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: LumeType.titleL.copyWith(color: LumeColors.textPrimary),
+                style: LumeType.titleL.copyWith(
+                  color: context.lume.textPrimary,
+                ),
               ),
               const SizedBox(height: LumeSpacing.sm),
               Text(
                 facts,
                 style: LumeType.caption.copyWith(
-                  color: LumeColors.textSecondary,
+                  color: context.lume.textSecondary,
                 ),
               ),
               const SizedBox(height: LumeSpacing.lg),
@@ -316,10 +319,10 @@ class _ItemRowState extends State<_ItemRow> {
               // Opaque, so a row being dragged hides the rows under it.
               color: _hover
                   ? Color.alphaBlend(
-                      LumeColors.controlHover,
-                      LumeColors.surface,
+                      context.lume.controlHover,
+                      context.lume.surface,
                     )
-                  : LumeColors.surface,
+                  : context.lume.surface,
               borderRadius: BorderRadius.circular(LumeRadius.sm),
             ),
             child: Row(
@@ -331,12 +334,12 @@ class _ItemRowState extends State<_ItemRow> {
                       index: widget.index,
                       child: Tooltip(
                         message: l10n.musicPlaylistDrag,
-                        child: const MouseRegion(
+                        child: MouseRegion(
                           cursor: SystemMouseCursors.grab,
                           child: Icon(
                             LucideIcons.gripVertical,
                             size: 16,
-                            color: LumeColors.textTertiary,
+                            color: context.lume.textTertiary,
                           ),
                         ),
                       ),
@@ -355,7 +358,7 @@ class _ItemRowState extends State<_ItemRow> {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: LumeType.body.copyWith(
-                          color: LumeColors.textPrimary,
+                          color: context.lume.textPrimary,
                         ),
                       ),
                       Text(
@@ -363,7 +366,7 @@ class _ItemRowState extends State<_ItemRow> {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: LumeType.caption.copyWith(
-                          color: LumeColors.textSecondary,
+                          color: context.lume.textSecondary,
                         ),
                       ),
                     ],
@@ -377,7 +380,7 @@ class _ItemRowState extends State<_ItemRow> {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: LumeType.body.copyWith(
-                      color: LumeColors.textSecondary,
+                      color: context.lume.textSecondary,
                     ),
                   ),
                 ),
@@ -387,7 +390,7 @@ class _ItemRowState extends State<_ItemRow> {
                     trackLength(track.durationMs),
                     textAlign: TextAlign.right,
                     style: LumeType.mono.copyWith(
-                      color: LumeColors.textSecondary,
+                      color: context.lume.textSecondary,
                     ),
                   ),
                 ),
@@ -398,7 +401,7 @@ class _ItemRowState extends State<_ItemRow> {
                           tooltip: l10n.musicRemoveFromPlaylist,
                           padding: EdgeInsets.zero,
                           iconSize: 16,
-                          color: LumeColors.textSecondary,
+                          color: context.lume.textSecondary,
                           icon: const Icon(LucideIcons.x),
                           onPressed: widget.onRemove,
                         )

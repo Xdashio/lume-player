@@ -1,4 +1,5 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -45,8 +46,8 @@ class PanelRow extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(LumeRadius.sm),
-        hoverColor: LumeColors.controlHover,
-        focusColor: LumeColors.controlHover,
+        hoverColor: context.lume.controlHover,
+        focusColor: context.lume.controlHover,
         splashFactory: NoSplash.splashFactory,
         child: SizedBox(
           height: LumeSizes.panelRow,
@@ -56,7 +57,7 @@ class PanelRow extends StatelessWidget {
                 Icon(
                   icon,
                   size: LumeSizes.panelRowIcon,
-                  color: LumeColors.textSecondary,
+                  color: context.lume.textSecondary,
                 ),
                 const SizedBox(width: LumeSpacing.md),
               ],
@@ -65,7 +66,9 @@ class PanelRow extends StatelessWidget {
                   label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: LumeType.body.copyWith(color: LumeColors.textPrimary),
+                  style: LumeType.body.copyWith(
+                    color: context.lume.textPrimary,
+                  ),
                 ),
               ),
               if (value != null) ...[
@@ -73,26 +76,26 @@ class PanelRow extends StatelessWidget {
                 Text(
                   value,
                   style: LumeType.body.copyWith(
-                    color: LumeColors.textSecondary,
+                    color: context.lume.textSecondary,
                   ),
                 ),
               ],
               if (selected) ...[
                 const SizedBox(width: LumeSpacing.sm),
-                const Icon(
+                Icon(
                   LucideIcons.check,
                   size: LumeSizes.panelRowIcon,
-                  color: LumeColors.accent,
+                  color: context.lume.accent,
                 ),
               ] else if (trailing != null) ...[
                 const SizedBox(width: LumeSpacing.sm),
                 trailing,
               ] else if (chevron) ...[
                 const SizedBox(width: LumeSpacing.xs),
-                const Icon(
+                Icon(
                   LucideIcons.chevronRight,
                   size: LumeSizes.panelRowIcon,
-                  color: LumeColors.textSecondary,
+                  color: context.lume.textSecondary,
                 ),
               ],
             ],

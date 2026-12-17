@@ -1,3 +1,4 @@
+import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -62,17 +63,17 @@ class _ControlButtonState extends State<ControlButton> {
               height: LumeSizes.minHit,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: _hovered ? LumeColors.controlHover : null,
+                color: _hovered ? context.lume.controlHover : null,
                 border: _focused
                     ? Border.all(
-                        color: LumeColors.accent,
+                        color: context.lume.accent,
                         width: LumeSizes.focusRing,
                       )
                     : null,
               ),
               child: Icon(
                 widget.icon,
-                color: LumeColors.textPrimary,
+                color: context.lume.textPrimary,
                 size: LumeSizes.controlIcon,
               ),
             ),

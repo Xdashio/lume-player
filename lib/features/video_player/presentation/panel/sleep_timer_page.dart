@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/features/video_player/application/sleep_timer.dart';
 import 'package:lume/features/video_player/presentation/panel/floating_panel.dart';
@@ -66,7 +67,7 @@ class SleepTimerPage extends ConsumerWidget {
           ),
           child: Text(
             l10n.panelSleepHint,
-            style: LumeType.caption.copyWith(color: LumeColors.textTertiary),
+            style: LumeType.caption.copyWith(color: context.lume.textTertiary),
           ),
         ),
       ],

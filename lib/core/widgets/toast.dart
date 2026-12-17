@@ -1,3 +1,4 @@
+import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -21,7 +22,7 @@ Future<SnackBarClosedReason?> showToast(
   messenger.hideCurrentSnackBar();
   final text = Text(
     message,
-    style: LumeType.body.copyWith(color: LumeColors.textPrimary),
+    style: LumeType.body.copyWith(color: context.lume.textPrimary),
   );
   final buttons = [
     for (final action in actions)
@@ -32,7 +33,7 @@ Future<SnackBarClosedReason?> showToast(
         },
         child: Text(
           action.label,
-          style: LumeType.bodyStrong.copyWith(color: LumeColors.accent),
+          style: LumeType.bodyStrong.copyWith(color: context.lume.accent),
         ),
       ),
   ];
@@ -64,7 +65,7 @@ Future<SnackBarClosedReason?> showToast(
       },
       behavior: SnackBarBehavior.floating,
       width: LumeSizes.toastMaxWidth,
-      backgroundColor: LumeColors.panel,
+      backgroundColor: context.lume.panel,
       duration: LumeMotion.toast,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(LumeRadius.md),

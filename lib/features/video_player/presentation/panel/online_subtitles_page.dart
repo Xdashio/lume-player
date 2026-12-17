@@ -5,6 +5,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:lume/core/errors.dart';
 import 'package:lume/core/filename_parser.dart';
 import 'package:lume/core/result.dart';
+import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/core/widgets/toast.dart';
 import 'package:lume/data/api/opensubtitles_client.dart';
@@ -87,10 +88,10 @@ class OnlineLanguagesSection extends ConsumerWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const Divider(
+        Divider(
           height: LumeSpacing.lg,
           thickness: 1,
-          color: LumeColors.divider,
+          color: context.lume.divider,
         ),
         PanelCaption(
           search == null || search.byHash
@@ -182,7 +183,7 @@ class PanelCaption extends StatelessWidget {
     padding: const EdgeInsets.only(top: LumeSpacing.xs, bottom: LumeSpacing.xs),
     child: Text(
       text,
-      style: LumeType.caption.copyWith(color: LumeColors.textSecondary),
+      style: LumeType.caption.copyWith(color: context.lume.textSecondary),
     ),
   );
 }
@@ -208,11 +209,11 @@ class OnlineStatusRow extends StatelessWidget {
       child: Row(
         children: [
           if (loading) ...[
-            const SizedBox.square(
+            SizedBox.square(
               dimension: LumeSizes.panelRowIcon,
               child: CircularProgressIndicator(
                 strokeWidth: 2,
-                color: LumeColors.textSecondary,
+                color: context.lume.textSecondary,
               ),
             ),
             const SizedBox(width: LumeSpacing.md),
@@ -222,14 +223,16 @@ class OnlineStatusRow extends StatelessWidget {
               text,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: LumeType.caption.copyWith(color: LumeColors.textSecondary),
+              style: LumeType.caption.copyWith(
+                color: context.lume.textSecondary,
+              ),
             ),
           ),
           if (onRetry != null)
             TextButton(
               onPressed: onRetry,
               style: TextButton.styleFrom(
-                foregroundColor: LumeColors.accentHover,
+                foregroundColor: context.lume.accentHover,
                 textStyle: LumeType.caption,
                 minimumSize: const Size(LumeSizes.minHit, LumeSizes.minHit),
               ),
@@ -335,15 +338,17 @@ class OnlineResultRow extends StatelessWidget {
     final name =
         (subtitle.release.isNotEmpty ? subtitle.release : subtitle.fileName)
             .replaceAllMapped(RegExp('[._-]'), (m) => '${m[0]}\u200B');
-    final caption = LumeType.caption.copyWith(color: LumeColors.textSecondary);
+    final caption = LumeType.caption.copyWith(
+      color: context.lume.textSecondary,
+    );
     return Semantics(
       button: true,
       selected: selected,
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(LumeRadius.sm),
-        hoverColor: LumeColors.controlHover,
-        focusColor: LumeColors.controlHover,
+        hoverColor: context.lume.controlHover,
+        focusColor: context.lume.controlHover,
         splashFactory: NoSplash.splashFactory,
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: LumeSpacing.sm),
@@ -358,7 +363,7 @@ class OnlineResultRow extends StatelessWidget {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: LumeType.body.copyWith(
-                        color: LumeColors.textPrimary,
+                        color: context.lume.textPrimary,
                       ),
                     ),
                     const SizedBox(height: 2),
@@ -369,7 +374,7 @@ class OnlineResultRow extends StatelessWidget {
                             TextSpan(
                               text: '${l10n.onlineExactMatch} · ',
                               style: caption.copyWith(
-                                color: LumeColors.accentHover,
+                                color: context.lume.accentHover,
                               ),
                             ),
                           if (subtitle.hearingImpaired)
@@ -388,24 +393,24 @@ class OnlineResultRow extends StatelessWidget {
               ),
               const SizedBox(width: LumeSpacing.sm),
               if (busy)
-                const SizedBox.square(
+                SizedBox.square(
                   dimension: LumeSizes.panelRowIcon,
                   child: CircularProgressIndicator(
                     strokeWidth: 2,
-                    color: LumeColors.accent,
+                    color: context.lume.accent,
                   ),
                 )
               else if (selected)
-                const Icon(
+                Icon(
                   LucideIcons.check,
                   size: LumeSizes.panelRowIcon,
-                  color: LumeColors.accent,
+                  color: context.lume.accent,
                 )
               else
-                const Icon(
+                Icon(
                   LucideIcons.download,
                   size: LumeSizes.panelRowIcon,
-                  color: LumeColors.textSecondary,
+                  color: context.lume.textSecondary,
                 ),
             ],
           ),
@@ -509,7 +514,7 @@ class _SearchOnlinePageState extends ConsumerState<SearchOnlinePage> {
               tooltip: l10n.onlineSearch,
               icon: const Icon(LucideIcons.search),
               iconSize: LumeSizes.panelRowIcon,
-              color: LumeColors.textSecondary,
+              color: context.lume.textSecondary,
             ),
           ),
         ),
@@ -552,20 +557,20 @@ class PanelSearchField extends StatelessWidget {
     focusNode: focusNode,
     onChanged: onChanged,
     onSubmitted: onSubmitted,
-    style: LumeType.body.copyWith(color: LumeColors.textPrimary),
-    cursorColor: LumeColors.accent,
+    style: LumeType.body.copyWith(color: context.lume.textPrimary),
+    cursorColor: context.lume.accent,
     decoration: InputDecoration(
       isDense: true,
       hintText: hint,
-      hintStyle: LumeType.body.copyWith(color: LumeColors.textTertiary),
-      prefixIcon: const Icon(
+      hintStyle: LumeType.body.copyWith(color: context.lume.textTertiary),
+      prefixIcon: Icon(
         LucideIcons.search,
         size: LumeSizes.panelRowIcon,
-        color: LumeColors.textSecondary,
+        color: context.lume.textSecondary,
       ),
       suffixIcon: trailing,
       filled: true,
-      fillColor: LumeColors.tile,
+      fillColor: context.lume.tile,
       contentPadding: const EdgeInsets.symmetric(
         horizontal: LumeSpacing.sm,
         vertical: LumeSpacing.sm,

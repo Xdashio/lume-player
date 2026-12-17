@@ -181,6 +181,17 @@ void main() {
       expect(loadResult.valueOrNull!.musicGapless, isFalse);
     });
 
+    test('themeMode defaults to system and persists valid values', () async {
+      expect((await service.loadAll()).valueOrNull!.themeMode, 'system');
+      for (final value in ['dark', 'light', 'system']) {
+        expect((await service.setThemeMode(value)).isSuccess, isTrue);
+        expect((await service.loadAll()).valueOrNull!.themeMode, value);
+        expect((await service.getThemeMode()).valueOrNull, value);
+      }
+      final bad = await service.setThemeMode('sepia');
+      expect(bad.errorOrNull!.code, LumeErrorCode.invalidSetting);
+    });
+
     test('setMusicReplayGain validates and persists correctly', () async {
       // Valid values.
       for (final value in ['off', 'track', 'album']) {

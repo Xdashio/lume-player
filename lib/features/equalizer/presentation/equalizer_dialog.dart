@@ -4,6 +4,7 @@ import 'dart:io' show Platform;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lume/core/errors.dart';
 import 'package:lume/core/result.dart';
+import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/core/widgets/lume_slider.dart';
 import 'package:lume/core/widgets/toast.dart';
@@ -43,10 +44,10 @@ class EqualizerDialog extends ConsumerWidget {
         saved(controller.setBand(index, value));
 
     return AlertDialog(
-      backgroundColor: LumeColors.panel,
+      backgroundColor: context.lume.panel,
       title: Text(
         l10n.equalizerTitle,
-        style: LumeType.title.copyWith(color: LumeColors.textPrimary),
+        style: LumeType.title.copyWith(color: context.lume.textPrimary),
       ),
       content: SizedBox(
         width: _dialogWidth,
@@ -58,7 +59,9 @@ class EqualizerDialog extends ConsumerWidget {
               SwitchListTile(
                 title: Text(
                   l10n.equalizerEnable,
-                  style: LumeType.body.copyWith(color: LumeColors.textPrimary),
+                  style: LumeType.body.copyWith(
+                    color: context.lume.textPrimary,
+                  ),
                 ),
                 value: eq.enabled,
                 onChanged: (on) => saved(controller.setEnabled(enabled: on)),
@@ -89,14 +92,14 @@ class EqualizerDialog extends ConsumerWidget {
           onPressed: () => Navigator.of(context).pop(),
           child: Text(
             l10n.actionCancel,
-            style: LumeType.body.copyWith(color: LumeColors.textSecondary),
+            style: LumeType.body.copyWith(color: context.lume.textSecondary),
           ),
         ),
         TextButton(
           onPressed: () => saved(controller.reset()),
           child: Text(
             l10n.equalizerReset,
-            style: LumeType.bodyStrong.copyWith(color: LumeColors.accent),
+            style: LumeType.bodyStrong.copyWith(color: context.lume.accent),
           ),
         ),
       ],
@@ -128,7 +131,7 @@ class _PresetRow extends StatelessWidget {
           width: LumeSizes.trackDuration,
           child: Text(
             l10n.equalizerPreset,
-            style: LumeType.body.copyWith(color: LumeColors.textSecondary),
+            style: LumeType.body.copyWith(color: context.lume.textSecondary),
           ),
         ),
         const SizedBox(width: LumeSpacing.md),
@@ -145,7 +148,7 @@ class _PresetRow extends StatelessWidget {
                   child: Text(
                     l10n.equalizerCustom,
                     style: LumeType.body.copyWith(
-                      color: LumeColors.textSecondary,
+                      color: context.lume.textSecondary,
                     ),
                   ),
                 ),
@@ -155,7 +158,7 @@ class _PresetRow extends StatelessWidget {
                   child: Text(
                     preset.name,
                     style: LumeType.body.copyWith(
-                      color: LumeColors.textPrimary,
+                      color: context.lume.textPrimary,
                     ),
                   ),
                 ),
@@ -191,7 +194,7 @@ class _PreampRow extends StatelessWidget {
       children: [
         Text(
           l10n.equalizerPreamp,
-          style: LumeType.body.copyWith(color: LumeColors.textSecondary),
+          style: LumeType.body.copyWith(color: context.lume.textSecondary),
         ),
         const SizedBox(height: LumeSpacing.xs),
         Row(
@@ -208,7 +211,7 @@ class _PreampRow extends StatelessWidget {
             const SizedBox(width: LumeSpacing.sm),
             Text(
               '${formatDb(eq.preamp)} dB',
-              style: LumeType.mono.copyWith(color: LumeColors.textSecondary),
+              style: LumeType.mono.copyWith(color: context.lume.textSecondary),
             ),
           ],
         ),
@@ -273,7 +276,7 @@ class _BandColumn extends StatelessWidget {
         children: [
           Text(
             label,
-            style: LumeType.caption.copyWith(color: LumeColors.textSecondary),
+            style: LumeType.caption.copyWith(color: context.lume.textSecondary),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: LumeSpacing.xs),
@@ -292,7 +295,7 @@ class _BandColumn extends StatelessWidget {
           const SizedBox(height: LumeSpacing.xs),
           Text(
             '$db dB',
-            style: LumeType.mono.copyWith(color: LumeColors.textSecondary),
+            style: LumeType.mono.copyWith(color: context.lume.textSecondary),
           ),
         ],
       ),

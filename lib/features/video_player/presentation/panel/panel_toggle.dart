@@ -1,3 +1,4 @@
+import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -35,7 +36,7 @@ class PanelToggle extends StatelessWidget {
           height: LumeSizes.toggleHeight,
           padding: const EdgeInsets.all(LumeSizes.toggleInset),
           decoration: BoxDecoration(
-            color: value ? LumeColors.accent : LumeColors.tile,
+            color: value ? context.lume.accent : context.lume.tile,
             borderRadius: BorderRadius.circular(LumeRadius.pill),
           ),
           child: AnimatedAlign(
@@ -47,7 +48,7 @@ class PanelToggle extends StatelessWidget {
               width: knob,
               height: knob,
               decoration: BoxDecoration(
-                color: value ? LumeColors.knob : LumeColors.textSecondary,
+                color: value ? context.lume.knob : context.lume.textSecondary,
                 shape: BoxShape.circle,
               ),
             ),

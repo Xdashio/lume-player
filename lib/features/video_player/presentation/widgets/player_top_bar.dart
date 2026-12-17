@@ -1,4 +1,5 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/features/video_player/presentation/widgets/control_button.dart';
 import 'package:lume/services/player_state.dart';
@@ -59,7 +60,7 @@ class PlayerTopBar extends StatelessWidget {
                   child: Text(
                     title,
                     style: LumeType.title.copyWith(
-                      color: LumeColors.textPrimary,
+                      color: context.lume.textPrimary,
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,

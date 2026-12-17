@@ -1,3 +1,4 @@
+import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
@@ -71,10 +72,10 @@ class _NameDialogState extends State<_NameDialog> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return AlertDialog(
-      backgroundColor: LumeColors.panel,
+      backgroundColor: context.lume.panel,
       title: Text(
         widget.title,
-        style: LumeType.title.copyWith(color: LumeColors.textPrimary),
+        style: LumeType.title.copyWith(color: context.lume.textPrimary),
       ),
       content: SizedBox(
         width: LumeSizes.musicSearchWidth,
@@ -83,14 +84,14 @@ class _NameDialogState extends State<_NameDialog> {
           autofocus: true,
           onChanged: (value) => setState(() => _typed = value),
           onSubmitted: (_) => _confirm(),
-          style: LumeType.body.copyWith(color: LumeColors.textPrimary),
-          cursorColor: LumeColors.accent,
+          style: LumeType.body.copyWith(color: context.lume.textPrimary),
+          cursorColor: context.lume.accent,
           decoration: InputDecoration(
             isDense: true,
             hintText: l10n.musicPlaylistNameHint,
-            hintStyle: LumeType.body.copyWith(color: LumeColors.textTertiary),
+            hintStyle: LumeType.body.copyWith(color: context.lume.textTertiary),
             filled: true,
-            fillColor: LumeColors.tile,
+            fillColor: context.lume.tile,
             contentPadding: const EdgeInsets.symmetric(
               horizontal: LumeSpacing.sm,
               vertical: LumeSpacing.sm,
@@ -107,7 +108,7 @@ class _NameDialogState extends State<_NameDialog> {
           onPressed: () => Navigator.of(context).pop(),
           child: Text(
             l10n.actionCancel,
-            style: LumeType.body.copyWith(color: LumeColors.textSecondary),
+            style: LumeType.body.copyWith(color: context.lume.textSecondary),
           ),
         ),
         TextButton(
@@ -115,7 +116,7 @@ class _NameDialogState extends State<_NameDialog> {
           onPressed: _typed.trim().isEmpty ? null : _confirm,
           child: Text(
             widget.confirmLabel,
-            style: LumeType.bodyStrong.copyWith(color: LumeColors.accent),
+            style: LumeType.bodyStrong.copyWith(color: context.lume.accent),
           ),
         ),
       ],
@@ -132,28 +133,28 @@ class _DeleteDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return AlertDialog(
-      backgroundColor: LumeColors.panel,
+      backgroundColor: context.lume.panel,
       title: Text(
         l10n.musicDeletePlaylistTitle(name),
-        style: LumeType.title.copyWith(color: LumeColors.textPrimary),
+        style: LumeType.title.copyWith(color: context.lume.textPrimary),
       ),
       content: Text(
         l10n.musicDeletePlaylistBody,
-        style: LumeType.body.copyWith(color: LumeColors.textSecondary),
+        style: LumeType.body.copyWith(color: context.lume.textSecondary),
       ),
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
           child: Text(
             l10n.actionCancel,
-            style: LumeType.body.copyWith(color: LumeColors.textSecondary),
+            style: LumeType.body.copyWith(color: context.lume.textSecondary),
           ),
         ),
         TextButton(
           onPressed: () => Navigator.of(context).pop(true),
           child: Text(
             l10n.musicPlaylistDelete,
-            style: LumeType.bodyStrong.copyWith(color: LumeColors.accent),
+            style: LumeType.bodyStrong.copyWith(color: context.lume.accent),
           ),
         ),
       ],

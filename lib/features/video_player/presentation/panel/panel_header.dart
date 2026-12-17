@@ -1,4 +1,5 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
@@ -25,8 +26,8 @@ class PanelHeader extends StatelessWidget {
               tooltip: l10n.panelBack,
               icon: const Icon(LucideIcons.chevronLeft),
               iconSize: LumeSizes.panelRowIcon + 2,
-              color: LumeColors.textPrimary,
-              hoverColor: LumeColors.controlHover,
+              color: context.lume.textPrimary,
+              hoverColor: context.lume.controlHover,
               constraints: const BoxConstraints.tightFor(
                 width: LumeSizes.minHit,
                 height: LumeSizes.minHit,
@@ -44,7 +45,7 @@ class PanelHeader extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: LumeType.body.copyWith(
-                  color: LumeColors.textPrimary,
+                  color: context.lume.textPrimary,
                   fontWeight: FontWeight.w600,
                 ),
               ),

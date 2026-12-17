@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/features/home/application/recent_controller.dart';
 import 'package:lume/features/home/presentation/recent_videos.dart';
@@ -35,7 +36,7 @@ class HomeScreen extends ConsumerWidget {
               if (dragging)
                 Positioned.fill(
                   child: ColoredBox(
-                    color: LumeColors.surface,
+                    color: context.lume.surface,
                     child: Center(child: HomeDropZone(dragging: dragging)),
                   ),
                 ),
@@ -85,7 +86,7 @@ class HomeDropZone extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final duration = LumeMotion.durationOf(context, LumeMotion.fast);
-    final secondary = LumeType.body.copyWith(color: LumeColors.textSecondary);
+    final secondary = LumeType.body.copyWith(color: context.lume.textSecondary);
 
     return AnimatedContainer(
       duration: duration,
@@ -93,10 +94,10 @@ class HomeDropZone extends ConsumerWidget {
       width: LumeSizes.dropZoneWidth,
       height: LumeSizes.dropZoneHeight,
       decoration: BoxDecoration(
-        color: dragging ? LumeColors.accentMuted : LumeColors.surface,
+        color: dragging ? context.lume.accentMuted : context.lume.surface,
         borderRadius: BorderRadius.circular(LumeRadius.lg),
         border: Border.all(
-          color: dragging ? LumeColors.accent : LumeColors.divider,
+          color: dragging ? context.lume.accent : context.lume.divider,
           width: LumeSizes.dropZoneBorder,
         ),
       ),
@@ -106,13 +107,13 @@ class HomeDropZone extends ConsumerWidget {
           Icon(
             LucideIcons.film,
             size: LumeSizes.dropZoneIcon,
-            color: dragging ? LumeColors.accent : LumeColors.textTertiary,
+            color: dragging ? context.lume.accent : context.lume.textTertiary,
           ),
           const SizedBox(height: LumeSpacing.lg),
           if (dragging)
             Text(
               l10n.homeDropRelease,
-              style: LumeType.title.copyWith(color: LumeColors.textPrimary),
+              style: LumeType.title.copyWith(color: context.lume.textPrimary),
             )
           else
             Wrap(
@@ -126,7 +127,7 @@ class HomeDropZone extends ConsumerWidget {
                   child: Text(
                     l10n.homeOpenFile,
                     style: LumeType.bodyStrong.copyWith(
-                      color: LumeColors.accent,
+                      color: context.lume.accent,
                     ),
                   ),
                 ),

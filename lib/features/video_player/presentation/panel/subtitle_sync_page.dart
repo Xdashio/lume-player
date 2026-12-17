@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/features/video_player/application/subtitle_sync.dart';
 import 'package:lume/features/video_player/application/watch_session.dart';
@@ -62,16 +63,16 @@ class SubtitleSyncPage extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const SizedBox(height: LumeSpacing.xs),
-        const Icon(
+        Icon(
           LucideIcons.audioWaveform,
           size: LumeSizes.controlIcon,
-          color: LumeColors.accentHover,
+          color: context.lume.accentHover,
         ),
         const SizedBox(height: LumeSpacing.sm),
         Text(
           l10n.panelSyncIntro,
           textAlign: TextAlign.center,
-          style: LumeType.caption.copyWith(color: LumeColors.textSecondary),
+          style: LumeType.caption.copyWith(color: context.lume.textSecondary),
         ),
         const SizedBox(height: LumeSpacing.lg),
         Semantics(
@@ -83,7 +84,7 @@ class SubtitleSyncPage extends ConsumerWidget {
               text,
               textAlign: TextAlign.center,
               style: LumeType.titleL.copyWith(
-                color: LumeColors.textPrimary,
+                color: context.lume.textPrimary,
                 fontFeatures: const [FontFeature.tabularFigures()],
               ),
             ),
@@ -95,7 +96,7 @@ class SubtitleSyncPage extends ConsumerWidget {
             l10n.panelSubtitleOffset.toUpperCase(),
             textAlign: TextAlign.center,
             style: LumeType.caption.copyWith(
-              color: LumeColors.textTertiary,
+              color: context.lume.textTertiary,
               letterSpacing: 1.2,
             ),
           ),
@@ -121,7 +122,7 @@ class SubtitleSyncPage extends ConsumerWidget {
         Text(
           l10n.panelSyncKeysHint,
           textAlign: TextAlign.center,
-          style: LumeType.caption.copyWith(color: LumeColors.textTertiary),
+          style: LumeType.caption.copyWith(color: context.lume.textTertiary),
         ),
         const SizedBox(height: LumeSpacing.sm),
       ],
@@ -145,8 +146,8 @@ class _ResetOffset extends ConsumerWidget {
       child: TextButton(
         onPressed: atZero ? null : () => unawaited(_setOffset(ref, 0)),
         style: TextButton.styleFrom(
-          foregroundColor: LumeColors.accentHover,
-          disabledForegroundColor: LumeColors.textTertiary,
+          foregroundColor: context.lume.accentHover,
+          disabledForegroundColor: context.lume.textTertiary,
           textStyle: LumeType.caption,
           minimumSize: const Size(LumeSizes.minHit, LumeSizes.minHit),
           padding: const EdgeInsets.symmetric(horizontal: LumeSpacing.sm),
@@ -177,11 +178,11 @@ class _AutoSync extends ConsumerWidget {
         height: LumeSizes.minHit + LumeSpacing.xs + LumeSizes.minHit,
         child: Row(
           children: [
-            const SizedBox.square(
+            SizedBox.square(
               dimension: LumeSizes.panelRowIcon,
               child: CircularProgressIndicator(
                 strokeWidth: 2,
-                color: LumeColors.accentHover,
+                color: context.lume.accentHover,
               ),
             ),
             const SizedBox(width: LumeSpacing.md),
@@ -192,14 +193,16 @@ class _AutoSync extends ConsumerWidget {
                   running == SyncMode.deep
                       ? l10n.panelDeepSyncing
                       : l10n.panelSyncing,
-                  style: LumeType.body.copyWith(color: LumeColors.textPrimary),
+                  style: LumeType.body.copyWith(
+                    color: context.lume.textPrimary,
+                  ),
                 ),
               ),
             ),
             TextButton(
               key: const ValueKey('sync-cancel'),
               onPressed: sync.cancel,
-              style: _linkStyle,
+              style: _linkStyle(context),
               child: Text(l10n.panelSyncCancel),
             ),
           ],
@@ -216,8 +219,8 @@ class _AutoSync extends ConsumerWidget {
             key: const ValueKey('sync-start'),
             onPressed: () => unawaited(sync.start(SyncMode.quick)),
             style: FilledButton.styleFrom(
-              backgroundColor: LumeColors.accent,
-              foregroundColor: LumeColors.textPrimary,
+              backgroundColor: context.lume.accent,
+              foregroundColor: context.lume.onAccent,
               textStyle: LumeType.bodyStrong,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(LumeRadius.sm),
@@ -233,7 +236,7 @@ class _AutoSync extends ConsumerWidget {
             child: TextButton(
               key: const ValueKey('sync-deep'),
               onPressed: () => unawaited(sync.start(SyncMode.deep)),
-              style: _linkStyle,
+              style: _linkStyle(context),
               child: Text(l10n.panelDeepSync),
             ),
           ),
@@ -242,8 +245,8 @@ class _AutoSync extends ConsumerWidget {
     );
   }
 
-  static final _linkStyle = TextButton.styleFrom(
-    foregroundColor: LumeColors.accentHover,
+  static ButtonStyle _linkStyle(BuildContext context) => TextButton.styleFrom(
+    foregroundColor: context.lume.accentHover,
     textStyle: LumeType.caption,
     minimumSize: const Size(LumeSizes.minHit, LumeSizes.minHit),
     padding: const EdgeInsets.symmetric(horizontal: LumeSpacing.sm),

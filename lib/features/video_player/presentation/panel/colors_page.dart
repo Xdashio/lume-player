@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/features/video_player/presentation/panel/floating_panel.dart';
 import 'package:lume/features/video_player/presentation/panel/panel_slider.dart';
@@ -104,8 +105,8 @@ class _ResetAll extends ConsumerWidget {
             ? null
             : ref.read(playerControllerProvider.notifier).resetColors,
         style: TextButton.styleFrom(
-          foregroundColor: LumeColors.accentHover,
-          disabledForegroundColor: LumeColors.textTertiary,
+          foregroundColor: context.lume.accentHover,
+          disabledForegroundColor: context.lume.textTertiary,
           textStyle: LumeType.caption,
           minimumSize: const Size(LumeSizes.minHit, LumeSizes.minHit),
           padding: const EdgeInsets.symmetric(horizontal: LumeSpacing.sm),

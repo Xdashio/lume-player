@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lume/app.dart' show AppShell;
+import 'package:lume/core/theme/theme.dart';
 import 'package:lume/features/home/presentation/home_screen.dart';
 import 'package:lume/features/music_library/presentation/detail_pages.dart';
 import 'package:lume/features/music_library/presentation/music_screen.dart';
@@ -9,6 +10,7 @@ import 'package:lume/features/queue/presentation/queue_screen.dart';
 import 'package:lume/features/settings/presentation/settings_screen.dart';
 import 'package:lume/features/video_player/presentation/player_screen.dart';
 import 'package:lume/features/video_player/presentation/spike_screen.dart';
+import 'package:material_ui/material_ui.dart';
 
 const _startOnSpike = bool.fromEnvironment('SPIKE');
 
@@ -65,7 +67,9 @@ GoRouter createRouter() {
       ),
       GoRoute(
         path: '/player',
-        builder: (context, state) => const PlayerScreen(),
+        // The player is dark in every theme mode (P8-07).
+        builder: (context, state) =>
+            Theme(data: lumeTheme(), child: const PlayerScreen()),
       ),
       if (kDebugMode)
         GoRoute(

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/core/widgets/toast.dart';
 import 'package:lume/features/home/application/recent_controller.dart';
@@ -38,7 +39,7 @@ class RecentVideos extends ConsumerWidget {
                 child: Text(
                   l10n.homeRecent,
                   style: LumeType.titleL.copyWith(
-                    color: LumeColors.textPrimary,
+                    color: context.lume.textPrimary,
                   ),
                 ),
               ),
@@ -50,7 +51,7 @@ class RecentVideos extends ConsumerWidget {
                   '${l10n.homeOpenShortcut(openFileShortcutLabel(l10n))}',
                 ),
                 style: TextButton.styleFrom(
-                  foregroundColor: LumeColors.accent,
+                  foregroundColor: context.lume.accent,
                   textStyle: LumeType.bodyStrong,
                 ),
               ),
@@ -130,7 +131,7 @@ class RecentVideoCard extends ConsumerWidget {
             unawaited(_showMenu(context, ref, details.globalPosition)),
         child: InkWell(
           borderRadius: BorderRadius.circular(LumeRadius.md),
-          hoverColor: LumeColors.controlHover,
+          hoverColor: context.lume.controlHover,
           onTap: () => openDroppedFiles(context, ref, [video.path]),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -157,14 +158,14 @@ class RecentVideoCard extends ConsumerWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: LumeType.bodyStrong.copyWith(
-                  color: LumeColors.textPrimary,
+                  color: context.lume.textPrimary,
                 ),
               ),
               Text(
                 caption,
                 maxLines: 1,
                 style: LumeType.caption.copyWith(
-                  color: LumeColors.textSecondary,
+                  color: context.lume.textSecondary,
                 ),
               ),
             ],
@@ -184,7 +185,7 @@ class RecentVideoCard extends ConsumerWidget {
         Overlay.of(context).context.findRenderObject()! as RenderBox;
     final choice = await showMenu<RecentMenuAction>(
       context: context,
-      color: LumeColors.panel,
+      color: context.lume.panel,
       position: RelativeRect.fromRect(
         position & Size.zero,
         Offset.zero & overlay.size,
@@ -221,13 +222,13 @@ class _Thumbnail extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const placeholder = ColoredBox(
-      color: LumeColors.tile,
+    final placeholder = ColoredBox(
+      color: context.lume.tile,
       child: Center(
         child: Icon(
           LucideIcons.film,
           size: LumeSizes.dropZoneIcon,
-          color: LumeColors.textTertiary,
+          color: context.lume.textTertiary,
         ),
       ),
     );
@@ -255,11 +256,11 @@ class _Progress extends StatelessWidget {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          const ColoredBox(color: LumeColors.progressTrack),
+          ColoredBox(color: context.lume.progressTrack),
           FractionallySizedBox(
             alignment: Alignment.centerLeft,
             widthFactor: value,
-            child: const ColoredBox(color: LumeColors.accent),
+            child: ColoredBox(color: context.lume.accent),
           ),
         ],
       ),

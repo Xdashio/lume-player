@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/features/open_files/presentation/open_files_scope.dart';
 import 'package:lume/features/video_player/application/online_subtitles.dart';
@@ -120,14 +121,16 @@ class _SubtitlesPageState extends ConsumerState<SubtitlesPage> {
             padding: const EdgeInsets.symmetric(vertical: LumeSpacing.xs),
             child: Text(
               l10n.panelNoSubtitleTracks,
-              style: LumeType.caption.copyWith(color: LumeColors.textTertiary),
+              style: LumeType.caption.copyWith(
+                color: context.lume.textTertiary,
+              ),
             ),
           ),
         if (query.isEmpty) ...[
-          const Divider(
+          Divider(
             height: LumeSpacing.lg,
             thickness: 1,
-            color: LumeColors.divider,
+            color: context.lume.divider,
           ),
           PanelRow(
             icon: LucideIcons.upload,
@@ -169,7 +172,7 @@ class _CustomizeAction extends StatelessWidget {
         onPressed: () =>
             PanelNavigator.of(context).push(subtitleStylePage(l10n)),
         style: TextButton.styleFrom(
-          foregroundColor: LumeColors.accentHover,
+          foregroundColor: context.lume.accentHover,
           textStyle: LumeType.caption,
           minimumSize: const Size(LumeSizes.minHit, LumeSizes.minHit),
           padding: const EdgeInsets.symmetric(horizontal: LumeSpacing.sm),

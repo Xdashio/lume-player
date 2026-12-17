@@ -1908,6 +1908,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Save'**
   String get actionSave;
+
+  /// Settings → Appearance (P8-07).
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance'**
+  String get settingsAppearance;
+
+  /// Settings → Appearance (P8-07).
+  ///
+  /// In en, this message translates to:
+  /// **'Theme'**
+  String get settingsTheme;
+
+  /// Settings → Appearance (P8-07).
+  ///
+  /// In en, this message translates to:
+  /// **'System follows your computer\'s light or dark setting. Videos always play on a dark screen.'**
+  String get settingsThemeHint;
+
+  /// Settings → Appearance (P8-07).
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get settingsThemeSystem;
+
+  /// Settings → Appearance (P8-07).
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get settingsThemeDark;
+
+  /// Settings → Appearance (P8-07).
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get settingsThemeLight;
 }
 
 class _AppLocalizationsDelegate

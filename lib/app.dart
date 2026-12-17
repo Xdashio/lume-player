@@ -1,16 +1,20 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/theme.dart';
 import 'package:lume/core/theme/tokens.dart';
+import 'package:lume/core/theme/window_brightness.dart';
 import 'package:lume/features/music_library/presentation/mini_bar.dart';
 import 'package:lume/features/open_files/presentation/open_files_scope.dart';
 import 'package:lume/features/video_player/presentation/watch_session_scope.dart';
 import 'package:lume/l10n/generated/app_localizations.dart';
+import 'package:lume/services/settings_service.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Root widget of the Lume application: theming, localization and the
 /// router (docs/02 — `app.dart`).
-class LumeApp extends StatelessWidget {
+class LumeApp extends ConsumerWidget {
   /// Creates the Lume application.
   const LumeApp({required this.router, super.key});
 
@@ -18,21 +22,38 @@ class LumeApp extends StatelessWidget {
   final GoRouter router;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final mode = ref.watch(
+      appSettingsControllerProvider.select(
+        (s) => themeModeFrom(s.value?.themeMode),
+      ),
+    );
     return MaterialApp.router(
       routerConfig: router,
-      builder: (context, child) => OpenFilesScope(
-        router: router,
-        child: WatchSessionScope(child: child ?? const SizedBox.shrink()),
+      builder: (context, child) => WindowBrightnessSync(
+        child: OpenFilesScope(
+          router: router,
+          child: WatchSessionScope(child: child ?? const SizedBox.shrink()),
+        ),
       ),
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
       debugShowCheckedModeBanner: false,
-      theme: lumeTheme(),
+      theme: lumeTheme(LumePalette.light),
+      darkTheme: lumeTheme(),
+      themeMode: mode,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
     );
   }
 }
+
+/// Maps the `ui.themeMode` setting to Flutter's [ThemeMode]; anything
+/// unknown (or settings not loaded yet) follows the system.
+ThemeMode themeModeFrom(String? value) => switch (value) {
+  'dark' => ThemeMode.dark,
+  'light' => ThemeMode.light,
+  _ => ThemeMode.system,
+};
 
 /// App shell: left rail (Home · Music · Settings) + routed content, with
 /// the music mini bar along the bottom and the music keys (docs/08).
@@ -97,7 +118,7 @@ class AppRail extends StatelessWidget {
 
     return Container(
       width: width,
-      color: LumeColors.surface,
+      color: context.lume.surface,
       child: Padding(
         padding: const EdgeInsets.symmetric(
           vertical: LumeSpacing.lg,
@@ -134,21 +155,21 @@ class _RailLogo extends StatelessWidget {
       width: 44,
       height: 44,
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
+        gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [LumeColors.accent, LumeColors.accentHover],
+          colors: [context.lume.accent, context.lume.accentHover],
         ),
         borderRadius: BorderRadius.circular(LumeRadius.md),
       ),
       alignment: Alignment.center,
-      child: const Icon(LucideIcons.play, color: LumeColors.textPrimary),
+      child: Icon(LucideIcons.play, color: context.lume.onAccent),
     );
   }
 }
 
 /// One navigation entry: icon over label; selected entries get the
-/// [LumeColors.accentMuted] background with [LumeColors.accent] icon/label
+/// [LumePalette.accentMuted] background with [LumePalette.accent] icon/label
 /// (docs/06 — components, design reference PNGs).
 class _RailItem extends StatelessWidget {
   const _RailItem({
@@ -165,8 +186,10 @@ class _RailItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final foreground = selected ? LumeColors.accent : LumeColors.textSecondary;
-    final background = selected ? LumeColors.accentMuted : null;
+    final foreground = selected
+        ? context.lume.accent
+        : context.lume.textSecondary;
+    final background = selected ? context.lume.accentMuted : null;
 
     return Padding(
       padding: const EdgeInsets.only(bottom: LumeSpacing.xs),

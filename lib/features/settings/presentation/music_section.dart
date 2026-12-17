@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/features/settings/presentation/settings_screen.dart';
 import 'package:lume/l10n/generated/app_localizations.dart';
@@ -26,13 +27,14 @@ class MusicSettingsSection extends ConsumerWidget {
         children: [
           SettingsSectionTitle(l10n.settingsMusic),
           const SizedBox(height: LumeSpacing.sm),
-          _card(l10n, settings, controller),
+          _card(context, l10n, settings, controller),
         ],
       ),
     );
   }
 
   Widget _card(
+    BuildContext context,
     AppLocalizations l10n,
     AppSettings settings,
     AppSettingsController controller,
@@ -40,7 +42,7 @@ class MusicSettingsSection extends ConsumerWidget {
     return Container(
       padding: const EdgeInsets.all(LumeSpacing.lg),
       decoration: BoxDecoration(
-        color: LumeColors.tile,
+        color: context.lume.tile,
         borderRadius: BorderRadius.circular(LumeRadius.md),
       ),
       child: Column(
@@ -72,7 +74,7 @@ class MusicSettingsSection extends ConsumerWidget {
                 unawaited(controller.setMusicReplayGain(choice.single)),
           ),
           const SizedBox(height: LumeSpacing.lg),
-          const Divider(height: 1, color: LumeColors.divider),
+          Divider(height: 1, color: context.lume.divider),
           const SizedBox(height: LumeSpacing.lg),
           Row(
             children: [
@@ -105,10 +107,13 @@ class _Label extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      Text(title, style: LumeType.body.copyWith(color: LumeColors.textPrimary)),
+      Text(
+        title,
+        style: LumeType.body.copyWith(color: context.lume.textPrimary),
+      ),
       Text(
         hint,
-        style: LumeType.caption.copyWith(color: LumeColors.textSecondary),
+        style: LumeType.caption.copyWith(color: context.lume.textSecondary),
       ),
     ],
   );

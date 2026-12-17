@@ -1,3 +1,4 @@
+import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/features/video_player/presentation/panel/panel_header.dart';
 import 'package:material_ui/material_ui.dart';
@@ -42,9 +43,9 @@ class FloatingPanel extends StatelessWidget {
         width: LumeSizes.panelWidth,
         constraints: BoxConstraints(maxHeight: maxHeight),
         decoration: BoxDecoration(
-          color: LumeColors.panel,
+          color: context.lume.panel,
           borderRadius: BorderRadius.circular(LumeRadius.lg),
-          border: Border.all(color: LumeColors.panelBorder),
+          border: Border.all(color: context.lume.panelBorder),
           boxShadow: LumeElevation.panel,
         ),
         child: ClipRRect(

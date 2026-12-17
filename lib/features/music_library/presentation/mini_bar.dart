@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/core/widgets/album_art.dart';
 import 'package:lume/features/equalizer/application/eq_controller.dart';
@@ -80,15 +81,15 @@ class MiniBar extends ConsumerWidget {
       unawaited(playerController.setVolume(volume));
     }
 
-    final time = LumeType.mono.copyWith(color: LumeColors.textSecondary);
+    final time = LumeType.mono.copyWith(color: context.lume.textSecondary);
     return Semantics(
       container: true,
       label: l10n.miniBarLabel,
       child: Container(
         height: LumeSizes.miniBar,
-        decoration: const BoxDecoration(
-          color: LumeColors.surface,
-          border: Border(top: BorderSide(color: LumeColors.divider)),
+        decoration: BoxDecoration(
+          color: context.lume.surface,
+          border: Border(top: BorderSide(color: context.lume.divider)),
         ),
         padding: const EdgeInsets.symmetric(horizontal: LumeSpacing.lg),
         child: Row(
@@ -106,7 +107,7 @@ class MiniBar extends ConsumerWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: LumeType.bodyStrong.copyWith(
-                      color: LumeColors.textPrimary,
+                      color: context.lume.textPrimary,
                     ),
                   ),
                   Text(
@@ -114,7 +115,7 @@ class MiniBar extends ConsumerWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: LumeType.caption.copyWith(
-                      color: LumeColors.textSecondary,
+                      color: context.lume.textSecondary,
                     ),
                   ),
                 ],
@@ -218,18 +219,18 @@ class _BarButton extends StatelessWidget {
       isSelected: selected,
       onPressed: onPressed,
       color: selected
-          ? LumeColors.accent
+          ? context.lume.accent
           : filled
-          ? LumeColors.surface
-          : LumeColors.textPrimary,
-      disabledColor: LumeColors.textTertiary,
+          ? context.lume.surface
+          : context.lume.textPrimary,
+      disabledColor: context.lume.textTertiary,
       style: IconButton.styleFrom(
         backgroundColor: filled
-            ? LumeColors.textPrimary
+            ? context.lume.textPrimary
             : selected
-            ? LumeColors.accentMuted
+            ? context.lume.accentMuted
             : null,
-        hoverColor: filled ? LumeColors.textSecondary : null,
+        hoverColor: filled ? context.lume.textSecondary : null,
       ),
       icon: Icon(icon, size: filled ? 18 : 20),
     );

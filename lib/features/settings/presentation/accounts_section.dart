@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:lume/core/errors.dart';
+import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/data/api/opensubtitles_client.dart';
 import 'package:lume/data/secure_store.dart';
@@ -118,9 +119,9 @@ class _CardState extends ConsumerState<OpenSubtitlesAccountCard> {
     final advancedOpen = _advancedOpen ?? false;
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: LumeColors.panel,
+        color: context.lume.panel,
         borderRadius: BorderRadius.circular(LumeRadius.md),
-        border: Border.all(color: LumeColors.panelBorder),
+        border: Border.all(color: context.lume.panelBorder),
       ),
       child: Padding(
         padding: const EdgeInsets.all(LumeSpacing.xl),
@@ -188,21 +189,21 @@ class _Header extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     return Row(
       children: [
-        const Icon(
+        Icon(
           LucideIcons.captions,
           size: LumeSizes.panelRowIcon + 2,
-          color: LumeColors.textSecondary,
+          color: context.lume.textSecondary,
         ),
         const SizedBox(width: LumeSpacing.sm),
         Text(
           l10n.osAccountTitle,
-          style: LumeType.bodyStrong.copyWith(color: LumeColors.textPrimary),
+          style: LumeType.bodyStrong.copyWith(color: context.lume.textPrimary),
         ),
         if (vip) ...[
           const SizedBox(width: LumeSpacing.sm),
           DecoratedBox(
             decoration: BoxDecoration(
-              color: LumeColors.accentMuted,
+              color: context.lume.accentMuted,
               borderRadius: BorderRadius.circular(LumeRadius.sm),
             ),
             child: Padding(
@@ -212,7 +213,9 @@ class _Header extends StatelessWidget {
               ),
               child: Text(
                 l10n.osVip,
-                style: LumeType.caption.copyWith(color: LumeColors.textPrimary),
+                style: LumeType.caption.copyWith(
+                  color: context.lume.textPrimary,
+                ),
               ),
             ),
           ),
@@ -243,13 +246,13 @@ class _SignedIn extends StatelessWidget {
       children: [
         Text(
           l10n.osSignedInAs(state.username ?? ''),
-          style: LumeType.body.copyWith(color: LumeColors.textPrimary),
+          style: LumeType.body.copyWith(color: context.lume.textPrimary),
         ),
         if (level != null && level.isNotEmpty) ...[
           const SizedBox(height: 2),
           Text(
             level,
-            style: LumeType.body.copyWith(color: LumeColors.textSecondary),
+            style: LumeType.body.copyWith(color: context.lume.textSecondary),
           ),
         ],
         const SizedBox(height: LumeSpacing.md),
@@ -262,7 +265,9 @@ class _SignedIn extends StatelessWidget {
                 state.infoError!.code == LumeErrorCode.network
                     ? l10n.onlineOffline
                     : l10n.osDownloadsFailed,
-                style: LumeType.body.copyWith(color: LumeColors.textSecondary),
+                style: LumeType.body.copyWith(
+                  color: context.lume.textSecondary,
+                ),
               ),
               const SizedBox(width: LumeSpacing.sm),
               _QuietButton(label: l10n.onlineRetry, onPressed: onRetry),
@@ -271,7 +276,7 @@ class _SignedIn extends StatelessWidget {
         else
           Text(
             l10n.osCheckingDownloads,
-            style: LumeType.body.copyWith(color: LumeColors.textSecondary),
+            style: LumeType.body.copyWith(color: context.lume.textSecondary),
           ),
         const SizedBox(height: LumeSpacing.md),
         _QuietButton(
@@ -302,7 +307,7 @@ class _Downloads extends StatelessWidget {
         children: [
           Text(
             l10n.osDownloadsLeft(left, allowed),
-            style: LumeType.body.copyWith(color: LumeColors.textPrimary),
+            style: LumeType.body.copyWith(color: context.lume.textPrimary),
           ),
           const SizedBox(height: LumeSpacing.sm),
           ClipRRect(
@@ -310,8 +315,8 @@ class _Downloads extends StatelessWidget {
             child: LinearProgressIndicator(
               value: allowed <= 0 ? 0 : (left / allowed).clamp(0, 1),
               minHeight: 4,
-              color: left == 0 ? LumeColors.warning : LumeColors.accent,
-              backgroundColor: LumeColors.progressTrack,
+              color: left == 0 ? context.lume.warning : context.lume.accent,
+              backgroundColor: context.lume.progressTrack,
             ),
           ),
         ],
@@ -351,7 +356,9 @@ class _SignInForm extends StatelessWidget {
           Text(
             expired ? l10n.osExpired : l10n.osSignedOutHint,
             style: LumeType.body.copyWith(
-              color: expired ? LumeColors.warning : LumeColors.textSecondary,
+              color: expired
+                  ? context.lume.warning
+                  : context.lume.textSecondary,
             ),
           ),
           const SizedBox(height: LumeSpacing.md),
@@ -390,7 +397,7 @@ class _SignInForm extends StatelessWidget {
           const SizedBox(height: LumeSpacing.md),
           Text(
             l10n.osNoAccount,
-            style: LumeType.body.copyWith(color: LumeColors.textTertiary),
+            style: LumeType.body.copyWith(color: context.lume.textTertiary),
           ),
         ],
       ),
@@ -420,13 +427,15 @@ class _AdvancedHeader extends StatelessWidget {
             children: [
               Text(
                 l10n.osAdvanced,
-                style: LumeType.body.copyWith(color: LumeColors.textSecondary),
+                style: LumeType.body.copyWith(
+                  color: context.lume.textSecondary,
+                ),
               ),
               const SizedBox(width: LumeSpacing.xs),
               Icon(
                 open ? LucideIcons.chevronUp : LucideIcons.chevronDown,
                 size: LumeSizes.panelRowIcon,
-                color: LumeColors.textSecondary,
+                color: context.lume.textSecondary,
               ),
             ],
           ),
@@ -470,7 +479,7 @@ class _KeySection extends StatelessWidget {
       children: [
         Text(
           l10n.osOwnKeyTitle,
-          style: LumeType.body.copyWith(color: LumeColors.textPrimary),
+          style: LumeType.body.copyWith(color: context.lume.textPrimary),
         ),
         const SizedBox(height: LumeSpacing.xs),
         Text(
@@ -478,8 +487,8 @@ class _KeySection extends StatelessWidget {
           key: const ValueKey('os-key-status'),
           style: LumeType.body.copyWith(
             color: state.keySource == OsKeySource.none
-                ? LumeColors.warning
-                : LumeColors.textSecondary,
+                ? context.lume.warning
+                : context.lume.textSecondary,
           ),
         ),
         const SizedBox(height: LumeSpacing.md),
@@ -513,7 +522,7 @@ class _KeySection extends StatelessWidget {
         const SizedBox(height: LumeSpacing.sm),
         Text(
           l10n.osKeyHelp,
-          style: LumeType.body.copyWith(color: LumeColors.textTertiary),
+          style: LumeType.body.copyWith(color: context.lume.textTertiary),
         ),
         if (state.keySource == OsKeySource.own) ...[
           const SizedBox(height: LumeSpacing.md),
@@ -569,20 +578,20 @@ class SettingsTextField extends StatelessWidget {
       inputFormatters: obscure
           ? [FilteringTextInputFormatter.deny(RegExp(r'[\n\r]'))]
           : null,
-      style: LumeType.body.copyWith(color: LumeColors.textPrimary),
-      cursorColor: LumeColors.accent,
+      style: LumeType.body.copyWith(color: context.lume.textPrimary),
+      cursorColor: context.lume.accent,
       decoration: InputDecoration(
         isDense: true,
         hintText: hint,
-        hintStyle: LumeType.body.copyWith(color: LumeColors.textTertiary),
+        hintStyle: LumeType.body.copyWith(color: context.lume.textTertiary),
         prefixIcon: Icon(
           icon,
           size: LumeSizes.panelRowIcon,
-          color: LumeColors.textSecondary,
+          color: context.lume.textSecondary,
         ),
         suffixIcon: trailing,
         filled: true,
-        fillColor: LumeColors.tile,
+        fillColor: context.lume.tile,
         contentPadding: const EdgeInsets.symmetric(
           horizontal: LumeSpacing.sm,
           vertical: LumeSpacing.md,
@@ -593,7 +602,7 @@ class SettingsTextField extends StatelessWidget {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(LumeRadius.sm),
-          borderSide: const BorderSide(color: LumeColors.accent),
+          borderSide: BorderSide(color: context.lume.accent),
         ),
       ),
     ),
@@ -615,7 +624,7 @@ class _EyeButton extends StatelessWidget {
       icon: Icon(
         shown ? LucideIcons.eyeOff : LucideIcons.eye,
         size: LumeSizes.panelRowIcon,
-        color: LumeColors.textSecondary,
+        color: context.lume.textSecondary,
       ),
     );
   }
@@ -637,10 +646,10 @@ class _PrimaryButton extends StatelessWidget {
   Widget build(BuildContext context) => FilledButton(
     onPressed: busy ? null : onPressed,
     style: FilledButton.styleFrom(
-      backgroundColor: LumeColors.accent,
-      foregroundColor: LumeColors.textPrimary,
-      disabledBackgroundColor: LumeColors.accentMuted,
-      disabledForegroundColor: LumeColors.textSecondary,
+      backgroundColor: context.lume.accent,
+      foregroundColor: context.lume.onAccent,
+      disabledBackgroundColor: context.lume.accentMuted,
+      disabledForegroundColor: context.lume.textSecondary,
       minimumSize: const Size(96, 48),
       padding: const EdgeInsets.symmetric(horizontal: LumeSpacing.lg),
       textStyle: LumeType.body,
@@ -649,11 +658,11 @@ class _PrimaryButton extends StatelessWidget {
       ),
     ),
     child: busy
-        ? const SizedBox.square(
+        ? SizedBox.square(
             dimension: LumeSizes.panelRowIcon,
             child: CircularProgressIndicator(
               strokeWidth: 2,
-              color: LumeColors.textPrimary,
+              color: context.lume.textPrimary,
             ),
           )
         : Text(label),
@@ -675,8 +684,8 @@ class _QuietButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final style = TextButton.styleFrom(
-      foregroundColor: LumeColors.textPrimary,
-      backgroundColor: LumeColors.tile,
+      foregroundColor: context.lume.textPrimary,
+      backgroundColor: context.lume.tile,
       minimumSize: const Size(0, LumeSizes.minHit),
       padding: const EdgeInsets.symmetric(horizontal: LumeSpacing.md),
       textStyle: LumeType.body,
@@ -706,19 +715,19 @@ class _ErrorText extends StatelessWidget {
   Widget build(BuildContext context) => Row(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      const Padding(
-        padding: EdgeInsets.only(top: 2),
+      Padding(
+        padding: const EdgeInsets.only(top: 2),
         child: Icon(
           LucideIcons.circleAlert,
           size: LumeSizes.panelRowIcon,
-          color: LumeColors.danger,
+          color: context.lume.danger,
         ),
       ),
       const SizedBox(width: LumeSpacing.xs),
       Flexible(
         child: Text(
           text,
-          style: LumeType.body.copyWith(color: LumeColors.danger),
+          style: LumeType.body.copyWith(color: context.lume.danger),
         ),
       ),
     ],
@@ -729,11 +738,11 @@ class _Spinner extends StatelessWidget {
   const _Spinner();
 
   @override
-  Widget build(BuildContext context) => const SizedBox.square(
+  Widget build(BuildContext context) => SizedBox.square(
     dimension: LumeSizes.panelRowIcon,
     child: CircularProgressIndicator(
       strokeWidth: 2,
-      color: LumeColors.textSecondary,
+      color: context.lume.textSecondary,
     ),
   );
 }

@@ -4,7 +4,10 @@ import 'package:flutter/widgets.dart';
 ///
 /// Nothing in the app may hard-code a color, type style, spacing value,
 /// radius, motion duration or shadow: everything comes from these classes.
-/// Dark theme only in v1.
+/// Colors here are the dark values. Widgets read colors through
+/// `context.lume` (`LumePalette` in palette.dart), which also has the light
+/// values (P8-07, ADR 0005). Use [LumeColors] directly only for the
+/// player-only tokens (`bg`, subtitle and scrim colors) that never change.
 
 /// Color tokens (docs/06 — Color).
 abstract final class LumeColors {
