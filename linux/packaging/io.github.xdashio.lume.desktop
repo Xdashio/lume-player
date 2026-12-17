@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Lume Video Player
+GenericName=Media Player
+Comment=Play your videos and music
+Exec=lume %F
+Icon=io.github.xdashio.lume
+Terminal=false
+Categories=AudioVideo;Video;Audio;Player;
+Keywords=video;music;movie;player;mpv;subtitles;
+StartupWMClass=io.github.xdashio.lume
+MimeType=video/x-matroska;video/mp4;video/x-m4v;video/x-msvideo;video/quicktime;video/webm;video/x-ms-wmv;video/x-flv;video/mp2t;video/vnd.dlna.mpeg-tts;video/mpeg;audio/mpeg;audio/flac;audio/x-flac;audio/mp4;audio/x-m4a;audio/ogg;audio/opus;audio/x-wav;audio/wav;audio/aiff;audio/x-aiff;

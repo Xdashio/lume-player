@@ -369,6 +369,13 @@ Found while testing on Linux (2026-12-13); details are designed in each task:
 `assets/branding/lume-mark.svg`: the Beam mark in amber `#F2A541` on a dark rounded tile
 (radius 22 of 100, `#252320` to `#0E0D0C` top to bottom). No text. P9-01 exports 16–1024 px,
 .ico and .icns from it. At 16 px the notch still reads; nothing smaller is needed.
+`tools/make_icons.py` does the export: `assets/branding/icons/lume-<16–1024>.png` (Linux),
+`windows/runner/resources/app_icon.ico` (16–256), the macOS AppIcon set and
+`assets/branding/lume.icns`. macOS icons use Apple's grid (tile 824 of 1024, clear margin);
+Windows and Linux fill the square. Each size is drawn from the SVG, not scaled down. The Linux
+window takes `data/lume.png` from the bundle, or the installed theme icon
+`io.github.xdashio.lume`; `linux/packaging/io.github.xdashio.lume.desktop` carries the name,
+icon and file types.
 
 ## Platform notes
 - **Linux title bar:** GTK dark theme preference is set in `linux/runner/my_application.cc`
