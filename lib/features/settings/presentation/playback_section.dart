@@ -1,9 +1,11 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:lume/core/theme/tokens.dart';
-import 'package:lume/features/settings/presentation/settings_screen.dart';
+import 'package:lume/features/settings/presentation/settings_tiles.dart';
+import 'package:lume/features/video_player/presentation/widgets/player_shortcuts.dart'
+    show formatSpeed;
 import 'package:lume/l10n/generated/app_localizations.dart';
+import 'package:lume/services/player_controller.dart' show speedSteps;
 import 'package:lume/services/player_service.dart';
 import 'package:lume/services/settings_service.dart';
 import 'package:material_ui/material_ui.dart';
@@ -22,8 +24,12 @@ String hwdecChoice(String saved) => switch (saved) {
   _ => hwdecFast,
 };
 
-/// Settings → Playback (docs/07): hardware decoding. A change is saved
-/// and reaches the video playing at once.
+/// Seek steps Settings offers, in seconds (`player.seekStepS`).
+const seekSteps = [5, 10, 15, 30];
+
+/// Settings → Playback (docs/07): hardware decoding, seek step, resume and
+/// default speed. Hardware decoding reaches the video playing at once; the
+/// rest apply to the next key press or the next video.
 class PlaybackSettingsSection extends ConsumerWidget {
   const PlaybackSettingsSection({super.key});
 
@@ -32,63 +38,69 @@ class PlaybackSettingsSection extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final settings = ref.watch(appSettingsControllerProvider).value;
     if (settings == null) return const SizedBox.shrink();
-    return Padding(
-      padding: const EdgeInsets.only(bottom: LumeSpacing.xxl),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SettingsSectionTitle(l10n.settingsPlayback),
-          const SizedBox(height: LumeSpacing.sm),
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(LumeSpacing.lg),
-            decoration: BoxDecoration(
-              color: LumeColors.tile,
-              borderRadius: BorderRadius.circular(LumeRadius.md),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  l10n.settingsHwdec,
-                  style: LumeType.body.copyWith(color: LumeColors.textPrimary),
-                ),
-                Text(
-                  l10n.settingsHwdecHint,
-                  style: LumeType.caption.copyWith(
-                    color: LumeColors.textSecondary,
-                  ),
-                ),
-                const SizedBox(height: LumeSpacing.md),
-                SegmentedButton<String>(
-                  showSelectedIcon: false,
-                  segments: [
-                    ButtonSegment(
-                      value: hwdecFast,
-                      label: Text(l10n.settingsHwdecFast),
-                    ),
-                    ButtonSegment(
-                      value: hwdecCompatible,
-                      label: Text(l10n.settingsHwdecCompatible),
-                    ),
-                    ButtonSegment(
-                      value: hwdecOff,
-                      label: Text(l10n.settingsHwdecOff),
-                    ),
-                  ],
-                  selected: {hwdecChoice(settings.hwdec)},
-                  onSelectionChanged: (choice) =>
-                      unawaited(_set(ref, choice.single)),
-                ),
-              ],
-            ),
+    final controller = ref.read(appSettingsControllerProvider.notifier);
+    return SettingsSection(
+      title: l10n.settingsPlayback,
+      children: [
+        SettingsBlock(
+          title: l10n.settingsHwdec,
+          hint: l10n.settingsHwdecHint,
+          child: SettingsSegments<String>(
+            values: const [hwdecFast, hwdecCompatible, hwdecOff],
+            labels: [
+              l10n.settingsHwdecFast,
+              l10n.settingsHwdecCompatible,
+              l10n.settingsHwdecOff,
+            ],
+            selected: hwdecChoice(settings.hwdec),
+            onChanged: (mode) => unawaited(_setHwdec(ref, mode)),
           ),
-        ],
-      ),
+        ),
+        SettingsBlock(
+          title: l10n.settingsSeekStep,
+          hint: l10n.settingsSeekStepHint,
+          child: SettingsSegments<int>(
+            values: seekSteps,
+            labels: [for (final s in seekSteps) l10n.settingsSeconds(s)],
+            // A step saved some other way shows the nearest one offered.
+            selected: _nearest(settings.seekStepS),
+            onChanged: (s) => unawaited(controller.setSeekStepS(s)),
+          ),
+        ),
+        SettingsBlock(
+          title: l10n.settingsResume,
+          hint: l10n.settingsResumeHint,
+          child: SettingsSegments<String>(
+            values: const ['ask', 'always', 'never'],
+            labels: [
+              l10n.settingsResumeAsk,
+              l10n.settingsResumeAlways,
+              l10n.settingsResumeNever,
+            ],
+            selected: settings.resume,
+            onChanged: (value) => unawaited(controller.setResume(value)),
+          ),
+        ),
+        SettingsRow(
+          title: l10n.settingsDefaultSpeed,
+          hint: l10n.settingsDefaultSpeedHint,
+          trailing: SettingsDropdown<double>(
+            key: const Key('settings-default-speed'),
+            values: speedSteps,
+            label: (speed) => '${formatSpeed(speed)}×',
+            selected: settings.defaultSpeed,
+            onChanged: (speed) => unawaited(controller.setDefaultSpeed(speed)),
+          ),
+        ),
+      ],
     );
   }
 
-  Future<void> _set(WidgetRef ref, String mode) async {
+  int _nearest(int seconds) => seekSteps.reduce(
+    (a, b) => (a - seconds).abs() <= (b - seconds).abs() ? a : b,
+  );
+
+  Future<void> _setHwdec(WidgetRef ref, String mode) async {
     await ref.read(appSettingsControllerProvider.notifier).setHwdec(mode);
     await ref.read(playerServiceProvider).setHardwareDecoding(mode);
   }

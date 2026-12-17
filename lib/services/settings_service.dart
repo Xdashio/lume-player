@@ -35,6 +35,29 @@ abstract final class SettingKeys {
 
   static const uiMiniPlayerBounds = 'ui.miniPlayerBounds';
   static const openSubtitlesUsername = 'opensubtitles.username';
+
+  /// What Settings → Reset to defaults clears: every key but the
+  /// OpenSubtitles account, which has its own Sign out.
+  static const resettable = [
+    playerDefaultSpeed,
+    playerHwdec,
+    playerVolume,
+    playerVolumeMax,
+    playerSeekStepS,
+    playerResume,
+    subsEnabled,
+    subsPreferredLangs,
+    subsStyle,
+    subsAutoLoadSidecar,
+    audioPreferredLangs,
+    musicGapless,
+    musicReplayGain,
+    eqEnabled,
+    eqPreset,
+    eqBands,
+    eqPreamp,
+    uiMiniPlayerBounds,
+  ];
 }
 
 /// Subtitle rendering defaults and user overrides (`subs.style`, P3-04).
@@ -234,6 +257,10 @@ class AppSettingsController extends _$AppSettingsController {
         () => ref.read(settingsServiceProvider).setOpenSubtitlesUsername(value),
       );
 
+  /// Settings → Reset to defaults (all but the OpenSubtitles account).
+  Future<Result<void, LumeError>> resetToDefaults() =>
+      _update(() => ref.read(settingsServiceProvider).resetToDefaults());
+
   Future<Result<void, LumeError>> _update(
     Future<Result<void, LumeError>> Function() write,
   ) async {
@@ -427,6 +454,16 @@ class SettingsService {
 
   Future<Result<void, LumeError>> setOpenSubtitlesUsername(String? value) =>
       _write(SettingKeys.openSubtitlesUsername, value);
+
+  /// Clears every [SettingKeys.resettable] key, so each reads as its
+  /// default again.
+  Future<Result<void, LumeError>> resetToDefaults() async {
+    for (final key in SettingKeys.resettable) {
+      final result = await _write(key, null);
+      if (result.isFailure) return result;
+    }
+    return const Result.success(null);
+  }
 
   /// Loads every setting into a single [AppSettings] snapshot.
   Future<Result<AppSettings, LumeError>> loadAll() async {

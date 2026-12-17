@@ -1484,5 +1484,238 @@
   "actionSave": "Save",
   "@actionSave": {
     "description": "Button that confirms a dialog's change."
+  },
+  "settingsGeneral": "General",
+  "@settingsGeneral": {
+    "description": "Settings section for app-wide choices."
+  },
+  "settingsOpenWith": "Open files with Lume",
+  "@settingsOpenWith": {
+    "description": "Title of the help about opening files with Lume from the file manager."
+  },
+  "settingsOpenWithHint": "In your file manager, right-click a video or song, choose Open with, then pick Lume Video Player. Tick “Always use this app” to make Lume the default.",
+  "@settingsOpenWithHint": {
+    "description": "How to make Lume open files from the file manager."
+  },
+  "settingsSeekStep": "Seek step",
+  "@settingsSeekStep": {
+    "description": "Settings → Playback: how far the arrow keys jump."
+  },
+  "settingsSeekStepHint": "How far ← and → jump in a video.",
+  "@settingsSeekStepHint": {
+    "description": "Hint under Seek step."
+  },
+  "settingsSeconds": "{seconds} s",
+  "@settingsSeconds": {
+    "description": "A number of seconds, short.",
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsResume": "Resume where you left off",
+  "@settingsResume": {
+    "description": "Settings → Playback: what happens when a video was watched before."
+  },
+  "settingsResumeHint": "What happens when you open a video you stopped partway through.",
+  "@settingsResumeHint": {
+    "description": "Hint under Resume."
+  },
+  "settingsResumeAsk": "Ask",
+  "@settingsResumeAsk": {
+    "description": "Resume choice: ask each time."
+  },
+  "settingsResumeAlways": "Always",
+  "@settingsResumeAlways": {
+    "description": "Resume choice: always resume."
+  },
+  "settingsResumeNever": "Never",
+  "@settingsResumeNever": {
+    "description": "Resume choice: always start from the beginning."
+  },
+  "settingsDefaultSpeed": "Default speed",
+  "@settingsDefaultSpeed": {
+    "description": "Settings → Playback: the speed a video starts at."
+  },
+  "settingsDefaultSpeedHint": "The speed each video starts at.",
+  "@settingsDefaultSpeedHint": {
+    "description": "Hint under Default speed."
+  },
+  "settingsSubtitles": "Subtitles",
+  "@settingsSubtitles": {
+    "description": "Settings section for subtitles."
+  },
+  "settingsShowSubtitles": "Show subtitles",
+  "@settingsShowSubtitles": {
+    "description": "Settings → Subtitles: whether subtitles show when a video opens."
+  },
+  "settingsShowSubtitlesHint": "Whether subtitles show when you start watching. C switches them while you watch.",
+  "@settingsShowSubtitlesHint": {
+    "description": "Hint under Show subtitles."
+  },
+  "settingsSidecar": "Load subtitle files next to the video",
+  "@settingsSidecar": {
+    "description": "Settings → Subtitles: load .srt and similar files from the video's folder."
+  },
+  "settingsSidecarHint": "Picks up .srt, .ass and .vtt files with the same name as the video.",
+  "@settingsSidecarHint": {
+    "description": "Hint under the sidecar setting."
+  },
+  "settingsSubtitleLangs": "Preferred subtitle languages",
+  "@settingsSubtitleLangs": {
+    "description": "Settings → Subtitles: languages tried first, in order."
+  },
+  "settingsAudioLangs": "Preferred audio languages",
+  "@settingsAudioLangs": {
+    "description": "Settings → Audio: languages tried first, in order."
+  },
+  "settingsLangsHint": "Lume picks the first one a video has.",
+  "@settingsLangsHint": {
+    "description": "Hint under the preferred language lists."
+  },
+  "settingsAddLanguage": "Add language",
+  "@settingsAddLanguage": {
+    "description": "Button that adds a language to a preferred list."
+  },
+  "settingsRemoveLanguage": "Remove {language}",
+  "@settingsRemoveLanguage": {
+    "description": "Screen-reader name of the button that takes a language off the list.",
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsSubtitleStyle": "Subtitle look",
+  "@settingsSubtitleStyle": {
+    "description": "Settings → Subtitles: the size, colour and background of subtitles."
+  },
+  "settingsSubtitleStyleHint": "Change it while a video plays, from the subtitle panel (G).",
+  "@settingsSubtitleStyleHint": {
+    "description": "Hint under Subtitle look."
+  },
+  "settingsResetStyle": "Reset look",
+  "@settingsResetStyle": {
+    "description": "Button that puts the subtitle look back to the default."
+  },
+  "settingsAudio": "Audio",
+  "@settingsAudio": {
+    "description": "Settings section for audio."
+  },
+  "settingsEqualizerHint": "Shape the sound with ten bands and presets.",
+  "@settingsEqualizerHint": {
+    "description": "Hint beside the Equalizer button in Settings → Audio."
+  },
+  "settingsOpenEqualizer": "Open equalizer",
+  "@settingsOpenEqualizer": {
+    "description": "Button that opens the equalizer."
+  },
+  "settingsLibrary": "Library",
+  "@settingsLibrary": {
+    "description": "Settings section for the music library folders."
+  },
+  "settingsNoFolders": "No music folders yet.",
+  "@settingsNoFolders": {
+    "description": "Settings → Library when no folder is watched."
+  },
+  "settingsFolderMissing": "Folder not found",
+  "@settingsFolderMissing": {
+    "description": "Under a library folder that no longer exists, such as an unplugged drive."
+  },
+  "settingsRemoveFolder": "Remove {folder}",
+  "@settingsRemoveFolder": {
+    "description": "Screen-reader name of the button that stops watching a folder.",
+    "placeholders": {
+      "folder": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsRemoveFolderTitle": "Remove {folder}?",
+  "@settingsRemoveFolderTitle": {
+    "description": "Title of the dialog that confirms removing a library folder.",
+    "placeholders": {
+      "folder": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsRemoveFolderBody": "Its songs leave your library. The files stay where they are.",
+  "@settingsRemoveFolderBody": {
+    "description": "Body of the remove-folder dialog."
+  },
+  "settingsRemove": "Remove",
+  "@settingsRemove": {
+    "description": "Confirm button of the remove-folder dialog."
+  },
+  "settingsRescan": "Rescan",
+  "@settingsRescan": {
+    "description": "Button that scans the music folders again."
+  },
+  "settingsAbout": "About",
+  "@settingsAbout": {
+    "description": "Settings section with the version and licenses."
+  },
+  "settingsVersion": "Version {version}",
+  "@settingsVersion": {
+    "description": "The app version in Settings → About.",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsLicenses": "Licenses",
+  "@settingsLicenses": {
+    "description": "Button that opens the open-source licenses page."
+  },
+  "settingsViewLicenses": "View licenses",
+  "@settingsViewLicenses": {
+    "description": "Button that opens the open-source licenses page."
+  },
+  "settingsLicensesHint": "Lume is built on open-source software, including mpv, FFmpeg and alass.",
+  "@settingsLicensesHint": {
+    "description": "Hint beside the Licenses button."
+  },
+  "settingsSourceCode": "Source code",
+  "@settingsSourceCode": {
+    "description": "Button that opens Lume's GitHub page."
+  },
+  "settingsOpenLogs": "Open log folder",
+  "@settingsOpenLogs": {
+    "description": "Button that shows Lume's log files in the file manager."
+  },
+  "settingsLogFiles": "Log files",
+  "@settingsLogFiles": {
+    "description": "Settings → About: the row with the Open log folder button."
+  },
+  "settingsOpenLogsHint": "The log helps when you report a problem.",
+  "@settingsOpenLogsHint": {
+    "description": "Hint beside Open log folder."
+  },
+  "settingsCouldNotOpen": "Couldn't open that.",
+  "@settingsCouldNotOpen": {
+    "description": "Toast when a folder or web page couldn't be opened."
+  },
+  "settingsReset": "Reset to defaults",
+  "@settingsReset": {
+    "description": "Button that puts every setting back to its default."
+  },
+  "settingsResetTitle": "Reset every setting?",
+  "@settingsResetTitle": {
+    "description": "Title of the dialog that confirms Reset to defaults."
+  },
+  "settingsResetBody": "Playback, subtitles, audio, music and the equalizer go back to their defaults. Your library, playlists and OpenSubtitles sign-in stay.",
+  "@settingsResetBody": {
+    "description": "Body of the Reset to defaults dialog."
+  },
+  "settingsResetDone": "Settings are back to their defaults.",
+  "@settingsResetDone": {
+    "description": "Toast after Reset to defaults."
+  },
+  "settingsResetFailed": "Couldn't reset the settings.",
+  "@settingsResetFailed": {
+    "description": "Toast when Reset to defaults failed."
   }
 }

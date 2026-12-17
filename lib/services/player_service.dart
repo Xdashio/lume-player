@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io' show Platform;
 
+import 'package:lume/core/languages.dart';
 import 'package:lume/services/eq_filter.dart';
 import 'package:lume/services/player_engine.dart';
 import 'package:lume/services/video_colors.dart';
@@ -94,6 +95,20 @@ class PlayerService {
   /// mpv switches decoders on the fly.
   Future<void> setHardwareDecoding(String mode) =>
       _engine.setProperty('hwdec', mode);
+
+  /// Preferred subtitle and audio languages (`slang`, `alang`), from
+  /// Settings. mpv picks tracks with them for the files opened after.
+  Future<void> setPreferredLanguages({
+    required List<String> subtitles,
+    required List<String> audio,
+  }) async {
+    await _engine.setProperty('slang', mpvLanguageList(subtitles));
+    await _engine.setProperty('alang', mpvLanguageList(audio));
+  }
+
+  /// Whether mpv loads subtitle files next to a video (`sub-auto`).
+  Future<void> setSidecarSubtitles({required bool enabled}) =>
+      _engine.setProperty('sub-auto', enabled ? 'fuzzy' : 'no');
 
   /// How mpv decodes and draws the video now, for the log: the hardware
   /// decoder in use (`no` for the CPU), the codec, and the frames dropped.
