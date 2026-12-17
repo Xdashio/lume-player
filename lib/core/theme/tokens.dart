@@ -482,6 +482,21 @@ abstract final class LumeCommandPalette {
   static const buttonWidth = 240.0;
 }
 
+/// The right panel (D-07): lyrics and the queue beside the page on wide
+/// windows.
+abstract final class LumeRightPanel {
+  /// Width by default.
+  static const width = 340.0;
+
+  /// Narrowest and widest the resize edge allows.
+  static const minWidth = 280.0;
+  static const maxWidth = 480.0;
+
+  /// Windows at least this wide show the panel; narrower ones keep the
+  /// Now Playing overlay and the queue page.
+  static const showFrom = 1200.0;
+}
+
 /// The sidebar (docs/06 — Sidebar, D-04).
 abstract final class LumeSidebar {
   /// Width when open, by default.

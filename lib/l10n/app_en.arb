@@ -2046,6 +2046,14 @@
   "@sidebarNewPlaylist": {
     "description": "Plus button next to the sidebar's Playlists heading."
   },
+  "rightPanelClose": "Close panel",
+  "@rightPanelClose": {
+    "description": "Tooltip on the right panel's close button (D-07)."
+  },
+  "rightPanelResize": "Drag to resize the panel",
+  "@rightPanelResize": {
+    "description": "Screen reader label on the right panel's resize edge (D-07)."
+  },
   "sidebarResize": "Drag to resize the sidebar",
   "@sidebarResize": {
     "description": "Tooltip and label of the sidebar's resize edge."

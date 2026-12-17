@@ -8,6 +8,7 @@ import 'package:lume/core/theme/theme.dart';
 import 'package:lume/core/theme/window_brightness.dart';
 import 'package:lume/features/music_library/presentation/mini_bar.dart';
 import 'package:lume/features/now_playing/presentation/now_playing_view.dart';
+import 'package:lume/features/now_playing/presentation/right_panel.dart';
 import 'package:lume/features/open_files/presentation/open_files_scope.dart';
 import 'package:lume/features/video_player/presentation/watch_session_scope.dart';
 import 'package:lume/l10n/generated/app_localizations.dart';
@@ -61,7 +62,9 @@ ThemeMode themeModeFrom(String? value) => switch (value) {
 };
 
 /// App shell: the sidebar (Watch · Listen · Playlists · Settings), the
-/// Back/Forward toolbar over the routed content (D-05), the music mini bar along the bottom, Now Playing over
+/// Back/Forward toolbar over the routed content (D-05), the right panel
+/// for lyrics and the queue on wide windows (D-07), the music mini bar
+/// along the bottom, Now Playing over
 /// it all when open, and the music keys (docs/08).
 ///
 /// Rendered by the `ShellRoute` for `/home`, `/music` and `/settings`.
@@ -105,6 +108,7 @@ class AppShell extends StatelessWidget {
                                 ],
                               ),
                             ),
+                            const RightPanel(),
                           ],
                         ),
                       ),

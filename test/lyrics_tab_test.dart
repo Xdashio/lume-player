@@ -372,7 +372,13 @@ void main() {
     testWidgets('opens Now Playing on Lyrics, and closes it again', (
       tester,
     ) async {
-      await pump(tester, FakeLookup((_, _) => synced(3)), open: false);
+      // Narrower than the right panel needs, so Ctrl+L uses the overlay.
+      await pump(
+        tester,
+        FakeLookup((_, _) => synced(3)),
+        open: false,
+        size: const Size(1100, 720),
+      );
       container(tester)
           .read(nowPlayingTabProvider.notifier)
           .select(NowPlayingTab.queue);

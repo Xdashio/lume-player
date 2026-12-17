@@ -37,6 +37,7 @@ abstract final class SettingKeys {
   static const uiMiniPlayerBounds = 'ui.miniPlayerBounds';
   static const uiSidebarWidth = 'ui.sidebarWidth';
   static const uiSidebarCollapsed = 'ui.sidebarCollapsed';
+  static const uiRightPanelWidth = 'ui.rightPanelWidth';
   static const uiRecentSearches = 'ui.recentSearches';
   static const openSubtitlesUsername = 'opensubtitles.username';
 
@@ -163,6 +164,7 @@ abstract class AppSettings with _$AppSettings {
     @Default('system') String themeMode,
     @Default(232.0) double sidebarWidth,
     @Default(false) bool sidebarCollapsed,
+    @Default(340.0) double rightPanelWidth,
     MiniPlayerBounds? miniPlayerBounds,
     String? openSubtitlesUsername,
   }) = _AppSettings;
@@ -258,6 +260,10 @@ class AppSettingsController extends _$AppSettingsController {
 
   Future<Result<void, LumeError>> setSidebarWidth(double value) =>
       _update(() => ref.read(settingsServiceProvider).setSidebarWidth(value));
+
+  Future<Result<void, LumeError>> setRightPanelWidth(double value) => _update(
+    () => ref.read(settingsServiceProvider).setRightPanelWidth(value),
+  );
 
   Future<Result<void, LumeError>> setSidebarCollapsed({
     required bool collapsed,
@@ -492,6 +498,10 @@ class SettingsService {
   Future<Result<void, LumeError>> setSidebarCollapsed(bool value) =>
       _write(SettingKeys.uiSidebarCollapsed, value);
 
+  /// The right panel's width (D-07), kept inside 280–480.
+  Future<Result<void, LumeError>> setRightPanelWidth(double value) =>
+      _write(SettingKeys.uiRightPanelWidth, value.clamp(280.0, 480.0));
+
   Future<Result<void, LumeError>> setMiniPlayerBounds(
     MiniPlayerBounds? value,
   ) => _write(SettingKeys.uiMiniPlayerBounds, value?.toJson());
@@ -606,6 +616,11 @@ class SettingsService {
             SettingKeys.uiSidebarCollapsed,
             _defaults.sidebarCollapsed,
             (v) => v! as bool,
+          ),
+          rightPanelWidth: decodeKey(
+            SettingKeys.uiRightPanelWidth,
+            _defaults.rightPanelWidth,
+            (v) => (v! as num).toDouble().clamp(280.0, 480.0),
           ),
           eqEnabled: decodeKey(
             SettingKeys.eqEnabled,

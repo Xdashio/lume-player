@@ -2683,6 +2683,18 @@ abstract class AppLocalizations {
   /// **'New playlist'**
   String get sidebarNewPlaylist;
 
+  /// Tooltip on the right panel's close button (D-07).
+  ///
+  /// In en, this message translates to:
+  /// **'Close panel'**
+  String get rightPanelClose;
+
+  /// Screen reader label on the right panel's resize edge (D-07).
+  ///
+  /// In en, this message translates to:
+  /// **'Drag to resize the panel'**
+  String get rightPanelResize;
+
   /// Tooltip and label of the sidebar's resize edge.
   ///
   /// In en, this message translates to:

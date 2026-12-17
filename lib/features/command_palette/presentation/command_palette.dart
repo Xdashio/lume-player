@@ -14,6 +14,7 @@ import 'package:lume/features/home/presentation/recent_videos.dart';
 import 'package:lume/features/music_library/application/library_views.dart';
 import 'package:lume/features/music_library/application/music_playback.dart';
 import 'package:lume/features/music_library/presentation/music_screen.dart';
+import 'package:lume/features/now_playing/application/right_panel.dart';
 import 'package:lume/features/open_files/presentation/open_files_scope.dart';
 import 'package:lume/l10n/generated/app_localizations.dart';
 import 'package:lume/services/settings_service.dart';
@@ -130,7 +131,7 @@ List<PaletteItem> palettePages(AppLocalizations l10n) {
       title: l10n.queueTitle,
       icon: LucideIcons.listOrdered,
       shortcut: '$mod ⇧ Q',
-      run: (context, ref) => context.go('/music/queue'),
+      run: openQueue,
     ),
     PaletteItem(
       kind: PaletteKind.page,

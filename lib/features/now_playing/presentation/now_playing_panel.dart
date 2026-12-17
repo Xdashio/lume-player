@@ -54,13 +54,13 @@ class NowPlayingPanel extends ConsumerWidget {
                 height: 48,
                 child: Row(
                   children: [
-                    _TabButton(
+                    NowPlayingTabButton(
                       label: l10n.nowPlayingLyricsTab,
                       selected: tab == NowPlayingTab.lyrics,
                       onPressed: () => select(NowPlayingTab.lyrics),
                     ),
                     const SizedBox(width: LumeSpacing.xs),
-                    _TabButton(
+                    NowPlayingTabButton(
                       label: l10n.nowPlayingQueueTab,
                       selected: tab == NowPlayingTab.queue,
                       onPressed: () => select(NowPlayingTab.queue),
@@ -73,6 +73,7 @@ class NowPlayingPanel extends ConsumerWidget {
                             : null,
                         style: TextButton.styleFrom(
                           foregroundColor: context.lume.textPrimary,
+                          disabledForegroundColor: context.lume.textTertiary,
                           textStyle: LumeType.bodyStrong,
                         ),
                         child: Text(l10n.queueClear),
@@ -106,12 +107,14 @@ class NowPlayingPanel extends ConsumerWidget {
   }
 }
 
-/// A tab name: bright with an accent underline when selected.
-class _TabButton extends StatelessWidget {
-  const _TabButton({
+/// A tab name: bright with an accent underline when selected. Shared with
+/// the right panel (D-07).
+class NowPlayingTabButton extends StatelessWidget {
+  const NowPlayingTabButton({
     required this.label,
     required this.selected,
     required this.onPressed,
+    super.key,
   });
 
   final String label;

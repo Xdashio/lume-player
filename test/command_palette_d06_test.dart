@@ -9,6 +9,8 @@ import 'package:lume/data/secure_store.dart';
 import 'package:lume/features/command_palette/application/palette_search.dart';
 import 'package:lume/features/command_palette/presentation/command_palette.dart';
 import 'package:lume/features/music_library/application/library_views.dart';
+import 'package:lume/features/now_playing/application/now_playing.dart';
+import 'package:lume/features/now_playing/application/right_panel.dart';
 import 'package:lume/services/fake_engine.dart';
 import 'package:lume/services/player_service.dart';
 import 'package:lume/services/settings_service.dart';
@@ -189,8 +191,9 @@ void main() {
       expect(container.read(musicTabProvider), 2);
       await press(tester, LogicalKeyboardKey.comma);
       expect(location(), '/settings');
+      // 1280 wide has room for the right panel, so the queue opens there.
       await press(tester, LogicalKeyboardKey.keyQ, shift: true);
-      expect(location(), '/music/queue');
+      expect(container.read(rightPanelProvider), NowPlayingTab.queue);
       await press(tester, LogicalKeyboardKey.digit1);
       expect(location(), '/home');
       await close(tester);

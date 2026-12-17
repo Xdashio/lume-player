@@ -11,7 +11,7 @@ Use `Ctrl` on Linux/Windows, `Cmd` on macOS. Shortcuts are handled with Flutter
 | Ctrl+F | Command palette too |
 | Ctrl+1 / 2 / 3 / 4 | Recent / Songs / Albums / Artists |
 | Ctrl+, | Settings |
-| Ctrl+Shift+Q | Queue |
+| Ctrl+Shift+Q | Queue (the right panel on windows 1200 wide and up, D-07) |
 | Ctrl+B | Show or hide the sidebar (D-04) |
 | Alt+← / Alt+→ | Back / forward (also mouse side buttons; ⌘[ / ⌘] on macOS, D-05) |
 | Ctrl+Q | Quit |
@@ -52,7 +52,7 @@ On-screen OSD (top-left, 1s) confirms: "Subtitle offset +0.3s", "Speed 1.5x", "V
 | Ctrl+↑ / Ctrl+↓ | Volume |
 | Ctrl+S | Shuffle toggle |
 | Ctrl+R | Cycle repeat |
-| Ctrl+L | Lyrics (Now Playing) |
+| Ctrl+L | Lyrics (the right panel on windows 1200 wide and up, else Now Playing) |
 | Ctrl+E | Equalizer |
 | Enter | Play selected |
 

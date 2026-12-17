@@ -12,6 +12,7 @@ import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/core/widgets/focus_ring.dart';
 import 'package:lume/features/command_palette/presentation/command_palette.dart';
 import 'package:lume/features/music_library/application/library_views.dart';
+import 'package:lume/features/now_playing/application/right_panel.dart';
 import 'package:lume/features/playlists/application/playlists.dart';
 import 'package:lume/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
@@ -268,7 +269,7 @@ class AppShortcuts extends ConsumerWidget {
         mod(LogicalKeyboardKey.digit4): () => openMusicSection(context, ref, 2),
         mod(LogicalKeyboardKey.comma): () => context.go('/settings'),
         mod(LogicalKeyboardKey.keyQ, shift: true): () =>
-            context.go('/music/queue'),
+            openQueue(context, ref),
       },
       child: child,
     );

@@ -1513,5 +1513,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sidebarNewPlaylist => 'New playlist';
 
   @override
+  String get rightPanelClose => 'Close panel';
+
+  @override
+  String get rightPanelResize => 'Drag to resize the panel';
+
+  @override
   String get sidebarResize => 'Drag to resize the sidebar';
 }

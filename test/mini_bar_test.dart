@@ -85,9 +85,10 @@ void main() {
     WidgetTester tester,
     MusicPlayback music, {
     String at = '/home',
+    Size size = const Size(1280, 720),
   }) async {
     tester.view
-      ..physicalSize = const Size(1280, 720)
+      ..physicalSize = size
       ..devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final recording = RecordingMusic(music);
@@ -208,7 +209,13 @@ void main() {
   testWidgets('the queue button opens the queue and closes it again', (
     tester,
   ) async {
-    final (_, router) = await pump(tester, waiting(), at: '/music');
+    // Narrower than the right panel needs, so the queue is a page.
+    final (_, router) = await pump(
+      tester,
+      waiting(),
+      at: '/music',
+      size: const Size(1100, 720),
+    );
     await tester.tap(find.byTooltip('Queue'));
     await tester.pumpAndSettle();
     expect(find.text('Queue page'), findsOneWidget);

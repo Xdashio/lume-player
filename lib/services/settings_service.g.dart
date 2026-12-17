@@ -125,7 +125,7 @@ final class AppSettingsControllerProvider
 }
 
 String _$appSettingsControllerHash() =>
-    r'f37543fc10ca565b1c1456ae1f22cff4e3d883e5';
+    r'cecfdf3d17d447ab1084b6b6012887ffa89b9b3a';
 
 /// Reactive Riverpod controller over persisted [AppSettings].
 

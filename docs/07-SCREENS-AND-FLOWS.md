@@ -35,6 +35,13 @@ Music **mini bar** stays at the bottom of every screen except the video player.
 - Keyboard: ↑ ↓ or Tab / Shift+Tab move, Enter chooses, Esc closes. Hover moves the selection too.
   A recent search fills the box instead of closing.
 
+### Right panel (D-07)
+- On windows 1200 wide and up, the mini bar's Lyrics and Queue buttons, Ctrl+L and Ctrl+Shift+Q open
+  a panel beside the page instead of covering it: Lyrics and Queue tabs, a close button, resizable
+  from its left edge. Pressing the button for the open tab closes it.
+- Narrower windows keep the Now Playing overlay for lyrics and the Queue page (`/music/queue`). The
+  panel hides while the window is too narrow and comes back when it widens.
+
 ## Home
 - Empty state: big drop zone "Drop a video here or **Open file** (Ctrl+O)".
 - Recent: grid of cards (thumbnail from `screenshot` at 10%, title, progress bar,

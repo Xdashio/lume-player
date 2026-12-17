@@ -113,6 +113,7 @@ first and last 64KB checksums, hex). Survives rename/move. Fallback if file < 12
 | `ui.themeMode` | `"system"` (`system`/`dark`/`light`, P8-07, ADR 0005) |
 | `ui.sidebarWidth` | `232` (200–320, D-04) |
 | `ui.sidebarCollapsed` | `false` (D-04) |
+| `ui.rightPanelWidth` | `340` (280–480, D-07) |
 | `ui.recentSearches` | `[]` (last 6 command palette searches, newest first, D-06) |
 | `opensubtitles.username` | null (password/token → secure storage) |
 

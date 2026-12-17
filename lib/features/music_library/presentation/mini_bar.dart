@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
@@ -13,6 +12,7 @@ import 'package:lume/features/equalizer/application/eq_controller.dart';
 import 'package:lume/features/equalizer/presentation/equalizer_dialog.dart';
 import 'package:lume/features/music_library/application/music_playback.dart';
 import 'package:lume/features/now_playing/application/now_playing.dart';
+import 'package:lume/features/now_playing/application/right_panel.dart';
 import 'package:lume/features/video_player/presentation/time_format.dart';
 import 'package:lume/features/video_player/presentation/widgets/player_shortcuts.dart'
     show isTyping;
@@ -30,7 +30,7 @@ bool get _isMac => defaultTargetPlatform == TargetPlatform.macOS;
 String get _mod => _isMac ? '⌘' : 'Ctrl';
 
 /// Where the queue page lives.
-const queuePath = '/music/queue';
+const queuePath = queuePagePath;
 
 /// The song's place and length for the bar: the player's while the music
 /// is in it, otherwise where the music waits and the song's own length.
@@ -73,7 +73,9 @@ class MiniBar extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final progress = musicProgress(music, player);
     final playing = music.loaded && music.playing;
-    final queueOpen = currentPath == queuePath;
+    final queueOpen = rightPanelFits(MediaQuery.sizeOf(context).width)
+        ? ref.watch(rightPanelProvider) == NowPlayingTab.queue
+        : currentPath == queuePath;
 
     void setVolume(double volume) {
       // Moving the slider up from muted unmutes, like an OS mixer.
@@ -187,17 +189,15 @@ class MiniBar extends ConsumerWidget {
             ),
             Builder(
               builder: (context) {
-                // The bar sits under Now Playing, so this mostly opens it.
-                final showing =
-                    ref.watch(nowPlayingProvider) &&
-                    ref.watch(nowPlayingTabProvider) == NowPlayingTab.lyrics;
+                final width = MediaQuery.sizeOf(context).width;
+                final showing = lyricsShowing(ref, width);
                 return _BarButton(
                   icon: LucideIcons.micVocal,
                   tooltip: showing
                       ? l10n.miniBarCloseLyrics(_mod)
                       : l10n.miniBarLyrics(_mod),
                   selected: showing,
-                  onPressed: ref.read(nowPlayingProvider.notifier).toggleLyrics,
+                  onPressed: () => toggleLyrics(ref, width),
                 );
               },
             ),
@@ -205,15 +205,7 @@ class MiniBar extends ConsumerWidget {
               icon: LucideIcons.listMusic,
               tooltip: queueOpen ? l10n.miniBarCloseQueue : l10n.miniBarQueue,
               selected: queueOpen,
-              onPressed: () {
-                if (!queueOpen) {
-                  unawaited(context.push(queuePath));
-                } else if (context.canPop()) {
-                  context.pop();
-                } else {
-                  context.go('/music');
-                }
-              },
+              onPressed: () => toggleQueue(context, ref, currentPath),
             ),
           ],
         ),
@@ -383,7 +375,7 @@ class _MusicShortcutsState extends ConsumerState<MusicShortcuts> {
               _MusicKeyAction.repeat => music.cycleRepeat(),
               _MusicKeyAction.equalizer => showEqualizerDialog(context),
               _MusicKeyAction.lyrics => Future.sync(
-                ref.read(nowPlayingProvider.notifier).toggleLyrics,
+                () => toggleLyrics(ref, MediaQuery.sizeOf(context).width),
               ),
             }),
           ),
