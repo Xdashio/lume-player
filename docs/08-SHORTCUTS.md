@@ -55,6 +55,10 @@ On-screen OSD (top-left, 1s) confirms: "Subtitle offset +0.3s", "Speed 1.5x", "V
 | Ctrl+L | Lyrics (the right panel on windows 1200 wide and up, else Now Playing) |
 | Ctrl+E | Equalizer |
 | Enter | Play selected |
+| Double-click a song | Play the list from it |
+| Ctrl/Cmd+click, Shift+click | Pick more songs, pick a run |
+| Ctrl+A / Esc (on a song) | Pick the whole list / drop the picks |
+| Delete (on a playlist song) | Remove the picked songs from the playlist |
 
 ## Mouse
 | Input | Action |

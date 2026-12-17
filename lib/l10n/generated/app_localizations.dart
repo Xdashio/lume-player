@@ -1693,6 +1693,18 @@ abstract class AppLocalizations {
   /// **'Added {title} to {playlist}'**
   String musicAddedToPlaylist(String title, String playlist);
 
+  /// Toast after several picked songs were added to a playlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Added {count} songs to {playlist}'**
+  String musicAddedManyToPlaylist(int count, String playlist);
+
+  /// Song menu item when several songs are picked.
+  ///
+  /// In en, this message translates to:
+  /// **'Play {count} songs'**
+  String musicPlayPicked(int count);
+
   /// Toast after a song was taken out of a playlist.
   ///
   /// In en, this message translates to:
@@ -2064,6 +2076,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Added {title} to the queue'**
   String queueAdded(String title);
+
+  /// No description provided for @queueAddedMany.
+  ///
+  /// In en, this message translates to:
+  /// **'Added {count} songs to the queue'**
+  String queueAddedMany(int count);
+
+  /// No description provided for @queueAddedNextMany.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} songs play next'**
+  String queueAddedNextMany(int count);
 
   /// Title of the equalizer dialog (Ctrl+E).
   ///

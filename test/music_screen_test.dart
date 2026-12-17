@@ -2,6 +2,7 @@ import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:flutter/gestures.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -629,6 +630,57 @@ void main() {
       expect(music.played.single.titles, titles);
       expect(music.played.single.index, titles.indexOf('Coastline'));
       expect(music.played.single.shuffle, isFalse);
+    });
+
+    musicTest('a double-click on a song plays the list from it; one click '
+        'only picks it', (tester) async {
+      await seedLibrary(db);
+      await pump(tester);
+      final titles = songTitles(tester);
+      final row = find.widgetWithText(TrackRow, 'Coastline');
+
+      await tester.tap(row);
+      await tester.pump(kDoubleTapTimeout * 2);
+      expect(music.played, isEmpty);
+
+      await tester.tap(row);
+      await tester.pump(const Duration(milliseconds: 50));
+      await tester.tap(row);
+      await tester.pump(kDoubleTapTimeout * 2);
+
+      expect(music.played.single.titles, titles);
+      expect(music.played.single.index, titles.indexOf('Coastline'));
+    });
+
+    musicTest('Ctrl-click picks more songs and the song menu acts on '
+        'all of them', (tester) async {
+      await seedLibrary(db);
+      await pump(tester);
+
+      await tester.tap(find.widgetWithText(TrackRow, 'Amber'));
+      await tester.pump(kDoubleTapTimeout * 2);
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+      await tester.tap(find.widgetWithText(TrackRow, 'Coastline'));
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+      await tester.pump(kDoubleTapTimeout * 2);
+      await tester.tap(
+        find.widgetWithText(TrackRow, 'Coastline'),
+        buttons: kSecondaryButton,
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Go to album'), findsNothing);
+      await tester.tap(find.text('Add to queue'));
+      await tester.pumpAndSettle();
+      expect(music.queued.toSet(), {'end Amber', 'end Coastline'});
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.tap(
+        find.widgetWithText(TrackRow, 'Amber'),
+        buttons: kSecondaryButton,
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Go to album'), findsOneWidget);
     });
 
     musicTest("an album's Play and Shuffle play its songs", (tester) async {

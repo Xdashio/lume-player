@@ -1429,6 +1429,27 @@
       }
     }
   },
+  "musicAddedManyToPlaylist": "Added {count} songs to {playlist}",
+  "@musicAddedManyToPlaylist": {
+    "description": "Toast after several picked songs were added to a playlist.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "playlist": {
+        "type": "String"
+      }
+    }
+  },
+  "musicPlayPicked": "Play {count} songs",
+  "@musicPlayPicked": {
+    "description": "Song menu item when several songs are picked.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "musicRemovedFromPlaylist": "Removed from the playlist",
   "@musicRemovedFromPlaylist": {
     "description": "Toast after a song was taken out of a playlist."
@@ -1626,6 +1647,22 @@
     "placeholders": {
       "title": {
         "type": "String"
+      }
+    }
+  },
+  "queueAddedMany": "Added {count} songs to the queue",
+  "@queueAddedMany": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "queueAddedNextMany": "{count} songs play next",
+  "@queueAddedNextMany": {
+    "placeholders": {
+      "count": {
+        "type": "int"
       }
     }
   },

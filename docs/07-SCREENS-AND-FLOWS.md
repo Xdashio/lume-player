@@ -127,7 +127,12 @@ screen, the video shows "This is how subtitles will look".
 - **Playlists:** list + "New playlist"; detail with drag reorder; import/export .m3u.
   Import reads UTF-8 (BOM or not), UTF-16 with a BOM, else Latin-1; takes
   `file://` entries; on Windows matches library paths in any letter case.
-- **Context menu (track):** Play next · Add to queue · Add to playlist › · Go to album · Go to artist · Show in folder.
+- **Context menu (track):** Play · Play next · Add to queue · Add to playlist › · Go to album · Go to artist · Show in folder.
+- **Selecting songs (UX-01):** in every song list (Songs, album, artist, playlist) a double-click
+  plays the list from that song and a single click picks the row. Ctrl (Cmd) adds or removes a row,
+  Shift picks a run from the last clicked row, Ctrl+A picks the whole list and Esc drops the picks.
+  With two or more picked, the song menu acts on all of them ("Play 3 songs", Play next, Add to
+  queue, Add to playlist; on a playlist also Remove, or Delete) and leaves out the one-song items.
 - **Search:** in the command palette (Ctrl+K, Ctrl+F or the toolbar's Search button, D-06); Music has no search box of its own.
 
 ### Now Playing

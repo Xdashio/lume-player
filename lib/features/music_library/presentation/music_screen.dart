@@ -268,6 +268,7 @@ class _SongList extends ConsumerWidget {
         track: songs[index],
         number: index + 1,
         table: table,
+        inList: (key: 'songs', tracks: songs, index: index),
         onPlay: () => unawaited(
           ref.read(musicPlaybackProvider.notifier).play(songs, index: index),
         ),
