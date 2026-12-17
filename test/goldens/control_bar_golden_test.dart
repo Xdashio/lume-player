@@ -43,6 +43,9 @@ Widget _bar(PlayerState state) => MaterialApp(
           onVolumeChanged: (_) {},
           onToggleMute: () {},
           onToggleFullscreen: () {},
+          // As in the player: CC and gear wired, mini-player not built yet.
+          onSubtitles: () {},
+          onSettings: () {},
         ),
       ),
     ),

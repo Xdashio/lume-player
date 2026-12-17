@@ -18,6 +18,7 @@ import 'package:lume/features/video_player/presentation/panel/audio_page.dart'
     show formatAudioDelay, outputName;
 import 'package:lume/features/video_player/presentation/panel/floating_panel.dart';
 import 'package:lume/features/video_player/presentation/panel/panel_home.dart';
+import 'package:lume/features/video_player/presentation/panel/subtitles_page.dart';
 import 'package:lume/features/video_player/presentation/widgets/auto_hide.dart';
 import 'package:lume/features/video_player/presentation/widgets/control_bar.dart';
 import 'package:lume/features/video_player/presentation/widgets/mini_player_view.dart';
@@ -63,6 +64,10 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
   final _osd = OsdController();
   bool _isFullscreen = false;
   bool _panelOpen = false;
+
+  /// Which page the panel opened on: the gear opens [PanelStart.home],
+  /// the CC button [PanelStart.subtitles] (P8-08).
+  PanelStart _panelStart = PanelStart.home;
 
   PlayerController get _controller =>
       ref.read(playerControllerProvider.notifier);
@@ -151,7 +156,15 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
     if (mounted) context.go('/home');
   }
 
-  void _togglePanel() => setState(() => _panelOpen = !_panelOpen);
+  void _togglePanel() => _openPanel(PanelStart.home);
+
+  /// Opens the panel on [start]; pressing the same button again closes it,
+  /// the other button switches the panel to its page.
+  void _openPanel(PanelStart start) => setState(() {
+    final next = panelAfterPress(_panelOpen ? _panelStart : null, start);
+    _panelOpen = next != null;
+    if (next != null) _panelStart = next;
+  });
 
   void _closePanel() {
     if (_panelOpen) setState(() => _panelOpen = false);
@@ -375,19 +388,28 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
                 ),
               ),
 
-              // Layer 5: floating panel. A click anywhere outside closes it
-              // (and doesn't reach the video or controls under it).
+              // Layer 5: floating panel. A click outside it closes it (and
+              // doesn't reach the video under it). The control bar stays
+              // live, so CC and the gear can close or switch the panel
+              // (P8-08).
               if (_panelOpen) ...[
-                GestureDetector(
-                  key: const ValueKey('panel-barrier'),
-                  behavior: HitTestBehavior.opaque,
-                  onTap: _closePanel,
+                Positioned.fill(
+                  bottom: LumeSizes.controlBar,
+                  child: GestureDetector(
+                    key: const ValueKey('panel-barrier'),
+                    behavior: HitTestBehavior.opaque,
+                    onTap: _closePanel,
+                  ),
                 ),
                 Positioned(
                   right: LumeSizes.panelRight,
                   bottom: LumeSizes.controlBar + LumeSizes.panelAboveControls,
                   child: FloatingPanel(
-                    home: panelHomePage(),
+                    key: ValueKey(_panelStart),
+                    home: switch (_panelStart) {
+                      PanelStart.home => panelHomePage(),
+                      PanelStart.subtitles => subtitlesPage(l10n),
+                    },
                     semanticLabel: l10n.panelTitle,
                   ),
                 ),
@@ -473,10 +495,22 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
           onVolumeChanged: _setVolume,
           onToggleMute: () => unawaited(_controller.toggleMute()),
           onToggleFullscreen: () => unawaited(_toggleFullscreen()),
+          onSubtitles: () => _openPanel(PanelStart.subtitles),
           onSettings: _togglePanel,
           onMiniPlayer: () => unawaited(_toggleMiniPlayer()),
+          subtitlesActive: _panelOpen && _panelStart == PanelStart.subtitles,
+          settingsActive: _panelOpen && _panelStart == PanelStart.home,
         ),
       ),
     );
   }
 }
+
+/// The page the floating panel opens on.
+enum PanelStart { home, subtitles }
+
+/// The panel after a press of the button for [pressed] while it shows
+/// [open] (`null` = closed): the same button closes it, the other button
+/// switches it to its page (P8-08). Returns `null` when the panel closes.
+PanelStart? panelAfterPress(PanelStart? open, PanelStart pressed) =>
+    open == pressed ? null : pressed;

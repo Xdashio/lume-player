@@ -80,9 +80,9 @@
     "description": "Mini-player button that stops the video and closes the mini-player.",
     "type": "text"
   },
-  "playerSubtitles": "Subtitles (C)",
+  "playerSubtitles": "Subtitles",
   "@playerSubtitles": {
-    "description": "Control bar subtitles on/off button tooltip, with its shortcut.",
+    "description": "Control bar CC button tooltip; it opens the panel on the Subtitles page (P8-08). The C key, which only shows or hides subtitles, is not this button's shortcut.",
     "type": "text"
   },
   "playerSettings": "Settings (G)",

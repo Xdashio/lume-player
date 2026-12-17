@@ -17,7 +17,8 @@ import 'package:material_ui/material_ui.dart';
 ///
 /// Pure widget: it shows [state] and reports taps through callbacks, so the
 /// screen wires it to PlayerController and tests can pump it directly.
-/// Mini-player, CC and gear are inert until their phases (null callbacks).
+/// A button whose callback is null is hidden, not shown dead (docs/06,
+/// P8-08): the mini-player button appears once P8-01 wires it.
 class ControlBar extends StatelessWidget {
   const ControlBar({
     required this.state,
@@ -31,6 +32,8 @@ class ControlBar extends StatelessWidget {
     this.onMiniPlayer,
     this.onSubtitles,
     this.onSettings,
+    this.subtitlesActive = false,
+    this.settingsActive = false,
     this.chapters = const [],
     super.key,
   });
@@ -50,6 +53,12 @@ class ControlBar extends StatelessWidget {
   final VoidCallback? onMiniPlayer;
   final VoidCallback? onSubtitles;
   final VoidCallback? onSettings;
+
+  /// The panel is open on the Subtitles page (CC tinted).
+  final bool subtitlesActive;
+
+  /// The panel is open on its home page (gear tinted).
+  final bool settingsActive;
   final List<Duration> chapters;
 
   /// Seek step of the −10 / +10 buttons (docs/08).
@@ -129,24 +138,35 @@ class ControlBar extends StatelessWidget {
                 style: LumeType.mono.copyWith(color: LumeColors.textPrimary),
               ),
               const Spacer(),
-              ControlButton(
-                icon: LucideIcons.pictureInPicture2,
-                tooltip: l10n.playerMiniPlayer,
-                onPressed: onMiniPlayer,
-              ),
-              gap,
-              ControlButton(
-                icon: LucideIcons.captions,
-                tooltip: l10n.playerSubtitles,
-                onPressed: onSubtitles,
-              ),
-              gap,
-              ControlButton(
-                icon: LucideIcons.settings,
-                tooltip: l10n.playerSettings,
-                onPressed: onSettings,
-              ),
-              gap,
+              if (onMiniPlayer != null) ...[
+                ControlButton(
+                  key: const ValueKey('control-mini-player'),
+                  icon: LucideIcons.pictureInPicture2,
+                  tooltip: l10n.playerMiniPlayer,
+                  onPressed: onMiniPlayer,
+                ),
+                gap,
+              ],
+              if (onSubtitles != null) ...[
+                ControlButton(
+                  key: const ValueKey('control-subtitles'),
+                  icon: LucideIcons.captions,
+                  tooltip: l10n.playerSubtitles,
+                  onPressed: onSubtitles,
+                  active: subtitlesActive,
+                ),
+                gap,
+              ],
+              if (onSettings != null) ...[
+                ControlButton(
+                  key: const ValueKey('control-settings'),
+                  icon: LucideIcons.settings,
+                  tooltip: l10n.playerSettings,
+                  onPressed: onSettings,
+                  active: settingsActive,
+                ),
+                gap,
+              ],
               ControlButton(
                 icon: isFullscreen
                     ? LucideIcons.minimize

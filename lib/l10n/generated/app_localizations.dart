@@ -187,10 +187,10 @@ abstract class AppLocalizations {
   /// **'Close'**
   String get miniPlayerClose;
 
-  /// Control bar subtitles on/off button tooltip, with its shortcut.
+  /// Control bar CC button tooltip; it opens the panel on the Subtitles page (P8-08). The C key, which only shows or hides subtitles, is not this button's shortcut.
   ///
   /// In en, this message translates to:
-  /// **'Subtitles (C)'**
+  /// **'Subtitles'**
   String get playerSubtitles;
 
   /// Control bar gear button that opens the player panel, with its shortcut.
