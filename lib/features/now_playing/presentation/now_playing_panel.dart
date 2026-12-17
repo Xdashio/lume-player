@@ -46,32 +46,36 @@ class NowPlayingPanel extends ConsumerWidget {
                 LumeSpacing.md,
                 LumeSpacing.md,
               ),
-              child: Row(
-                children: [
-                  _TabButton(
-                    label: l10n.nowPlayingLyricsTab,
-                    selected: tab == NowPlayingTab.lyrics,
-                    onPressed: () => select(NowPlayingTab.lyrics),
-                  ),
-                  const SizedBox(width: LumeSpacing.xs),
-                  _TabButton(
-                    label: l10n.nowPlayingQueueTab,
-                    selected: tab == NowPlayingTab.queue,
-                    onPressed: () => select(NowPlayingTab.queue),
-                  ),
-                  const Spacer(),
-                  if (tab == NowPlayingTab.queue)
-                    TextButton(
-                      onPressed: music.tracks.length > 1
-                          ? () => unawaited(controller.clear())
-                          : null,
-                      style: TextButton.styleFrom(
-                        foregroundColor: LumeColors.accent,
-                        textStyle: LumeType.bodyStrong,
-                      ),
-                      child: Text(l10n.queueClear),
+              // Fixed height, so Clear coming and going doesn't move the tabs.
+              child: SizedBox(
+                height: 48,
+                child: Row(
+                  children: [
+                    _TabButton(
+                      label: l10n.nowPlayingLyricsTab,
+                      selected: tab == NowPlayingTab.lyrics,
+                      onPressed: () => select(NowPlayingTab.lyrics),
                     ),
-                ],
+                    const SizedBox(width: LumeSpacing.xs),
+                    _TabButton(
+                      label: l10n.nowPlayingQueueTab,
+                      selected: tab == NowPlayingTab.queue,
+                      onPressed: () => select(NowPlayingTab.queue),
+                    ),
+                    const Spacer(),
+                    if (tab == NowPlayingTab.queue)
+                      TextButton(
+                        onPressed: music.tracks.length > 1
+                            ? () => unawaited(controller.clear())
+                            : null,
+                        style: TextButton.styleFrom(
+                          foregroundColor: LumeColors.accent,
+                          textStyle: LumeType.bodyStrong,
+                        ),
+                        child: Text(l10n.queueClear),
+                      ),
+                  ],
+                ),
               ),
             ),
             const Divider(height: 1, color: LumeColors.divider),
