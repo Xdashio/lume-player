@@ -958,6 +958,25 @@ class AppLocalizationsEn extends AppLocalizations {
       'Plays songs back to back with no silence between them.';
 
   @override
+  String get settingsPlayback => 'Playback';
+
+  @override
+  String get settingsHwdec => 'Hardware decoding';
+
+  @override
+  String get settingsHwdecHint =>
+      'Uses the graphics chip to decode video. If the picture flickers or shows scratches, try Compatible, then Off.';
+
+  @override
+  String get settingsHwdecFast => 'Fast';
+
+  @override
+  String get settingsHwdecCompatible => 'Compatible';
+
+  @override
+  String get settingsHwdecOff => 'Off';
+
+  @override
   String get queueTitle => 'Queue';
 
   @override

@@ -1681,6 +1681,42 @@ abstract class AppLocalizations {
   /// **'Plays songs back to back with no silence between them.'**
   String get settingsGaplessHint;
 
+  /// No description provided for @settingsPlayback.
+  ///
+  /// In en, this message translates to:
+  /// **'Playback'**
+  String get settingsPlayback;
+
+  /// No description provided for @settingsHwdec.
+  ///
+  /// In en, this message translates to:
+  /// **'Hardware decoding'**
+  String get settingsHwdec;
+
+  /// No description provided for @settingsHwdecHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Uses the graphics chip to decode video. If the picture flickers or shows scratches, try Compatible, then Off.'**
+  String get settingsHwdecHint;
+
+  /// No description provided for @settingsHwdecFast.
+  ///
+  /// In en, this message translates to:
+  /// **'Fast'**
+  String get settingsHwdecFast;
+
+  /// No description provided for @settingsHwdecCompatible.
+  ///
+  /// In en, this message translates to:
+  /// **'Compatible'**
+  String get settingsHwdecCompatible;
+
+  /// No description provided for @settingsHwdecOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get settingsHwdecOff;
+
   /// No description provided for @queueTitle.
   ///
   /// In en, this message translates to:
