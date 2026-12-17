@@ -4,7 +4,6 @@ import 'dart:io';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:lume/app.dart';
 import 'package:lume/core/media_files.dart';
 import 'package:lume/core/perf_timer.dart';
@@ -47,9 +46,6 @@ Future<void> main(List<String> args) async {
   MediaKit.ensureInitialized();
   await windowManager.ensureInitialized();
   StartupTimer.mark('window');
-
-  // Reference one glyph per Lucide font so release builds subset them.
-  LucideIcons.forceCompileTimeTreeShaking();
 
   // Open the database using path_provider (no hardcoded paths).
   final database = await AppDatabase.openDefault();

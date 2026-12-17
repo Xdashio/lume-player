@@ -1,5 +1,5 @@
 import 'package:flutter/gestures.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:lume/core/theme/lume_icons.dart';
 import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/features/video_player/presentation/time_format.dart';
@@ -110,19 +110,19 @@ class ControlBar extends StatelessWidget {
           child: Row(
             children: [
               ControlButton(
-                icon: state.playing ? LucideIcons.pause : LucideIcons.play,
+                icon: state.playing ? LumeIcons.pause : LumeIcons.play,
                 tooltip: state.playing ? l10n.playerPause : l10n.playerPlay,
                 onPressed: onPlayPause,
               ),
               gap,
               ControlButton(
-                icon: LucideIcons.rotateCcw,
+                icon: LumeIcons.back10,
                 tooltip: l10n.playerBack10,
                 onPressed: () => onSeekRelative(-seekStep),
               ),
               gap,
               ControlButton(
-                icon: LucideIcons.rotateCw,
+                icon: LumeIcons.forward10,
                 tooltip: l10n.playerForward10,
                 onPressed: () => onSeekRelative(seekStep),
               ),
@@ -142,7 +142,7 @@ class ControlBar extends StatelessWidget {
               if (onMiniPlayer != null) ...[
                 ControlButton(
                   key: const ValueKey('control-mini-player'),
-                  icon: LucideIcons.pictureInPicture2,
+                  icon: LumeIcons.pictureInPicture2,
                   tooltip: l10n.playerMiniPlayer,
                   onPressed: onMiniPlayer,
                 ),
@@ -151,7 +151,7 @@ class ControlBar extends StatelessWidget {
               if (onSubtitles != null) ...[
                 ControlButton(
                   key: const ValueKey('control-subtitles'),
-                  icon: LucideIcons.captions,
+                  icon: LumeIcons.captions,
                   tooltip: l10n.playerSubtitles,
                   onPressed: onSubtitles,
                   active: subtitlesActive,
@@ -161,7 +161,7 @@ class ControlBar extends StatelessWidget {
               if (onSettings != null) ...[
                 ControlButton(
                   key: const ValueKey('control-settings'),
-                  icon: LucideIcons.settings,
+                  icon: LumeIcons.settings,
                   tooltip: l10n.playerSettings,
                   onPressed: onSettings,
                   active: settingsActive,
@@ -169,9 +169,7 @@ class ControlBar extends StatelessWidget {
                 gap,
               ],
               ControlButton(
-                icon: isFullscreen
-                    ? LucideIcons.minimize
-                    : LucideIcons.maximize,
+                icon: isFullscreen ? LumeIcons.minimize : LumeIcons.maximize,
                 tooltip: isFullscreen
                     ? l10n.playerExitFullscreen
                     : l10n.playerFullscreen,

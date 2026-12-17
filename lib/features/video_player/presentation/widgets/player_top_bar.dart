@@ -1,4 +1,4 @@
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:lume/core/theme/lume_icons.dart';
 import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/features/video_player/presentation/widgets/control_button.dart';
@@ -50,7 +50,7 @@ class PlayerTopBar extends StatelessWidget {
           child: Row(
             children: [
               ControlButton(
-                icon: LucideIcons.arrowLeft,
+                icon: LumeIcons.arrowLeft,
                 tooltip: backTooltip,
                 onPressed: onBack,
               ),

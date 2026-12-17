@@ -12,19 +12,17 @@ import 'package:lume/features/settings/presentation/accounts_section.dart';
 import 'package:lume/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../helpers/icon_fonts.dart';
+
 import '../support/fake_os_client.dart';
 
-/// Loads Plus Jakarta Sans and Lucide so the goldens show real text and icons.
+/// Loads Plus Jakarta Sans and the icon fonts for real text and icons.
 Future<void> _loadFonts() async {
   final inter = FontLoader(LumeType.fontFamily);
   for (final weight in ['Regular', 'Medium', 'SemiBold', 'Bold', 'ExtraBold']) {
     inter.addFont(rootBundle.load('assets/fonts/PlusJakartaSans-$weight.ttf'));
   }
-  final lucide = FontLoader('packages/lucide_icons_flutter/Lucide')
-    ..addFont(
-      rootBundle.load('packages/lucide_icons_flutter/assets/lucide.ttf'),
-    );
-  await Future.wait([inter.load(), lucide.load()]);
+  await Future.wait([inter.load(), loadIconFonts()]);
 }
 
 Future<void> _shot(

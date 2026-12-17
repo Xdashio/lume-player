@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:lume/core/theme/lume_icons.dart';
 import 'package:lume/features/video_player/presentation/panel/floating_panel.dart';
 import 'package:lume/features/video_player/presentation/panel/panel_row.dart';
 import 'package:lume/features/video_player/presentation/panel/panel_segmented.dart';
@@ -131,7 +131,7 @@ void main() {
       await tester.pumpWidget(
         _app(
           PanelTile(
-            icon: LucideIcons.gauge,
+            icon: LumeIcons.gauge,
             label: 'Speed',
             value: '1x',
             onTap: () => taps++,
@@ -159,8 +159,8 @@ void main() {
           ),
         ),
       );
-      expect(find.byIcon(LucideIcons.check), findsOneWidget);
-      expect(find.byIcon(LucideIcons.chevronRight), findsOneWidget);
+      expect(find.byIcon(LumeIcons.check), findsOneWidget);
+      expect(find.byIcon(LumeIcons.chevronRight), findsOneWidget);
       expect(find.text('Off'), findsOneWidget);
       expect(tester.getSize(find.byType(PanelRow).first).height, 44);
     });
@@ -224,7 +224,7 @@ void main() {
         ),
       );
       await tester.pumpWidget(slider());
-      expect(find.byIcon(LucideIcons.rotateCcw), findsNothing);
+      expect(find.byIcon(LumeIcons.rotateCcw), findsNothing);
       expect(find.text('0%'), findsNWidgets(2));
       expect(find.text('100%'), findsOneWidget);
 
@@ -232,10 +232,10 @@ void main() {
       await tester.pumpWidget(slider());
       await tester.pump();
       expect(find.text('40%'), findsOneWidget);
-      await tester.tap(find.byIcon(LucideIcons.rotateCcw));
+      await tester.tap(find.byIcon(LumeIcons.rotateCcw));
       await tester.pump();
       expect(value, 0);
-      expect(find.byIcon(LucideIcons.rotateCcw), findsNothing);
+      expect(find.byIcon(LumeIcons.rotateCcw), findsNothing);
     });
   });
 }

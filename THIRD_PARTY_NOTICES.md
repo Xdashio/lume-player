@@ -40,12 +40,37 @@ The Plus Jakarta Sans typeface by The Plus Jakarta Sans Project Authors.
 - License: SIL Open Font License 1.1 (full text below, from assets/fonts/OFL.txt)
 - Source: https://github.com/tokotype/PlusJakartaSans
 
-## Lucide icons
+## Phosphor icons
 
-Icons from Lucide, through the lucide_icons_flutter package.
+Icons from Phosphor (Regular and Fill fonts, from the phosphor_flutter 2.1.0 package),
+bundled in assets/fonts.
 
-- License: ISC
-- Source: https://github.com/lucide-icons/lucide
+- License: MIT
+- Source: https://github.com/phosphor-icons/homepage
+
+```
+MIT License
+
+Copyright (c) 2020-2021 Phosphor Icons
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
 
 ## GNU General Public License
 

@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:lume/core/theme/lume_icons.dart';
 import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/core/widgets/empty_state.dart';
@@ -100,14 +100,14 @@ class _Header extends ConsumerWidget {
         IconButton(
           tooltip: l10n.queueOpen,
           color: context.lume.textSecondary,
-          icon: const Icon(LucideIcons.listMusic, size: 20),
+          icon: const Icon(LumeIcons.listMusic, size: 20),
           onPressed: () => openQueue(context, ref),
         ),
         if (showAdd) ...[
           const SizedBox(width: LumeSpacing.sm),
           TextButton.icon(
             onPressed: () => addFolder(context, ref),
-            icon: const Icon(LucideIcons.folderPlus, size: 18),
+            icon: const Icon(LumeIcons.folderPlus, size: 18),
             label: Text(l10n.musicAddFolder),
             style: TextButton.styleFrom(
               foregroundColor: context.lume.textPrimary,
@@ -165,13 +165,13 @@ class _FirstRun extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     return MusicEmptyState(
-      icon: LucideIcons.music,
+      icon: LumeIcons.music,
       graphic: const LumeMark.glyph(size: LumeSizes.emptyMark),
       title: l10n.musicEmptyTitle,
       body: l10n.musicEmptyBody,
       action: FilledButton.icon(
         onPressed: () => addFolder(context, ref),
-        icon: const Icon(LucideIcons.folderPlus, size: 18),
+        icon: const Icon(LumeIcons.folderPlus, size: 18),
         label: Text(l10n.musicAddFolder),
       ),
     );
@@ -209,7 +209,7 @@ class _NothingYet extends ConsumerWidget {
     final scanning =
         ref.watch(libraryScanProgressProvider).value?.running ?? true;
     return MusicEmptyState(
-      icon: LucideIcons.music,
+      icon: LumeIcons.music,
       title: scanning ? l10n.musicNoSongsYet : l10n.musicNothingFound,
     );
   }
@@ -307,7 +307,7 @@ class _SongsHeaderState extends ConsumerState<SongsHeader> {
       SongSort.dateAdded: l10n.musicSortDateAdded,
       SongSort.duration: l10n.musicSortDuration,
     };
-    final arrow = order.ascending ? LucideIcons.arrowUp : LucideIcons.arrowDown;
+    final arrow = order.ascending ? LumeIcons.arrowUp : LumeIcons.arrowDown;
 
     Widget heading(SongSort sort, {bool end = false}) {
       final active = order.by == sort;
@@ -330,7 +330,7 @@ class _SongsHeaderState extends ConsumerState<SongsHeader> {
                   : MainAxisAlignment.start,
               children: [
                 if (sort == SongSort.duration)
-                  Icon(LucideIcons.clock, size: 14, color: color)
+                  Icon(LumeIcons.clock, size: 14, color: color)
                 else
                   Flexible(
                     child: Text(
@@ -433,7 +433,7 @@ class _SongsHeaderState extends ConsumerState<SongsHeader> {
               child: LumeMenuButton(
                 tooltip: l10n.musicSortBy,
                 icon: Icon(
-                  LucideIcons.arrowUpDown,
+                  LumeIcons.arrowUpDown,
                   size: 16,
                   color: context.lume.textSecondary,
                 ),

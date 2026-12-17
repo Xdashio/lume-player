@@ -6,8 +6,8 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:lume/core/result.dart';
+import 'package:lume/core/theme/lume_icons.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/data/api/opensubtitles_client.dart';
 import 'package:lume/data/db/database.dart' show AppDatabase;
@@ -33,21 +33,18 @@ import 'package:material_ui/material_ui.dart';
 import 'package:media_kit/media_kit.dart' hide PlayerState;
 import 'package:mocktail/mocktail.dart';
 
+import '../helpers/icon_fonts.dart';
 import '../support/fake_os_client.dart';
 
 class _MockPlayer extends Mock implements Player {}
 
-/// Loads Plus Jakarta Sans and Lucide so the goldens show real text and icons.
+/// Loads Plus Jakarta Sans and the icon fonts for real text and icons.
 Future<void> _loadFonts() async {
   final inter = FontLoader(LumeType.fontFamily);
   for (final weight in ['Regular', 'Medium', 'SemiBold', 'Bold', 'ExtraBold']) {
     inter.addFont(rootBundle.load('assets/fonts/PlusJakartaSans-$weight.ttf'));
   }
-  final lucide = FontLoader('packages/lucide_icons_flutter/Lucide')
-    ..addFont(
-      rootBundle.load('packages/lucide_icons_flutter/assets/lucide.ttf'),
-    );
-  await Future.wait([inter.load(), lucide.load()]);
+  await Future.wait([inter.load(), loadIconFonts()]);
 }
 
 /// Width inside the panel: 274 minus 20 padding each side.
@@ -103,17 +100,17 @@ void main() {
           runSpacing: LumeSpacing.sm,
           children: [
             PanelTile(
-              icon: LucideIcons.captions,
+              icon: LumeIcons.captions,
               label: 'Subtitles',
               value: 'English',
             ),
             PanelTile(
-              icon: LucideIcons.audioLines,
+              icon: LumeIcons.audioLines,
               label: 'Audio',
               value: 'English 7.1',
             ),
-            PanelTile(icon: LucideIcons.gauge, label: 'Speed', value: '1x'),
-            PanelTile(icon: LucideIcons.scan, label: 'Zoom', value: 'Original'),
+            PanelTile(icon: LumeIcons.gauge, label: 'Speed', value: '1x'),
+            PanelTile(icon: LumeIcons.scan, label: 'Zoom', value: 'Original'),
           ],
         ),
       ),
@@ -130,13 +127,13 @@ void main() {
           mainAxisSize: MainAxisSize.min,
           children: [
             const PanelRow(
-              icon: LucideIcons.moon,
+              icon: LumeIcons.moon,
               label: 'Sleep timer',
               value: 'Off',
               chevron: true,
             ),
             PanelRow(
-              icon: LucideIcons.captions,
+              icon: LumeIcons.captions,
               label: 'Enable subtitles',
               trailing: PanelToggle(
                 value: true,

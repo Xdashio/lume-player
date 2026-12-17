@@ -1,9 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:lume/core/app_info.dart';
 import 'package:lume/core/link_opener.dart';
+import 'package:lume/core/theme/lume_icons.dart';
 import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/widgets/toast.dart';
 import 'package:lume/features/settings/application/settings_actions.dart';
@@ -37,7 +37,7 @@ class AboutSettingsSection extends ConsumerWidget {
               key: const Key('settings-source'),
               onPressed: () =>
                   unawaited(_open(context, actions.openSourceCode)),
-              icon: const Icon(LucideIcons.externalLink, size: 16),
+              icon: const Icon(LumeIcons.externalLink, size: 16),
               label: Text(l10n.settingsSourceCode),
             ),
           ],
@@ -62,7 +62,7 @@ class AboutSettingsSection extends ConsumerWidget {
           trailing: OutlinedButton.icon(
             key: const Key('settings-logs'),
             onPressed: () => unawaited(_open(context, actions.openLogFolder)),
-            icon: const Icon(LucideIcons.folderOpen, size: 16),
+            icon: const Icon(LumeIcons.folderOpen, size: 16),
             label: Text(l10n.settingsOpenLogs),
           ),
         ),
@@ -91,7 +91,7 @@ class ResetSettingsButton extends ConsumerWidget {
       child: TextButton.icon(
         key: const Key('settings-reset'),
         onPressed: () => unawaited(_reset(context, ref)),
-        icon: const Icon(LucideIcons.rotateCcw, size: 16),
+        icon: const Icon(LumeIcons.rotateCcw, size: 16),
         label: Text(l10n.settingsReset),
         style: TextButton.styleFrom(
           foregroundColor: context.lume.textSecondary,

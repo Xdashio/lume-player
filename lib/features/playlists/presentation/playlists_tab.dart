@@ -2,8 +2,8 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:lume/core/result.dart';
+import 'package:lume/core/theme/lume_icons.dart';
 import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/core/widgets/focus_ring.dart';
@@ -29,7 +29,7 @@ class PlaylistsTab extends ConsumerWidget {
     if (playlists == null) return const SizedBox.shrink();
     if (playlists.isEmpty) {
       return MusicEmptyState(
-        icon: LucideIcons.listMusic,
+        icon: LumeIcons.listMusic,
         title: l10n.musicNoPlaylists,
         body: l10n.musicNoPlaylistsBody,
         action: const _Buttons(),
@@ -68,13 +68,13 @@ class _Buttons extends ConsumerWidget {
       children: [
         FilledButton.icon(
           onPressed: () => unawaited(createPlaylistFlow(context, ref)),
-          icon: const Icon(LucideIcons.plus, size: 18),
+          icon: const Icon(LumeIcons.plus, size: 18),
           label: Text(l10n.musicNewPlaylist),
         ),
         const SizedBox(width: LumeSpacing.md),
         OutlinedButton.icon(
           onPressed: () => unawaited(_import(context, ref)),
-          icon: const Icon(LucideIcons.fileInput, size: 18),
+          icon: const Icon(LumeIcons.fileInput, size: 18),
           label: Text(l10n.musicImportM3u),
         ),
       ],
@@ -174,7 +174,7 @@ class _PlaylistRowState extends State<_PlaylistRow> {
                   SizedBox(
                     width: LumeSizes.trackNumber,
                     child: Icon(
-                      LucideIcons.listMusic,
+                      LumeIcons.listMusic,
                       size: 16,
                       color: context.lume.textSecondary,
                     ),

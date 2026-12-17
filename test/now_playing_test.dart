@@ -4,8 +4,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:lume/app.dart';
+import 'package:lume/core/theme/lume_icons.dart';
 import 'package:lume/core/theme/theme.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/data/db/database.dart' hide Playlist;
@@ -219,7 +219,7 @@ void main() {
         of: view,
         matching: find.widgetWithIcon(
           IconButton,
-          tooltip == 'shuffle' ? LucideIcons.shuffle : LucideIcons.repeat1,
+          tooltip == 'shuffle' ? LumeIcons.shuffle : LumeIcons.repeat1,
         ),
       ),
     );

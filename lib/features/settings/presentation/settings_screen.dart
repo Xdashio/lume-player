@@ -1,6 +1,6 @@
 import 'package:go_router/go_router.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:lume/core/shell/nav_history.dart';
+import 'package:lume/core/theme/lume_icons.dart';
 import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/core/widgets/focus_ring.dart';
@@ -52,15 +52,15 @@ enum SettingsPage {
   };
 
   IconData get icon => switch (this) {
-    general => LucideIcons.slidersHorizontal,
-    playback => LucideIcons.circlePlay,
-    subtitles => LucideIcons.captions,
-    audio => LucideIcons.volume2,
-    music => LucideIcons.music,
-    library => LucideIcons.libraryBig,
-    appearance => LucideIcons.palette,
-    accounts => LucideIcons.keyRound,
-    about => LucideIcons.info,
+    general => LumeIcons.slidersHorizontal,
+    playback => LumeIcons.circlePlay,
+    subtitles => LumeIcons.captions,
+    audio => LumeIcons.volume2,
+    music => LumeIcons.music,
+    library => LumeIcons.libraryBig,
+    appearance => LumeIcons.palette,
+    accounts => LumeIcons.keyRound,
+    about => LumeIcons.info,
   };
 }
 

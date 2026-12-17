@@ -5,7 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:lume/core/theme/lume_icons.dart';
 import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/core/widgets/focus_ring.dart';
@@ -192,7 +192,7 @@ class _SidebarContent extends ConsumerWidget {
       key: const Key('sidebar-toggle'),
       tooltip: collapsed ? l10n.sidebarExpand : l10n.sidebarCollapse,
       color: context.lume.textTertiary,
-      icon: const Icon(LucideIcons.panelLeft, size: 18),
+      icon: const Icon(LumeIcons.panelLeft, size: 18),
       onPressed: onToggle,
     );
 
@@ -219,7 +219,7 @@ class _SidebarContent extends ConsumerWidget {
             children: [
               _GroupHeading(text: l10n.navWatch, collapsed: collapsed),
               _NavItem(
-                icon: LucideIcons.history,
+                icon: LumeIcons.history,
                 label: l10n.navRecent,
                 selected: under('/home'),
                 collapsed: collapsed,
@@ -227,21 +227,21 @@ class _SidebarContent extends ConsumerWidget {
               ),
               _GroupHeading(text: l10n.navListen, collapsed: collapsed),
               _NavItem(
-                icon: LucideIcons.music2,
+                icon: LumeIcons.music2,
                 label: l10n.musicTabSongs,
                 selected: onMusic && tab == 0,
                 collapsed: collapsed,
                 onTap: () => openMusic(0),
               ),
               _NavItem(
-                icon: LucideIcons.disc3,
+                icon: LumeIcons.disc3,
                 label: l10n.musicTabAlbums,
                 selected: (onMusic && tab == 1) || under('/music/album'),
                 collapsed: collapsed,
                 onTap: () => openMusic(1),
               ),
               _NavItem(
-                icon: LucideIcons.micVocal,
+                icon: LumeIcons.micVocal,
                 label: l10n.musicTabArtists,
                 selected: (onMusic && tab == 2) || under('/music/artist'),
                 collapsed: collapsed,
@@ -259,7 +259,7 @@ class _SidebarContent extends ConsumerWidget {
                         tooltip: l10n.sidebarNewPlaylist,
                         color: context.lume.textSecondary,
                         iconSize: 16,
-                        icon: const Icon(LucideIcons.plus),
+                        icon: const Icon(LumeIcons.plus),
                         onPressed: () async {
                           final created = await createPlaylistFlow(
                             context,
@@ -292,7 +292,7 @@ class _SidebarContent extends ConsumerWidget {
         Padding(
           padding: const EdgeInsets.only(bottom: LumeSpacing.lg),
           child: _NavItem(
-            icon: LucideIcons.settings,
+            icon: LumeIcons.settings,
             label: l10n.navSettings,
             selected: under('/settings'),
             collapsed: collapsed,
@@ -404,7 +404,7 @@ class _PlaylistArt extends StatelessWidget {
       borderRadius: BorderRadius.circular(LumeRadius.sm / 2),
     ),
     child: Icon(
-      LucideIcons.listMusic,
+      LumeIcons.listMusic,
       size: 12,
       color: context.lume.textTertiary,
     ),
@@ -443,7 +443,11 @@ class _NavItem extends StatelessWidget {
         : context.lume.textSecondary;
     final mark =
         leading ??
-        Icon(icon, size: 18, color: iconColor, fill: selected ? 1 : 0);
+        Icon(
+          selected && icon != null ? LumeIcons.filled(icon!) : icon,
+          size: 18,
+          color: iconColor,
+        );
     final row = AnimatedContainer(
       duration: LumeMotion.durationOf(context, LumeMotion.fast),
       curve: LumeMotion.fastCurve,

@@ -1,8 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:lume/core/result.dart';
+import 'package:lume/core/theme/lume_icons.dart';
 import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/widgets/lume_menu.dart';
 import 'package:lume/core/widgets/toast.dart';
@@ -43,25 +43,25 @@ class PlaylistMenuButton extends ConsumerWidget {
     return LumeMenuButton(
       tooltip: l10n.musicPlaylistMenu,
       icon: Icon(
-        LucideIcons.ellipsis,
+        LumeIcons.ellipsis,
         size: 18,
         color: context.lume.textSecondary,
       ),
       entries: [
         item(
           _PlaylistMenuAction.rename,
-          LucideIcons.pencil,
+          LumeIcons.pencil,
           l10n.musicPlaylistRename,
         ),
         item(
           _PlaylistMenuAction.exportM3u,
-          LucideIcons.download,
+          LumeIcons.download,
           l10n.musicExportM3u,
         ),
         const LumeMenuDivider(),
         item(
           _PlaylistMenuAction.delete,
-          LucideIcons.trash2,
+          LumeIcons.trash2,
           l10n.musicPlaylistDelete,
         ),
       ],

@@ -1,7 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:lume/core/errors.dart';
+import 'package:lume/core/theme/lume_icons.dart';
 import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/core/widgets/focus_ring.dart';
@@ -191,7 +191,7 @@ class _Header extends StatelessWidget {
     return Row(
       children: [
         Icon(
-          LucideIcons.captions,
+          LumeIcons.captions,
           size: LumeSizes.panelRowIcon + 2,
           color: context.lume.textSecondary,
         ),
@@ -283,7 +283,7 @@ class _SignedIn extends StatelessWidget {
         _QuietButton(
           key: const ValueKey('os-sign-out'),
           label: l10n.osSignOut,
-          icon: LucideIcons.logOut,
+          icon: LumeIcons.logOut,
           onPressed: onSignOut,
         ),
       ],
@@ -367,7 +367,7 @@ class _SignInForm extends StatelessWidget {
             key: const ValueKey('os-username'),
             controller: username,
             hint: l10n.osUsername,
-            icon: LucideIcons.user,
+            icon: LumeIcons.user,
             enabled: !busy,
             autofillHints: const [AutofillHints.username],
             textInputAction: TextInputAction.next,
@@ -377,7 +377,7 @@ class _SignInForm extends StatelessWidget {
             key: const ValueKey('os-password'),
             controller: password,
             hint: l10n.osPassword,
-            icon: LucideIcons.lock,
+            icon: LumeIcons.lock,
             enabled: !busy,
             obscure: !showPassword,
             autofillHints: const [AutofillHints.password],
@@ -436,7 +436,7 @@ class _AdvancedHeader extends StatelessWidget {
                 ),
                 const SizedBox(width: LumeSpacing.xs),
                 Icon(
-                  open ? LucideIcons.chevronUp : LucideIcons.chevronDown,
+                  open ? LumeIcons.chevronUp : LumeIcons.chevronDown,
                   size: LumeSizes.panelRowIcon,
                   color: context.lume.textSecondary,
                 ),
@@ -503,7 +503,7 @@ class _KeySection extends StatelessWidget {
                 key: const ValueKey('os-key'),
                 controller: field,
                 hint: l10n.osKeyHint,
-                icon: LucideIcons.keyRound,
+                icon: LumeIcons.keyRound,
                 enabled: !busy,
                 obscure: !showKey,
                 onSubmitted: (_) => onSave(),
@@ -533,7 +533,7 @@ class _KeySection extends StatelessWidget {
           _QuietButton(
             key: const ValueKey('os-remove-key'),
             label: l10n.osRemoveKey,
-            icon: LucideIcons.trash2,
+            icon: LumeIcons.trash2,
             onPressed: onRemove,
           ),
         ],
@@ -626,7 +626,7 @@ class _EyeButton extends StatelessWidget {
       tooltip: shown ? l10n.osHidePassword : l10n.osShowPassword,
       onPressed: onTap,
       icon: Icon(
-        shown ? LucideIcons.eyeOff : LucideIcons.eye,
+        shown ? LumeIcons.eyeOff : LumeIcons.eye,
         size: LumeSizes.panelRowIcon,
         color: context.lume.textSecondary,
       ),
@@ -722,7 +722,7 @@ class _ErrorText extends StatelessWidget {
       Padding(
         padding: const EdgeInsets.only(top: 2),
         child: Icon(
-          LucideIcons.circleAlert,
+          LumeIcons.circleAlert,
           size: LumeSizes.panelRowIcon,
           color: context.lume.danger,
         ),

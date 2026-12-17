@@ -1,4 +1,4 @@
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:lume/core/theme/lume_icons.dart';
 import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:material_ui/material_ui.dart';
@@ -83,7 +83,7 @@ ThemeData lumeTheme([LumePalette palette = LumePalette.dark]) {
         ),
       ),
       submenuIcon: WidgetStatePropertyAll(
-        Icon(LucideIcons.chevronRight, size: 14, color: palette.textTertiary),
+        Icon(LumeIcons.chevronRight, size: 14, color: palette.textTertiary),
       ),
     ),
     menuButtonTheme: MenuButtonThemeData(

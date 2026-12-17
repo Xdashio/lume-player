@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:lume/core/theme/lume_icons.dart';
 import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/core/widgets/focus_ring.dart';
@@ -41,7 +41,7 @@ class QueueScreen extends ConsumerWidget {
                   tooltip: music.shuffle
                       ? l10n.queueShuffleOn
                       : l10n.queueShuffleOff,
-                  icon: LucideIcons.shuffle,
+                  icon: LumeIcons.shuffle,
                   on: music.shuffle,
                   onPressed: () => unawaited(controller.toggleShuffle()),
                 ),
@@ -53,8 +53,8 @@ class QueueScreen extends ConsumerWidget {
                     QueueRepeat.one => l10n.queueRepeatOne,
                   },
                   icon: music.repeat == QueueRepeat.one
-                      ? LucideIcons.repeat1
-                      : LucideIcons.repeat,
+                      ? LumeIcons.repeat1
+                      : LumeIcons.repeat,
                   on: music.repeat != QueueRepeat.off,
                   onPressed: () => unawaited(controller.cycleRepeat()),
                 ),
@@ -75,7 +75,7 @@ class QueueScreen extends ConsumerWidget {
             if (current == null)
               Expanded(
                 child: MusicEmptyState(
-                  icon: LucideIcons.listMusic,
+                  icon: LumeIcons.listMusic,
                   title: l10n.queueEmpty,
                   body: l10n.queueEmptyHint,
                 ),
@@ -244,7 +244,7 @@ class _QueueRowState extends State<_QueueRow> {
     final Widget lead;
     if (widget.current) {
       lead = Icon(
-        widget.playing ? LucideIcons.audioLines : LucideIcons.pause,
+        widget.playing ? LumeIcons.audioLines : LumeIcons.pause,
         size: 16,
         color: context.lume.accent,
       );
@@ -256,7 +256,7 @@ class _QueueRowState extends State<_QueueRow> {
           child: MouseRegion(
             cursor: SystemMouseCursors.grab,
             child: Icon(
-              LucideIcons.gripVertical,
+              LumeIcons.gripVertical,
               size: 16,
               color: context.lume.textTertiary,
             ),
@@ -358,7 +358,7 @@ class _QueueRowState extends State<_QueueRow> {
                             padding: EdgeInsets.zero,
                             iconSize: 16,
                             color: context.lume.textSecondary,
-                            icon: const Icon(LucideIcons.x),
+                            icon: const Icon(LumeIcons.x),
                             onPressed: remove,
                           )
                         : null,

@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:lume/core/theme/lume_icons.dart';
 import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/core/widgets/focus_ring.dart';
@@ -159,17 +159,15 @@ class _TrackRowState extends ConsumerState<TrackRow> {
                                     ? context.lume.accent
                                     : context.lume.textSecondary,
                                 icon: Icon(
-                                  playing
-                                      ? LucideIcons.pause
-                                      : LucideIcons.play,
+                                  playing ? LumeIcons.pause : LumeIcons.play,
                                 ),
                                 onPressed: play,
                               )
                             : isCurrent
                             ? Icon(
                                 playing
-                                    ? LucideIcons.audioLines
-                                    : LucideIcons.pause,
+                                    ? LumeIcons.audioLines
+                                    : LumeIcons.pause,
                                 size: 16,
                                 color: context.lume.accent,
                               )
@@ -296,7 +294,7 @@ class _TrackRowState extends ConsumerState<TrackRow> {
                                   padding: EdgeInsets.zero,
                                   iconSize: 16,
                                   color: context.lume.textSecondary,
-                                  icon: const Icon(LucideIcons.ellipsis),
+                                  icon: const Icon(LumeIcons.ellipsis),
                                   onPressed: () => _openMenuBelow(button),
                                 ),
                               )

@@ -1,10 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:lume/core/errors.dart';
 import 'package:lume/core/filename_parser.dart';
 import 'package:lume/core/result.dart';
+import 'package:lume/core/theme/lume_icons.dart';
 import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/core/widgets/focus_ring.dart';
@@ -409,13 +409,13 @@ class OnlineResultRow extends StatelessWidget {
                   )
                 else if (selected)
                   Icon(
-                    LucideIcons.check,
+                    LumeIcons.check,
                     size: LumeSizes.panelRowIcon,
                     color: context.lume.accent,
                   )
                 else
                   Icon(
-                    LucideIcons.download,
+                    LumeIcons.download,
                     size: LumeSizes.panelRowIcon,
                     color: context.lume.textSecondary,
                   ),
@@ -520,7 +520,7 @@ class _SearchOnlinePageState extends ConsumerState<SearchOnlinePage> {
             trailing: IconButton(
               onPressed: () => unawaited(_run()),
               tooltip: l10n.onlineSearch,
-              icon: const Icon(LucideIcons.search),
+              icon: const Icon(LumeIcons.search),
               iconSize: LumeSizes.panelRowIcon,
               color: context.lume.textSecondary,
             ),
@@ -572,7 +572,7 @@ class PanelSearchField extends StatelessWidget {
       hintText: hint,
       hintStyle: LumeType.body.copyWith(color: context.lume.textTertiary),
       prefixIcon: Icon(
-        LucideIcons.search,
+        LumeIcons.search,
         size: LumeSizes.panelRowIcon,
         color: context.lume.textSecondary,
       ),

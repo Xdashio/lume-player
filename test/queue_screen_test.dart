@@ -3,7 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/gestures.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:lume/core/theme/lume_icons.dart';
 import 'package:lume/core/theme/theme.dart';
 import 'package:lume/data/db/database.dart';
 import 'package:lume/features/music_library/application/music_playback.dart';
@@ -130,8 +130,8 @@ void main() {
     for (final title in ['Coastline', 'Driftwood', 'echo']) {
       expect(find.text(title), findsOneWidget);
     }
-    expect(find.byIcon(LucideIcons.audioLines), findsOneWidget);
-    expect(find.byIcon(LucideIcons.gripVertical), findsNWidgets(3));
+    expect(find.byIcon(LumeIcons.audioLines), findsOneWidget);
+    expect(find.byIcon(LumeIcons.gripVertical), findsNWidgets(3));
   });
 
   testWidgets('tapping a song plays it; hovering shows Remove', (tester) async {
@@ -166,7 +166,7 @@ void main() {
       MusicPlayback(tracks: songs, index: 1, loaded: true),
     );
 
-    final handle = find.byIcon(LucideIcons.gripVertical).last; // echo
+    final handle = find.byIcon(LumeIcons.gripVertical).last; // echo
     final start = tester.getCenter(handle);
     final target = tester.getTopLeft(find.text('Coastline'));
     final drag = await tester.startGesture(start);
@@ -199,7 +199,7 @@ void main() {
     await tester.tap(find.byTooltip('Repeating the queue'));
     await tester.pumpAndSettle();
     expect(find.byTooltip('Repeating this song'), findsOneWidget);
-    expect(find.byIcon(LucideIcons.repeat1), findsOneWidget);
+    expect(find.byIcon(LumeIcons.repeat1), findsOneWidget);
 
     await tester.tap(find.widgetWithText(TextButton, 'Clear'));
     await tester.pump();

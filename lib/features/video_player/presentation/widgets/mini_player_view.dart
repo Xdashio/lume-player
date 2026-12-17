@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:lume/core/theme/lume_icons.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/features/video_player/presentation/widgets/control_button.dart';
 import 'package:lume/features/video_player/presentation/widgets/seek_bar.dart';
@@ -167,13 +167,13 @@ class _Controls extends StatelessWidget {
             children: [
               ControlButton(
                 key: const ValueKey('mini-restore'),
-                icon: LucideIcons.squareArrowOutUpRight,
+                icon: LumeIcons.squareArrowOutUpRight,
                 tooltip: l10n.miniPlayerRestore,
                 onPressed: onRestore,
               ),
               ControlButton(
                 key: const ValueKey('mini-close'),
-                icon: LucideIcons.x,
+                icon: LumeIcons.x,
                 tooltip: l10n.miniPlayerClose,
                 onPressed: onClose,
               ),
@@ -191,7 +191,7 @@ class _Controls extends StatelessWidget {
               padding: const EdgeInsets.all(LumeSpacing.xs),
               child: ControlButton(
                 key: const ValueKey('mini-play'),
-                icon: state.playing ? LucideIcons.pause : LucideIcons.play,
+                icon: state.playing ? LumeIcons.pause : LumeIcons.play,
                 tooltip: state.playing ? l10n.playerPause : l10n.playerPlay,
                 onPressed: onPlayPause,
               ),

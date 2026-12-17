@@ -4,8 +4,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:lume/app.dart';
+import 'package:lume/core/theme/lume_icons.dart';
 import 'package:lume/core/theme/theme.dart';
 import 'package:lume/data/db/database.dart' hide Playlist;
 import 'package:lume/features/equalizer/presentation/equalizer_dialog.dart';
@@ -169,7 +169,7 @@ void main() {
     expect(find.byTooltip('Play (Space)'), findsOneWidget);
     // Lyrics open Now Playing on its Lyrics tab.
     final lyrics = tester.widget<IconButton>(
-      find.widgetWithIcon(IconButton, LucideIcons.micVocal),
+      find.widgetWithIcon(IconButton, LumeIcons.lyrics),
     );
     expect(lyrics.onPressed, isNotNull);
     expect(find.byTooltip('Lyrics (Ctrl+L)'), findsOneWidget);
@@ -189,7 +189,7 @@ void main() {
   ) async {
     await pump(tester, waiting(index: 2));
     IconButton nextButton() => tester.widget<IconButton>(
-      find.widgetWithIcon(IconButton, LucideIcons.skipForward),
+      find.widgetWithIcon(IconButton, LumeIcons.skipForward),
     );
     expect(nextButton().onPressed, isNull);
 

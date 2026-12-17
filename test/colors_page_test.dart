@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:lume/core/theme/lume_icons.dart';
 import 'package:lume/core/widgets/lume_slider.dart';
 import 'package:lume/features/video_player/presentation/panel/floating_panel.dart';
 import 'package:lume/features/video_player/presentation/panel/panel_home.dart';
@@ -91,7 +91,7 @@ void main() {
     expect(find.text('0°'), findsOneWidget);
     expect(find.text('-180°'), findsOneWidget);
     expect(find.text('200%'), findsNWidgets(2));
-    expect(find.byIcon(LucideIcons.rotateCcw), findsNothing);
+    expect(find.byIcon(LumeIcons.rotateCcw), findsNothing);
     expect(resetAll(tester).onPressed, isNull);
   });
 
@@ -115,11 +115,11 @@ void main() {
     await pump(tester);
     await controller().setColors(const VideoColors(contrast: 150, hue: 90));
     await tester.pump();
-    expect(find.byIcon(LucideIcons.rotateCcw), findsNWidgets(2));
+    expect(find.byIcon(LumeIcons.rotateCcw), findsNWidgets(2));
     await tester.tap(find.byTooltip('Reset to 0°'));
     await tester.pump();
     expect(read().colors, const VideoColors(contrast: 150));
-    expect(find.byIcon(LucideIcons.rotateCcw), findsOneWidget);
+    expect(find.byIcon(LumeIcons.rotateCcw), findsOneWidget);
     expect(find.text('150%'), findsOneWidget);
     await tester.pump(const Duration(milliseconds: 200));
   });

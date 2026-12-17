@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:lume/core/theme/lume_icons.dart';
 import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/core/widgets/album_art.dart';
@@ -141,18 +141,18 @@ class MiniBar extends ConsumerWidget {
             ),
             const SizedBox(width: LumeSpacing.md),
             _BarButton(
-              icon: LucideIcons.skipBack,
+              icon: LumeIcons.skipBack,
               tooltip: l10n.miniBarPrevious(_mod),
               onPressed: () => unawaited(controller.previous()),
             ),
             _BarButton(
-              icon: playing ? LucideIcons.pause : LucideIcons.play,
+              icon: playing ? LumeIcons.pause : LumeIcons.play,
               tooltip: playing ? l10n.miniBarPause : l10n.miniBarPlay,
               filled: true,
               onPressed: () => unawaited(controller.toggle()),
             ),
             _BarButton(
-              icon: LucideIcons.skipForward,
+              icon: LumeIcons.skipForward,
               tooltip: l10n.miniBarNext(_mod),
               onPressed: music.hasNext
                   ? () => unawaited(controller.next())
@@ -179,7 +179,7 @@ class MiniBar extends ConsumerWidget {
               onVolumeChanged: setVolume,
             ),
             _BarButton(
-              icon: LucideIcons.slidersVertical,
+              icon: LumeIcons.slidersVertical,
               tooltip: l10n.miniBarEqualizer(_mod),
               // Accent while the equalizer is on.
               selected: ref.watch(
@@ -192,7 +192,7 @@ class MiniBar extends ConsumerWidget {
                 final width = MediaQuery.sizeOf(context).width;
                 final showing = lyricsShowing(ref, width);
                 return _BarButton(
-                  icon: LucideIcons.micVocal,
+                  icon: LumeIcons.lyrics,
                   tooltip: showing
                       ? l10n.miniBarCloseLyrics(_mod)
                       : l10n.miniBarLyrics(_mod),
@@ -202,7 +202,7 @@ class MiniBar extends ConsumerWidget {
               },
             ),
             _BarButton(
-              icon: LucideIcons.listMusic,
+              icon: LumeIcons.listMusic,
               tooltip: queueOpen ? l10n.miniBarCloseQueue : l10n.miniBarQueue,
               selected: queueOpen,
               onPressed: () => toggleQueue(context, ref, currentPath),

@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:lume/core/theme/lume_icons.dart';
 import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/data/db/database.dart';
@@ -46,7 +46,7 @@ class LibrarySettingsSection extends ConsumerWidget {
             OutlinedButton.icon(
               key: const Key('settings-add-folder'),
               onPressed: () => unawaited(addFolder(context, ref)),
-              icon: const Icon(LucideIcons.folderPlus, size: 16),
+              icon: const Icon(LumeIcons.folderPlus, size: 16),
               label: Text(l10n.musicAddFolder),
             ),
             const SizedBox(width: LumeSpacing.sm),
@@ -57,7 +57,7 @@ class LibrarySettingsSection extends ConsumerWidget {
                   : () => unawaited(
                       ref.read(libraryActionsProvider.notifier).rescan(),
                     ),
-              icon: const Icon(LucideIcons.refreshCw, size: 16),
+              icon: const Icon(LumeIcons.refreshCw, size: 16),
               label: Text(l10n.settingsRescan),
             ),
             const Spacer(),
@@ -84,7 +84,7 @@ class _FolderRow extends ConsumerWidget {
       child: Row(
         children: [
           Icon(
-            missing ? LucideIcons.folderX : LucideIcons.folder,
+            missing ? LumeIcons.folderX : LumeIcons.folder,
             size: 18,
             color: missing ? context.lume.warning : context.lume.textSecondary,
           ),
@@ -114,7 +114,7 @@ class _FolderRow extends ConsumerWidget {
           IconButton(
             key: Key('remove-folder-${folder.id}'),
             tooltip: l10n.settingsRemoveFolder(name),
-            icon: const Icon(LucideIcons.trash2, size: 16),
+            icon: const Icon(LumeIcons.trash2, size: 16),
             color: context.lume.textSecondary,
             onPressed: () => unawaited(_remove(context, ref, name)),
           ),

@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:lume/core/theme/lume_icons.dart';
 import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/core/widgets/album_art.dart';
@@ -199,7 +199,7 @@ class _NowPlayingViewState extends ConsumerState<NowPlayingView> {
                 child: IconButton(
                   tooltip: l10n.nowPlayingClose,
                   color: context.lume.textPrimary,
-                  icon: const Icon(LucideIcons.chevronDown, size: 24),
+                  icon: const Icon(LumeIcons.chevronDown, size: 24),
                   onPressed: close,
                 ),
               ),
@@ -339,13 +339,13 @@ class _Body extends ConsumerWidget {
                     tooltip: music.shuffle
                         ? l10n.queueShuffleOn
                         : l10n.queueShuffleOff,
-                    icon: LucideIcons.shuffle,
+                    icon: LumeIcons.shuffle,
                     on: music.shuffle,
                     onPressed: () => unawaited(controller.toggleShuffle()),
                   ),
                   const SizedBox(width: LumeSpacing.lg),
                   _ControlButton(
-                    icon: LucideIcons.skipBack,
+                    icon: LumeIcons.skipBack,
                     tooltip: l10n.miniBarPrevious(_mod(context)),
                     onPressed: () => unawaited(controller.previous()),
                   ),
@@ -357,7 +357,7 @@ class _Body extends ConsumerWidget {
                   ),
                   const SizedBox(width: LumeSpacing.md),
                   _ControlButton(
-                    icon: LucideIcons.skipForward,
+                    icon: LumeIcons.skipForward,
                     tooltip: l10n.miniBarNext(_mod(context)),
                     onPressed: music.hasNext
                         ? () => unawaited(controller.next())
@@ -371,8 +371,8 @@ class _Body extends ConsumerWidget {
                       QueueRepeat.one => l10n.queueRepeatOne,
                     },
                     icon: music.repeat == QueueRepeat.one
-                        ? LucideIcons.repeat1
-                        : LucideIcons.repeat,
+                        ? LumeIcons.repeat1
+                        : LumeIcons.repeat,
                     on: music.repeat != QueueRepeat.off,
                     onPressed: () => unawaited(controller.cycleRepeat()),
                   ),
@@ -389,10 +389,10 @@ class _Body extends ConsumerWidget {
                     color: context.lume.textSecondary,
                     icon: Icon(
                       player.muted || player.volume <= 0
-                          ? LucideIcons.volumeX
+                          ? LumeIcons.volumeX
                           : player.volume < 50
-                          ? LucideIcons.volume1
-                          : LucideIcons.volume2,
+                          ? LumeIcons.volume1
+                          : LumeIcons.volume2,
                       size: 18,
                     ),
                     onPressed: () => unawaited(playerController.toggleMute()),
@@ -481,7 +481,7 @@ class _PlayButton extends StatelessWidget {
       hoverColor: context.lume.accentHover,
       fixedSize: const Size.square(64),
     ),
-    icon: Icon(playing ? LucideIcons.pause : LucideIcons.play, size: 28),
+    icon: Icon(playing ? LumeIcons.pause : LumeIcons.play, size: 28),
     onPressed: onPressed,
   );
 }

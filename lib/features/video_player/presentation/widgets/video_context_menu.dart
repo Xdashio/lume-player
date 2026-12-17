@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:lume/core/theme/lume_icons.dart';
 import 'package:lume/core/widgets/lume_menu.dart';
 import 'package:lume/features/video_player/application/watch_session.dart';
 import 'package:lume/features/video_player/presentation/track_labels.dart';
@@ -48,19 +48,19 @@ class _VideoContextMenuState extends ConsumerState<VideoContextMenu> {
       entries: [
         LumeSubmenu(
           id: 'video-menu-subtitles',
-          icon: LucideIcons.captions,
+          icon: LumeIcons.captions,
           label: l10n.videoMenuSubtitles,
           children: _subtitleItems(player, l10n),
         ),
         LumeSubmenu(
           id: 'video-menu-audio',
-          icon: LucideIcons.audioLines,
+          icon: LumeIcons.audioLines,
           label: l10n.videoMenuAudio,
           children: _audioItems(player, l10n),
         ),
         LumeSubmenu(
           id: 'video-menu-speed',
-          icon: LucideIcons.gauge,
+          icon: LumeIcons.gauge,
           label: l10n.videoMenuSpeed,
           children: [
             for (final speed in speedSteps)
@@ -75,7 +75,7 @@ class _VideoContextMenuState extends ConsumerState<VideoContextMenu> {
         const LumeMenuDivider(),
         LumeMenuItem(
           id: 'video-menu-screenshot',
-          icon: LucideIcons.camera,
+          icon: LumeIcons.camera,
           shortcut: const SingleActivator(LogicalKeyboardKey.keyS),
           label: l10n.videoMenuScreenshot,
           onSelected: widget.onScreenshot,

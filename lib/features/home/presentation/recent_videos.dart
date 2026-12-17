@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:lume/core/theme/lume_icons.dart';
 import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/core/widgets/focus_ring.dart';
@@ -41,7 +41,7 @@ class RecentVideos extends ConsumerWidget {
             actions: [
               TextButton.icon(
                 onPressed: () => pickAndOpenFiles(context, ref),
-                icon: const Icon(LucideIcons.folderOpen, size: 18),
+                icon: const Icon(LumeIcons.folderOpen, size: 18),
                 label: Text(
                   '${l10n.homeOpenFile} '
                   '${l10n.homeOpenShortcut(openFileShortcutLabel(l10n))}',
@@ -389,7 +389,7 @@ class _Frame extends StatelessWidget {
             if (video.missing)
               Center(
                 child: Icon(
-                  LucideIcons.fileWarning,
+                  LumeIcons.fileWarning,
                   size: LumeSizes.dropZoneIcon,
                   color: context.lume.textSecondary,
                 ),
@@ -514,7 +514,7 @@ class _Thumbnail extends StatelessWidget {
       color: context.lume.tile,
       child: Center(
         child: Icon(
-          LucideIcons.film,
+          LumeIcons.film,
           size: LumeSizes.dropZoneIcon,
           color: context.lume.textTertiary,
         ),

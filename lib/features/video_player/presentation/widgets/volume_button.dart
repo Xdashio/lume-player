@@ -1,4 +1,4 @@
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:lume/core/theme/lume_icons.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/core/widgets/lume_slider.dart';
 import 'package:lume/features/video_player/presentation/widgets/control_button.dart';
@@ -31,9 +31,9 @@ class _VolumeButtonState extends State<VolumeButton> {
   bool _expanded = false;
 
   IconData get _icon {
-    if (widget.muted || widget.volume <= 0) return LucideIcons.volumeX;
-    if (widget.volume < 50) return LucideIcons.volume1;
-    return LucideIcons.volume2;
+    if (widget.muted || widget.volume <= 0) return LumeIcons.volumeX;
+    if (widget.volume < 50) return LumeIcons.volume1;
+    return LumeIcons.volume2;
   }
 
   @override

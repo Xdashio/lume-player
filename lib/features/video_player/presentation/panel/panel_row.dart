@@ -1,4 +1,4 @@
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:lume/core/theme/lume_icons.dart';
 import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/core/widgets/focus_ring.dart';
@@ -86,7 +86,7 @@ class PanelRow extends StatelessWidget {
                 if (selected) ...[
                   const SizedBox(width: LumeSpacing.sm),
                   Icon(
-                    LucideIcons.check,
+                    LumeIcons.check,
                     size: LumeSizes.panelRowIcon,
                     color: context.lume.accent,
                   ),
@@ -96,7 +96,7 @@ class PanelRow extends StatelessWidget {
                 ] else if (chevron) ...[
                   const SizedBox(width: LumeSpacing.xs),
                   Icon(
-                    LucideIcons.chevronRight,
+                    LumeIcons.chevronRight,
                     size: LumeSizes.panelRowIcon,
                     color: context.lume.textSecondary,
                   ),

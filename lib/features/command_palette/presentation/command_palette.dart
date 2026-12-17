@@ -4,8 +4,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:lume/core/shell/sidebar.dart';
+import 'package:lume/core/theme/lume_icons.dart';
 import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/features/command_palette/application/palette_search.dart';
@@ -96,48 +96,48 @@ List<PaletteItem> palettePages(AppLocalizations l10n) {
     PaletteItem(
       kind: PaletteKind.page,
       title: l10n.navRecent,
-      icon: LucideIcons.history,
+      icon: LumeIcons.history,
       shortcut: '$mod 1',
       run: (context, ref) => context.go('/home'),
     ),
     PaletteItem(
       kind: PaletteKind.page,
       title: l10n.musicTabSongs,
-      icon: LucideIcons.music2,
+      icon: LumeIcons.music2,
       shortcut: '$mod 2',
       run: (context, ref) => openMusicSection(context, ref, 0),
     ),
     PaletteItem(
       kind: PaletteKind.page,
       title: l10n.musicTabAlbums,
-      icon: LucideIcons.disc3,
+      icon: LumeIcons.disc3,
       shortcut: '$mod 3',
       run: (context, ref) => openMusicSection(context, ref, 1),
     ),
     PaletteItem(
       kind: PaletteKind.page,
       title: l10n.musicTabArtists,
-      icon: LucideIcons.micVocal,
+      icon: LumeIcons.micVocal,
       shortcut: '$mod 4',
       run: (context, ref) => openMusicSection(context, ref, 2),
     ),
     PaletteItem(
       kind: PaletteKind.page,
       title: l10n.musicTabPlaylists,
-      icon: LucideIcons.listMusic,
+      icon: LumeIcons.listMusic,
       run: (context, ref) => openMusicSection(context, ref, 3),
     ),
     PaletteItem(
       kind: PaletteKind.page,
       title: l10n.queueTitle,
-      icon: LucideIcons.listOrdered,
+      icon: LumeIcons.listOrdered,
       shortcut: '$mod ⇧ Q',
       run: openQueue,
     ),
     PaletteItem(
       kind: PaletteKind.page,
       title: l10n.navSettings,
-      icon: LucideIcons.settings,
+      icon: LumeIcons.settings,
       shortcut: '$mod ,',
       run: (context, ref) => context.go('/settings'),
     ),
@@ -148,27 +148,27 @@ List<PaletteItem> _actions(AppLocalizations l10n) => [
   PaletteItem(
     kind: PaletteKind.action,
     title: l10n.paletteOpenFile,
-    icon: LucideIcons.folderOpen,
+    icon: LumeIcons.folderOpen,
     shortcut: '$paletteModifier O',
     run: (context, ref) => unawaited(pickAndOpenFiles(context, ref)),
   ),
   PaletteItem(
     kind: PaletteKind.action,
     title: l10n.paletteAddMusicFolder,
-    icon: LucideIcons.folderPlus,
+    icon: LumeIcons.folderPlus,
     run: (context, ref) => unawaited(addFolder(context, ref)),
   ),
   PaletteItem(
     kind: PaletteKind.action,
     title: l10n.paletteToggleSidebar,
-    icon: LucideIcons.panelLeft,
+    icon: LumeIcons.panelLeft,
     shortcut: '$paletteModifier B',
     run: (context, ref) => toggleSidebar(ref, MediaQuery.sizeOf(context).width),
   ),
   for (final (mode, title, icon) in [
-    ('dark', l10n.paletteThemeDark, LucideIcons.moon),
-    ('light', l10n.paletteThemeLight, LucideIcons.sun),
-    ('system', l10n.paletteThemeSystem, LucideIcons.monitor),
+    ('dark', l10n.paletteThemeDark, LumeIcons.moon),
+    ('light', l10n.paletteThemeLight, LumeIcons.sun),
+    ('system', l10n.paletteThemeSystem, LumeIcons.monitor),
   ])
     PaletteItem(
       kind: PaletteKind.action,
@@ -243,7 +243,7 @@ class _CommandPaletteState extends ConsumerState<CommandPalette> {
           PaletteItem(
             kind: PaletteKind.recentSearch,
             title: search,
-            icon: LucideIcons.history,
+            icon: LumeIcons.history,
             keepOpen: true,
             run: (_, _) {},
           ),
@@ -272,7 +272,7 @@ class _CommandPaletteState extends ConsumerState<CommandPalette> {
           kind: PaletteKind.video,
           title: video.title,
           subtitle: recentCaption(l10n, video),
-          icon: LucideIcons.film,
+          icon: LumeIcons.film,
           run: (context, ref) =>
               unawaited(openDroppedFiles(context, ref, [video.path])),
         ),
@@ -281,7 +281,7 @@ class _CommandPaletteState extends ConsumerState<CommandPalette> {
           kind: PaletteKind.folder,
           title: folder.name,
           subtitle: folder.path,
-          icon: LucideIcons.folder,
+          icon: LumeIcons.folder,
           run: (context, ref) => unawaited(
             ref
                 .read(recentControllerProvider.notifier)
@@ -293,7 +293,7 @@ class _CommandPaletteState extends ConsumerState<CommandPalette> {
           kind: PaletteKind.song,
           title: track.title,
           subtitle: '${track.artist} · ${track.album}',
-          icon: LucideIcons.music2,
+          icon: LumeIcons.music2,
           run: (context, ref) => unawaited(
             ref
                 .read(musicPlaybackProvider.notifier)
@@ -305,7 +305,7 @@ class _CommandPaletteState extends ConsumerState<CommandPalette> {
           kind: PaletteKind.album,
           title: album.title,
           subtitle: album.albumArtist,
-          icon: LucideIcons.disc3,
+          icon: LumeIcons.disc3,
           run: (context, ref) =>
               unawaited(context.push('/music/album/${album.id}')),
         ),
@@ -314,7 +314,7 @@ class _CommandPaletteState extends ConsumerState<CommandPalette> {
           kind: PaletteKind.artist,
           title: artist.name,
           subtitle: l10n.musicSongCount(artist.trackCount),
-          icon: LucideIcons.micVocal,
+          icon: LumeIcons.micVocal,
           run: (context, ref) =>
               unawaited(context.push('/music/artist/${artist.id}')),
         ),
@@ -323,7 +323,7 @@ class _CommandPaletteState extends ConsumerState<CommandPalette> {
           kind: PaletteKind.playlist,
           title: playlist.name,
           subtitle: l10n.musicSongCount(playlist.trackCount),
-          icon: LucideIcons.listMusic,
+          icon: LumeIcons.listMusic,
           run: (context, ref) =>
               unawaited(context.push('/music/playlist/${playlist.id}')),
         ),
@@ -459,7 +459,7 @@ class _CommandPaletteState extends ConsumerState<CommandPalette> {
                     color: palette.textSecondary,
                   ),
                   prefixIcon: Icon(
-                    LucideIcons.search,
+                    LumeIcons.search,
                     size: 18,
                     color: palette.textSecondary,
                   ),
@@ -624,7 +624,7 @@ class _Row extends StatelessWidget {
                   _Keys(shortcut)
                 else if (selected)
                   Icon(
-                    LucideIcons.cornerDownLeft,
+                    LumeIcons.cornerDownLeft,
                     size: 14,
                     color: palette.textTertiary,
                   ),

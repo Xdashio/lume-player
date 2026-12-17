@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:lume/core/theme/lume_icons.dart';
 import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/features/open_files/presentation/open_files_scope.dart';
@@ -133,12 +133,12 @@ class _SubtitlesPageState extends ConsumerState<SubtitlesPage> {
             color: context.lume.divider,
           ),
           PanelRow(
-            icon: LucideIcons.upload,
+            icon: LumeIcons.upload,
             label: l10n.panelUploadSubtitle,
             onTap: () => unawaited(pickAndLoadSubtitles(context, ref)),
           ),
           PanelRow(
-            icon: LucideIcons.audioWaveform,
+            icon: LumeIcons.audioWaveform,
             label: l10n.panelSyncSubtitle,
             value: player.subDelay == 0
                 ? null
@@ -147,7 +147,7 @@ class _SubtitlesPageState extends ConsumerState<SubtitlesPage> {
             onTap: () => navigator.push(subtitleSyncPage(l10n)),
           ),
           PanelRow(
-            icon: LucideIcons.search,
+            icon: LumeIcons.search,
             label: l10n.panelSearchOnline,
             chevron: true,
             onTap: () => navigator.push(searchOnlinePage(l10n)),

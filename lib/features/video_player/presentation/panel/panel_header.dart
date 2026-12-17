@@ -1,4 +1,4 @@
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:lume/core/theme/lume_icons.dart';
 import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/l10n/generated/app_localizations.dart';
@@ -24,7 +24,7 @@ class PanelHeader extends StatelessWidget {
             IconButton(
               onPressed: onBack,
               tooltip: l10n.panelBack,
-              icon: const Icon(LucideIcons.chevronLeft),
+              icon: const Icon(LumeIcons.chevronLeft),
               iconSize: LumeSizes.panelRowIcon + 2,
               color: context.lume.textPrimary,
               hoverColor: context.lume.controlHover,

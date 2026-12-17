@@ -1,4 +1,4 @@
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:lume/core/theme/lume_icons.dart';
 import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/core/widgets/empty_state.dart';
@@ -42,7 +42,7 @@ class OpenFailedView extends StatelessWidget {
     return ColoredBox(
       color: context.lume.surface,
       child: EmptyState(
-        icon: LucideIcons.fileX,
+        icon: LumeIcons.fileX,
         title: l10n.playerCantPlay,
         body: [
           if (name != null && name.isNotEmpty) name,
@@ -56,7 +56,7 @@ class OpenFailedView extends StatelessWidget {
             FilledButton.icon(
               autofocus: true,
               onPressed: onOpenAnother,
-              icon: const Icon(LucideIcons.folderOpen, size: 18),
+              icon: const Icon(LumeIcons.folderOpen, size: 18),
               label: Text(l10n.playerOpenAnother),
             ),
             OutlinedButton(onPressed: onBack, child: Text(l10n.playerBackHome)),

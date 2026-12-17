@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:lume/core/theme/lume_icons.dart';
 import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/features/music_library/application/music_playback.dart';
@@ -89,7 +89,7 @@ class _RightPanelState extends ConsumerState<RightPanel> {
                         IconButton(
                           key: const Key('right-panel-close'),
                           tooltip: l10n.rightPanelClose,
-                          icon: const Icon(LucideIcons.x, size: 18),
+                          icon: const Icon(LumeIcons.x, size: 18),
                           color: palette.textSecondary,
                           constraints: const BoxConstraints.tightFor(
                             width: LumeSizes.minHit,

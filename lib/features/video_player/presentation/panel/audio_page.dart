@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:lume/core/theme/lume_icons.dart';
 import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/features/video_player/application/audio_output_watcher.dart';
@@ -89,7 +89,7 @@ class AudioPage extends ConsumerWidget {
           color: context.lume.divider,
         ),
         PanelRow(
-          icon: LucideIcons.timer,
+          icon: LumeIcons.timer,
           label: l10n.panelAudioDelay,
           value: formatAudioDelay(player.outputDelayMs + player.audioDelayMs),
           chevron: true,

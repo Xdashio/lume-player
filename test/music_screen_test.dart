@@ -5,7 +5,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:lume/core/theme/lume_icons.dart';
 import 'package:lume/core/theme/theme.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/data/db/database.dart';
@@ -668,7 +668,7 @@ void main() {
       expect(
         find.descendant(
           of: find.widgetWithText(TrackRow, 'Amber'),
-          matching: find.byIcon(LucideIcons.audioLines),
+          matching: find.byIcon(LumeIcons.audioLines),
         ),
         findsOneWidget,
       );

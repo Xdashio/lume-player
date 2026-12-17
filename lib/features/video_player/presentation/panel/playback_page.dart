@@ -1,6 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:lume/core/theme/lume_icons.dart';
 import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/features/video_player/presentation/panel/colors_page.dart';
@@ -86,7 +86,7 @@ class PlaybackPage extends ConsumerWidget {
         ),
         const SizedBox(height: LumeSpacing.sm),
         PanelRow(
-          icon: LucideIcons.palette,
+          icon: LumeIcons.palette,
           label: l10n.panelModifyColors,
           chevron: true,
           onTap: () => PanelNavigator.of(context).push(colorsPage(l10n)),

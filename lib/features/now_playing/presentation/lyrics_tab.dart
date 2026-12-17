@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:lume/core/theme/lume_icons.dart';
 import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/data/db/database.dart' show Track;
@@ -40,19 +40,19 @@ class LyricsTab extends ConsumerWidget {
           credit: _credit(l10n, value.source),
         ),
         LyricsKind.instrumental => _Message(
-          icon: LucideIcons.music,
+          icon: LumeIcons.music,
           title: l10n.lyricsInstrumental,
           body: l10n.lyricsInstrumentalHint,
         ),
         LyricsKind.none => _Message(
-          icon: LucideIcons.micVocal,
+          icon: LumeIcons.lyrics,
           title: l10n.lyricsNone,
           body: value.offline ? l10n.lyricsOffline : l10n.lyricsNoneHint,
           onRetry: retry,
         ),
       },
       AsyncError() => _Message(
-        icon: LucideIcons.micVocal,
+        icon: LumeIcons.lyrics,
         title: l10n.lyricsNone,
         body: l10n.lyricsOffline,
         onRetry: retry,
@@ -399,7 +399,7 @@ class _Message extends StatelessWidget {
               const SizedBox(height: LumeSpacing.lg),
               OutlinedButton.icon(
                 onPressed: retry,
-                icon: const Icon(LucideIcons.refreshCw, size: 16),
+                icon: const Icon(LumeIcons.refreshCw, size: 16),
                 label: Text(l10n.lyricsRetry),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: context.lume.textPrimary,

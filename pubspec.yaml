@@ -46,7 +46,6 @@ dependencies:
   freezed_annotation: ^3.1.0
   go_router: ^18.2.0
   image: ^4.13.1
-  lucide_icons_flutter: ^4.0.5
   material_ui: ^1.13.0
   media_kit: ^1.2.6
   media_kit_libs_video: ^1.0.7
@@ -105,3 +104,14 @@ flutter:
           weight: 700
         - asset: assets/fonts/PlusJakartaSans-ExtraBold.ttf
           weight: 800
+    # Lume's own transport icons (D-13), drawn by lume/plans/tools/lume_glyphs.py.
+    - family: LumeGlyphs
+      fonts:
+        - asset: assets/fonts/LumeGlyphs.ttf
+    # Phosphor icons (MIT), see THIRD_PARTY_NOTICES.md; used through LumeIcons.
+    - family: PhosphorRegular
+      fonts:
+        - asset: assets/fonts/Phosphor-Regular.ttf
+    - family: PhosphorFill
+      fonts:
+        - asset: assets/fonts/Phosphor-Fill.ttf

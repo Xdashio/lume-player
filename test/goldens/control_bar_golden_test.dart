@@ -9,18 +9,16 @@ import 'package:lume/l10n/generated/app_localizations.dart';
 import 'package:lume/services/player_state.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Loads Plus Jakarta Sans and Lucide so the golden shows real text and icons
+import '../helpers/icon_fonts.dart';
+
+/// Loads Plus Jakarta Sans and the icon fonts for real text and icons.
 /// instead of the test font's boxes.
 Future<void> _loadFonts() async {
   final inter = FontLoader(LumeType.fontFamily);
   for (final weight in ['Regular', 'Medium', 'SemiBold', 'Bold', 'ExtraBold']) {
     inter.addFont(rootBundle.load('assets/fonts/PlusJakartaSans-$weight.ttf'));
   }
-  final lucide = FontLoader('packages/lucide_icons_flutter/Lucide')
-    ..addFont(
-      rootBundle.load('packages/lucide_icons_flutter/assets/lucide.ttf'),
-    );
-  await Future.wait([inter.load(), lucide.load()]);
+  await Future.wait([inter.load(), loadIconFonts()]);
 }
 
 Widget _bar(PlayerState state) => MaterialApp(

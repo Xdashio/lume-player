@@ -20,7 +20,7 @@ built with Flutter + media_kit (libmpv). Read `docs/README.md` before any task.
 Flutter (stable) · Dart 3 · media_kit + media_kit_video + media_kit_libs_video ·
 Riverpod (code-gen) · freezed · go_router · drift (SQLite) · window_manager · file_selector ·
 desktop_drop · audio_metadata_reader · dio · flutter_secure_storage ·
-flutter_media_session (Windows/macOS) · anni_mpris_service (Linux) · lucide_icons_flutter ·
+flutter_media_session (Windows/macOS) · anni_mpris_service (Linux) · Phosphor icons (bundled font) ·
 mocktail (tests). Bundled tools: alass-cli, ffmpeg, ffprobe.
 
 ## Code conventions

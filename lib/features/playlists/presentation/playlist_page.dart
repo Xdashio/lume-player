@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:lume/core/theme/lume_icons.dart';
 import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/core/widgets/focus_ring.dart';
@@ -53,7 +53,7 @@ class _PlaylistPageState extends ConsumerState<PlaylistPage> {
         children: [
           const SizedBox(height: LumeSpacing.xxxl),
           MusicEmptyState(
-            icon: LucideIcons.listMusic,
+            icon: LumeIcons.listMusic,
             title: l10n.musicPlaylistGone,
           ),
         ],
@@ -76,7 +76,7 @@ class _PlaylistPageState extends ConsumerState<PlaylistPage> {
         Expanded(
           child: items.isEmpty
               ? MusicEmptyState(
-                  icon: LucideIcons.music,
+                  icon: LumeIcons.music,
                   title: l10n.musicPlaylistEmpty,
                   body: l10n.musicPlaylistEmptyBody,
                 )
@@ -191,7 +191,7 @@ class _Header extends ConsumerWidget {
             borderRadius: BorderRadius.circular(LumeRadius.md),
           ),
           child: Icon(
-            LucideIcons.listMusic,
+            LumeIcons.listMusic,
             size: LumeSizes.emptyIcon,
             color: context.lume.textTertiary,
           ),
@@ -231,7 +231,7 @@ class _Header extends ConsumerWidget {
                     onPressed: tracks.isEmpty
                         ? null
                         : () => unawaited(music.play(tracks)),
-                    icon: const Icon(LucideIcons.play, size: 18),
+                    icon: const Icon(LumeIcons.play, size: 18),
                     label: Text(l10n.musicPlay),
                     // The one amber button: Play (D-02).
                     style: FilledButton.styleFrom(
@@ -244,7 +244,7 @@ class _Header extends ConsumerWidget {
                     onPressed: tracks.isEmpty
                         ? null
                         : () => unawaited(music.play(tracks, shuffle: true)),
-                    icon: const Icon(LucideIcons.shuffle, size: 18),
+                    icon: const Icon(LumeIcons.shuffle, size: 18),
                     label: Text(l10n.musicShuffle),
                   ),
                   const SizedBox(width: LumeSpacing.sm),
@@ -329,7 +329,7 @@ class _ItemRowState extends State<_ItemRow> {
                           child: MouseRegion(
                             cursor: SystemMouseCursors.grab,
                             child: Icon(
-                              LucideIcons.gripVertical,
+                              LumeIcons.gripVertical,
                               size: 16,
                               color: context.lume.textTertiary,
                             ),
@@ -394,7 +394,7 @@ class _ItemRowState extends State<_ItemRow> {
                             padding: EdgeInsets.zero,
                             iconSize: 16,
                             color: context.lume.textSecondary,
-                            icon: const Icon(LucideIcons.x),
+                            icon: const Icon(LumeIcons.x),
                             onPressed: widget.onRemove,
                           )
                         : null,

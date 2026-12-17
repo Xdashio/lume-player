@@ -1,8 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:lume/core/shell/nav_history.dart';
+import 'package:lume/core/theme/lume_icons.dart';
 import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/core/widgets/album_art.dart';
@@ -486,7 +486,7 @@ class _Gone extends StatelessWidget {
     return _Page(
       children: [
         const SizedBox(height: LumeSpacing.xxxl),
-        MusicEmptyState(icon: LucideIcons.discAlbum, title: message),
+        MusicEmptyState(icon: LumeIcons.discAlbum, title: message),
       ],
     );
   }
@@ -598,7 +598,7 @@ class _PlayButtons extends ConsumerWidget {
       children: [
         FilledButton.icon(
           onPressed: tracks.isEmpty ? null : () => _play(ref, tracks, 0),
-          icon: const Icon(LucideIcons.play, size: 18),
+          icon: const Icon(LumeIcons.play, size: 18),
           label: Text(l10n.musicPlay),
           style: FilledButton.styleFrom(
             backgroundColor: context.lume.accent,
@@ -613,7 +613,7 @@ class _PlayButtons extends ConsumerWidget {
                       .read(musicPlaybackProvider.notifier)
                       .play(tracks, shuffle: true),
                 ),
-          icon: const Icon(LucideIcons.shuffle, size: 18),
+          icon: const Icon(LumeIcons.shuffle, size: 18),
           label: Text(l10n.musicShuffle),
         ),
       ],

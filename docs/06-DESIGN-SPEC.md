@@ -280,8 +280,15 @@ Grid min width 168.
 ### Mini bar (music)
 72h bottom bar: art 48 · title/artist · ⏮ ⏯ ⏭ · seek · volume · equalizer (accent while on) · lyrics · queue.
 
-## Icons
-Lucide (via `lucide_icons_flutter`) — consistent 1.75 stroke. Custom: 10s back/forward.
+## Icons (D-13)
+- Every icon comes from `LumeIcons` (`lib/core/theme/lume_icons.dart`); pages never name a glyph set.
+- Interface icons: Phosphor Regular (MIT), fonts bundled in `assets/fonts`. The active sidebar row
+  uses Phosphor Fill. Sizes 16, 18, 20 and 24.
+- Lume's own transport glyphs, `LumeGlyphs.ttf` (made by `lume/plans/tools/lume_glyphs.py` on
+  Phosphor's 256 grid): play (soft triangle), pause (two round bars), next, previous, and
+  back/forward 10 s (an open ring with the number inside). Filled, so they read at a glance next
+  to the outlined interface icons.
+- Lyrics are quotation marks, the equalizer is Phosphor's equalizer, the queue is a playlist.
 
 ## Accessibility
 - Every control has a `Semantics` label + tooltip with its shortcut.

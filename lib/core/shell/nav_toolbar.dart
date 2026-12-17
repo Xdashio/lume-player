@@ -5,8 +5,8 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:lume/core/shell/nav_history.dart';
+import 'package:lume/core/theme/lume_icons.dart';
 import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/core/widgets/focus_ring.dart';
@@ -42,7 +42,7 @@ class NavToolbar extends ConsumerWidget {
           children: [
             _Arrow(
               key: const Key('nav-back'),
-              icon: LucideIcons.chevronLeft,
+              icon: LumeIcons.chevronLeft,
               tooltip: l10n.navBack,
               onPressed: history.canGoBack
                   ? () => stepHistory(ref, context, -1)
@@ -50,7 +50,7 @@ class NavToolbar extends ConsumerWidget {
             ),
             _Arrow(
               key: const Key('nav-forward'),
-              icon: LucideIcons.chevronRight,
+              icon: LumeIcons.chevronRight,
               tooltip: l10n.navForward,
               onPressed: history.canGoForward
                   ? () => stepHistory(ref, context, 1)
@@ -69,7 +69,7 @@ class NavToolbar extends ConsumerWidget {
                           horizontal: LumeSpacing.xs,
                         ),
                         child: Icon(
-                          LucideIcons.chevronRight,
+                          LumeIcons.chevronRight,
                           size: 12,
                           color: context.lume.textTertiary,
                         ),
@@ -231,7 +231,7 @@ class PaletteButton extends StatelessWidget {
                 child: Row(
                   children: [
                     Icon(
-                      LucideIcons.search,
+                      LumeIcons.search,
                       size: 16,
                       color: palette.textSecondary,
                     ),

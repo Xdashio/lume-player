@@ -1,5 +1,5 @@
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:lume/core/languages.dart';
+import 'package:lume/core/theme/lume_icons.dart';
 import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/core/widgets/lume_menu.dart';
@@ -39,7 +39,7 @@ class LanguageList extends StatelessWidget {
             ),
             backgroundColor: context.lume.tileHover,
             side: BorderSide(color: context.lume.divider),
-            deleteIcon: const Icon(LucideIcons.x, size: 14),
+            deleteIcon: const Icon(LumeIcons.x, size: 14),
             deleteButtonTooltipMessage: l10n.settingsRemoveLanguage(
               _name(code),
             ),
@@ -65,7 +65,7 @@ class LanguageList extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Icon(
-                    LucideIcons.plus,
+                    LumeIcons.plus,
                     size: 16,
                     color: context.lume.textPrimary,
                   ),

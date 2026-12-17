@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:lume/core/theme/lume_icons.dart';
 import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/core/widgets/focus_ring.dart';
@@ -256,7 +256,7 @@ class _Swatch extends StatelessWidget {
                       ),
                       child: selected
                           ? const Icon(
-                              LucideIcons.check,
+                              LumeIcons.check,
                               size: 14,
                               color: LumeColors.subtitleOutline,
                             )

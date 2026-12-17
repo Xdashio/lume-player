@@ -1,4 +1,4 @@
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:lume/core/theme/lume_icons.dart';
 import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/core/widgets/lume_slider.dart';
@@ -61,7 +61,7 @@ class PanelSlider extends StatelessWidget {
                 IconButton(
                   onPressed: () => onChanged(defaultValue),
                   tooltip: l10n.panelResetTo(format(defaultValue)),
-                  icon: const Icon(LucideIcons.rotateCcw),
+                  icon: const Icon(LumeIcons.rotateCcw),
                   iconSize: LumeSizes.tileIcon + 2,
                   color: context.lume.textSecondary,
                   hoverColor: context.lume.controlHover,

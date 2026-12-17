@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/services.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:lume/core/theme/lume_icons.dart';
 import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:material_ui/material_ui.dart';
@@ -465,7 +465,7 @@ class _ItemButtonState extends State<_ItemButton>
         ? SizedBox(
             width: 16,
             child: selected
-                ? Icon(LucideIcons.check, size: 16, color: context.lume.accent)
+                ? Icon(LumeIcons.check, size: 16, color: context.lume.accent)
                 : null,
           )
         : entry.icon != null
