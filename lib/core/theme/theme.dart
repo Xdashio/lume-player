@@ -61,6 +61,18 @@ ThemeData lumeTheme() {
       ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(style: focusRing),
+    // A switch can't take an outside ring without moving its layout, so
+    // a focused switch draws its track outline in accent at ring width.
+    switchTheme: SwitchThemeData(
+      trackOutlineColor: WidgetStateProperty.resolveWith(
+        (states) =>
+            states.contains(WidgetState.focused) ? LumeColors.accent : null,
+      ),
+      trackOutlineWidth: WidgetStateProperty.resolveWith(
+        (states) =>
+            states.contains(WidgetState.focused) ? LumeSizes.focusRing : null,
+      ),
+    ),
     segmentedButtonTheme: SegmentedButtonThemeData(style: focusRing),
     menuButtonTheme: MenuButtonThemeData(style: focusRing),
     hoverColor: LumeColors.tileHover,

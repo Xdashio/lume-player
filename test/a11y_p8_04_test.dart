@@ -11,6 +11,7 @@ import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/core/widgets/focus_ring.dart';
 import 'package:lume/data/db/database.dart' show AppDatabase, Track;
 import 'package:lume/data/secure_store.dart';
+import 'package:lume/features/equalizer/presentation/eq_slider.dart';
 import 'package:lume/features/music_library/application/music_playback.dart';
 import 'package:lume/features/music_library/presentation/track_row.dart';
 import 'package:lume/features/settings/presentation/music_section.dart';
@@ -106,6 +107,18 @@ void main() {
         expect(side.strokeAlign, BorderSide.strokeAlignOutside);
         expect(style.side!.resolve({}), isNull);
       }
+    });
+
+    test('a focused switch outlines its track in accent', () {
+      final theme = lumeTheme().switchTheme;
+      expect(
+        theme.trackOutlineColor!.resolve({WidgetState.focused}),
+        LumeColors.accent,
+      );
+      expect(
+        theme.trackOutlineWidth!.resolve({WidgetState.focused}),
+        LumeSizes.focusRing,
+      );
     });
 
     Future<FocusNode> pumpRing(WidgetTester tester) async {
@@ -293,6 +306,36 @@ void main() {
       expect(rail.first.duration, Duration.zero);
       await close(tester);
     });
+  });
+
+  testWidgets('equalizer bands move 1 dB per arrow key', (tester) async {
+    var value = 0.5;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: StatefulBuilder(
+          builder: (context, setState) => Center(
+            child: SizedBox(
+              height: 160,
+              child: EqSlider(
+                value: value,
+                onChanged: (v) => setState(() => value = v),
+                semanticLabel: '60 Hz',
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pump();
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+    await tester.pump();
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+    await tester.pump();
+    expect(value * 24 - 12, closeTo(2, 1e-9));
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.pump();
+    expect(value * 24 - 12, closeTo(1, 1e-9));
   });
 
   testWidgets('the Gapless switch is read out with its name', (tester) async {
