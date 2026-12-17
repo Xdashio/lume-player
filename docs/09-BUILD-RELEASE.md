@@ -77,7 +77,7 @@ where each tool was found at startup (`[tools]` lines in `lume.log`).
 | Linux | `.AppImage` | appimagetool / linuxdeploy | **must bundle libmpv** + deps |
 | Linux | `.deb` | flutter_distributor or dpkg-deb | depends on `libmpv2` |
 | Linux | Flatpak (v1.1) | flatpak-builder | Flathub submission later |
-| Windows | `Lume-Setup-x64.exe` | Inno Setup | + portable `.zip`; file associations optional in installer |
+| Windows | `Lume-Setup-<version>-x64.exe` | Inno Setup 6 | + `Lume-<version>-x64-portable.zip`; file associations opt-in in installer |
 | macOS | `Lume.dmg` (universal) | create-dmg | signing + notarization need an Apple Developer account |
 
 media_kit bundles libmpv on Windows and macOS via `media_kit_libs_video`; on Linux
@@ -100,6 +100,25 @@ After `flutter build linux --release` and `dart run tools/fetch_tools.dart`:
   `APPIMAGE_EXTRACT_AND_RUN=1` so CI needs no FUSE. Build it on the oldest Ubuntu you
   support (22.04) so its glibc covers newer systems.
 - Version comes from `pubspec.yaml` (`VERSION` overrides); output goes to `dist/` (`OUT`).
+
+### Windows installer and zip (`tools/package_windows.ps1`, P9-03)
+After `flutter build windows --release` and `dart run tools/fetch_tools.dart`, on Windows:
+
+    pwsh tools/package_windows.ps1                 # dist\Lume-Setup-<version>-x64.exe and dist\Lume-<version>-x64-portable.zip
+    pwsh tools/package_windows.ps1 -NoInstaller    # zip only
+
+- Copies `msvcp140.dll`, `vcruntime140.dll`, `vcruntime140_1.dll` from System32 beside
+  `lume.exe`, so Lume starts on a PC without the Visual C++ redistributable.
+- **Installer** (`tools/package_windows.iss`, needs Inno Setup 6: `choco install innosetup`):
+  installs per user by default (no admin prompt), all users on request; shows the GPL;
+  Start menu entry, optional desktop icon. Keep the `AppId` GUID: upgrades and the
+  uninstaller match on it.
+- **File types** are an unticked task: it adds Lume to "Open with" for each type
+  (`Lume.Video` / `Lume.Audio` ProgIDs). Windows leaves the default app to the user; the
+  uninstaller removes the entries.
+- **Portable zip:** the build in a `Lume` folder with `LICENSE.txt` and `THIRD_PARTY_NOTICES.md`.
+  Settings and the library still live in `%APPDATA%`.
+- Version comes from `pubspec.yaml` (`-Version` overrides).
 
 ### Signing
 - **macOS:** unsigned builds are blocked by Gatekeeper ("right-click → Open"). Plan:
@@ -132,7 +151,7 @@ advice — if anyone distributes commercially, review patent licensing.
 **Content:** Lume plays local files only. No piracy sources, no DRM circumvention.
 
 ## Repo files to add at setup
-`LICENSE` (GPL-3.0 via GitHub picker) · `README.md` · `CONTRIBUTING.md` ·
+`LICENSE` (GPL-3.0, added in P9-03) · `README.md` · `CONTRIBUTING.md` ·
 `CODE_OF_CONDUCT.md` (Contributor Covenant) · `SECURITY.md` ·
 `.github/ISSUE_TEMPLATE/{bug,feature}.yml` · `.github/pull_request_template.md` ·
 `THIRD_PARTY_NOTICES.md` · `.gitignore` (Flutter).
