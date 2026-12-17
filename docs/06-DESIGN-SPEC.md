@@ -8,77 +8,93 @@ palette is added to this doc in P8-07, before any code.
 ## Principles
 1. **Video first.** Chrome fades out after 2.5s of no mouse movement while playing.
 2. **One panel.** All settings live in one floating card that slides between pages.
-3. **Calm accent.** One periwinkle accent for active state, nothing else colored.
+3. **Calm accent.** One amber accent ("Lamp", D-02), only for what is playing or active:
+   the Play button, seek and volume fill, the active nav item, the now-playing row, the
+   active tab underline, toggles that are on. Selection is a neutral surface shift plus a
+   heavier weight, never an accent tint.
 4. **Big targets.** Min hit area 36×36; panel rows 44px.
 
 ## Tokens (`lib/core/theme/tokens.dart`)
 
 ### Color
-| Token | Hex | Use |
-|-------|-----|-----|
-| `bg` | `#000000` | video background |
-| `surface` | `#0E0F14` | app background (library, home) |
-| `panel` | `#16171F` @ 96% | floating panel, menus |
-| `panelBorder` | `#FFFFFF` @ 8% | 1px panel border |
-| `tile` | `#20222C` | panel tiles, inputs |
-| `tileHover` | `#2A2C38` | hover |
-| `divider` | `#FFFFFF` @ 8% | |
-| `textPrimary` | `#F2F3F7` | |
-| `textSecondary` | `#9EA1AE` | labels, captions |
-| `textTertiary` | `#7F8290` | min/max slider labels, column headings (was `#6B6E7B`, raised to 4.5:1 in P8-04) |
-| `accent` | `#6E73D6` | toggles, slider fill, selected, primary button |
-| `accentHover` | `#7F84E2` | |
-| `accentFill` | `#5A5FC8` | filled (primary) button fill; white label 4.85:1 (P8-04) |
-| `accentMuted` | `#6E73D6` @ 20% | selected row background |
-| `progressTrack` | `#FFFFFF` @ 25% | seek bar track |
-| `progressBuffered` | `#FFFFFF` @ 45% | |
-| `success` | `#4CC38A` | |
-| `warning` | `#F2B84B` | |
-| `danger` | `#E5484D` | |
-| `scrim` | gradient `#000` 0%→70% | top/bottom of video behind controls |
+Lamp direction (D-01c mocks, picked Dec 17; D-02). Dark values; the light ones are below.
+Contrast is against `surface` / `tile` (WCAG AA needs 4.5:1 for text).
 
-### Light palette (P8-07, ADR 0005) — proposed, for review
+| Token | Hex | Contrast | Use |
+|-------|-----|----------|-----|
+| `bg` | `#000000` | – | video background |
+| `surface` | `#131313` | – | app background (library, home) |
+| `chrome` | `#0D0D0D` | – | sidebar and play bar, one shared colour |
+| `panel` | `#1B1B1B` @ 96% | – | floating panel, menus |
+| `panelBorder` | `#FFFFFF` @ 8% | – | 1px panel border |
+| `tile` | `#1F1F1F` | – | panel tiles, inputs |
+| `tileHover` | `#282828` | – | hover |
+| `divider` | `#FFFFFF` @ 8% | – | |
+| `textPrimary` | `#EDEDEA` | 15.8 / 14.1 | |
+| `textSecondary` | `#A3A39D` | 7.3 / 6.5 | labels, captions |
+| `textTertiary` | `#93938D` | 6.0 / 5.3 | slider min/max, hints |
+| `accent` | `#F2A541` | 9.1 / 8.0 | playing or active only (see Principles) |
+| `accentHover` | `#F5B661` | 10.4 / 9.2 | |
+| `onAccent` | `#1A1205` | 9.0 on accent | text and icons on amber |
+
+Filled (primary) buttons are neutral, not amber: `textPrimary` fill with a `surface`
+label (about 15:1). This replaces P8-04's `accentFill`.
+| `accentMuted` | `#FFFFFF` @ 7% | – | selected row: neutral shift, not a tint |
+| `progressTrack` | `#FFFFFF` @ 25% | – | seek bar track |
+| `progressBuffered` | `#FFFFFF` @ 45% | – | |
+| `success` | `#4CC38A` | 8.4 / 7.4 | |
+| `warning` | `#E8C547` | 11.1 | yellow, kept apart from the amber accent |
+| `danger` | `#F07067` | 6.4 / 5.7 | |
+| `segmentSelected` | `#333333` | – | selected segment |
+| `scrim` | gradient `#000` 0%→70% | – | top/bottom of video behind controls |
+
+### Light palette (P8-07, ADR 0005; Lamp in D-02)
 Used by Home, Music, Queue, Settings, the mini bar, Now Playing and dialogs when the
-theme is light. The video player (`/player`, its panel, OSD and subtitles) keeps the dark
-values above in both modes. Contrast is against `surface` / `tile` (WCAG AA needs 4.5:1
-for text); every text color also passes on `tileHover` and `accentMuted`.
+theme is light. The video player (`/player`, its panel, menus, OSD and subtitles) keeps
+the dark values above in both modes (user, Dec 17: "Keep player dark").
 
 | Token | Light hex | Contrast | Use |
 |-------|-----------|----------|-----|
 | `bg` | `#000000` | – | video only, unchanged |
-| `surface` | `#F6F7FA` | – | app background |
+| `surface` | `#F6F6F3` | – | app background |
+| `chrome` | `#ECECE8` | – | sidebar and play bar |
 | `panel` | `#FFFFFF` @ 96% | – | menus, dialogs, cards |
-| `panelBorder` | `#0E0F14` @ 10% | – | 1px border |
-| `tile` | `#ECEDF2` | – | tiles, inputs, art placeholder |
-| `tileHover` | `#E2E4EB` | – | hover |
-| `divider` | `#0E0F14` @ 10% | – | |
-| `textPrimary` | `#16171F` | 16.7 / 15.3 | |
-| `textSecondary` | `#474A57` | 8.2 / 7.5 | labels, captions |
-| `textTertiary` | `#5E6170` | 5.7 / 5.3 | slider min/max, hints |
-| `accent` | `#5258C4` | 5.5 / 5.1; white on it 5.9 | toggles, sliders, selected, links |
-| `accentHover` | `#454BB5` | 6.7 / 6.1; white on it 7.2 | |
-| `accentMuted` | `#5258C4` @ 14% | – | selected row |
-| `progressTrack` | `#0E0F14` @ 18% | – | mini bar / slider track |
-| `progressBuffered` | `#0E0F14` @ 32% | – | |
-| `success` | `#18704A` | 5.7 / 5.2 | |
-| `warning` | `#855509` | 5.9 / 5.4 | |
-| `danger` | `#B02E34` | 6.0 / 5.5 | |
+| `panelBorder` | `#161616` @ 12% | – | 1px border |
+| `tile` | `#ECECE8` | – | tiles, inputs, art placeholder |
+| `tileHover` | `#E2E2DD` | – | hover |
+| `divider` | `#161616` @ 12% | – | |
+| `textPrimary` | `#161616` | 16.7 / 15.3 | |
+| `textSecondary` | `#55554F` | 6.9 / 6.3 | labels, captions |
+| `textTertiary` | `#63635E` | 5.6 / 5.1 | slider min/max, hints |
+| `accent` | `#9A5404` | 5.3 / 4.9; white on it 5.8 | playing or active only |
+| `accentHover` | `#844803` | 6.7 / 6.1; white on it 7.2 | |
+| `accentMuted` | `#161616` @ 6% | – | selected row |
+| `progressTrack` | `#161616` @ 18% | – | mini bar / slider track |
+| `progressBuffered` | `#161616` @ 32% | – | |
+| `success` | `#18704A` | 5.6 / 5.1 | |
+| `warning` | `#735C00` | 6.0 | |
+| `danger` | `#B3261E` | 6.0 / 5.5 | |
 | `segmentSelected` | `#FFFFFF` | – | selected segment on `tile` |
-| `controlHover` | `#0E0F14` @ 6% | – | icon button hover |
+| `controlHover` | `#161616` @ 6% | – | icon button hover |
 | `knob` | `#FFFFFF` + 1px `divider` ring | – | slider knob |
 | `subtitleBox`, `subtitleOutline`, scrims | unchanged | – | player only |
 
-The light accent is a shade darker than the dark one (`#6E73D6`) so that white button
-text and accent text both pass AA on a light background.
+The light accent is a darker amber than the dark one so white button text and accent
+text both pass AA on a light background.
 
-### Typography — Inter (bundled, OFL)
+### Typography — Plus Jakarta Sans (bundled, OFL)
+Static 400/500/600/700/800 cut from the Google Fonts variable font. Labels are sentence
+case: no uppercase micro-labels.
+
 | Token | Size/line | Weight | Use |
 |-------|-----------|--------|-----|
-| `titleL` | 22/28 | 600 | Now Playing title |
-| `title` | 16/22 | 500 | video title in top bar |
+| `display` | 32/38 | 800, -0.5 letter-spacing | page titles (Songs, an album name) |
+| `displayS` | 24/30 | 800, -0.3 letter-spacing | Now Playing title, dialog titles |
+| `titleL` | 22/28 | 700 | section titles ("Continue watching") |
+| `title` | 16/22 | 600 | video title in top bar, card titles |
 | `body` | 14/20 | 500 | rows, values |
-| `bodyStrong` | 15/20 | 600 | tile values ("Auto", "English") |
-| `caption` | 11/14 | 600, +0.6 letter-spacing, UPPERCASE | tile labels ("SUBTITLES") |
+| `bodyStrong` | 14/20 | 700 | selected rows, tile values ("Auto", "English") |
+| `caption` | 12/14 | 600 | tile labels ("Subtitles"), column headers |
 | `mono` | 13/18 | 500, tabular figures | time "20:32 / 2:36:31", offsets |
 
 ### Spacing (4pt)
@@ -126,7 +142,7 @@ Extra colors: `controlHover` `#FFFFFF14`, `knob` `#FFFFFF`.
 - 36×20 pill; on = `accent` with white knob; off = `tile` with `textSecondary` knob.
 
 ### Segmented control
-- Container `tile`, radius sm, padding 3; selected segment `#3A3C48`, `textPrimary`.
+- Container `tile`, radius sm, padding 3; selected segment `segmentSelected`, `textPrimary`.
 - Used for Speed and Zoom.
 
 ### Slider

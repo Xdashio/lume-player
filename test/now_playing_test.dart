@@ -288,7 +288,7 @@ void main() {
 
   test('the panel fill is the panel colour at 60%, not a fixed colour', () {
     final fill = NowPlayingPanel.fillFrom(LumeColors.panel);
-    expect(fill.toARGB32(), 0x9916171F);
+    expect(fill.toARGB32(), 0x991B1B1B);
     // A light panel colour gives a light glass, so light mode reads.
     final light = NowPlayingPanel.fillFrom(const Color(0xFFFFFFFF));
     expect(light.toARGB32(), 0x99FFFFFF);

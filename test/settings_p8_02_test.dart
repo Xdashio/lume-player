@@ -72,11 +72,16 @@ void main() {
   group('third-party notices', () {
     test('each section of the bundled file becomes a license', () {
       final text = File(thirdPartyNoticesAsset).readAsStringSync();
-      final entries = parseThirdPartyNotices(text, interText: 'OFL TEXT');
+      final entries = parseThirdPartyNotices(text, fontText: 'OFL TEXT');
       final names = [for (final e in entries) e.packages.single];
-      expect(names, containsAll(['mpv (libmpv)', 'FFmpeg', 'alass', 'Inter']));
-      final inter = entries.firstWhere((e) => e.packages.single == 'Inter');
-      final paragraphs = inter.paragraphs.map((p) => p.text).join('\n');
+      expect(
+        names,
+        containsAll(['mpv (libmpv)', 'FFmpeg', 'alass', 'Plus Jakarta Sans']),
+      );
+      final font = entries.firstWhere(
+        (e) => e.packages.single == 'Plus Jakarta Sans',
+      );
+      final paragraphs = font.paragraphs.map((p) => p.text).join('\n');
       expect(paragraphs, contains('OFL TEXT'));
       final alass = entries.firstWhere((e) => e.packages.single == 'alass');
       // Each list item is a paragraph of its own, without Markdown marks.
@@ -93,7 +98,7 @@ void main() {
     test('the notices and font license are bundled assets', () {
       final pubspec = File('pubspec.yaml').readAsStringSync();
       expect(pubspec, contains('- $thirdPartyNoticesAsset'));
-      expect(pubspec, contains('- $interLicenseAsset'));
+      expect(pubspec, contains('- $fontLicenseAsset'));
     });
   });
 
@@ -263,7 +268,7 @@ void main() {
     testWidgets('Subtitles: show on open and sidecar files are saved; '
         'sidecar reaches mpv', (tester) async {
       await pump(tester, const SubtitleSettingsSection());
-      expect(find.text('SUBTITLES'), findsOneWidget);
+      expect(find.text('Subtitles'), findsOneWidget);
 
       await tester.tap(find.byKey(const Key('settings-show-subs')));
       await tester.tap(find.byKey(const Key('settings-sidecar')));
@@ -324,7 +329,7 @@ void main() {
 
     testWidgets('Audio: languages go to alang', (tester) async {
       await pump(tester, const AudioSettingsSection());
-      expect(find.text('AUDIO'), findsOneWidget);
+      expect(find.text('Audio'), findsOneWidget);
       expect(find.text('Open equalizer'), findsOneWidget);
 
       await tester.tap(find.byKey(const Key('lang-add')));
@@ -443,7 +448,7 @@ void main() {
     await for (final entry in LicenseRegistry.licenses) {
       names.addAll(entry.packages);
     }
-    expect(names, containsAll(['mpv (libmpv)', 'alass', 'Inter']));
+    expect(names, containsAll(['mpv (libmpv)', 'alass', 'Plus Jakarta Sans']));
   });
 }
 

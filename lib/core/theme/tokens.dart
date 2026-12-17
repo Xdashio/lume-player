@@ -15,45 +15,50 @@ abstract final class LumeColors {
   static const bg = Color(0xFF000000);
 
   /// App background (library, home).
-  static const surface = Color(0xFF0E0F14);
+  static const surface = Color(0xFF131313);
 
-  /// Floating panel, menus — `#16171F` @ 96%.
-  static const panel = Color(0xF516171F);
+  /// Sidebar and play bar: one shared colour, a step darker than [surface].
+  static const chrome = Color(0xFF0D0D0D);
+
+  /// Floating panel, menus — `#1B1B1B` @ 96%.
+  static const panel = Color(0xF51B1B1B);
 
   /// 1px panel border — `#FFFFFF` @ 8%.
   static const panelBorder = Color(0x14FFFFFF);
 
   /// Panel tiles, inputs.
-  static const tile = Color(0xFF20222C);
+  static const tile = Color(0xFF1F1F1F);
 
   /// Tile hover.
-  static const tileHover = Color(0xFF2A2C38);
+  static const tileHover = Color(0xFF282828);
 
   /// Dividers — `#FFFFFF` @ 8%.
   static const divider = Color(0x14FFFFFF);
 
   /// Primary text.
-  static const textPrimary = Color(0xFFF2F3F7);
+  static const textPrimary = Color(0xFFEDEDEA);
 
   /// Labels, captions.
-  static const textSecondary = Color(0xFF9EA1AE);
+  static const textSecondary = Color(0xFFA3A39D);
 
   /// Min/max slider labels, column headings, quiet numbers. Kept at 4.5:1
   /// on `panel` and `surface` (docs/06 — Accessibility).
-  static const textTertiary = Color(0xFF7F8290);
+  static const textTertiary = Color(0xFF93938D);
 
-  /// Accent — toggles, slider fill, selected, primary button.
-  static const accent = Color(0xFF6E73D6);
+  /// Lamp amber. Only for what is playing or active: the Play button, seek
+  /// and volume fill, the active nav item, the now-playing row, the active
+  /// tab underline, toggles that are on.
+  static const accent = Color(0xFFF2A541);
 
   /// Accent hover.
-  static const accentHover = Color(0xFF7F84E2);
+  static const accentHover = Color(0xFFF5B661);
 
-  /// Fill of filled (primary) buttons: a deeper accent, so their
-  /// `textPrimary` label clears 4.5:1 (docs/06 — Accessibility, P8-04).
-  static const accentFill = Color(0xFF5A5FC8);
+  /// Text and icons on [accent] — near-black, 9:1 on the amber.
+  static const onAccent = Color(0xFF1A1205);
 
-  /// Selected row background — `#6E73D6` @ 20%.
-  static const accentMuted = Color(0x336E73D6);
+  /// Selected row background: a neutral surface shift, not an accent tint
+  /// (`#FFFFFF` @ 7%). Selection also gets a heavier weight.
+  static const accentMuted = Color(0x12FFFFFF);
 
   /// Seek bar track — `#FFFFFF` @ 25%.
   static const progressTrack = Color(0x40FFFFFF);
@@ -65,13 +70,13 @@ abstract final class LumeColors {
   static const success = Color(0xFF4CC38A);
 
   /// Warning state.
-  static const warning = Color(0xFFF2B84B);
+  static const warning = Color(0xFFE8C547);
 
   /// Danger / error state.
-  static const danger = Color(0xFFE5484D);
+  static const danger = Color(0xFFF07067);
 
   /// Selected segment in a segmented control (docs/06 — Segmented control).
-  static const segmentSelected = Color(0xFF3A3C48);
+  static const segmentSelected = Color(0xFF333333);
 
   /// Hover circle behind control bar icons — `#FFFFFF14` (docs/06).
   static const controlHover = Color(0x14FFFFFF);
@@ -100,25 +105,44 @@ abstract final class LumeColors {
   );
 }
 
-/// Typography tokens — Inter (bundled, OFL). See docs/06 — Typography.
+/// Typography tokens — Plus Jakarta Sans (bundled, OFL). See docs/06 —
+/// Typography. Labels are sentence case; no uppercase micro-labels.
 abstract final class LumeType {
-  /// Font family bundled in `assets/fonts` (weights 400/500/600/700).
-  static const fontFamily = 'Inter';
+  /// Font family bundled in `assets/fonts` (weights 400/500/600/700/800).
+  static const fontFamily = 'Plus Jakarta Sans';
 
-  /// 22/28 · 600 — Now Playing title.
+  /// 32/38 · 800, -0.5 letter-spacing — page titles (Songs, an album name).
+  static const display = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 32,
+    height: 38 / 32,
+    fontWeight: FontWeight.w800,
+    letterSpacing: -0.5,
+  );
+
+  /// 24/30 · 800, -0.3 letter-spacing — Now Playing title, dialog titles.
+  static const displayS = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 24,
+    height: 30 / 24,
+    fontWeight: FontWeight.w800,
+    letterSpacing: -0.3,
+  );
+
+  /// 22/28 · 700 — section titles ("Continue watching").
   static const titleL = TextStyle(
     fontFamily: fontFamily,
     fontSize: 22,
     height: 28 / 22,
-    fontWeight: FontWeight.w600,
+    fontWeight: FontWeight.w700,
   );
 
-  /// 16/22 · 500 — video title in top bar.
+  /// 16/22 · 600 — video title in top bar, card titles.
   static const title = TextStyle(
     fontFamily: fontFamily,
     fontSize: 16,
     height: 22 / 16,
-    fontWeight: FontWeight.w500,
+    fontWeight: FontWeight.w600,
   );
 
   /// 14/20 · 500 — rows, values.
@@ -129,21 +153,20 @@ abstract final class LumeType {
     fontWeight: FontWeight.w500,
   );
 
-  /// 15/20 · 600 — tile values ("Auto", "English").
+  /// 14/20 · 700 — selected rows, tile values ("Auto", "English").
   static const bodyStrong = TextStyle(
     fontFamily: fontFamily,
-    fontSize: 15,
-    height: 20 / 15,
-    fontWeight: FontWeight.w600,
+    fontSize: 14,
+    height: 20 / 14,
+    fontWeight: FontWeight.w700,
   );
 
-  /// 11/14 · 600, +0.6 letter-spacing — tile labels (rendered UPPERCASE).
+  /// 12/14 · 600 — tile labels, column headers, metadata. Sentence case.
   static const caption = TextStyle(
     fontFamily: fontFamily,
-    fontSize: 11,
-    height: 14 / 11,
+    fontSize: 12,
+    height: 14 / 12,
     fontWeight: FontWeight.w600,
-    letterSpacing: 0.6,
   );
 
   /// 13/18 · 500, tabular figures — time "20:32 / 2:36:31", offsets.

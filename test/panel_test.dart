@@ -124,7 +124,9 @@ void main() {
   });
 
   group('components', () {
-    testWidgets('tile shows an uppercase label and its value', (tester) async {
+    testWidgets('tile shows a sentence-case label and its value', (
+      tester,
+    ) async {
       var taps = 0;
       await tester.pumpWidget(
         _app(
@@ -136,7 +138,7 @@ void main() {
           ),
         ),
       );
-      expect(find.text('SPEED'), findsOneWidget);
+      expect(find.text('Speed'), findsOneWidget);
       expect(find.text('1x'), findsOneWidget);
       expect(tester.getSize(find.byType(PanelTile)), const Size(105, 62));
       await tester.tap(find.byType(PanelTile));

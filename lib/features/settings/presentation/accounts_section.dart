@@ -650,8 +650,8 @@ class _PrimaryButton extends StatelessWidget {
   Widget build(BuildContext context) => FilledButton(
     onPressed: busy ? null : onPressed,
     style: FilledButton.styleFrom(
-      backgroundColor: LumeColors.accentFill,
-      foregroundColor: context.lume.textPrimary,
+      backgroundColor: context.lume.textPrimary,
+      foregroundColor: context.lume.surface,
       disabledBackgroundColor: context.lume.accentMuted,
       disabledForegroundColor: context.lume.textSecondary,
       minimumSize: const Size(96, 48),

@@ -71,9 +71,11 @@ ThemeData lumeTheme([LumePalette palette = LumePalette.dark]) {
         backgroundColor: WidgetStateProperty.resolveWith(
           (states) => states.contains(WidgetState.disabled)
               ? null
-              : brightness == Brightness.dark
-              ? LumeColors.accentFill
-              : palette.accent,
+              : palette.textPrimary,
+        ),
+        foregroundColor: WidgetStateProperty.resolveWith(
+          (states) =>
+              states.contains(WidgetState.disabled) ? null : palette.surface,
         ),
       ),
     ),

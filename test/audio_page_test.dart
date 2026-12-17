@@ -89,7 +89,7 @@ void main() {
         );
     }
     await tester.pump(const Duration(milliseconds: 20));
-    await tester.tap(find.text('AUDIO'));
+    await tester.tap(find.text('Audio'));
     await tester.pumpAndSettle();
     engine.clearCalls();
   }

@@ -44,9 +44,7 @@ class PlaybackPage extends ConsumerWidget {
           height: LumeSizes.minHit,
           child: Row(
             children: [
-              Expanded(
-                child: Text(l10n.panelSpeed.toUpperCase(), style: caption),
-              ),
+              Expanded(child: Text(l10n.panelSpeed, style: caption)),
               _SpeedValue(speed: player.speed, onSubmit: controller.setRate),
             ],
           ),
@@ -63,7 +61,7 @@ class PlaybackPage extends ConsumerWidget {
           height: LumeSizes.minHit,
           child: Align(
             alignment: AlignmentDirectional.centerStart,
-            child: Text(l10n.panelZoom.toUpperCase(), style: caption),
+            child: Text(l10n.panelZoom, style: caption),
           ),
         ),
         PanelSegmented<ZoomMode>(

@@ -57,7 +57,7 @@ class PanelTile extends StatelessWidget {
                         const SizedBox(width: LumeSpacing.xs),
                         Expanded(
                           child: Text(
-                            label.toUpperCase(),
+                            label,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: LumeType.caption.copyWith(

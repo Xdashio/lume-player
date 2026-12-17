@@ -82,12 +82,12 @@ void main() {
   ) async {
     await pump(tester);
     for (final text in [
-      'SPEED',
+      'Speed',
       '0.25x',
       '0.5x',
       '1.5x',
       '2x',
-      'ZOOM',
+      'Zoom',
       'Original',
       'Fill',
       'Stretch',

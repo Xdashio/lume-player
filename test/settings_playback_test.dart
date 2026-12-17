@@ -53,7 +53,7 @@ void main() {
       'reaches mpv at once', (tester) async {
     await pump(tester);
 
-    expect(find.text('PLAYBACK'), findsOneWidget);
+    expect(find.text('Playback'), findsOneWidget);
     // The first choice in the section is Hardware decoding.
     SegmentedButton<String> choice() => tester.widget<SegmentedButton<String>>(
       find.byType(SegmentedButton<String>).first,

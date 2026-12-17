@@ -133,7 +133,7 @@ void main() {
         ),
       );
     await tester.pump(const Duration(milliseconds: 20));
-    await tester.tap(find.text('SUBTITLES'));
+    await tester.tap(find.text('Subtitles'));
     await tester.pumpAndSettle();
     engine.clearCalls();
   }
@@ -366,7 +366,7 @@ void main() {
     await tester.tap(find.text('Sync subtitle to audio'));
     await tester.pumpAndSettle();
     expect(find.text('0.0s'), findsOneWidget);
-    expect(find.text('SUBTITLE OFFSET'), findsOneWidget);
+    expect(find.text('Subtitle offset'), findsOneWidget);
     for (final label in ['-1s', '-0.1', '+0.1', '+1s']) {
       expect(find.text(label), findsOneWidget, reason: label);
     }

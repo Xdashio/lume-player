@@ -33,12 +33,12 @@ Lume ships `alass-cli` 2.0.0 as a separate program for Deep subtitle sync.
 - License: GPL-3.0
 - Source: https://github.com/kaegi/alass
 
-## Inter
+## Plus Jakarta Sans
 
-The Inter typeface by The Inter Project Authors.
+The Plus Jakarta Sans typeface by The Plus Jakarta Sans Project Authors.
 
 - License: SIL Open Font License 1.1 (full text below, from assets/fonts/OFL.txt)
-- Source: https://github.com/rsms/inter
+- Source: https://github.com/tokotype/PlusJakartaSans
 
 ## Lucide icons
 

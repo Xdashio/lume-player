@@ -73,7 +73,7 @@ class SettingsSectionTitle extends StatelessWidget {
   Widget build(BuildContext context) => Semantics(
     header: true,
     child: Text(
-      text.toUpperCase(),
+      text,
       style: LumeType.caption.copyWith(color: context.lume.textSecondary),
     ),
   );

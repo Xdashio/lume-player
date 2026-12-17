@@ -218,7 +218,7 @@ class _Header extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                l10n.musicTabPlaylists.toUpperCase(),
+                l10n.musicTabPlaylists,
                 style: LumeType.caption.copyWith(
                   color: context.lume.textTertiary,
                 ),

@@ -39,7 +39,7 @@ void main() {
       'and saves a change', (tester) async {
     await pump(tester);
 
-    expect(find.text('MUSIC'), findsOneWidget);
+    expect(find.text('Music'), findsOneWidget);
     final choice = tester.widget<SegmentedButton<String>>(
       find.byType(SegmentedButton<String>),
     );

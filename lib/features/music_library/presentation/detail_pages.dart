@@ -217,7 +217,7 @@ class _DetailHeader extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                kind.toUpperCase(),
+                kind,
                 style: LumeType.caption.copyWith(
                   color: context.lume.textTertiary,
                 ),

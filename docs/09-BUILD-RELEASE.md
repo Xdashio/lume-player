@@ -104,7 +104,7 @@ Subtitles (open with video only): srt, ass, ssa, vtt, sub.
 | FFmpeg (inside libmpv + bundled CLI) | LGPL/GPL by build | compatible; link sources in notices |
 | alass-cli | GPL-3.0 | separate executable; include license + source link |
 | Flutter / Dart packages | BSD/MIT/Apache | `showLicensePage` lists them |
-| Inter font | OFL-1.1 | include `OFL.txt` |
+| Plus Jakarta Sans font | OFL-1.1 | include `OFL.txt` |
 
 Ship `THIRD_PARTY_NOTICES.md` in every package and show it in Settings → About.
 

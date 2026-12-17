@@ -93,10 +93,10 @@ void main() {
   testWidgets('tiles and rows in order, with defaults', (tester) async {
     await pump(tester);
     for (final text in [
-      'SUBTITLES',
-      'AUDIO',
-      'SPEED',
-      'ZOOM',
+      'Subtitles',
+      'Audio',
+      'Speed',
+      'Zoom',
       'Sleep timer',
       'Equalizer',
       'Enable subtitles',
@@ -157,10 +157,10 @@ void main() {
   testWidgets('tiles and rows open their pages', (tester) async {
     await pump(tester);
     final cases = {
-      'SUBTITLES': 'Subtitles',
-      'AUDIO': 'Audio',
-      'SPEED': 'Playback settings',
-      'ZOOM': 'Playback settings',
+      'Subtitles': 'Subtitles',
+      'Audio': 'Audio',
+      'Speed': 'Playback settings',
+      'Zoom': 'Playback settings',
       'Sleep timer': 'Sleep timer',
       'Playback settings': 'Playback settings',
       'Subtitle settings': 'Subtitle settings',
@@ -172,7 +172,7 @@ void main() {
       expect(find.text(title), findsWidgets, reason: tap);
       await tester.tap(find.byTooltip('Back'));
       await tester.pumpAndSettle();
-      expect(find.text('SUBTITLES'), findsOneWidget, reason: tap);
+      expect(find.text('Subtitles'), findsOneWidget, reason: tap);
     }
   });
 

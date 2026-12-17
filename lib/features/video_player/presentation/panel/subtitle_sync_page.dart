@@ -93,12 +93,9 @@ class SubtitleSyncPage extends ConsumerWidget {
         const SizedBox(height: LumeSpacing.xs),
         ExcludeSemantics(
           child: Text(
-            l10n.panelSubtitleOffset.toUpperCase(),
+            l10n.panelSubtitleOffset,
             textAlign: TextAlign.center,
-            style: LumeType.caption.copyWith(
-              color: context.lume.textTertiary,
-              letterSpacing: 1.2,
-            ),
+            style: LumeType.caption.copyWith(color: context.lume.textTertiary),
           ),
         ),
         const SizedBox(height: LumeSpacing.lg),
@@ -219,8 +216,8 @@ class _AutoSync extends ConsumerWidget {
             key: const ValueKey('sync-start'),
             onPressed: () => unawaited(sync.start(SyncMode.quick)),
             style: FilledButton.styleFrom(
-              backgroundColor: LumeColors.accentFill,
-              foregroundColor: context.lume.textPrimary,
+              backgroundColor: context.lume.textPrimary,
+              foregroundColor: context.lume.surface,
               textStyle: LumeType.bodyStrong,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(LumeRadius.sm),

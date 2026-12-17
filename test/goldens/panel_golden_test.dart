@@ -37,11 +37,11 @@ import '../support/fake_os_client.dart';
 
 class _MockPlayer extends Mock implements Player {}
 
-/// Loads Inter and Lucide so the goldens show real text and icons.
+/// Loads Plus Jakarta Sans and Lucide so the goldens show real text and icons.
 Future<void> _loadFonts() async {
   final inter = FontLoader(LumeType.fontFamily);
-  for (final weight in ['Regular', 'Medium', 'SemiBold', 'Bold']) {
-    inter.addFont(rootBundle.load('assets/fonts/Inter-$weight.ttf'));
+  for (final weight in ['Regular', 'Medium', 'SemiBold', 'Bold', 'ExtraBold']) {
+    inter.addFont(rootBundle.load('assets/fonts/PlusJakartaSans-$weight.ttf'));
   }
   final lucide = FontLoader('packages/lucide_icons_flutter/Lucide')
     ..addFont(
@@ -391,7 +391,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('AUDIO'));
+    await tester.tap(find.text('Audio'));
     await tester.pumpAndSettle();
     await expectLater(
       find.byKey(const ValueKey('golden')),
@@ -553,7 +553,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('SUBTITLES'));
+    await tester.tap(find.text('Subtitles'));
     await tester.pumpAndSettle();
     await expectLater(
       find.byKey(const ValueKey('golden')),

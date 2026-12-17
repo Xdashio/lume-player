@@ -143,7 +143,7 @@ void main() {
         ),
       );
     await tester.pump(const Duration(milliseconds: 20));
-    await tester.tap(find.text('SUBTITLES'));
+    await tester.tap(find.text('Subtitles'));
     await tester.pumpAndSettle();
     final sync = find.text('Sync subtitle to audio');
     await tester.ensureVisible(sync);

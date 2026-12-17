@@ -52,7 +52,7 @@ void main() {
   ) async {
     await _open(tester, client);
     expect(find.text('Settings'), findsOneWidget);
-    expect(find.text('ACCOUNTS'), findsOneWidget);
+    expect(find.text('Accounts'), findsOneWidget);
     expect(find.text('OpenSubtitles'), findsOneWidget);
     expect(find.textContaining('20 a day with a free account'), findsOne);
     expect(find.byKey(const ValueKey('os-sign-in')), findsOneWidget);

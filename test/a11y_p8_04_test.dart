@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lume/app.dart';
 import 'package:lume/core/router.dart';
+import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/theme.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/core/widgets/focus_ring.dart';
@@ -76,17 +77,22 @@ void main() {
         _contrast(LumeColors.accentHover, selected),
         greaterThanOrEqualTo(4.5),
       );
-      // Plain accent did not, which is why the label moved off it.
-      expect(_contrast(LumeColors.accent, selected), lessThan(4.5));
+      // The Lamp amber clears it too (D-02).
+      expect(_contrast(LumeColors.accent, selected), greaterThanOrEqualTo(4.5));
     });
 
-    test('filled buttons put their label on a fill that clears 4.5:1', () {
-      expect(
-        _contrast(LumeColors.textPrimary, LumeColors.accentFill),
-        greaterThanOrEqualTo(4.5),
-      );
-      final fill = lumeTheme().filledButtonTheme.style!.backgroundColor!;
-      expect(fill.resolve({}), LumeColors.accentFill);
+    test('filled buttons are neutral, with a label that clears 4.5:1', () {
+      // D-02: amber is only for what plays; primary buttons are ink on
+      // light (dark theme) or light on ink (light theme).
+      for (final palette in [LumePalette.dark, LumePalette.light]) {
+        expect(
+          _contrast(palette.surface, palette.textPrimary),
+          greaterThanOrEqualTo(4.5),
+        );
+        final style = lumeTheme(palette).filledButtonTheme.style!;
+        expect(style.backgroundColor!.resolve({}), palette.textPrimary);
+        expect(style.foregroundColor!.resolve({}), palette.surface);
+      }
     });
   });
 

@@ -15,11 +15,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../support/fake_os_client.dart';
 
-/// Loads Inter and Lucide so the goldens show real text and icons.
+/// Loads Plus Jakarta Sans and Lucide so the goldens show real text and icons.
 Future<void> _loadFonts() async {
   final inter = FontLoader(LumeType.fontFamily);
-  for (final weight in ['Regular', 'Medium', 'SemiBold', 'Bold']) {
-    inter.addFont(rootBundle.load('assets/fonts/Inter-$weight.ttf'));
+  for (final weight in ['Regular', 'Medium', 'SemiBold', 'Bold', 'ExtraBold']) {
+    inter.addFont(rootBundle.load('assets/fonts/PlusJakartaSans-$weight.ttf'));
   }
   final lucide = FontLoader('packages/lucide_icons_flutter/Lucide')
     ..addFont(
