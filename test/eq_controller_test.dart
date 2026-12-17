@@ -29,6 +29,12 @@ void main() {
       overrides: [
         appDatabaseProvider.overrideWithValue(database),
         playerEngineProvider.overrideWithValue(engine),
+        // These tests check the lavfi `volume` preamp stage. Windows applies
+        // the preamp through mpv's volume instead (player_service_test.dart
+        // covers that), so pin the filter path on every OS.
+        playerServiceProvider.overrideWith(
+          (ref) => PlayerService(engine, preampByVolume: false),
+        ),
       ],
     );
   });

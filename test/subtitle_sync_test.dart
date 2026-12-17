@@ -32,6 +32,11 @@ const _key = '8e245d9679d31e12';
 /// When the video's lines are spoken; its subtitles show them 2 s late.
 final _lines = talk(5);
 
+/// The stand-in alass/ffmpeg/ffprobe (support/fake_sync_tools.dart) are
+/// shebang Python scripts, which Windows can't start. The tests that run
+/// them are skipped there, as in sync_service_test.dart.
+final _standInsArePosixScripts = Platform.isWindows;
+
 void main() {
   late FakeEngine engine;
   late ProviderContainer container;
@@ -201,7 +206,7 @@ void main() {
     expect(find.text('Subtitles shifted by -2.0s'), findsOneWidget);
     expect(find.byKey(const ValueKey('sync-start')), findsOneWidget);
     await finish(tester);
-  });
+  }, skip: _standInsArePosixScripts);
 
   testWidgets('Deep sync runs alass with splits', (tester) async {
     track(file: sidecar);
@@ -215,7 +220,7 @@ void main() {
     expect(alass, isNot(contains('--no-splits')));
     expect(syncState().report?.mode, SyncMode.deep);
     await finish(tester);
-  });
+  }, skip: _standInsArePosixScripts);
 
   testWidgets('embedded subtitles are taken out and synced', (tester) async {
     tools.embeddedSubtitles(srtOf(_lines, shift: 2));
@@ -230,7 +235,7 @@ void main() {
       p.join(dir.path, 'synced', _key, 'Talk.synced.srt'),
     );
     await finish(tester);
-  });
+  }, skip: _standInsArePosixScripts);
 
   testWidgets('image subtitles are refused without running a tool', (
     tester,
@@ -272,7 +277,7 @@ void main() {
     expect(syncState().running, SyncMode.deep);
     await waitFor(tester, () => syncState().running == null);
     await finish(tester);
-  });
+  }, skip: _standInsArePosixScripts);
 
   testWidgets('Cancel stops the sync and leaves no toast', (tester) async {
     track(file: sidecar);
@@ -287,7 +292,7 @@ void main() {
     expect(find.byKey(const ValueKey('sync-start')), findsOneWidget);
     expect(calls().where((c) => c.contains('sub-add')), isEmpty);
     await finish(tester);
-  });
+  }, skip: _standInsArePosixScripts);
 
   testWidgets("subtitles for another cut say they don't match", (tester) async {
     File(sidecar).writeAsStringSync(srtOf(talk(77)));
@@ -306,7 +311,7 @@ void main() {
     );
     expect(find.text('Try Deep sync'), findsOneWidget);
     await finish(tester);
-  });
+  }, skip: _standInsArePosixScripts);
 
   testWidgets('missing tools say so', (tester) async {
     container.updateOverrides([
