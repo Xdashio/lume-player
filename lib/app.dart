@@ -6,6 +6,7 @@ import 'package:lume/core/theme/theme.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/core/theme/window_brightness.dart';
 import 'package:lume/core/widgets/focus_ring.dart';
+import 'package:lume/core/widgets/lume_mark.dart';
 import 'package:lume/features/music_library/presentation/mini_bar.dart';
 import 'package:lume/features/now_playing/presentation/now_playing_view.dart';
 import 'package:lume/features/open_files/presentation/open_files_scope.dart';
@@ -160,22 +161,7 @@ class _RailLogo extends StatelessWidget {
   const _RailLogo();
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 44,
-      height: 44,
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [context.lume.accent, context.lume.accentHover],
-        ),
-        borderRadius: BorderRadius.circular(LumeRadius.md),
-      ),
-      alignment: Alignment.center,
-      child: Icon(LucideIcons.play, color: context.lume.onAccent),
-    );
-  }
+  Widget build(BuildContext context) => const LumeMark();
 }
 
 /// One navigation entry: icon over label; selected entries get the

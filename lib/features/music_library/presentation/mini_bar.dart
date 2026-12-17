@@ -8,6 +8,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/core/widgets/album_art.dart';
+import 'package:lume/core/widgets/tag_style.dart';
 import 'package:lume/features/equalizer/application/eq_controller.dart';
 import 'package:lume/features/equalizer/presentation/equalizer_dialog.dart';
 import 'package:lume/features/music_library/application/music_playback.dart';
@@ -100,7 +101,10 @@ class MiniBar extends ConsumerWidget {
               onTap: ref.read(nowPlayingProvider.notifier).open,
               child: Row(
                 children: [
-                  AlbumArt(artHash: track.artHash),
+                  AlbumArt(
+                    artHash: track.artHash,
+                    seed: albumArtSeed(track.album, track.albumArtist),
+                  ),
                   const SizedBox(width: LumeSpacing.md),
                   SizedBox(
                     width: LumeSizes.miniBarInfo,
@@ -121,7 +125,10 @@ class MiniBar extends ConsumerWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: LumeType.caption.copyWith(
-                            color: context.lume.textSecondary,
+                            color: tagColor(
+                              track.artist,
+                              context.lume.textSecondary,
+                            ),
                           ),
                         ),
                       ],

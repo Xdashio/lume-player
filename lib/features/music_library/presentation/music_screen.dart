@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -10,6 +9,7 @@ import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/core/widgets/empty_state.dart';
 import 'package:lume/core/widgets/focus_ring.dart';
+import 'package:lume/core/widgets/lume_mark.dart';
 import 'package:lume/core/widgets/toast.dart';
 import 'package:lume/data/db/database.dart';
 import 'package:lume/features/music_library/application/library_views.dart';
@@ -360,6 +360,7 @@ class _FirstRun extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     return MusicEmptyState(
       icon: LucideIcons.music,
+      graphic: const LumeMark.glyph(size: LumeSizes.emptyMark),
       title: l10n.musicEmptyTitle,
       body: l10n.musicEmptyBody,
       action: FilledButton.icon(

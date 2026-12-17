@@ -381,6 +381,9 @@ abstract final class LumeSizes {
 
   /// Empty-state icon on the Music screen.
   static const emptyIcon = 48.0;
+
+  /// The Lume mark on first-run empty states (Home, Music).
+  static const emptyMark = 64.0;
 }
 
 /// Elevation. See docs/06 — Elevation.

@@ -7,6 +7,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/core/widgets/focus_ring.dart';
+import 'package:lume/core/widgets/tag_style.dart';
 import 'package:lume/core/widgets/toast.dart';
 import 'package:lume/data/db/database.dart';
 import 'package:lume/features/music_library/application/library_views.dart';
@@ -181,7 +182,10 @@ class _TrackRowState extends ConsumerState<TrackRow> {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: LumeType.caption.copyWith(
-                              color: context.lume.textSecondary,
+                              color: tagColor(
+                                track.artist,
+                                context.lume.textSecondary,
+                              ),
                             ),
                           ),
                         ],
@@ -195,7 +199,12 @@ class _TrackRowState extends ConsumerState<TrackRow> {
                           track.album,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: secondary,
+                          style: secondary.copyWith(
+                            color: tagColor(
+                              track.album,
+                              context.lume.textSecondary,
+                            ),
+                          ),
                         ),
                       ),
                     ],

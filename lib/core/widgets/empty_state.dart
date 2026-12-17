@@ -8,12 +8,16 @@ class EmptyState extends StatelessWidget {
   const EmptyState({
     required this.icon,
     required this.title,
+    this.graphic,
     this.body,
     this.action,
     super.key,
   });
 
   final IconData icon;
+
+  /// Drawn in place of [icon] when set, like the Lume mark on first run.
+  final Widget? graphic;
   final String title;
   final String? body;
   final Widget? action;
@@ -26,11 +30,12 @@ class EmptyState extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(
-            icon,
-            size: LumeSizes.emptyIcon,
-            color: context.lume.textTertiary,
-          ),
+          graphic ??
+              Icon(
+                icon,
+                size: LumeSizes.emptyIcon,
+                color: context.lume.textTertiary,
+              ),
           const SizedBox(height: LumeSpacing.lg),
           Text(
             title,
