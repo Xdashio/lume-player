@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/core/widgets/empty_state.dart';
+import 'package:lume/core/widgets/focus_ring.dart';
 import 'package:lume/core/widgets/toast.dart';
 import 'package:lume/data/db/database.dart';
 import 'package:lume/features/music_library/application/library_views.dart';
@@ -18,6 +19,9 @@ import 'package:lume/features/playlists/presentation/playlists_tab.dart';
 import 'package:lume/l10n/generated/app_localizations.dart';
 import 'package:lume/services/library_service.dart';
 import 'package:material_ui/material_ui.dart';
+
+/// Ctrl, or ⌘ on macOS, for tooltips that name a shortcut.
+String get _mod => defaultTargetPlatform == TargetPlatform.macOS ? '⌘' : 'Ctrl';
 
 /// Music (docs/07 — Music): Songs, Albums, Artists and Playlists tabs
 /// under a header with scan progress and Add folder. With no folders
@@ -134,42 +138,55 @@ class MusicSearchField extends ConsumerWidget {
       width: LumeSizes.musicSearchWidth,
       child: CallbackShortcuts(
         bindings: {const SingleActivator(LogicalKeyboardKey.escape): clear},
-        child: TextField(
-          controller: controller,
-          focusNode: focusNode,
-          onChanged: search.type,
-          style: LumeType.body.copyWith(color: LumeColors.textPrimary),
-          cursorColor: LumeColors.accent,
-          decoration: InputDecoration(
-            isDense: true,
-            hintText: l10n.musicSearchHint,
-            hintStyle: LumeType.body.copyWith(color: LumeColors.textTertiary),
-            prefixIcon: const Icon(
-              LucideIcons.search,
-              size: 16,
-              color: LumeColors.textSecondary,
-            ),
-            suffixIcon: ListenableBuilder(
-              listenable: controller,
-              builder: (context, _) => controller.text.isEmpty
-                  ? const SizedBox.shrink()
-                  : IconButton(
-                      tooltip: l10n.musicSearchClear,
-                      iconSize: 16,
-                      color: LumeColors.textSecondary,
-                      icon: const Icon(LucideIcons.x),
-                      onPressed: clear,
-                    ),
-            ),
-            filled: true,
-            fillColor: LumeColors.tile,
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: LumeSpacing.sm,
-              vertical: LumeSpacing.sm,
-            ),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(LumeRadius.sm),
-              borderSide: BorderSide.none,
+        child: Tooltip(
+          message: l10n.musicSearchTooltip(_mod),
+          child: TextField(
+            controller: controller,
+            focusNode: focusNode,
+            onChanged: search.type,
+            style: LumeType.body.copyWith(color: LumeColors.textPrimary),
+            cursorColor: LumeColors.accent,
+            decoration: InputDecoration(
+              isDense: true,
+              hintText: l10n.musicSearchHint,
+              // On the tile fill, tertiary falls under 4.5:1.
+              hintStyle: LumeType.body.copyWith(
+                color: LumeColors.textSecondary,
+              ),
+              prefixIcon: const Icon(
+                LucideIcons.search,
+                size: 16,
+                color: LumeColors.textSecondary,
+              ),
+              suffixIcon: ListenableBuilder(
+                listenable: controller,
+                builder: (context, _) => controller.text.isEmpty
+                    ? const SizedBox.shrink()
+                    : IconButton(
+                        tooltip: l10n.musicSearchClear,
+                        iconSize: 16,
+                        color: LumeColors.textSecondary,
+                        icon: const Icon(LucideIcons.x),
+                        onPressed: clear,
+                      ),
+              ),
+              filled: true,
+              fillColor: LumeColors.tile,
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: LumeSpacing.sm,
+                vertical: LumeSpacing.sm,
+              ),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(LumeRadius.sm),
+                borderSide: BorderSide.none,
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(LumeRadius.sm),
+                borderSide: const BorderSide(
+                  color: LumeColors.accent,
+                  width: LumeSizes.focusRing,
+                ),
+              ),
             ),
           ),
         ),
@@ -508,30 +525,33 @@ class SongsHeader extends ConsumerWidget {
         button: true,
         label: names[sort],
         excludeSemantics: true,
-        child: InkWell(
-          onTap: () => sorter.sortBy(sort),
+        child: FocusRing(
           borderRadius: BorderRadius.circular(LumeRadius.sm),
-          child: Row(
-            mainAxisAlignment: end
-                ? MainAxisAlignment.end
-                : MainAxisAlignment.start,
-            children: [
-              if (sort == SongSort.duration)
-                Icon(LucideIcons.clock, size: 14, color: color)
-              else
-                Flexible(
-                  child: Text(
-                    names[sort]!,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: LumeType.caption.copyWith(color: color),
+          child: InkWell(
+            onTap: () => sorter.sortBy(sort),
+            borderRadius: BorderRadius.circular(LumeRadius.sm),
+            child: Row(
+              mainAxisAlignment: end
+                  ? MainAxisAlignment.end
+                  : MainAxisAlignment.start,
+              children: [
+                if (sort == SongSort.duration)
+                  Icon(LucideIcons.clock, size: 14, color: color)
+                else
+                  Flexible(
+                    child: Text(
+                      names[sort]!,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: LumeType.caption.copyWith(color: color),
+                    ),
                   ),
-                ),
-              if (active) ...[
-                const SizedBox(width: LumeSpacing.xs),
-                Icon(arrow, size: 12, color: color),
+                if (active) ...[
+                  const SizedBox(width: LumeSpacing.xs),
+                  Icon(arrow, size: 12, color: color),
+                ],
               ],
-            ],
+            ),
           ),
         ),
       );

@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -12,8 +13,12 @@ class EqSlider extends StatefulWidget {
     required this.onChanged,
     required this.semanticLabel,
     this.semanticValue,
+    this.step = 1 / 24,
     super.key,
   });
+
+  /// How far one arrow key press moves the value (0–1 scale).
+  final double step;
 
   final double value;
   final ValueChanged<double> onChanged;
@@ -39,6 +44,9 @@ class _EqSliderState extends State<EqSlider> {
     widget.onChanged(1.0 - ((dy - inset) / travel).clamp(0.0, 1.0));
   }
 
+  void _nudge(int direction) =>
+      widget.onChanged((_value + widget.step * direction).clamp(0.0, 1.0));
+
   @override
   Widget build(BuildContext context) {
     return Semantics(
@@ -48,6 +56,21 @@ class _EqSliderState extends State<EqSlider> {
       child: FocusableActionDetector(
         mouseCursor: SystemMouseCursors.click,
         onShowFocusHighlight: (value) => setState(() => _focused = value),
+        // Arrow keys nudge the band (P8-04: they were promised but unbound).
+        shortcuts: const {
+          SingleActivator(LogicalKeyboardKey.arrowUp): _NudgeIntent(1),
+          SingleActivator(LogicalKeyboardKey.arrowRight): _NudgeIntent(1),
+          SingleActivator(LogicalKeyboardKey.arrowDown): _NudgeIntent(-1),
+          SingleActivator(LogicalKeyboardKey.arrowLeft): _NudgeIntent(-1),
+        },
+        actions: {
+          _NudgeIntent: CallbackAction<_NudgeIntent>(
+            onInvoke: (intent) {
+              _nudge(intent.direction);
+              return null;
+            },
+          ),
+        },
         child: LayoutBuilder(
           builder: (context, constraints) {
             final height = constraints.maxHeight;
@@ -137,4 +160,10 @@ class _SliderPainter extends CustomPainter {
   @override
   bool shouldRepaint(_SliderPainter old) =>
       old.value != value || old.focused != focused;
+}
+
+class _NudgeIntent extends Intent {
+  const _NudgeIntent(this.direction);
+
+  final int direction;
 }

@@ -60,53 +60,51 @@ void main() {
     // expect(find.byType(AppShell), findsNothing);
   });
 
-  testWidgets(
-    'active rail item uses accentMuted background and accent icon/label',
-    (WidgetTester tester) async {
-      final router = createRouter();
-      addTearDown(router.dispose);
+  testWidgets('active rail item uses accentMuted background, accent icon and a '
+      'readable label', (WidgetTester tester) async {
+    final router = createRouter();
+    addTearDown(router.dispose);
 
-      // LumeApp reads providers (open files), so it needs a scope.
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            playerEngineProvider.overrideWithValue(FakeEngine()),
-            // The real keychain does disk work that fake time never finishes.
-            secureStoreProvider.overrideWithValue(MemorySecureStore()),
-          ],
-          child: LumeApp(router: router),
-        ),
-      );
+    // LumeApp reads providers (open files), so it needs a scope.
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          playerEngineProvider.overrideWithValue(FakeEngine()),
+          // The real keychain does disk work that fake time never finishes.
+          secureStoreProvider.overrideWithValue(MemorySecureStore()),
+        ],
+        child: LumeApp(router: router),
+      ),
+    );
 
-      // Initial route is /home, so Home rail item should be selected.
-      // Find the container for the Home item - it is the first
-      // _RailItem in the rail.
-      final homeText = find.text('Home').first;
-      expect(homeText, findsOneWidget);
+    // Initial route is /home, so Home rail item should be selected.
+    // Find the container for the Home item - it is the first
+    // _RailItem in the rail.
+    final homeText = find.text('Home').first;
+    expect(homeText, findsOneWidget);
 
-      // The Home text is inside the rail item - find its
-      // AnimatedContainer ancestor.
-      final homeContainer = find.ancestor(
-        of: homeText,
-        matching: find.byType(AnimatedContainer),
-      );
-      expect(homeContainer, findsOneWidget);
+    // The Home text is inside the rail item - find its
+    // AnimatedContainer ancestor.
+    final homeContainer = find.ancestor(
+      of: homeText,
+      matching: find.byType(AnimatedContainer),
+    );
+    expect(homeContainer, findsOneWidget);
 
-      final container = tester.widget<AnimatedContainer>(homeContainer);
-      final decoration = container.decoration as BoxDecoration?;
-      expect(decoration, isNotNull);
-      expect(decoration!.color, equals(LumeColors.accentMuted));
+    final container = tester.widget<AnimatedContainer>(homeContainer);
+    final decoration = container.decoration as BoxDecoration?;
+    expect(decoration, isNotNull);
+    expect(decoration!.color, equals(LumeColors.accentMuted));
 
-      // Icon and label should use accent color.
-      final icon = tester.widget<Icon>(
-        find.descendant(of: homeContainer, matching: find.byType(Icon)).first,
-      );
-      expect(icon.color, equals(LumeColors.accent));
+    // Icon in accent; the label in accentHover keeps 4.5:1 (P8-04).
+    final icon = tester.widget<Icon>(
+      find.descendant(of: homeContainer, matching: find.byType(Icon)).first,
+    );
+    expect(icon.color, equals(LumeColors.accent));
 
-      final text = tester.widget<Text>(
-        find.descendant(of: homeContainer, matching: find.byType(Text)).first,
-      );
-      expect(text.style?.color, equals(LumeColors.accent));
-    },
-  );
+    final text = tester.widget<Text>(
+      find.descendant(of: homeContainer, matching: find.byType(Text)).first,
+    );
+    expect(text.style?.color, equals(LumeColors.accentHover));
+  });
 }

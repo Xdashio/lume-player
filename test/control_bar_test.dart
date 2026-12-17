@@ -272,4 +272,25 @@ void main() {
     expect(calls.volumes, isNotEmpty);
     expect(calls.volumes.last, closeTo(50, 1));
   });
+
+  testWidgets('every control bar button is labelled, with its shortcut '
+      '(P8-04)', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await _pump(tester);
+
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+    for (final tip in [
+      'Play (Space)',
+      'Back 10 seconds (J)',
+      'Forward 10 seconds (L)',
+      'Mute (M)',
+      'Mini-player (P)',
+      'Subtitles (C)',
+      'Settings (G)',
+      'Fullscreen (F)',
+    ]) {
+      expect(find.semantics.byLabel(tip), findsOne, reason: tip);
+    }
+    semantics.dispose();
+  });
 }

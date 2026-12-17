@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:lume/core/errors.dart';
 import 'package:lume/core/theme/tokens.dart';
+import 'package:lume/core/widgets/focus_ring.dart';
 import 'package:lume/data/api/opensubtitles_client.dart';
 import 'package:lume/data/secure_store.dart';
 import 'package:lume/features/settings/application/opensubtitles_account.dart';
@@ -410,25 +411,30 @@ class _AdvancedHeader extends StatelessWidget {
     return Semantics(
       button: true,
       expanded: open,
-      child: InkWell(
-        key: const ValueKey('os-advanced'),
-        onTap: onTap,
+      child: FocusRing(
         borderRadius: BorderRadius.circular(LumeRadius.sm),
-        child: SizedBox(
-          height: LumeSizes.panelRow,
-          child: Row(
-            children: [
-              Text(
-                l10n.osAdvanced,
-                style: LumeType.body.copyWith(color: LumeColors.textSecondary),
-              ),
-              const SizedBox(width: LumeSpacing.xs),
-              Icon(
-                open ? LucideIcons.chevronUp : LucideIcons.chevronDown,
-                size: LumeSizes.panelRowIcon,
-                color: LumeColors.textSecondary,
-              ),
-            ],
+        child: InkWell(
+          key: const ValueKey('os-advanced'),
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(LumeRadius.sm),
+          child: SizedBox(
+            height: LumeSizes.panelRow,
+            child: Row(
+              children: [
+                Text(
+                  l10n.osAdvanced,
+                  style: LumeType.body.copyWith(
+                    color: LumeColors.textSecondary,
+                  ),
+                ),
+                const SizedBox(width: LumeSpacing.xs),
+                Icon(
+                  open ? LucideIcons.chevronUp : LucideIcons.chevronDown,
+                  size: LumeSizes.panelRowIcon,
+                  color: LumeColors.textSecondary,
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -637,7 +643,7 @@ class _PrimaryButton extends StatelessWidget {
   Widget build(BuildContext context) => FilledButton(
     onPressed: busy ? null : onPressed,
     style: FilledButton.styleFrom(
-      backgroundColor: LumeColors.accent,
+      backgroundColor: LumeColors.accentFill,
       foregroundColor: LumeColors.textPrimary,
       disabledBackgroundColor: LumeColors.accentMuted,
       disabledForegroundColor: LumeColors.textSecondary,

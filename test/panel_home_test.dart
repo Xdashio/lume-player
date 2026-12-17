@@ -175,4 +175,16 @@ void main() {
       expect(find.text('SUBTITLES'), findsOneWidget, reason: tap);
     }
   });
+
+  testWidgets('every panel control is labelled and its text clears 4.5:1 '
+      '(P8-04)', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await pump(tester);
+    await selectTracks(tester);
+    await tester.pumpAndSettle();
+
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(textContrastGuideline));
+    semantics.dispose();
+  });
 }

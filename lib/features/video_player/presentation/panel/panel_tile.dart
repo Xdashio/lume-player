@@ -1,4 +1,5 @@
 import 'package:lume/core/theme/tokens.dart';
+import 'package:lume/core/widgets/focus_ring.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Panel home tile (docs/06 — Tile): 105×62, `tile` background, radius md,
@@ -31,53 +32,56 @@ class PanelTile extends StatelessWidget {
         child: Material(
           color: LumeColors.tile,
           borderRadius: radius,
-          child: InkWell(
-            onTap: onTap,
+          child: FocusRing(
             borderRadius: radius,
-            hoverColor: LumeColors.tileHover,
-            focusColor: LumeColors.tileHover,
-            splashFactory: NoSplash.splashFactory,
-            child: Padding(
-              padding: const EdgeInsets.all(LumeSpacing.md),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Row(
-                    children: [
-                      Icon(
-                        icon,
-                        size: LumeSizes.tileIcon,
-                        color: LumeColors.textSecondary,
-                      ),
-                      const SizedBox(width: LumeSpacing.xs),
-                      Expanded(
-                        child: Text(
-                          label.toUpperCase(),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: LumeType.caption.copyWith(
-                            color: LumeColors.textSecondary,
+            child: InkWell(
+              onTap: onTap,
+              borderRadius: radius,
+              hoverColor: LumeColors.tileHover,
+              focusColor: LumeColors.tileHover,
+              splashFactory: NoSplash.splashFactory,
+              child: Padding(
+                padding: const EdgeInsets.all(LumeSpacing.md),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Row(
+                      children: [
+                        Icon(
+                          icon,
+                          size: LumeSizes.tileIcon,
+                          color: LumeColors.textSecondary,
+                        ),
+                        const SizedBox(width: LumeSpacing.xs),
+                        Expanded(
+                          child: Text(
+                            label.toUpperCase(),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: LumeType.caption.copyWith(
+                              color: LumeColors.textSecondary,
+                            ),
                           ),
                         ),
-                      ),
-                    ],
-                  ),
-                  // A value a little too wide shrinks to fit rather than
-                  // losing its end ("English 5.1", not "English …").
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: AlignmentDirectional.centerStart,
-                    child: Text(
-                      value,
-                      maxLines: 1,
-                      softWrap: false,
-                      style: LumeType.bodyStrong.copyWith(
-                        color: LumeColors.textPrimary,
+                      ],
+                    ),
+                    // A value a little too wide shrinks to fit rather than
+                    // losing its end ("English 5.1", not "English …").
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Text(
+                        value,
+                        maxLines: 1,
+                        softWrap: false,
+                        style: LumeType.bodyStrong.copyWith(
+                          color: LumeColors.textPrimary,
+                        ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),

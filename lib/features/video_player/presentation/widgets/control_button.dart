@@ -41,6 +41,8 @@ class _ControlButtonState extends State<ControlButton> {
     return Tooltip(
       message: widget.tooltip,
       child: Semantics(
+        // Always its own node, so a neighbour never merges into it.
+        container: true,
         button: true,
         enabled: widget.onPressed != null,
         toggled: widget.active ? true : null,

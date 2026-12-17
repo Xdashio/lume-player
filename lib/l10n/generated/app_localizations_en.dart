@@ -1424,4 +1424,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String videoMenuSpeedValue(String speed) {
     return '$speed×';
   }
+
+  @override
+  String musicSearchTooltip(String mod) {
+    return 'Search ($mod+F)';
+  }
 }

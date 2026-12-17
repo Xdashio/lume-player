@@ -2,6 +2,7 @@ import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:lume/core/theme/theme.dart';
 import 'package:lume/core/theme/tokens.dart';
+import 'package:lume/core/widgets/focus_ring.dart';
 import 'package:lume/features/music_library/presentation/mini_bar.dart';
 import 'package:lume/features/now_playing/presentation/now_playing_view.dart';
 import 'package:lume/features/open_files/presentation/open_files_scope.dart';
@@ -157,8 +158,9 @@ class _RailLogo extends StatelessWidget {
 }
 
 /// One navigation entry: icon over label; selected entries get the
-/// [LumeColors.accentMuted] background with [LumeColors.accent] icon/label
-/// (docs/06 — components, design reference PNGs).
+/// [LumeColors.accentMuted] background with an [LumeColors.accent] icon and
+/// an [LumeColors.accentHover] label, which keeps text at 4.5:1 on the muted
+/// background (docs/06 — components, Accessibility).
 class _RailItem extends StatelessWidget {
   const _RailItem({
     required this.icon,
@@ -175,33 +177,41 @@ class _RailItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final foreground = selected ? LumeColors.accent : LumeColors.textSecondary;
+    final text = selected ? LumeColors.accentHover : LumeColors.textSecondary;
     final background = selected ? LumeColors.accentMuted : null;
+    final radius = BorderRadius.circular(LumeRadius.md);
 
     return Padding(
       padding: const EdgeInsets.only(bottom: LumeSpacing.xs),
-      child: Tooltip(
-        message: label,
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(LumeRadius.md),
-          child: AnimatedContainer(
-            duration: LumeMotion.fast,
-            curve: LumeMotion.fastCurve,
-            padding: const EdgeInsets.symmetric(
-              vertical: LumeSpacing.sm,
-              horizontal: LumeSpacing.md,
-            ),
-            decoration: BoxDecoration(
-              color: background,
-              borderRadius: BorderRadius.circular(LumeRadius.md),
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(icon, color: foreground),
-                const SizedBox(height: LumeSpacing.xs),
-                Text(label, style: LumeType.body.copyWith(color: foreground)),
-              ],
+      child: Semantics(
+        selected: selected,
+        child: Tooltip(
+          message: label,
+          child: FocusRing(
+            borderRadius: radius,
+            child: InkWell(
+              onTap: onTap,
+              borderRadius: radius,
+              child: AnimatedContainer(
+                duration: LumeMotion.durationOf(context, LumeMotion.fast),
+                curve: LumeMotion.fastCurve,
+                padding: const EdgeInsets.symmetric(
+                  vertical: LumeSpacing.sm,
+                  horizontal: LumeSpacing.md,
+                ),
+                decoration: BoxDecoration(
+                  color: background,
+                  borderRadius: BorderRadius.circular(LumeRadius.md),
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(icon, color: foreground),
+                    const SizedBox(height: LumeSpacing.xs),
+                    Text(label, style: LumeType.body.copyWith(color: text)),
+                  ],
+                ),
+              ),
             ),
           ),
         ),

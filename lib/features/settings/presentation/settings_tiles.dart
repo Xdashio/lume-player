@@ -85,15 +85,18 @@ class SettingsRow extends StatelessWidget {
   final String? hint;
   final Widget trailing;
 
+  // One node, so a screen reader reads the control with its name.
   @override
-  Widget build(BuildContext context) => Row(
-    children: [
-      Expanded(
-        child: SettingsLabel(title: title, hint: hint),
-      ),
-      const SizedBox(width: LumeSpacing.md),
-      trailing,
-    ],
+  Widget build(BuildContext context) => MergeSemantics(
+    child: Row(
+      children: [
+        Expanded(
+          child: SettingsLabel(title: title, hint: hint),
+        ),
+        const SizedBox(width: LumeSpacing.md),
+        trailing,
+      ],
+    ),
   );
 }
 

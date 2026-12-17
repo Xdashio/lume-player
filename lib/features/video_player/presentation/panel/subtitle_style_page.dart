@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:lume/core/theme/tokens.dart';
+import 'package:lume/core/widgets/focus_ring.dart';
 import 'package:lume/features/video_player/application/subtitle_style.dart';
 import 'package:lume/features/video_player/presentation/panel/floating_panel.dart';
 import 'package:lume/features/video_player/presentation/panel/panel_row.dart';
@@ -223,38 +224,41 @@ class _Swatch extends StatelessWidget {
       excludeSemantics: true,
       child: Tooltip(
         message: label,
-        child: InkWell(
-          onTap: onTap,
-          customBorder: const CircleBorder(),
-          hoverColor: LumeColors.controlHover,
-          splashFactory: NoSplash.splashFactory,
-          child: SizedBox.square(
-            dimension: LumeSizes.minHit,
-            child: Center(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: selected ? LumeColors.accent : LumeColors.divider,
-                    width: selected ? 2 : 1,
-                  ),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.all(2),
-                  child: Container(
-                    width: size,
-                    height: size,
-                    decoration: BoxDecoration(
-                      color: color,
-                      shape: BoxShape.circle,
+        child: FocusRing(
+          borderRadius: BorderRadius.circular(LumeRadius.sm),
+          child: InkWell(
+            onTap: onTap,
+            customBorder: const CircleBorder(),
+            hoverColor: LumeColors.controlHover,
+            splashFactory: NoSplash.splashFactory,
+            child: SizedBox.square(
+              dimension: LumeSizes.minHit,
+              child: Center(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: selected ? LumeColors.accent : LumeColors.divider,
+                      width: selected ? 2 : 1,
                     ),
-                    child: selected
-                        ? const Icon(
-                            LucideIcons.check,
-                            size: 14,
-                            color: LumeColors.subtitleOutline,
-                          )
-                        : null,
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(2),
+                    child: Container(
+                      width: size,
+                      height: size,
+                      decoration: BoxDecoration(
+                        color: color,
+                        shape: BoxShape.circle,
+                      ),
+                      child: selected
+                          ? const Icon(
+                              LucideIcons.check,
+                              size: 14,
+                              color: LumeColors.subtitleOutline,
+                            )
+                          : null,
+                    ),
                   ),
                 ),
               ),

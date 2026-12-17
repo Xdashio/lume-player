@@ -216,7 +216,7 @@ class _AutoSync extends ConsumerWidget {
             key: const ValueKey('sync-start'),
             onPressed: () => unawaited(sync.start(SyncMode.quick)),
             style: FilledButton.styleFrom(
-              backgroundColor: LumeColors.accent,
+              backgroundColor: LumeColors.accentFill,
               foregroundColor: LumeColors.textPrimary,
               textStyle: LumeType.bodyStrong,
               shape: RoundedRectangleBorder(

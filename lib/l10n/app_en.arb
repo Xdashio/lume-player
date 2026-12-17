@@ -1928,5 +1928,15 @@
         "type": "String"
       }
     }
+  },
+  "musicSearchTooltip": "Search ({mod}+F)",
+  "@musicSearchTooltip": {
+    "description": "Tooltip on the music search box, with its shortcut.",
+    "placeholders": {
+      "mod": {
+        "type": "String",
+        "example": "Ctrl"
+      }
+    }
   }
 }

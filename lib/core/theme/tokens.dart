@@ -35,14 +35,19 @@ abstract final class LumeColors {
   /// Labels, captions.
   static const textSecondary = Color(0xFF9EA1AE);
 
-  /// Min/max slider labels.
-  static const textTertiary = Color(0xFF6B6E7B);
+  /// Min/max slider labels, column headings, quiet numbers. Kept at 4.5:1
+  /// on `panel` and `surface` (docs/06 — Accessibility).
+  static const textTertiary = Color(0xFF7F8290);
 
   /// Accent — toggles, slider fill, selected, primary button.
   static const accent = Color(0xFF6E73D6);
 
   /// Accent hover.
   static const accentHover = Color(0xFF7F84E2);
+
+  /// Fill of filled (primary) buttons: a deeper accent, so their
+  /// `textPrimary` label clears 4.5:1 (docs/06 — Accessibility, P8-04).
+  static const accentFill = Color(0xFF5A5FC8);
 
   /// Selected row background — `#6E73D6` @ 20%.
   static const accentMuted = Color(0x336E73D6);

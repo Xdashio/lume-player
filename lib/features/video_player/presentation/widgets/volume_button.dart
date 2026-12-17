@@ -48,6 +48,9 @@ class _VolumeButtonState extends State<VolumeButton> {
       child: Focus(
         skipTraversal: true,
         canRequestFocus: false,
+        // Not a node of its own: it would merge the mute button and the
+        // volume slider into one control for a screen reader (P8-04).
+        includeSemantics: false,
         onFocusChange: (focused) => setState(() => _expanded = focused),
         child: Row(
           mainAxisSize: MainAxisSize.min,

@@ -21,6 +21,18 @@ ThemeData lumeTheme() {
         outline: LumeColors.divider,
       );
 
+  // docs/06 — Accessibility: a 2px accent ring just outside a focused
+  // button. Unfocused, null keeps each button's own border.
+  BorderSide? ring(Set<WidgetState> states) =>
+      states.contains(WidgetState.focused)
+      ? const BorderSide(
+          color: LumeColors.accent,
+          width: LumeSizes.focusRing,
+          strokeAlign: BorderSide.strokeAlignOutside,
+        )
+      : null;
+  final focusRing = ButtonStyle(side: WidgetStateProperty.resolveWith(ring));
+
   return ThemeData(
     useMaterial3: true,
     brightness: Brightness.dark,
@@ -37,6 +49,32 @@ ThemeData lumeTheme() {
     ),
     iconTheme: const IconThemeData(color: LumeColors.textSecondary),
     dividerTheme: const DividerThemeData(color: LumeColors.divider),
+    iconButtonTheme: IconButtonThemeData(style: focusRing),
+    textButtonTheme: TextButtonThemeData(style: focusRing),
+    filledButtonTheme: FilledButtonThemeData(
+      style: focusRing.copyWith(
+        backgroundColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.disabled)
+              ? null
+              : LumeColors.accentFill,
+        ),
+      ),
+    ),
+    outlinedButtonTheme: OutlinedButtonThemeData(style: focusRing),
+    // A switch can't take an outside ring without moving its layout, so
+    // a focused switch draws its track outline in accent at ring width.
+    switchTheme: SwitchThemeData(
+      trackOutlineColor: WidgetStateProperty.resolveWith(
+        (states) =>
+            states.contains(WidgetState.focused) ? LumeColors.accent : null,
+      ),
+      trackOutlineWidth: WidgetStateProperty.resolveWith(
+        (states) =>
+            states.contains(WidgetState.focused) ? LumeSizes.focusRing : null,
+      ),
+    ),
+    segmentedButtonTheme: SegmentedButtonThemeData(style: focusRing),
+    menuButtonTheme: MenuButtonThemeData(style: focusRing),
     hoverColor: LumeColors.tileHover,
     focusColor: LumeColors.accentMuted,
     splashColor: LumeColors.accentMuted,

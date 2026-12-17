@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:lume/core/theme/tokens.dart';
+import 'package:lume/core/widgets/focus_ring.dart';
 import 'package:lume/data/db/database.dart';
 import 'package:lume/features/music_library/application/music_playback.dart';
 import 'package:lume/features/music_library/presentation/library_cards.dart';
@@ -289,73 +290,76 @@ class _QueueRowState extends State<_QueueRow> {
       child: MouseRegion(
         onEnter: (_) => setState(() => _hover = true),
         onExit: (_) => setState(() => _hover = false),
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: widget.onTap,
-          child: Container(
-            height: LumeSizes.trackRow,
-            padding: const EdgeInsets.symmetric(horizontal: LumeSpacing.sm),
-            decoration: BoxDecoration(
-              color: _hover ? LumeColors.controlHover : null,
-              borderRadius: BorderRadius.circular(LumeRadius.sm),
-            ),
-            child: Row(
-              children: [
-                SizedBox(
-                  width: LumeSizes.trackNumber,
-                  child: Center(child: lead),
-                ),
-                const SizedBox(width: LumeSpacing.md),
-                Expanded(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        track.title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: LumeType.body.copyWith(
-                          color: widget.current
-                              ? LumeColors.accent
-                              : LumeColors.textPrimary,
-                        ),
-                      ),
-                      Text(
-                        '${track.artist} · ${track.album}',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: LumeType.caption.copyWith(
-                          color: LumeColors.textSecondary,
-                        ),
-                      ),
-                    ],
+        child: FocusTapTarget(
+          onActivate: widget.onTap,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: widget.onTap,
+            child: Container(
+              height: LumeSizes.trackRow,
+              padding: const EdgeInsets.symmetric(horizontal: LumeSpacing.sm),
+              decoration: BoxDecoration(
+                color: _hover ? LumeColors.controlHover : null,
+                borderRadius: BorderRadius.circular(LumeRadius.sm),
+              ),
+              child: Row(
+                children: [
+                  SizedBox(
+                    width: LumeSizes.trackNumber,
+                    child: Center(child: lead),
                   ),
-                ),
-                SizedBox(
-                  width: LumeSizes.trackDuration,
-                  child: Text(
-                    trackLength(track.durationMs),
-                    textAlign: TextAlign.right,
-                    style: LumeType.mono.copyWith(
-                      color: LumeColors.textSecondary,
+                  const SizedBox(width: LumeSpacing.md),
+                  Expanded(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          track.title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: LumeType.body.copyWith(
+                            color: widget.current
+                                ? LumeColors.accent
+                                : LumeColors.textPrimary,
+                          ),
+                        ),
+                        Text(
+                          '${track.artist} · ${track.album}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: LumeType.caption.copyWith(
+                            color: LumeColors.textSecondary,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                ),
-                SizedBox(
-                  width: LumeSizes.minHit,
-                  child: _hover && remove != null
-                      ? IconButton(
-                          tooltip: l10n.queueRemove,
-                          padding: EdgeInsets.zero,
-                          iconSize: 16,
-                          color: LumeColors.textSecondary,
-                          icon: const Icon(LucideIcons.x),
-                          onPressed: remove,
-                        )
-                      : null,
-                ),
-              ],
+                  SizedBox(
+                    width: LumeSizes.trackDuration,
+                    child: Text(
+                      trackLength(track.durationMs),
+                      textAlign: TextAlign.right,
+                      style: LumeType.mono.copyWith(
+                        color: LumeColors.textSecondary,
+                      ),
+                    ),
+                  ),
+                  SizedBox(
+                    width: LumeSizes.minHit,
+                    child: _hover && remove != null
+                        ? IconButton(
+                            tooltip: l10n.queueRemove,
+                            padding: EdgeInsets.zero,
+                            iconSize: 16,
+                            color: LumeColors.textSecondary,
+                            icon: const Icon(LucideIcons.x),
+                            onPressed: remove,
+                          )
+                        : null,
+                  ),
+                ],
+              ),
             ),
           ),
         ),
