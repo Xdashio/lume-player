@@ -18,8 +18,10 @@ class NowPlayingPanel extends ConsumerWidget {
   final Track track;
   final MusicPlayback music;
 
-  /// The card's fill: the panel colour, lighter so the cover shows through.
-  static const fill = Color(0x9916171F);
+  /// The card's fill: the panel colour at 60%, so the cover shows through.
+  /// Built from the panel token (not a fixed colour) so it follows the
+  /// theme once there is a light one.
+  static Color fillFrom(Color panel) => panel.withValues(alpha: 0.6);
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -30,7 +32,7 @@ class NowPlayingPanel extends ConsumerWidget {
 
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: fill,
+        color: fillFrom(LumeColors.panel),
         borderRadius: BorderRadius.circular(LumeRadius.lg),
         border: Border.all(color: LumeColors.panelBorder),
       ),
