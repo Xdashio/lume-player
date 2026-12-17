@@ -132,12 +132,7 @@ class _Page extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(
-          LumeSpacing.xxxl,
-          LumeSpacing.lg,
-          LumeSpacing.xxxl,
-          LumeSpacing.xxl,
-        ),
+        padding: LumeLayout.subPagePadding.copyWith(bottom: LumeSpacing.xxl),
         children: [
           const Align(alignment: Alignment.centerLeft, child: _BackButton()),
           const SizedBox(height: LumeSpacing.sm),

@@ -427,3 +427,37 @@ abstract final class LumeElevation {
     BoxShadow(color: Color(0x80000000), offset: Offset(0, 12), blurRadius: 32),
   ];
 }
+
+/// Page layout (docs/06 — Layout, D-03): every library page starts at the
+/// sidebar's edge with the same gutter and grows with the window. Only
+/// reading text has a width limit.
+abstract final class LumeLayout {
+  /// Space between the sidebar and a page, and on the page's right.
+  static const gutter = LumeSpacing.xxxl;
+
+  /// Space around a top-level page (Home, Music, Settings).
+  static const pagePadding = EdgeInsets.fromLTRB(
+    gutter,
+    LumeSpacing.xxl,
+    gutter,
+    0,
+  );
+
+  /// Space around a page reached with a back arrow (Queue, album, artist,
+  /// playlist): the arrow takes the header's left edge.
+  static const subPagePadding = EdgeInsets.fromLTRB(
+    gutter,
+    LumeSpacing.lg,
+    gutter,
+    0,
+  );
+
+  /// Widest a block of reading text grows (lyrics, help, long notes).
+  static const readingMaxWidth = 680.0;
+
+  /// Height of every page header row (title + actions).
+  static const headerHeight = LumeSizes.minHit;
+
+  /// Gap between a page header and the content under it.
+  static const headerGap = LumeSpacing.lg;
+}

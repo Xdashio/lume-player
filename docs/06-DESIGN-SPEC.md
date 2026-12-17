@@ -122,6 +122,14 @@ Panel: shadow `0 12 32 rgba(0,0,0,.5)` + 1px `panelBorder`.
 `volumeSlider 88` (expanded width) · `focusRing 2` · `scrimHeight 180`.
 Extra colors: `controlHover` `#FFFFFF14`, `knob` `#FFFFFF`.
 
+## Layout (`LumeLayout`, D-03)
+- Pages start at the sidebar's edge. Gutter 32 on the left and right, 24 on top
+  (16 on pages reached with a back arrow, where the arrow takes the header's left edge).
+- Nothing is centered and nothing is capped: rows and grids grow with the window.
+- Only reading text (lyrics, long help, notes) stops at 680 (`ReadingWidth`), against the left edge.
+- Every page header is one row 36 high: back arrow (sub-pages), title in `titleL`, actions on the right
+  (`PageHeader`). 16 between the header and the content.
+
 ## Components
 
 ### Floating panel

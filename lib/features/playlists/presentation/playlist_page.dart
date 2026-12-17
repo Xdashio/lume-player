@@ -6,6 +6,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/core/widgets/focus_ring.dart';
+import 'package:lume/core/widgets/page_frame.dart';
 import 'package:lume/core/widgets/toast.dart';
 import 'package:lume/data/db/daos/playlist_dao.dart';
 import 'package:lume/data/db/database.dart';
@@ -148,13 +149,8 @@ class _Frame extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Padding(
-        padding: const EdgeInsets.fromLTRB(
-          LumeSpacing.xxxl,
-          LumeSpacing.lg,
-          LumeSpacing.xxxl,
-          0,
-        ),
+      body: PageFrame(
+        subPage: true,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [

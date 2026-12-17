@@ -11,6 +11,7 @@ import 'package:lume/core/widgets/empty_state.dart';
 import 'package:lume/core/widgets/focus_ring.dart';
 import 'package:lume/core/widgets/lume_mark.dart';
 import 'package:lume/core/widgets/lume_menu.dart';
+import 'package:lume/core/widgets/page_frame.dart';
 import 'package:lume/core/widgets/toast.dart';
 import 'package:lume/data/db/database.dart';
 import 'package:lume/features/music_library/application/library_views.dart';
@@ -77,13 +78,7 @@ class _MusicScreenState extends ConsumerState<MusicScreen> {
       child: Focus(
         autofocus: true,
         child: Scaffold(
-          body: Padding(
-            padding: const EdgeInsets.fromLTRB(
-              LumeSpacing.xxxl,
-              LumeSpacing.xxl,
-              LumeSpacing.xxxl,
-              0,
-            ),
+          body: PageFrame(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -96,7 +91,7 @@ class _MusicScreenState extends ConsumerState<MusicScreen> {
                         )
                       : null,
                 ),
-                const SizedBox(height: LumeSpacing.lg),
+                const SizedBox(height: LumeLayout.headerGap),
                 Expanded(child: body),
               ],
             ),
@@ -275,42 +270,34 @@ class _Header extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    return SizedBox(
-      height: LumeSizes.minHit,
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              l10n.navMusic,
-              style: LumeType.titleL.copyWith(color: context.lume.textPrimary),
-            ),
-          ),
-          const ScanStatus(),
-          if (search case final search?) ...[
-            const SizedBox(width: LumeSpacing.lg),
-            search,
-          ],
-          const SizedBox(width: LumeSpacing.md),
-          IconButton(
-            tooltip: l10n.queueOpen,
-            color: context.lume.textSecondary,
-            icon: const Icon(LucideIcons.listMusic, size: 20),
-            onPressed: () => unawaited(context.push('/music/queue')),
-          ),
-          if (showAdd) ...[
-            const SizedBox(width: LumeSpacing.sm),
-            TextButton.icon(
-              onPressed: () => addFolder(context, ref),
-              icon: const Icon(LucideIcons.folderPlus, size: 18),
-              label: Text(l10n.musicAddFolder),
-              style: TextButton.styleFrom(
-                foregroundColor: context.lume.textPrimary,
-                textStyle: LumeType.bodyStrong,
-              ),
-            ),
-          ],
+    return PageHeader(
+      title: l10n.navMusic,
+      actions: [
+        const ScanStatus(),
+        if (search case final search?) ...[
+          const SizedBox(width: LumeSpacing.lg),
+          search,
         ],
-      ),
+        const SizedBox(width: LumeSpacing.md),
+        IconButton(
+          tooltip: l10n.queueOpen,
+          color: context.lume.textSecondary,
+          icon: const Icon(LucideIcons.listMusic, size: 20),
+          onPressed: () => unawaited(context.push('/music/queue')),
+        ),
+        if (showAdd) ...[
+          const SizedBox(width: LumeSpacing.sm),
+          TextButton.icon(
+            onPressed: () => addFolder(context, ref),
+            icon: const Icon(LucideIcons.folderPlus, size: 18),
+            label: Text(l10n.musicAddFolder),
+            style: TextButton.styleFrom(
+              foregroundColor: context.lume.textPrimary,
+              textStyle: LumeType.bodyStrong,
+            ),
+          ),
+        ],
+      ],
     );
   }
 }

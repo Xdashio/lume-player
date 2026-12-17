@@ -1,5 +1,6 @@
 import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
+import 'package:lume/core/widgets/page_frame.dart';
 import 'package:lume/features/settings/presentation/about_section.dart';
 import 'package:lume/features/settings/presentation/accounts_section.dart';
 import 'package:lume/features/settings/presentation/appearance_section.dart';
@@ -26,7 +27,7 @@ class SettingsScreen extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(LumeSpacing.xxxl),
+        padding: LumeLayout.pagePadding.copyWith(bottom: LumeLayout.gutter),
         child: Align(
           alignment: Alignment.topLeft,
           child: ConstrainedBox(
@@ -34,13 +35,8 @@ class SettingsScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  l10n.navSettings,
-                  style: LumeType.titleL.copyWith(
-                    color: context.lume.textPrimary,
-                  ),
-                ),
-                const SizedBox(height: LumeSpacing.xxl),
+                PageHeader(title: l10n.navSettings),
+                const SizedBox(height: LumeLayout.headerGap),
                 const AppearanceSettingsSection(),
                 const GeneralSettingsSection(),
                 const PlaybackSettingsSection(),

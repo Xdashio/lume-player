@@ -6,6 +6,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/core/widgets/focus_ring.dart';
+import 'package:lume/core/widgets/page_frame.dart';
 import 'package:lume/core/widgets/tag_style.dart';
 import 'package:lume/data/db/database.dart';
 import 'package:lume/features/music_library/application/music_playback.dart';
@@ -29,34 +30,21 @@ class QueueScreen extends ConsumerWidget {
     final controller = ref.read(musicPlaybackProvider.notifier);
     final current = music.current;
     return Scaffold(
-      body: Padding(
-        padding: const EdgeInsets.fromLTRB(
-          LumeSpacing.xxxl,
-          LumeSpacing.lg,
-          LumeSpacing.xxxl,
-          0,
-        ),
+      body: PageFrame(
+        subPage: true,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Row(
-              children: [
-                IconButton(
-                  tooltip: l10n.musicBack,
-                  color: context.lume.textSecondary,
-                  icon: const Icon(LucideIcons.arrowLeft, size: 20),
-                  onPressed: () =>
-                      context.canPop() ? context.pop() : context.go('/music'),
-                ),
-                const SizedBox(width: LumeSpacing.sm),
-                Expanded(
-                  child: Text(
-                    l10n.queueTitle,
-                    style: LumeType.titleL.copyWith(
-                      color: context.lume.textPrimary,
-                    ),
-                  ),
-                ),
+            PageHeader(
+              title: l10n.queueTitle,
+              leading: IconButton(
+                tooltip: l10n.musicBack,
+                color: context.lume.textSecondary,
+                icon: const Icon(LucideIcons.arrowLeft, size: 20),
+                onPressed: () =>
+                    context.canPop() ? context.pop() : context.go('/music'),
+              ),
+              actions: [
                 _ModeButton(
                   tooltip: music.shuffle
                       ? l10n.queueShuffleOn
@@ -91,7 +79,7 @@ class QueueScreen extends ConsumerWidget {
                 ),
               ],
             ),
-            const SizedBox(height: LumeSpacing.xl),
+            const SizedBox(height: LumeLayout.headerGap),
             if (current == null)
               Expanded(
                 child: MusicEmptyState(
