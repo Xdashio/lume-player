@@ -28,6 +28,7 @@ Future<_Calls> _pump(
   bool isFullscreen = false,
   bool withPanelButtons = false,
   bool subtitlesActive = false,
+  bool withMiniPlayer = false,
 }) async {
   final calls = _Calls();
   await tester.pumpWidget(
@@ -50,6 +51,7 @@ Future<_Calls> _pump(
             onSubtitles: withPanelButtons ? () => calls.subtitles++ : null,
             onSettings: withPanelButtons ? () => calls.settings++ : null,
             subtitlesActive: subtitlesActive,
+            onMiniPlayer: withMiniPlayer ? () {} : null,
           ),
         ),
       ),
@@ -276,7 +278,7 @@ void main() {
   testWidgets('every control bar button is labelled, with its shortcut '
       '(P8-04)', (tester) async {
     final semantics = tester.ensureSemantics();
-    await _pump(tester);
+    await _pump(tester, withPanelButtons: true, withMiniPlayer: true);
 
     await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
     for (final tip in [
@@ -285,7 +287,8 @@ void main() {
       'Forward 10 seconds (L)',
       'Mute (M)',
       'Mini-player (P)',
-      'Subtitles (C)',
+      // The CC button opens the Subtitles page; C itself toggles them (P8-08).
+      'Subtitles',
       'Settings (G)',
       'Fullscreen (F)',
     ]) {

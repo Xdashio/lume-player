@@ -1,5 +1,6 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:lume/core/languages.dart';
+import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/features/video_player/presentation/track_labels.dart'
     show languageName;
@@ -33,10 +34,10 @@ class LanguageList extends StatelessWidget {
             key: Key('lang-$code'),
             label: Text(
               '${i + 1}. ${_name(code)}',
-              style: LumeType.body.copyWith(color: LumeColors.textPrimary),
+              style: LumeType.body.copyWith(color: context.lume.textPrimary),
             ),
-            backgroundColor: LumeColors.tileHover,
-            side: const BorderSide(color: LumeColors.divider),
+            backgroundColor: context.lume.tileHover,
+            side: BorderSide(color: context.lume.divider),
             deleteIcon: const Icon(LucideIcons.x, size: 14),
             deleteButtonTooltipMessage: l10n.settingsRemoveLanguage(
               _name(code),
@@ -47,7 +48,7 @@ class LanguageList extends StatelessWidget {
           PopupMenuButton<String>(
             key: const Key('lang-add'),
             tooltip: l10n.settingsAddLanguage,
-            color: LumeColors.panel,
+            color: context.lume.panel,
             onSelected: (code) => onChanged([...codes, code]),
             itemBuilder: (context) => [
               for (final code in left)
@@ -56,7 +57,7 @@ class LanguageList extends StatelessWidget {
                   child: Text(
                     _name(code),
                     style: LumeType.body.copyWith(
-                      color: LumeColors.textPrimary,
+                      color: context.lume.textPrimary,
                     ),
                   ),
                 ),
@@ -69,16 +70,12 @@ class LanguageList extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(
-                    LucideIcons.plus,
-                    size: 16,
-                    color: LumeColors.accent,
-                  ),
+                  Icon(LucideIcons.plus, size: 16, color: context.lume.accent),
                   const SizedBox(width: LumeSpacing.xs),
                   Text(
                     l10n.settingsAddLanguage,
                     style: LumeType.bodyStrong.copyWith(
-                      color: LumeColors.accent,
+                      color: context.lume.accent,
                     ),
                   ),
                 ],

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/data/db/database.dart' show Track;
 import 'package:lume/features/music_library/application/music_playback.dart';
@@ -272,8 +273,8 @@ class _LyricLineView extends StatelessWidget {
                 curve: LumeMotion.baseCurve,
                 style: LumeType.titleL.copyWith(
                   color: current
-                      ? LumeColors.textPrimary
-                      : LumeColors.textSecondary,
+                      ? context.lume.textPrimary
+                      : context.lume.textSecondary,
                   height: 1.3,
                 ),
                 child: Text(text),
@@ -303,7 +304,7 @@ class _PlainLyrics extends StatelessWidget {
           Text(
             text.trim(),
             style: LumeType.title.copyWith(
-              color: LumeColors.textPrimary,
+              color: context.lume.textPrimary,
               height: 1.6,
             ),
           ),
@@ -323,8 +324,10 @@ class _Credit extends StatelessWidget {
   final String text;
 
   @override
-  Widget build(BuildContext context) =>
-      Text(text, style: LumeType.mono.copyWith(color: LumeColors.textTertiary));
+  Widget build(BuildContext context) => Text(
+    text,
+    style: LumeType.mono.copyWith(color: context.lume.textTertiary),
+  );
 }
 
 class _Loading extends StatelessWidget {
@@ -337,17 +340,17 @@ class _Loading extends StatelessWidget {
     child: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const SizedBox.square(
+        SizedBox.square(
           dimension: 20,
           child: CircularProgressIndicator(
             strokeWidth: 2,
-            color: LumeColors.textSecondary,
+            color: context.lume.textSecondary,
           ),
         ),
         const SizedBox(height: LumeSpacing.md),
         Text(
           label,
-          style: LumeType.body.copyWith(color: LumeColors.textSecondary),
+          style: LumeType.body.copyWith(color: context.lume.textSecondary),
         ),
       ],
     ),
@@ -379,18 +382,18 @@ class _Message extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 32, color: LumeColors.textTertiary),
+            Icon(icon, size: 32, color: context.lume.textTertiary),
             const SizedBox(height: LumeSpacing.md),
             Text(
               title,
               textAlign: TextAlign.center,
-              style: LumeType.title.copyWith(color: LumeColors.textPrimary),
+              style: LumeType.title.copyWith(color: context.lume.textPrimary),
             ),
             const SizedBox(height: LumeSpacing.xs),
             Text(
               body,
               textAlign: TextAlign.center,
-              style: LumeType.body.copyWith(color: LumeColors.textSecondary),
+              style: LumeType.body.copyWith(color: context.lume.textSecondary),
             ),
             if (retry != null) ...[
               const SizedBox(height: LumeSpacing.lg),
@@ -399,8 +402,8 @@ class _Message extends StatelessWidget {
                 icon: const Icon(LucideIcons.refreshCw, size: 16),
                 label: Text(l10n.lyricsRetry),
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: LumeColors.textPrimary,
-                  side: const BorderSide(color: LumeColors.panelBorder),
+                  foregroundColor: context.lume.textPrimary,
+                  side: BorderSide(color: context.lume.panelBorder),
                   minimumSize: const Size(0, LumeSizes.minHit),
                 ),
               ),

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/features/video_player/application/audio_output_watcher.dart';
 import 'package:lume/features/video_player/application/watch_session.dart';
@@ -82,10 +83,10 @@ class AudioPage extends ConsumerWidget {
               selected: track.id == player.selectedAudioId,
               onTap: () => unawaited(pick(int.parse(track.id))),
             ),
-        const Divider(
+        Divider(
           height: LumeSpacing.lg,
           thickness: 1,
-          color: LumeColors.divider,
+          color: context.lume.divider,
         ),
         PanelRow(
           icon: LucideIcons.timer,
@@ -157,7 +158,7 @@ class AudioDelayPage extends ConsumerWidget {
               formatAudioDelay(delay),
               textAlign: TextAlign.center,
               style: LumeType.titleL.copyWith(
-                color: LumeColors.textPrimary,
+                color: context.lume.textPrimary,
                 fontFeatures: const [FontFeature.tabularFigures()],
               ),
             ),
@@ -172,7 +173,7 @@ class AudioDelayPage extends ConsumerWidget {
           textAlign: TextAlign.center,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: LumeType.caption.copyWith(color: LumeColors.textSecondary),
+          style: LumeType.caption.copyWith(color: context.lume.textSecondary),
         ),
         const SizedBox(height: LumeSpacing.lg),
         Row(
@@ -202,7 +203,7 @@ class AudioDelayPage extends ConsumerWidget {
               ? l10n.panelAudioDelayTotal(formatAudioDelay(total))
               : l10n.panelAudioDelayHint,
           textAlign: TextAlign.center,
-          style: LumeType.caption.copyWith(color: LumeColors.textTertiary),
+          style: LumeType.caption.copyWith(color: context.lume.textTertiary),
         ),
         const SizedBox(height: LumeSpacing.sm),
       ],
@@ -227,8 +228,8 @@ class _ResetDelay extends ConsumerWidget {
       child: TextButton(
         onPressed: atZero ? null : () => unawaited(_setDelay(ref, scope, 0)),
         style: TextButton.styleFrom(
-          foregroundColor: LumeColors.accentHover,
-          disabledForegroundColor: LumeColors.textTertiary,
+          foregroundColor: context.lume.accentHover,
+          disabledForegroundColor: context.lume.textTertiary,
           textStyle: LumeType.caption,
           minimumSize: const Size(LumeSizes.minHit, LumeSizes.minHit),
           padding: const EdgeInsets.symmetric(horizontal: LumeSpacing.sm),

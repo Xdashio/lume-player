@@ -1,4 +1,5 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/core/widgets/lume_slider.dart';
 import 'package:lume/l10n/generated/app_localizations.dart';
@@ -38,7 +39,7 @@ class PanelSlider extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final caption = LumeType.caption.copyWith(color: LumeColors.textTertiary);
+    final caption = LumeType.caption.copyWith(color: context.lume.textTertiary);
     final changed = value != defaultValue;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -51,7 +52,9 @@ class PanelSlider extends StatelessWidget {
               Expanded(
                 child: Text(
                   label,
-                  style: LumeType.body.copyWith(color: LumeColors.textPrimary),
+                  style: LumeType.body.copyWith(
+                    color: context.lume.textPrimary,
+                  ),
                 ),
               ),
               if (changed)
@@ -60,8 +63,8 @@ class PanelSlider extends StatelessWidget {
                   tooltip: l10n.panelResetTo(format(defaultValue)),
                   icon: const Icon(LucideIcons.rotateCcw),
                   iconSize: LumeSizes.tileIcon + 2,
-                  color: LumeColors.textSecondary,
-                  hoverColor: LumeColors.controlHover,
+                  color: context.lume.textSecondary,
+                  hoverColor: context.lume.controlHover,
                   constraints: const BoxConstraints.tightFor(
                     width: LumeSizes.minHit,
                     height: LumeSizes.minHit,
@@ -71,7 +74,7 @@ class PanelSlider extends StatelessWidget {
               Text(
                 format(value),
                 style: LumeType.body.copyWith(
-                  color: LumeColors.textPrimary,
+                  color: context.lume.textPrimary,
                   fontFeatures: const [FontFeature.tabularFigures()],
                 ),
               ),

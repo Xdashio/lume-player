@@ -1,4 +1,5 @@
 import 'package:go_router/go_router.dart';
+import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/core/widgets/album_art.dart';
 import 'package:lume/core/widgets/focus_ring.dart';
@@ -77,7 +78,7 @@ class _Card extends StatelessWidget {
         borderRadius: BorderRadius.circular(LumeRadius.md),
         child: InkWell(
           borderRadius: BorderRadius.circular(LumeRadius.md),
-          hoverColor: LumeColors.controlHover,
+          hoverColor: context.lume.controlHover,
           onTap: onTap,
           child: LayoutBuilder(
             builder: (context, constraints) => Column(
@@ -91,7 +92,7 @@ class _Card extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   textAlign: align,
                   style: LumeType.bodyStrong.copyWith(
-                    color: LumeColors.textPrimary,
+                    color: context.lume.textPrimary,
                   ),
                 ),
                 Text(
@@ -100,7 +101,7 @@ class _Card extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   textAlign: align,
                   style: LumeType.caption.copyWith(
-                    color: LumeColors.textSecondary,
+                    color: context.lume.textSecondary,
                   ),
                 ),
               ],
@@ -196,7 +197,7 @@ class SectionTitle extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: LumeSpacing.md),
       child: Text(
         text,
-        style: LumeType.title.copyWith(color: LumeColors.textPrimary),
+        style: LumeType.title.copyWith(color: context.lume.textPrimary),
       ),
     );
   }

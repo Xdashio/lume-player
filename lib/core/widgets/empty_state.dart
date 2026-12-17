@@ -1,3 +1,4 @@
+import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -25,19 +26,23 @@ class EmptyState extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: LumeSizes.emptyIcon, color: LumeColors.textTertiary),
+          Icon(
+            icon,
+            size: LumeSizes.emptyIcon,
+            color: context.lume.textTertiary,
+          ),
           const SizedBox(height: LumeSpacing.lg),
           Text(
             title,
             textAlign: TextAlign.center,
-            style: LumeType.title.copyWith(color: LumeColors.textPrimary),
+            style: LumeType.title.copyWith(color: context.lume.textPrimary),
           ),
           if (body != null) ...[
             const SizedBox(height: LumeSpacing.sm),
             Text(
               body,
               textAlign: TextAlign.center,
-              style: LumeType.body.copyWith(color: LumeColors.textSecondary),
+              style: LumeType.body.copyWith(color: context.lume.textSecondary),
             ),
           ],
           if (action != null) ...[

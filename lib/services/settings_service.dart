@@ -33,6 +33,7 @@ abstract final class SettingKeys {
   static const eqBands = 'eq.bands';
   static const eqPreamp = 'eq.preamp';
 
+  static const uiThemeMode = 'ui.themeMode';
   static const uiMiniPlayerBounds = 'ui.miniPlayerBounds';
   static const openSubtitlesUsername = 'opensubtitles.username';
 
@@ -156,6 +157,7 @@ abstract class AppSettings with _$AppSettings {
     @Default('Flat') String eqPreset,
     @Default([0, 0, 0, 0, 0, 0, 0, 0, 0, 0]) List<double> eqBands,
     @Default(0.0) double eqPreamp,
+    @Default('system') String themeMode,
     MiniPlayerBounds? miniPlayerBounds,
     String? openSubtitlesUsername,
   }) = _AppSettings;
@@ -233,6 +235,9 @@ class AppSettingsController extends _$AppSettingsController {
   Future<Result<void, LumeError>> setMusicReplayGain(String value) => _update(
     () => ref.read(settingsServiceProvider).setMusicReplayGain(value),
   );
+
+  Future<Result<void, LumeError>> setThemeMode(String value) =>
+      _update(() => ref.read(settingsServiceProvider).setThemeMode(value));
 
   Future<Result<void, LumeError>> setEqEnabled({required bool enabled}) =>
       _update(() => ref.read(settingsServiceProvider).setEqEnabled(enabled));
@@ -336,6 +341,9 @@ class SettingsService {
   Future<Result<String, LumeError>> getMusicReplayGain() =>
       _readString(SettingKeys.musicReplayGain, _defaults.musicReplayGain);
 
+  Future<Result<String, LumeError>> getThemeMode() =>
+      _readString(SettingKeys.uiThemeMode, _defaults.themeMode);
+
   Future<Result<bool, LumeError>> getEqEnabled() =>
       _readBool(SettingKeys.eqEnabled, _defaults.eqEnabled);
 
@@ -423,6 +431,21 @@ class SettingsService {
       );
     }
     return _write(SettingKeys.musicReplayGain, value);
+  }
+
+  /// `system` follows the OS light/dark setting; `dark` and `light` pin it.
+  Future<Result<void, LumeError>> setThemeMode(String value) {
+    if (value != 'system' && value != 'dark' && value != 'light') {
+      return Future.value(
+        Result.failure(
+          LumeError(
+            code: LumeErrorCode.invalidSetting,
+            message: 'Invalid ui.themeMode value: $value',
+          ),
+        ),
+      );
+    }
+    return _write(SettingKeys.uiThemeMode, value);
   }
 
   Future<Result<void, LumeError>> setEqEnabled(bool value) =>
@@ -546,6 +569,11 @@ class SettingsService {
           musicReplayGain: decodeKey(
             SettingKeys.musicReplayGain,
             _defaults.musicReplayGain,
+            (v) => v! as String,
+          ),
+          themeMode: decodeKey(
+            SettingKeys.uiThemeMode,
+            _defaults.themeMode,
             (v) => v! as String,
           ),
           eqEnabled: decodeKey(

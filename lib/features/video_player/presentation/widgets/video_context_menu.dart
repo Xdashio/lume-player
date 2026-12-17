@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/features/video_player/application/watch_session.dart';
 import 'package:lume/features/video_player/presentation/track_labels.dart';
@@ -47,7 +48,7 @@ class _VideoContextMenuState extends ConsumerState<VideoContextMenu> {
       controller: _menu,
       consumeOutsideTap: true,
       style: MenuStyle(
-        backgroundColor: const WidgetStatePropertyAll(LumeColors.panel),
+        backgroundColor: WidgetStatePropertyAll(context.lume.panel),
         shape: WidgetStatePropertyAll(
           RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(LumeRadius.md),
@@ -160,7 +161,7 @@ class _VideoContextMenuState extends ConsumerState<VideoContextMenu> {
   }) => MenuItemButton(
     key: ValueKey(key),
     leadingIcon: selected
-        ? const Icon(LucideIcons.check, size: 16, color: LumeColors.accent)
+        ? Icon(LucideIcons.check, size: 16, color: context.lume.accent)
         : const SizedBox(width: 16),
     onPressed: onPressed,
     child: Text(label),

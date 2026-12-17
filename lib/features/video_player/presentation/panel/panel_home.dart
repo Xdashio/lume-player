@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/features/equalizer/application/eq_controller.dart';
 import 'package:lume/features/equalizer/presentation/equalizer_dialog.dart';
@@ -99,11 +100,11 @@ class PanelHome extends ConsumerWidget {
           chevron: true,
           onTap: () => unawaited(showEqualizerDialog(context)),
         ),
-        const Padding(
-          padding: EdgeInsets.symmetric(vertical: LumeSpacing.xs),
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: LumeSpacing.xs),
           child: ColoredBox(
-            color: LumeColors.divider,
-            child: SizedBox(height: 1),
+            color: context.lume.divider,
+            child: const SizedBox(height: 1),
           ),
         ),
         PanelRow(
@@ -161,7 +162,7 @@ class PanelComingSoon extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: LumeSpacing.sm),
       child: Text(
         AppLocalizations.of(context).panelComingSoon,
-        style: LumeType.body.copyWith(color: LumeColors.textSecondary),
+        style: LumeType.body.copyWith(color: context.lume.textSecondary),
       ),
     );
   }

@@ -1,3 +1,4 @@
+import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/core/widgets/focus_ring.dart';
 import 'package:material_ui/material_ui.dart';
@@ -35,7 +36,7 @@ class PanelSegmented<T> extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(LumeSizes.segmentPadding),
       decoration: BoxDecoration(
-        color: LumeColors.tile,
+        color: context.lume.tile,
         borderRadius: BorderRadius.circular(LumeRadius.sm),
       ),
       child: Row(
@@ -50,7 +51,7 @@ class PanelSegmented<T> extends StatelessWidget {
                   child: InkWell(
                     onTap: () => onChanged(segment.value),
                     borderRadius: inner,
-                    hoverColor: LumeColors.controlHover,
+                    hoverColor: context.lume.controlHover,
                     splashFactory: NoSplash.splashFactory,
                     child: AnimatedContainer(
                       duration: duration,
@@ -58,7 +59,7 @@ class PanelSegmented<T> extends StatelessWidget {
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
                         color: segment.value == selected
-                            ? LumeColors.segmentSelected
+                            ? context.lume.segmentSelected
                             : null,
                         borderRadius: inner,
                       ),
@@ -67,8 +68,8 @@ class PanelSegmented<T> extends StatelessWidget {
                         maxLines: 1,
                         style: LumeType.body.copyWith(
                           color: segment.value == selected
-                              ? LumeColors.textPrimary
-                              : LumeColors.textSecondary,
+                              ? context.lume.textPrimary
+                              : context.lume.textSecondary,
                         ),
                       ),
                     ),

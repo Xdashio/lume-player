@@ -1,4 +1,5 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/core/widgets/empty_state.dart';
 import 'package:lume/l10n/generated/app_localizations.dart';
@@ -39,7 +40,7 @@ class OpenFailedView extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final name = fileName;
     return ColoredBox(
-      color: LumeColors.surface,
+      color: context.lume.surface,
       child: EmptyState(
         icon: LucideIcons.fileX,
         title: l10n.playerCantPlay,

@@ -5,6 +5,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
 import 'package:go_router/go_router.dart';
+import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:media_kit/media_kit.dart';
@@ -334,7 +335,7 @@ class _SpikeScreenState extends State<SpikeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: LumeColors.surface,
+      backgroundColor: context.lume.surface,
       body: Padding(
         padding: const EdgeInsets.all(LumeSpacing.lg),
         child: Column(
@@ -344,17 +345,14 @@ class _SpikeScreenState extends State<SpikeScreen> {
               children: [
                 IconButton(
                   onPressed: () => context.go('/home'),
-                  icon: const Icon(
-                    Icons.arrow_back,
-                    color: LumeColors.textPrimary,
-                  ),
+                  icon: Icon(Icons.arrow_back, color: context.lume.textPrimary),
                   tooltip: 'Back to Home',
                 ),
                 const SizedBox(width: LumeSpacing.sm),
                 Text(
                   'P0-04 Engine Spike',
                   style: LumeType.titleL.copyWith(
-                    color: LumeColors.textPrimary,
+                    color: context.lume.textPrimary,
                   ),
                 ),
                 const Spacer(),
@@ -373,12 +371,12 @@ class _SpikeScreenState extends State<SpikeScreen> {
                   child: TextField(
                     controller: _pathController,
                     style: LumeType.mono.copyWith(
-                      color: LumeColors.textPrimary,
+                      color: context.lume.textPrimary,
                     ),
-                    decoration: const InputDecoration(
+                    decoration: InputDecoration(
                       labelText: 'Media file path',
                       filled: true,
-                      fillColor: LumeColors.tile,
+                      fillColor: context.lume.tile,
                     ),
                   ),
                 ),
@@ -409,7 +407,7 @@ class _SpikeScreenState extends State<SpikeScreen> {
             const SizedBox(height: LumeSpacing.sm),
             Text(
               'Pos: ${_position.inSeconds}s / ${_duration.inSeconds}s  |  Vol: ${_volume.toStringAsFixed(0)}%',
-              style: LumeType.mono.copyWith(color: LumeColors.textSecondary),
+              style: LumeType.mono.copyWith(color: context.lume.textSecondary),
             ),
             const SizedBox(height: LumeSpacing.sm),
             Expanded(
@@ -432,15 +430,15 @@ class _SpikeScreenState extends State<SpikeScreen> {
                     child: Container(
                       padding: const EdgeInsets.all(LumeSpacing.md),
                       decoration: BoxDecoration(
-                        color: LumeColors.panel,
+                        color: context.lume.panel,
                         borderRadius: BorderRadius.circular(LumeRadius.md),
-                        border: Border.all(color: LumeColors.panelBorder),
+                        border: Border.all(color: context.lume.panelBorder),
                       ),
                       child: SingleChildScrollView(
                         child: SelectableText(
                           _trackListJson,
                           style: LumeType.mono.copyWith(
-                            color: LumeColors.textPrimary,
+                            color: context.lume.textPrimary,
                           ),
                         ),
                       ),
@@ -524,14 +522,14 @@ class _SpikeScreenState extends State<SpikeScreen> {
               child: Container(
                 padding: const EdgeInsets.all(LumeSpacing.sm),
                 decoration: BoxDecoration(
-                  color: LumeColors.tile,
+                  color: context.lume.tile,
                   borderRadius: BorderRadius.circular(LumeRadius.sm),
                 ),
                 child: SingleChildScrollView(
                   child: SelectableText(
                     _logOutput,
                     style: LumeType.mono.copyWith(
-                      color: LumeColors.textSecondary,
+                      color: context.lume.textSecondary,
                     ),
                   ),
                 ),

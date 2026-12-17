@@ -1,4 +1,5 @@
 import 'package:flutter/services.dart';
+import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -82,7 +83,10 @@ class _FocusRingState extends State<FocusRing> {
                         ? null
                         : widget.borderRadius +
                               const BorderRadius.all(Radius.circular(width)),
-                    border: Border.all(color: LumeColors.accent, width: width),
+                    border: Border.all(
+                      color: context.lume.accent,
+                      width: width,
+                    ),
                   ),
                 ),
               ),

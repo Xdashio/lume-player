@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/services/cover_art.dart';
 import 'package:lume/services/library_service.dart';
@@ -56,11 +57,11 @@ class AlbumArtPlaceholder extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DecoratedBox(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [LumeColors.tileHover, LumeColors.tile],
+          colors: [context.lume.tileHover, context.lume.tile],
         ),
       ),
       child: SizedBox.square(
@@ -69,7 +70,7 @@ class AlbumArtPlaceholder extends StatelessWidget {
           child: Icon(
             LucideIcons.discAlbum,
             size: size * 0.4,
-            color: LumeColors.textTertiary,
+            color: context.lume.textTertiary,
           ),
         ),
       ),

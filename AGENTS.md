@@ -13,8 +13,8 @@ built with Flutter + media_kit (libmpv). Read `docs/README.md` before any task.
    and LRCLIB (see `docs/05-INTEGRATIONS.md`). Do not add servers, analytics or telemetry.
 5. **Out of scope for v1:** quality/server selectors, Watch Party, casting, Android/iOS,
    streaming URLs beyond direct file paths. Do not build them. (Light/dark following
-   the system is planned as P8-07, see `docs/adr/0005-system-theme.md`; don't build it
-   before that task.)
+   the system is built in P8-07, see `docs/adr/0005-system-theme.md`: widgets read
+   colors from `context.lume`, not `LumeColors`, and the video player stays dark.)
 
 ## Stack (do not swap without an ADR)
 Flutter (stable) · Dart 3 · media_kit + media_kit_video + media_kit_libs_video ·

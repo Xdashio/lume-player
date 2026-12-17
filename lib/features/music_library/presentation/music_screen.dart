@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/core/widgets/empty_state.dart';
 import 'package:lume/core/widgets/focus_ring.dart';
@@ -144,19 +145,19 @@ class MusicSearchField extends ConsumerWidget {
             controller: controller,
             focusNode: focusNode,
             onChanged: search.type,
-            style: LumeType.body.copyWith(color: LumeColors.textPrimary),
-            cursorColor: LumeColors.accent,
+            style: LumeType.body.copyWith(color: context.lume.textPrimary),
+            cursorColor: context.lume.accent,
             decoration: InputDecoration(
               isDense: true,
               hintText: l10n.musicSearchHint,
               // On the tile fill, tertiary falls under 4.5:1.
               hintStyle: LumeType.body.copyWith(
-                color: LumeColors.textSecondary,
+                color: context.lume.textSecondary,
               ),
-              prefixIcon: const Icon(
+              prefixIcon: Icon(
                 LucideIcons.search,
                 size: 16,
-                color: LumeColors.textSecondary,
+                color: context.lume.textSecondary,
               ),
               suffixIcon: ListenableBuilder(
                 listenable: controller,
@@ -165,13 +166,13 @@ class MusicSearchField extends ConsumerWidget {
                     : IconButton(
                         tooltip: l10n.musicSearchClear,
                         iconSize: 16,
-                        color: LumeColors.textSecondary,
+                        color: context.lume.textSecondary,
                         icon: const Icon(LucideIcons.x),
                         onPressed: clear,
                       ),
               ),
               filled: true,
-              fillColor: LumeColors.tile,
+              fillColor: context.lume.tile,
               contentPadding: const EdgeInsets.symmetric(
                 horizontal: LumeSpacing.sm,
                 vertical: LumeSpacing.sm,
@@ -182,8 +183,8 @@ class MusicSearchField extends ConsumerWidget {
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(LumeRadius.sm),
-                borderSide: const BorderSide(
-                  color: LumeColors.accent,
+                borderSide: BorderSide(
+                  color: context.lume.accent,
                   width: LumeSizes.focusRing,
                 ),
               ),
@@ -280,7 +281,7 @@ class _Header extends ConsumerWidget {
           Expanded(
             child: Text(
               l10n.navMusic,
-              style: LumeType.titleL.copyWith(color: LumeColors.textPrimary),
+              style: LumeType.titleL.copyWith(color: context.lume.textPrimary),
             ),
           ),
           const ScanStatus(),
@@ -291,7 +292,7 @@ class _Header extends ConsumerWidget {
           const SizedBox(width: LumeSpacing.md),
           IconButton(
             tooltip: l10n.queueOpen,
-            color: LumeColors.textSecondary,
+            color: context.lume.textSecondary,
             icon: const Icon(LucideIcons.listMusic, size: 20),
             onPressed: () => unawaited(context.push('/music/queue')),
           ),
@@ -302,7 +303,7 @@ class _Header extends ConsumerWidget {
               icon: const Icon(LucideIcons.folderPlus, size: 18),
               label: Text(l10n.musicAddFolder),
               style: TextButton.styleFrom(
-                foregroundColor: LumeColors.accent,
+                foregroundColor: context.lume.accent,
                 textStyle: LumeType.bodyStrong,
               ),
             ),
@@ -333,7 +334,7 @@ class ScanStatus extends ConsumerWidget {
             total > 0
                 ? l10n.musicScanning(progress.scanned, total)
                 : l10n.musicScanStarting,
-            style: LumeType.caption.copyWith(color: LumeColors.textSecondary),
+            style: LumeType.caption.copyWith(color: context.lume.textSecondary),
           ),
           const SizedBox(height: LumeSpacing.xs),
           ClipRRect(
@@ -341,8 +342,8 @@ class ScanStatus extends ConsumerWidget {
             child: LinearProgressIndicator(
               value: total > 0 ? progress.scanned / total : null,
               minHeight: 3,
-              color: LumeColors.accent,
-              backgroundColor: LumeColors.progressTrack,
+              color: context.lume.accent,
+              backgroundColor: context.lume.progressTrack,
             ),
           ),
         ],
@@ -406,12 +407,12 @@ class _TabsState extends ConsumerState<_Tabs>
           controller: _tabs,
           isScrollable: true,
           tabAlignment: TabAlignment.start,
-          labelColor: LumeColors.textPrimary,
-          unselectedLabelColor: LumeColors.textSecondary,
+          labelColor: context.lume.textPrimary,
+          unselectedLabelColor: context.lume.textSecondary,
           labelStyle: LumeType.bodyStrong,
           unselectedLabelStyle: LumeType.body,
-          indicatorColor: LumeColors.accent,
-          dividerColor: LumeColors.divider,
+          indicatorColor: context.lume.accent,
+          dividerColor: context.lume.divider,
           tabs: [
             Tab(text: l10n.musicTabSongs),
             Tab(text: l10n.musicTabAlbums),
@@ -465,7 +466,7 @@ class _SongsTab extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const SongsHeader(),
-        const Divider(height: 1, color: LumeColors.divider),
+        Divider(height: 1, color: context.lume.divider),
         Expanded(child: _SongList(songs: songs)),
       ],
     );
@@ -520,7 +521,9 @@ class SongsHeader extends ConsumerWidget {
 
     Widget heading(SongSort sort, {bool end = false}) {
       final active = order.by == sort;
-      final color = active ? LumeColors.textPrimary : LumeColors.textTertiary;
+      final color = active
+          ? context.lume.textPrimary
+          : context.lume.textTertiary;
       return Semantics(
         button: true,
         label: names[sort],
@@ -569,7 +572,7 @@ class SongsHeader extends ConsumerWidget {
                 '#',
                 textAlign: TextAlign.center,
                 style: LumeType.caption.copyWith(
-                  color: LumeColors.textTertiary,
+                  color: context.lume.textTertiary,
                 ),
               ),
             ),
@@ -586,11 +589,11 @@ class SongsHeader extends ConsumerWidget {
               child: PopupMenuButton<SongSort>(
                 tooltip: l10n.musicSortBy,
                 padding: EdgeInsets.zero,
-                color: LumeColors.panel,
-                icon: const Icon(
+                color: context.lume.panel,
+                icon: Icon(
                   LucideIcons.arrowUpDown,
                   size: 16,
-                  color: LumeColors.textSecondary,
+                  color: context.lume.textSecondary,
                 ),
                 onSelected: sorter.sortBy,
                 itemBuilder: (context) => [
@@ -604,13 +607,13 @@ class SongsHeader extends ConsumerWidget {
                               name,
                               style: LumeType.body.copyWith(
                                 color: sort == order.by
-                                    ? LumeColors.accent
-                                    : LumeColors.textPrimary,
+                                    ? context.lume.accent
+                                    : context.lume.textPrimary,
                               ),
                             ),
                           ),
                           if (sort == order.by)
-                            Icon(arrow, size: 14, color: LumeColors.accent),
+                            Icon(arrow, size: 14, color: context.lume.accent),
                         ],
                       ),
                     ),

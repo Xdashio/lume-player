@@ -37,6 +37,40 @@ palette is added to this doc in P8-07, before any code.
 | `danger` | `#E5484D` | |
 | `scrim` | gradient `#000` 0%→70% | top/bottom of video behind controls |
 
+### Light palette (P8-07, ADR 0005) — proposed, for review
+Used by Home, Music, Queue, Settings, the mini bar, Now Playing and dialogs when the
+theme is light. The video player (`/player`, its panel, OSD and subtitles) keeps the dark
+values above in both modes. Contrast is against `surface` / `tile` (WCAG AA needs 4.5:1
+for text); every text color also passes on `tileHover` and `accentMuted`.
+
+| Token | Light hex | Contrast | Use |
+|-------|-----------|----------|-----|
+| `bg` | `#000000` | – | video only, unchanged |
+| `surface` | `#F6F7FA` | – | app background |
+| `panel` | `#FFFFFF` @ 96% | – | menus, dialogs, cards |
+| `panelBorder` | `#0E0F14` @ 10% | – | 1px border |
+| `tile` | `#ECEDF2` | – | tiles, inputs, art placeholder |
+| `tileHover` | `#E2E4EB` | – | hover |
+| `divider` | `#0E0F14` @ 10% | – | |
+| `textPrimary` | `#16171F` | 16.7 / 15.3 | |
+| `textSecondary` | `#474A57` | 8.2 / 7.5 | labels, captions |
+| `textTertiary` | `#5E6170` | 5.7 / 5.3 | slider min/max, hints |
+| `accent` | `#5258C4` | 5.5 / 5.1; white on it 5.9 | toggles, sliders, selected, links |
+| `accentHover` | `#454BB5` | 6.7 / 6.1; white on it 7.2 | |
+| `accentMuted` | `#5258C4` @ 14% | – | selected row |
+| `progressTrack` | `#0E0F14` @ 18% | – | mini bar / slider track |
+| `progressBuffered` | `#0E0F14` @ 32% | – | |
+| `success` | `#18704A` | 5.7 / 5.2 | |
+| `warning` | `#855509` | 5.9 / 5.4 | |
+| `danger` | `#B02E34` | 6.0 / 5.5 | |
+| `segmentSelected` | `#FFFFFF` | – | selected segment on `tile` |
+| `controlHover` | `#0E0F14` @ 6% | – | icon button hover |
+| `knob` | `#FFFFFF` + 1px `divider` ring | – | slider knob |
+| `subtitleBox`, `subtitleOutline`, scrims | unchanged | – | player only |
+
+The light accent is a shade darker than the dark one (`#6E73D6`) so that white button
+text and accent text both pass AA on a light background.
+
 ### Typography — Inter (bundled, OFL)
 | Token | Size/line | Weight | Use |
 |-------|-----------|--------|-----|

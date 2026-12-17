@@ -1,3 +1,4 @@
+import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/features/settings/presentation/settings_screen.dart';
 import 'package:material_ui/material_ui.dart';
@@ -28,7 +29,7 @@ class SettingsSection extends StatelessWidget {
             width: double.infinity,
             padding: const EdgeInsets.all(LumeSpacing.lg),
             decoration: BoxDecoration(
-              color: LumeColors.tile,
+              color: context.lume.tile,
               borderRadius: BorderRadius.circular(LumeRadius.md),
             ),
             child: Column(
@@ -37,7 +38,7 @@ class SettingsSection extends StatelessWidget {
                 for (var i = 0; i < children.length; i++) ...[
                   if (i > 0) ...[
                     const SizedBox(height: LumeSpacing.lg),
-                    const Divider(height: 1, color: LumeColors.divider),
+                    Divider(height: 1, color: context.lume.divider),
                     const SizedBox(height: LumeSpacing.lg),
                   ],
                   children[i],
@@ -62,11 +63,14 @@ class SettingsLabel extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      Text(title, style: LumeType.body.copyWith(color: LumeColors.textPrimary)),
+      Text(
+        title,
+        style: LumeType.body.copyWith(color: context.lume.textPrimary),
+      ),
       if (hint case final hint?)
         Text(
           hint,
-          style: LumeType.caption.copyWith(color: LumeColors.textSecondary),
+          style: LumeType.caption.copyWith(color: context.lume.textSecondary),
         ),
     ],
   );
@@ -176,7 +180,7 @@ class SettingsDropdown<T> extends StatelessWidget {
           value: value,
           child: Text(
             label(value),
-            style: LumeType.body.copyWith(color: LumeColors.textPrimary),
+            style: LumeType.body.copyWith(color: context.lume.textPrimary),
           ),
         ),
     ],

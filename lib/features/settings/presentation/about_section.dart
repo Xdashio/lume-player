@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:lume/core/app_info.dart';
 import 'package:lume/core/link_opener.dart';
-import 'package:lume/core/theme/tokens.dart';
+import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/widgets/toast.dart';
 import 'package:lume/features/settings/application/settings_actions.dart';
 import 'package:lume/features/settings/presentation/confirm_dialog.dart';
@@ -93,7 +93,9 @@ class ResetSettingsButton extends ConsumerWidget {
         onPressed: () => unawaited(_reset(context, ref)),
         icon: const Icon(LucideIcons.rotateCcw, size: 16),
         label: Text(l10n.settingsReset),
-        style: TextButton.styleFrom(foregroundColor: LumeColors.textSecondary),
+        style: TextButton.styleFrom(
+          foregroundColor: context.lume.textSecondary,
+        ),
       ),
     );
   }

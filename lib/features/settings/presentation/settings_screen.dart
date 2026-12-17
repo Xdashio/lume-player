@@ -1,6 +1,8 @@
+import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/features/settings/presentation/about_section.dart';
 import 'package:lume/features/settings/presentation/accounts_section.dart';
+import 'package:lume/features/settings/presentation/appearance_section.dart';
 import 'package:lume/features/settings/presentation/audio_section.dart';
 import 'package:lume/features/settings/presentation/general_section.dart';
 import 'package:lume/features/settings/presentation/library_section.dart';
@@ -35,10 +37,11 @@ class SettingsScreen extends StatelessWidget {
                 Text(
                   l10n.navSettings,
                   style: LumeType.titleL.copyWith(
-                    color: LumeColors.textPrimary,
+                    color: context.lume.textPrimary,
                   ),
                 ),
                 const SizedBox(height: LumeSpacing.xxl),
+                const AppearanceSettingsSection(),
                 const GeneralSettingsSection(),
                 const PlaybackSettingsSection(),
                 const SubtitleSettingsSection(),
@@ -71,7 +74,7 @@ class SettingsSectionTitle extends StatelessWidget {
     header: true,
     child: Text(
       text.toUpperCase(),
-      style: LumeType.caption.copyWith(color: LumeColors.textSecondary),
+      style: LumeType.caption.copyWith(color: context.lume.textSecondary),
     ),
   );
 }

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/core/widgets/focus_ring.dart';
 import 'package:lume/features/video_player/application/subtitle_style.dart';
@@ -145,7 +146,7 @@ class _SubtitleStylePageState extends ConsumerState<SubtitleStylePage> {
         ),
         Text(
           l10n.panelAssOverrideHint,
-          style: LumeType.caption.copyWith(color: LumeColors.textTertiary),
+          style: LumeType.caption.copyWith(color: context.lume.textTertiary),
         ),
       ],
     );
@@ -180,7 +181,7 @@ class _ColorSwatches extends StatelessWidget {
             alignment: AlignmentDirectional.centerStart,
             child: Text(
               l10n.panelSubtitleColor,
-              style: LumeType.body.copyWith(color: LumeColors.textPrimary),
+              style: LumeType.body.copyWith(color: context.lume.textPrimary),
             ),
           ),
         ),
@@ -229,7 +230,7 @@ class _Swatch extends StatelessWidget {
           child: InkWell(
             onTap: onTap,
             customBorder: const CircleBorder(),
-            hoverColor: LumeColors.controlHover,
+            hoverColor: context.lume.controlHover,
             splashFactory: NoSplash.splashFactory,
             child: SizedBox.square(
               dimension: LumeSizes.minHit,
@@ -238,7 +239,9 @@ class _Swatch extends StatelessWidget {
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     border: Border.all(
-                      color: selected ? LumeColors.accent : LumeColors.divider,
+                      color: selected
+                          ? context.lume.accent
+                          : context.lume.divider,
                       width: selected ? 2 : 1,
                     ),
                   ),
@@ -289,8 +292,8 @@ class _ResetStyle extends ConsumerWidget {
             ? null
             : ref.read(subtitleStyleControllerProvider.notifier).reset,
         style: TextButton.styleFrom(
-          foregroundColor: LumeColors.accentHover,
-          disabledForegroundColor: LumeColors.textTertiary,
+          foregroundColor: context.lume.accentHover,
+          disabledForegroundColor: context.lume.textTertiary,
           textStyle: LumeType.caption,
           minimumSize: const Size(LumeSizes.minHit, LumeSizes.minHit),
           padding: const EdgeInsets.symmetric(horizontal: LumeSpacing.sm),

@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/features/video_player/presentation/panel/colors_page.dart';
 import 'package:lume/features/video_player/presentation/panel/floating_panel.dart';
@@ -31,7 +32,9 @@ class PlaybackPage extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final player = ref.watch(playerControllerProvider);
     final controller = ref.read(playerControllerProvider.notifier);
-    final caption = LumeType.caption.copyWith(color: LumeColors.textSecondary);
+    final caption = LumeType.caption.copyWith(
+      color: context.lume.textSecondary,
+    );
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -148,7 +151,7 @@ class _SpeedValueState extends State<_SpeedValue> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final style = LumeType.bodyStrong.copyWith(
-      color: LumeColors.textPrimary,
+      color: context.lume.textPrimary,
       fontFeatures: const [FontFeature.tabularFigures()],
     );
     if (_editing) {
@@ -177,7 +180,7 @@ class _SpeedValueState extends State<_SpeedValue> {
                 isDense: true,
                 suffixText: 'x',
                 filled: true,
-                fillColor: LumeColors.tile,
+                fillColor: context.lume.tile,
                 contentPadding: const EdgeInsets.symmetric(
                   horizontal: LumeSpacing.sm,
                   vertical: LumeSpacing.xs,

@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/core/widgets/focus_ring.dart';
 import 'package:lume/core/widgets/toast.dart';
@@ -69,7 +70,7 @@ class _TrackRowState extends ConsumerState<TrackRow> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final track = widget.track;
-    final secondary = LumeType.body.copyWith(color: LumeColors.textSecondary);
+    final secondary = LumeType.body.copyWith(color: context.lume.textSecondary);
     final music = ref.watch(musicPlaybackProvider);
     final isCurrent = music.current?.path == track.path;
     final playing = isCurrent && music.loaded && music.playing;
@@ -120,7 +121,7 @@ class _TrackRowState extends ConsumerState<TrackRow> {
                 height: LumeSizes.trackRow,
                 padding: const EdgeInsets.symmetric(horizontal: LumeSpacing.sm),
                 decoration: BoxDecoration(
-                  color: _hover ? LumeColors.controlHover : null,
+                  color: _hover ? context.lume.controlHover : null,
                   borderRadius: BorderRadius.circular(LumeRadius.sm),
                 ),
                 child: Row(
@@ -135,8 +136,8 @@ class _TrackRowState extends ConsumerState<TrackRow> {
                               padding: EdgeInsets.zero,
                               iconSize: 16,
                               color: isCurrent
-                                  ? LumeColors.accent
-                                  : LumeColors.textSecondary,
+                                  ? context.lume.accent
+                                  : context.lume.textSecondary,
                               icon: Icon(
                                 playing ? LucideIcons.pause : LucideIcons.play,
                               ),
@@ -148,13 +149,13 @@ class _TrackRowState extends ConsumerState<TrackRow> {
                                   ? LucideIcons.audioLines
                                   : LucideIcons.pause,
                               size: 16,
-                              color: LumeColors.accent,
+                              color: context.lume.accent,
                             )
                           : Text(
                               widget.number?.toString() ?? '',
                               textAlign: TextAlign.center,
                               style: LumeType.mono.copyWith(
-                                color: LumeColors.textTertiary,
+                                color: context.lume.textTertiary,
                               ),
                             ),
                     ),
@@ -171,8 +172,8 @@ class _TrackRowState extends ConsumerState<TrackRow> {
                             overflow: TextOverflow.ellipsis,
                             style: LumeType.body.copyWith(
                               color: isCurrent
-                                  ? LumeColors.accent
-                                  : LumeColors.textPrimary,
+                                  ? context.lume.accent
+                                  : context.lume.textPrimary,
                             ),
                           ),
                           Text(
@@ -180,7 +181,7 @@ class _TrackRowState extends ConsumerState<TrackRow> {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: LumeType.caption.copyWith(
-                              color: LumeColors.textSecondary,
+                              color: context.lume.textSecondary,
                             ),
                           ),
                         ],
@@ -204,7 +205,7 @@ class _TrackRowState extends ConsumerState<TrackRow> {
                         trackLength(track.durationMs),
                         textAlign: TextAlign.right,
                         style: LumeType.mono.copyWith(
-                          color: LumeColors.textSecondary,
+                          color: context.lume.textSecondary,
                         ),
                       ),
                     ),
@@ -219,7 +220,7 @@ class _TrackRowState extends ConsumerState<TrackRow> {
                                 tooltip: l10n.musicMore,
                                 padding: EdgeInsets.zero,
                                 iconSize: 16,
-                                color: LumeColors.textSecondary,
+                                color: context.lume.textSecondary,
                                 icon: const Icon(LucideIcons.ellipsis),
                                 onPressed: () {
                                   final box =
@@ -258,7 +259,7 @@ class _TrackRowState extends ConsumerState<TrackRow> {
           value: value,
           child: Text(
             label,
-            style: LumeType.body.copyWith(color: LumeColors.textPrimary),
+            style: LumeType.body.copyWith(color: context.lume.textPrimary),
           ),
         );
     final where = RelativeRect.fromRect(
@@ -267,7 +268,7 @@ class _TrackRowState extends ConsumerState<TrackRow> {
     );
     final choice = await showMenu<TrackMenuAction>(
       context: context,
-      color: LumeColors.panel,
+      color: context.lume.panel,
       position: where,
       items: [
         item(TrackMenuAction.playNext, l10n.musicPlayNext),
@@ -331,14 +332,14 @@ class _TrackRowState extends ConsumerState<TrackRow> {
     const newPlaylist = -1;
     final picked = await showMenu<int>(
       context: context,
-      color: LumeColors.panel,
+      color: context.lume.panel,
       position: where,
       items: [
         PopupMenuItem(
           value: newPlaylist,
           child: Text(
             '${l10n.musicNewPlaylist}…',
-            style: LumeType.body.copyWith(color: LumeColors.accent),
+            style: LumeType.body.copyWith(color: context.lume.accent),
           ),
         ),
         if (playlists.isNotEmpty) const PopupMenuDivider(),
@@ -349,7 +350,7 @@ class _TrackRowState extends ConsumerState<TrackRow> {
               playlist.name,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: LumeType.body.copyWith(color: LumeColors.textPrimary),
+              style: LumeType.body.copyWith(color: context.lume.textPrimary),
             ),
           ),
       ],

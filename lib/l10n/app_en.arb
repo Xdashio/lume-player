@@ -1938,5 +1938,29 @@
         "example": "Ctrl"
       }
     }
+  },
+  "settingsAppearance": "Appearance",
+  "@settingsAppearance": {
+    "description": "Settings → Appearance (P8-07)."
+  },
+  "settingsTheme": "Theme",
+  "@settingsTheme": {
+    "description": "Settings → Appearance (P8-07)."
+  },
+  "settingsThemeHint": "System follows your computer's light or dark setting. Videos always play on a dark screen.",
+  "@settingsThemeHint": {
+    "description": "Settings → Appearance (P8-07)."
+  },
+  "settingsThemeSystem": "System",
+  "@settingsThemeSystem": {
+    "description": "Settings → Appearance (P8-07)."
+  },
+  "settingsThemeDark": "Dark",
+  "@settingsThemeDark": {
+    "description": "Settings → Appearance (P8-07)."
+  },
+  "settingsThemeLight": "Light",
+  "@settingsThemeLight": {
+    "description": "Settings → Appearance (P8-07)."
   }
 }

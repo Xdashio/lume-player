@@ -240,6 +240,7 @@ class PlayerShortcuts extends ConsumerWidget {
 
   /// Mini-player on/off (P, and Esc while it is on).
   final VoidCallback? onToggleMiniPlayer;
+
   /// S key: save a screenshot.
   final VoidCallback? onScreenshot;
 

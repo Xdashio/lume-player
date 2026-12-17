@@ -1,3 +1,4 @@
+import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/core/widgets/focus_ring.dart';
 import 'package:material_ui/material_ui.dart';
@@ -21,14 +22,14 @@ class PanelStepButton extends StatelessWidget {
     return Tooltip(
       message: tooltip,
       child: Material(
-        color: LumeColors.tile,
+        color: context.lume.tile,
         borderRadius: BorderRadius.circular(LumeRadius.sm),
         child: FocusRing(
           borderRadius: BorderRadius.circular(LumeRadius.sm),
           child: InkWell(
             onTap: onPressed,
             borderRadius: BorderRadius.circular(LumeRadius.sm),
-            hoverColor: LumeColors.tileHover,
+            hoverColor: context.lume.tileHover,
             splashFactory: NoSplash.splashFactory,
             child: SizedBox(
               height: LumeSizes.minHit,
@@ -36,7 +37,7 @@ class PanelStepButton extends StatelessWidget {
                 child: Text(
                   label,
                   style: LumeType.body.copyWith(
-                    color: LumeColors.textPrimary,
+                    color: context.lume.textPrimary,
                     fontFeatures: const [FontFeature.tabularFigures()],
                   ),
                 ),

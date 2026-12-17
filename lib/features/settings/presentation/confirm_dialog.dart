@@ -1,3 +1,4 @@
+import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
@@ -14,16 +15,16 @@ Future<bool?> showSettingsConfirm(
   builder: (context) {
     final l10n = AppLocalizations.of(context);
     return AlertDialog(
-      backgroundColor: LumeColors.panel,
+      backgroundColor: context.lume.panel,
       title: Text(
         title,
-        style: LumeType.title.copyWith(color: LumeColors.textPrimary),
+        style: LumeType.title.copyWith(color: context.lume.textPrimary),
       ),
       content: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 420),
         child: Text(
           body,
-          style: LumeType.body.copyWith(color: LumeColors.textSecondary),
+          style: LumeType.body.copyWith(color: context.lume.textSecondary),
         ),
       ),
       actions: [
@@ -31,7 +32,7 @@ Future<bool?> showSettingsConfirm(
           onPressed: () => Navigator.of(context).pop(),
           child: Text(
             l10n.actionCancel,
-            style: LumeType.body.copyWith(color: LumeColors.textSecondary),
+            style: LumeType.body.copyWith(color: context.lume.textSecondary),
           ),
         ),
         TextButton(
@@ -39,7 +40,7 @@ Future<bool?> showSettingsConfirm(
           onPressed: () => Navigator.of(context).pop(true),
           child: Text(
             confirmLabel,
-            style: LumeType.bodyStrong.copyWith(color: LumeColors.accent),
+            style: LumeType.bodyStrong.copyWith(color: context.lume.accent),
           ),
         ),
       ],

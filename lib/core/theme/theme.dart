@@ -1,32 +1,40 @@
+import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Dark application theme built entirely from tokens (docs/06-DESIGN-SPEC.md).
-///
-/// Dark theme only in v1 — there is no light theme setting.
-ThemeData lumeTheme() {
+/// The application theme for [palette], built entirely from tokens
+/// (docs/06). [LumePalette.dark] by default; the app also builds
+/// [LumePalette.light] and follows `ui.themeMode` (ADR 0005).
+ThemeData lumeTheme([LumePalette palette = LumePalette.dark]) {
+  final brightness = palette.brightness;
   final colorScheme =
       ColorScheme.fromSeed(
-        seedColor: LumeColors.accent,
-        brightness: Brightness.dark,
+        seedColor: palette.accent,
+        brightness: brightness,
       ).copyWith(
-        primary: LumeColors.accent,
-        onPrimary: LumeColors.textPrimary,
-        secondary: LumeColors.accent,
-        onSecondary: LumeColors.textPrimary,
-        surface: LumeColors.surface,
-        onSurface: LumeColors.textPrimary,
-        error: LumeColors.danger,
-        onError: LumeColors.textPrimary,
-        outline: LumeColors.divider,
+        primary: palette.accent,
+        onPrimary: palette.onAccent,
+        secondary: palette.accent,
+        onSecondary: palette.onAccent,
+        surface: palette.surface,
+        onSurface: palette.textPrimary,
+        onSurfaceVariant: palette.textSecondary,
+        error: palette.danger,
+        onError: palette.onAccent,
+        outline: palette.divider,
+        outlineVariant: palette.divider,
+        surfaceContainerHighest: palette.tile,
       );
+  final base = brightness == Brightness.dark
+      ? Typography.material2021().white
+      : Typography.material2021().black;
 
   // docs/06 — Accessibility: a 2px accent ring just outside a focused
   // button. Unfocused, null keeps each button's own border.
   BorderSide? ring(Set<WidgetState> states) =>
       states.contains(WidgetState.focused)
-      ? const BorderSide(
-          color: LumeColors.accent,
+      ? BorderSide(
+          color: palette.accent,
           width: LumeSizes.focusRing,
           strokeAlign: BorderSide.strokeAlignOutside,
         )
@@ -35,20 +43,27 @@ ThemeData lumeTheme() {
 
   return ThemeData(
     useMaterial3: true,
-    brightness: Brightness.dark,
+    brightness: brightness,
     fontFamily: LumeType.fontFamily,
     colorScheme: colorScheme,
-    scaffoldBackgroundColor: LumeColors.surface,
-    canvasColor: LumeColors.panel,
-    textTheme: const TextTheme(
-      titleLarge: LumeType.titleL,
-      titleMedium: LumeType.title,
-      bodyMedium: LumeType.body,
-      labelLarge: LumeType.bodyStrong,
-      labelSmall: LumeType.caption,
-    ),
-    iconTheme: const IconThemeData(color: LumeColors.textSecondary),
-    dividerTheme: const DividerThemeData(color: LumeColors.divider),
+    scaffoldBackgroundColor: palette.surface,
+    canvasColor: palette.panel,
+    textTheme: base
+        .merge(
+          const TextTheme(
+            titleLarge: LumeType.titleL,
+            titleMedium: LumeType.title,
+            bodyMedium: LumeType.body,
+            labelLarge: LumeType.bodyStrong,
+            labelSmall: LumeType.caption,
+          ),
+        )
+        .apply(
+          bodyColor: palette.textPrimary,
+          displayColor: palette.textPrimary,
+        ),
+    iconTheme: IconThemeData(color: palette.textSecondary),
+    dividerTheme: DividerThemeData(color: palette.divider),
     iconButtonTheme: IconButtonThemeData(style: focusRing),
     textButtonTheme: TextButtonThemeData(style: focusRing),
     filledButtonTheme: FilledButtonThemeData(
@@ -56,7 +71,9 @@ ThemeData lumeTheme() {
         backgroundColor: WidgetStateProperty.resolveWith(
           (states) => states.contains(WidgetState.disabled)
               ? null
-              : LumeColors.accentFill,
+              : brightness == Brightness.dark
+              ? LumeColors.accentFill
+              : palette.accent,
         ),
       ),
     ),
@@ -66,7 +83,7 @@ ThemeData lumeTheme() {
     switchTheme: SwitchThemeData(
       trackOutlineColor: WidgetStateProperty.resolveWith(
         (states) =>
-            states.contains(WidgetState.focused) ? LumeColors.accent : null,
+            states.contains(WidgetState.focused) ? palette.accent : null,
       ),
       trackOutlineWidth: WidgetStateProperty.resolveWith(
         (states) =>
@@ -75,9 +92,10 @@ ThemeData lumeTheme() {
     ),
     segmentedButtonTheme: SegmentedButtonThemeData(style: focusRing),
     menuButtonTheme: MenuButtonThemeData(style: focusRing),
-    hoverColor: LumeColors.tileHover,
-    focusColor: LumeColors.accentMuted,
-    splashColor: LumeColors.accentMuted,
-    highlightColor: LumeColors.accentMuted,
+    hoverColor: palette.tileHover,
+    focusColor: palette.accentMuted,
+    splashColor: palette.accentMuted,
+    highlightColor: palette.accentMuted,
+    extensions: [palette],
   );
 }

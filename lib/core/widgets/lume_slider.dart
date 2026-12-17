@@ -1,4 +1,5 @@
 import 'package:flutter/services.dart';
+import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -88,7 +89,11 @@ class _LumeSliderState extends State<LumeSlider> {
                 height: LumeSizes.minHit,
                 width: width,
                 child: CustomPaint(
-                  painter: _SliderPainter(value: _value, focused: _focused),
+                  painter: _SliderPainter(
+                    value: _value,
+                    focused: _focused,
+                    colors: context.lume,
+                  ),
                 ),
               ),
             );
@@ -106,9 +111,14 @@ class _NudgeIntent extends Intent {
 }
 
 class _SliderPainter extends CustomPainter {
-  _SliderPainter({required this.value, required this.focused});
+  _SliderPainter({
+    required this.value,
+    required this.focused,
+    required this.colors,
+  });
 
   final double value;
+  final LumePalette colors;
   final bool focused;
 
   @override
@@ -127,7 +137,7 @@ class _SliderPainter extends CustomPainter {
       centerY + LumeSizes.sliderTrack / 2,
       const Radius.circular(LumeRadius.pill),
     );
-    canvas.drawRRect(track, Paint()..color = LumeColors.progressTrack);
+    canvas.drawRRect(track, Paint()..color = colors.progressTrack);
 
     final fill = RRect.fromLTRBR(
       left,
@@ -137,17 +147,17 @@ class _SliderPainter extends CustomPainter {
       const Radius.circular(LumeRadius.pill),
     );
     canvas
-      ..drawRRect(fill, Paint()..color = LumeColors.accent)
+      ..drawRRect(fill, Paint()..color = colors.accent)
       ..drawCircle(
         Offset(knobX, centerY),
         knobRadius,
-        Paint()..color = LumeColors.knob,
+        Paint()..color = colors.knob,
       )
       ..drawCircle(
         Offset(knobX, centerY),
         knobRadius - LumeSizes.sliderKnobRing / 2,
         Paint()
-          ..color = LumeColors.accent
+          ..color = colors.accent
           ..style = PaintingStyle.stroke
           ..strokeWidth = LumeSizes.sliderKnobRing,
       );
@@ -157,7 +167,7 @@ class _SliderPainter extends CustomPainter {
         Offset(knobX, centerY),
         knobRadius + LumeSizes.focusRing,
         Paint()
-          ..color = LumeColors.accent
+          ..color = colors.accent
           ..style = PaintingStyle.stroke
           ..strokeWidth = LumeSizes.focusRing,
       );
@@ -166,5 +176,5 @@ class _SliderPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_SliderPainter old) =>
-      old.value != value || old.focused != focused;
+      old.value != value || old.focused != focused || old.colors != colors;
 }

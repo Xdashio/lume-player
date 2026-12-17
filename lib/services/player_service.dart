@@ -122,6 +122,7 @@ class PlayerService {
 
   /// Stops and unloads what plays (docs/04): no sound keeps going.
   Future<void> stop() => _engine.stop();
+
   /// Sets mpv's hardware decoding mode (`player.hwdec`) while it plays:
   /// mpv switches decoders on the fly.
   Future<void> setHardwareDecoding(String mode) =>

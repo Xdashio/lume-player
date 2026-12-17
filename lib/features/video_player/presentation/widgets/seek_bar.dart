@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart' show listEquals;
+import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/features/video_player/presentation/time_format.dart';
 import 'package:lume/l10n/generated/app_localizations.dart';
@@ -151,6 +152,7 @@ class _SeekBarState extends State<SeekBar> {
                             chapters: _chapterFractions,
                             thickness: thickness,
                             showKnob: active,
+                            colors: context.lume,
                           ),
                         ),
                       ),
@@ -192,13 +194,13 @@ class _TimeBubble extends StatelessWidget {
               vertical: LumeSpacing.xs,
             ),
             decoration: BoxDecoration(
-              color: LumeColors.panel,
+              color: context.lume.panel,
               borderRadius: BorderRadius.circular(LumeRadius.sm),
-              border: Border.all(color: LumeColors.panelBorder),
+              border: Border.all(color: context.lume.panelBorder),
             ),
             child: Text(
               label,
-              style: LumeType.mono.copyWith(color: LumeColors.textPrimary),
+              style: LumeType.mono.copyWith(color: context.lume.textPrimary),
             ),
           ),
         ),
@@ -216,7 +218,11 @@ class SeekBarPainter extends CustomPainter {
     required this.chapters,
     required this.thickness,
     required this.showKnob,
+    this.colors = LumePalette.dark,
   });
+
+  /// Seek bar sits in the player, which stays dark in both themes.
+  final LumePalette colors;
 
   final double played;
   final double buffered;
@@ -244,9 +250,9 @@ class SeekBarPainter extends CustomPainter {
       }
     }
 
-    layer(size.width, LumeColors.progressTrack);
-    layer(size.width * buffered, LumeColors.progressBuffered);
-    layer(size.width * played, LumeColors.accent);
+    layer(size.width, colors.progressTrack);
+    layer(size.width * buffered, colors.progressBuffered);
+    layer(size.width * played, colors.accent);
 
     if (showKnob) {
       final center = Offset(size.width * played, size.height / 2);
@@ -254,13 +260,13 @@ class SeekBarPainter extends CustomPainter {
         ..drawCircle(
           center,
           LumeSizes.sliderKnob / 2,
-          Paint()..color = LumeColors.knob,
+          Paint()..color = colors.knob,
         )
         ..drawCircle(
           center,
           LumeSizes.sliderKnob / 2 - LumeSizes.sliderKnobRing / 2,
           Paint()
-            ..color = LumeColors.accent
+            ..color = colors.accent
             ..style = PaintingStyle.stroke
             ..strokeWidth = LumeSizes.sliderKnobRing,
         );
@@ -287,6 +293,7 @@ class SeekBarPainter extends CustomPainter {
       old.played != played ||
       old.buffered != buffered ||
       old.thickness != thickness ||
+      old.colors != colors ||
       old.showKnob != showKnob ||
       !listEquals(old.chapters, chapters);
 }

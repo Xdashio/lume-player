@@ -2,7 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lume/app.dart';
 import 'package:lume/core/router.dart';
-import 'package:lume/core/theme/tokens.dart';
+import 'package:lume/core/theme/palette.dart';
 import 'package:lume/data/secure_store.dart';
 import 'package:lume/features/home/presentation/home_screen.dart';
 import 'package:lume/features/music_library/presentation/music_screen.dart';
@@ -60,51 +60,56 @@ void main() {
     // expect(find.byType(AppShell), findsNothing);
   });
 
-  testWidgets('active rail item uses accentMuted background, accent icon and a '
-      'readable label', (WidgetTester tester) async {
-    final router = createRouter();
-    addTearDown(router.dispose);
+  for (final (name, brightness, palette) in [
+    ('dark', Brightness.dark, LumePalette.dark),
+    ('light', Brightness.light, LumePalette.light),
+  ]) {
+    testWidgets(
+      'active rail item uses accentMuted background and accent icon/label '
+      '($name system theme)',
+      (WidgetTester tester) async {
+        tester.platformDispatcher.platformBrightnessTestValue = brightness;
+        addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+        final router = createRouter();
+        addTearDown(router.dispose);
 
-    // LumeApp reads providers (open files), so it needs a scope.
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          playerEngineProvider.overrideWithValue(FakeEngine()),
-          // The real keychain does disk work that fake time never finishes.
-          secureStoreProvider.overrideWithValue(MemorySecureStore()),
-        ],
-        child: LumeApp(router: router),
-      ),
+        // LumeApp reads providers (open files), so it needs a scope.
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              playerEngineProvider.overrideWithValue(FakeEngine()),
+              // The real keychain does disk work that fake time never
+              // finishes.
+              secureStoreProvider.overrideWithValue(MemorySecureStore()),
+            ],
+            child: LumeApp(router: router),
+          ),
+        );
+
+        // Initial route is /home, so the Home rail item is selected.
+        final homeText = find.text('Home').first;
+        expect(homeText, findsOneWidget);
+        final homeContainer = find.ancestor(
+          of: homeText,
+          matching: find.byType(AnimatedContainer),
+        );
+        expect(homeContainer, findsOneWidget);
+
+        final container = tester.widget<AnimatedContainer>(homeContainer);
+        final decoration = container.decoration as BoxDecoration?;
+        expect(decoration, isNotNull);
+        expect(decoration!.color, equals(palette.accentMuted));
+
+        final icon = tester.widget<Icon>(
+          find.descendant(of: homeContainer, matching: find.byType(Icon)).first,
+        );
+        expect(icon.color, equals(palette.accent));
+
+        final text = tester.widget<Text>(
+          find.descendant(of: homeContainer, matching: find.byType(Text)).first,
+        );
+        expect(text.style?.color, equals(palette.accentHover));
+      },
     );
-
-    // Initial route is /home, so Home rail item should be selected.
-    // Find the container for the Home item - it is the first
-    // _RailItem in the rail.
-    final homeText = find.text('Home').first;
-    expect(homeText, findsOneWidget);
-
-    // The Home text is inside the rail item - find its
-    // AnimatedContainer ancestor.
-    final homeContainer = find.ancestor(
-      of: homeText,
-      matching: find.byType(AnimatedContainer),
-    );
-    expect(homeContainer, findsOneWidget);
-
-    final container = tester.widget<AnimatedContainer>(homeContainer);
-    final decoration = container.decoration as BoxDecoration?;
-    expect(decoration, isNotNull);
-    expect(decoration!.color, equals(LumeColors.accentMuted));
-
-    // Icon in accent; the label in accentHover keeps 4.5:1 (P8-04).
-    final icon = tester.widget<Icon>(
-      find.descendant(of: homeContainer, matching: find.byType(Icon)).first,
-    );
-    expect(icon.color, equals(LumeColors.accent));
-
-    final text = tester.widget<Text>(
-      find.descendant(of: homeContainer, matching: find.byType(Text)).first,
-    );
-    expect(text.style?.color, equals(LumeColors.accentHover));
-  });
+  }
 }

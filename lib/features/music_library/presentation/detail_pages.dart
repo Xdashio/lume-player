@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/core/widgets/album_art.dart';
 import 'package:lume/data/db/database.dart';
@@ -150,7 +151,7 @@ class _BackButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return IconButton(
       tooltip: AppLocalizations.of(context).musicBack,
-      color: LumeColors.textSecondary,
+      color: context.lume.textSecondary,
       icon: const Icon(LucideIcons.arrowLeft, size: 20),
       onPressed: () => context.canPop() ? context.pop() : context.go('/music'),
     );
@@ -214,7 +215,7 @@ class _DetailHeader extends ConsumerWidget {
               Text(
                 kind.toUpperCase(),
                 style: LumeType.caption.copyWith(
-                  color: LumeColors.textTertiary,
+                  color: context.lume.textTertiary,
                 ),
               ),
               const SizedBox(height: LumeSpacing.xs),
@@ -223,7 +224,7 @@ class _DetailHeader extends ConsumerWidget {
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: LumeType.titleL.copyWith(
-                  color: LumeColors.textPrimary,
+                  color: context.lume.textPrimary,
                   fontSize: 32,
                   height: 1.2,
                 ),
@@ -234,14 +235,14 @@ class _DetailHeader extends ConsumerWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: LumeType.title.copyWith(
-                    color: LumeColors.textSecondary,
+                    color: context.lume.textSecondary,
                   ),
                 ),
               const SizedBox(height: LumeSpacing.sm),
               Text(
                 facts,
                 style: LumeType.caption.copyWith(
-                  color: LumeColors.textSecondary,
+                  color: context.lume.textSecondary,
                 ),
               ),
               const SizedBox(height: LumeSpacing.lg),

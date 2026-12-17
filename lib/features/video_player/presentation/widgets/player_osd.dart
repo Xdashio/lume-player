@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -90,9 +91,9 @@ class _PlayerOsdState extends State<PlayerOsd> {
                 ? const SizedBox.shrink()
                 : DecoratedBox(
                     decoration: BoxDecoration(
-                      color: LumeColors.panel,
+                      color: context.lume.panel,
                       borderRadius: BorderRadius.circular(LumeRadius.sm),
-                      border: Border.all(color: LumeColors.panelBorder),
+                      border: Border.all(color: context.lume.panelBorder),
                     ),
                     child: Padding(
                       padding: const EdgeInsets.symmetric(
@@ -102,7 +103,7 @@ class _PlayerOsdState extends State<PlayerOsd> {
                       child: Text(
                         text,
                         style: LumeType.bodyStrong.copyWith(
-                          color: LumeColors.textPrimary,
+                          color: context.lume.textPrimary,
                         ),
                       ),
                     ),

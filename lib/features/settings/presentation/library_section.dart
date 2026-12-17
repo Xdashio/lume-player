@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/data/db/database.dart';
 import 'package:lume/features/music_library/application/library_views.dart';
@@ -32,7 +33,7 @@ class LibrarySettingsSection extends ConsumerWidget {
         if (folders.isEmpty)
           Text(
             l10n.settingsNoFolders,
-            style: LumeType.body.copyWith(color: LumeColors.textSecondary),
+            style: LumeType.body.copyWith(color: context.lume.textSecondary),
           )
         else
           Column(
@@ -85,7 +86,7 @@ class _FolderRow extends ConsumerWidget {
           Icon(
             missing ? LucideIcons.folderX : LucideIcons.folder,
             size: 18,
-            color: missing ? LumeColors.warning : LumeColors.textSecondary,
+            color: missing ? context.lume.warning : context.lume.textSecondary,
           ),
           const SizedBox(width: LumeSpacing.md),
           Expanded(
@@ -96,12 +97,16 @@ class _FolderRow extends ConsumerWidget {
                   folder.path,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: LumeType.body.copyWith(color: LumeColors.textPrimary),
+                  style: LumeType.body.copyWith(
+                    color: context.lume.textPrimary,
+                  ),
                 ),
                 if (missing)
                   Text(
                     l10n.settingsFolderMissing,
-                    style: LumeType.caption.copyWith(color: LumeColors.warning),
+                    style: LumeType.caption.copyWith(
+                      color: context.lume.warning,
+                    ),
                   ),
               ],
             ),
@@ -110,7 +115,7 @@ class _FolderRow extends ConsumerWidget {
             key: Key('remove-folder-${folder.id}'),
             tooltip: l10n.settingsRemoveFolder(name),
             icon: const Icon(LucideIcons.trash2, size: 16),
-            color: LumeColors.textSecondary,
+            color: context.lume.textSecondary,
             onPressed: () => unawaited(_remove(context, ref, name)),
           ),
         ],

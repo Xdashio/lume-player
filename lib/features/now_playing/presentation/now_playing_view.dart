@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/core/widgets/album_art.dart';
 import 'package:lume/core/widgets/lume_slider.dart';
@@ -121,7 +122,7 @@ class _NowPlayingViewState extends ConsumerState<NowPlayingView> {
         explicitChildNodes: true,
         label: l10n.nowPlayingTitle,
         child: Material(
-          color: LumeColors.surface,
+          color: context.lume.surface,
           child: Stack(
             fit: StackFit.expand,
             children: [
@@ -197,7 +198,7 @@ class _NowPlayingViewState extends ConsumerState<NowPlayingView> {
                 left: LumeSpacing.lg,
                 child: IconButton(
                   tooltip: l10n.nowPlayingClose,
-                  color: LumeColors.textPrimary,
+                  color: context.lume.textPrimary,
                   icon: const Icon(LucideIcons.chevronDown, size: 24),
                   onPressed: close,
                 ),
@@ -263,7 +264,7 @@ class _Body extends ConsumerWidget {
     final playerController = ref.read(playerControllerProvider.notifier);
     final progress = musicProgress(music, player);
     final playing = music.loaded && music.playing;
-    final time = LumeType.mono.copyWith(color: LumeColors.textSecondary);
+    final time = LumeType.mono.copyWith(color: context.lume.textSecondary);
 
     void setVolume(double volume) {
       // Moving the slider up from muted unmutes, like an OS mixer.
@@ -304,16 +305,16 @@ class _Body extends ConsumerWidget {
               const SizedBox(height: LumeSpacing.xl),
               _Line(
                 track.title,
-                LumeType.titleL.copyWith(color: LumeColors.textPrimary),
+                LumeType.titleL.copyWith(color: context.lume.textPrimary),
               ),
               const SizedBox(height: LumeSpacing.xs),
               _Line(
                 track.artist,
-                LumeType.bodyStrong.copyWith(color: LumeColors.textSecondary),
+                LumeType.bodyStrong.copyWith(color: context.lume.textSecondary),
               ),
               _Line(
                 track.album,
-                LumeType.body.copyWith(color: LumeColors.textTertiary),
+                LumeType.body.copyWith(color: context.lume.textTertiary),
               ),
               const SizedBox(height: LumeSpacing.xl),
               SeekBar(
@@ -385,7 +386,7 @@ class _Body extends ConsumerWidget {
                     tooltip: player.muted
                         ? l10n.nowPlayingUnmute
                         : l10n.nowPlayingMute,
-                    color: LumeColors.textSecondary,
+                    color: context.lume.textSecondary,
                     icon: Icon(
                       player.muted || player.volume <= 0
                           ? LucideIcons.volumeX
@@ -451,8 +452,8 @@ class _ControlButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => IconButton(
     tooltip: tooltip,
-    color: LumeColors.textPrimary,
-    disabledColor: LumeColors.textTertiary,
+    color: context.lume.textPrimary,
+    disabledColor: context.lume.textTertiary,
     iconSize: 26,
     icon: Icon(icon),
     onPressed: onPressed,
@@ -474,10 +475,10 @@ class _PlayButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => IconButton(
     tooltip: tooltip,
-    color: LumeColors.surface,
+    color: context.lume.surface,
     style: IconButton.styleFrom(
-      backgroundColor: LumeColors.textPrimary,
-      hoverColor: LumeColors.textSecondary,
+      backgroundColor: context.lume.textPrimary,
+      hoverColor: context.lume.textSecondary,
       fixedSize: const Size.square(64),
     ),
     icon: Icon(playing ? LucideIcons.pause : LucideIcons.play, size: 28),
@@ -505,9 +506,9 @@ class _ModeButton extends StatelessWidget {
     child: IconButton(
       tooltip: tooltip,
       isSelected: on,
-      color: on ? LumeColors.accent : LumeColors.textSecondary,
+      color: on ? context.lume.accent : context.lume.textSecondary,
       style: IconButton.styleFrom(
-        backgroundColor: on ? LumeColors.accentMuted : null,
+        backgroundColor: on ? context.lume.accentMuted : null,
       ),
       icon: Icon(icon, size: 20),
       onPressed: onPressed,

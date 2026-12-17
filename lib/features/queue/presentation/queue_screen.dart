@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/core/widgets/focus_ring.dart';
 import 'package:lume/data/db/database.dart';
@@ -41,7 +42,7 @@ class QueueScreen extends ConsumerWidget {
               children: [
                 IconButton(
                   tooltip: l10n.musicBack,
-                  color: LumeColors.textSecondary,
+                  color: context.lume.textSecondary,
                   icon: const Icon(LucideIcons.arrowLeft, size: 20),
                   onPressed: () =>
                       context.canPop() ? context.pop() : context.go('/music'),
@@ -51,7 +52,7 @@ class QueueScreen extends ConsumerWidget {
                   child: Text(
                     l10n.queueTitle,
                     style: LumeType.titleL.copyWith(
-                      color: LumeColors.textPrimary,
+                      color: context.lume.textPrimary,
                     ),
                   ),
                 ),
@@ -82,7 +83,7 @@ class QueueScreen extends ConsumerWidget {
                       ? () => unawaited(controller.clear())
                       : null,
                   style: TextButton.styleFrom(
-                    foregroundColor: LumeColors.accent,
+                    foregroundColor: context.lume.accent,
                     textStyle: LumeType.bodyStrong,
                   ),
                   child: Text(l10n.queueClear),
@@ -156,7 +157,7 @@ class _UpNext extends ConsumerWidget {
         alignment: Alignment.topLeft,
         child: Text(
           l10n.queueNothingNext,
-          style: LumeType.body.copyWith(color: LumeColors.textTertiary),
+          style: LumeType.body.copyWith(color: context.lume.textTertiary),
         ),
       );
     }
@@ -169,7 +170,7 @@ class _UpNext extends ConsumerWidget {
       proxyDecorator: (child, index, animation) => AnimatedBuilder(
         animation: animation,
         builder: (context, child) => Material(
-          color: LumeColors.tile,
+          color: context.lume.tile,
           elevation: 6 * animation.value,
           borderRadius: BorderRadius.circular(LumeRadius.sm),
           child: child,
@@ -212,9 +213,9 @@ class _ModeButton extends StatelessWidget {
       child: IconButton(
         tooltip: tooltip,
         isSelected: on,
-        color: on ? LumeColors.accent : LumeColors.textSecondary,
+        color: on ? context.lume.accent : context.lume.textSecondary,
         style: IconButton.styleFrom(
-          backgroundColor: on ? LumeColors.accentMuted : null,
+          backgroundColor: on ? context.lume.accentMuted : null,
         ),
         icon: Icon(icon, size: 18),
         onPressed: onPressed,
@@ -263,19 +264,19 @@ class _QueueRowState extends State<_QueueRow> {
       lead = Icon(
         widget.playing ? LucideIcons.audioLines : LucideIcons.pause,
         size: 16,
-        color: LumeColors.accent,
+        color: context.lume.accent,
       );
     } else if (dragIndex != null) {
       lead = ReorderableDragStartListener(
         index: dragIndex,
         child: Tooltip(
           message: l10n.queueDrag,
-          child: const MouseRegion(
+          child: MouseRegion(
             cursor: SystemMouseCursors.grab,
             child: Icon(
               LucideIcons.gripVertical,
               size: 16,
-              color: LumeColors.textTertiary,
+              color: context.lume.textTertiary,
             ),
           ),
         ),
@@ -299,7 +300,7 @@ class _QueueRowState extends State<_QueueRow> {
               height: LumeSizes.trackRow,
               padding: const EdgeInsets.symmetric(horizontal: LumeSpacing.sm),
               decoration: BoxDecoration(
-                color: _hover ? LumeColors.controlHover : null,
+                color: _hover ? context.lume.controlHover : null,
                 borderRadius: BorderRadius.circular(LumeRadius.sm),
               ),
               child: Row(
@@ -320,8 +321,8 @@ class _QueueRowState extends State<_QueueRow> {
                           overflow: TextOverflow.ellipsis,
                           style: LumeType.body.copyWith(
                             color: widget.current
-                                ? LumeColors.accent
-                                : LumeColors.textPrimary,
+                                ? context.lume.accent
+                                : context.lume.textPrimary,
                           ),
                         ),
                         Text(
@@ -329,7 +330,7 @@ class _QueueRowState extends State<_QueueRow> {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: LumeType.caption.copyWith(
-                            color: LumeColors.textSecondary,
+                            color: context.lume.textSecondary,
                           ),
                         ),
                       ],
@@ -341,7 +342,7 @@ class _QueueRowState extends State<_QueueRow> {
                       trackLength(track.durationMs),
                       textAlign: TextAlign.right,
                       style: LumeType.mono.copyWith(
-                        color: LumeColors.textSecondary,
+                        color: context.lume.textSecondary,
                       ),
                     ),
                   ),
@@ -352,7 +353,7 @@ class _QueueRowState extends State<_QueueRow> {
                             tooltip: l10n.queueRemove,
                             padding: EdgeInsets.zero,
                             iconSize: 16,
-                            color: LumeColors.textSecondary,
+                            color: context.lume.textSecondary,
                             icon: const Icon(LucideIcons.x),
                             onPressed: remove,
                           )

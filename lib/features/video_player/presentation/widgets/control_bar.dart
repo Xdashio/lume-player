@@ -1,5 +1,6 @@
 import 'package:flutter/gestures.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/features/video_player/presentation/time_format.dart';
 import 'package:lume/features/video_player/presentation/widgets/control_button.dart';
@@ -135,7 +136,7 @@ class ControlBar extends StatelessWidget {
               const SizedBox(width: LumeSpacing.md),
               Text(
                 formatPlaybackProgress(state.position, state.duration),
-                style: LumeType.mono.copyWith(color: LumeColors.textPrimary),
+                style: LumeType.mono.copyWith(color: context.lume.textPrimary),
               ),
               const Spacer(),
               if (onMiniPlayer != null) ...[

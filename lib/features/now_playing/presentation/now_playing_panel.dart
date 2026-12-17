@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/data/db/database.dart' show Track;
 import 'package:lume/features/music_library/application/music_playback.dart';
@@ -32,9 +33,9 @@ class NowPlayingPanel extends ConsumerWidget {
 
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: fillFrom(LumeColors.panel),
+        color: fillFrom(context.lume.panel),
         borderRadius: BorderRadius.circular(LumeRadius.lg),
-        border: Border.all(color: LumeColors.panelBorder),
+        border: Border.all(color: context.lume.panelBorder),
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(LumeRadius.lg),
@@ -71,7 +72,7 @@ class NowPlayingPanel extends ConsumerWidget {
                             ? () => unawaited(controller.clear())
                             : null,
                         style: TextButton.styleFrom(
-                          foregroundColor: LumeColors.accent,
+                          foregroundColor: context.lume.accent,
                           textStyle: LumeType.bodyStrong,
                         ),
                         child: Text(l10n.queueClear),
@@ -80,7 +81,7 @@ class NowPlayingPanel extends ConsumerWidget {
                 ),
               ),
             ),
-            const Divider(height: 1, color: LumeColors.divider),
+            Divider(height: 1, color: context.lume.divider),
             Expanded(
               child: switch (tab) {
                 NowPlayingTab.lyrics => LyricsTab(
@@ -124,8 +125,8 @@ class _TabButton extends StatelessWidget {
       onPressed: onPressed,
       style: TextButton.styleFrom(
         foregroundColor: selected
-            ? LumeColors.textPrimary
-            : LumeColors.textSecondary,
+            ? context.lume.textPrimary
+            : context.lume.textSecondary,
         textStyle: LumeType.bodyStrong,
         minimumSize: const Size(0, LumeSizes.minHit),
         padding: const EdgeInsets.symmetric(horizontal: LumeSpacing.md),
@@ -135,7 +136,7 @@ class _TabButton extends StatelessWidget {
         decoration: BoxDecoration(
           border: Border(
             bottom: BorderSide(
-              color: selected ? LumeColors.accent : const Color(0x00000000),
+              color: selected ? context.lume.accent : const Color(0x00000000),
               width: 2,
             ),
           ),

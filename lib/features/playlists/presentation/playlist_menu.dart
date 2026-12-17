@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:lume/core/result.dart';
+import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/core/widgets/toast.dart';
 import 'package:lume/features/playlists/application/playlists.dart';
@@ -38,11 +39,11 @@ class PlaylistMenuButton extends ConsumerWidget {
       value: action,
       child: Row(
         children: [
-          Icon(icon, size: 16, color: LumeColors.textSecondary),
+          Icon(icon, size: 16, color: context.lume.textSecondary),
           const SizedBox(width: LumeSpacing.sm),
           Text(
             label,
-            style: LumeType.body.copyWith(color: LumeColors.textPrimary),
+            style: LumeType.body.copyWith(color: context.lume.textPrimary),
           ),
         ],
       ),
@@ -50,11 +51,11 @@ class PlaylistMenuButton extends ConsumerWidget {
     return PopupMenuButton<_PlaylistMenuAction>(
       tooltip: l10n.musicPlaylistMenu,
       padding: EdgeInsets.zero,
-      color: LumeColors.panel,
-      icon: const Icon(
+      color: context.lume.panel,
+      icon: Icon(
         LucideIcons.ellipsis,
         size: 18,
-        color: LumeColors.textSecondary,
+        color: context.lume.textSecondary,
       ),
       onSelected: (action) => unawaited(_handle(context, ref, action)),
       itemBuilder: (context) => [

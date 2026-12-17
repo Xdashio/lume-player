@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:lume/core/result.dart';
+import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/core/widgets/focus_ring.dart';
 import 'package:lume/core/widgets/toast.dart';
@@ -164,17 +165,17 @@ class _PlaylistRowState extends State<_PlaylistRow> {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: LumeSpacing.sm),
               decoration: BoxDecoration(
-                color: _hover ? LumeColors.controlHover : null,
+                color: _hover ? context.lume.controlHover : null,
                 borderRadius: BorderRadius.circular(LumeRadius.sm),
               ),
               child: Row(
                 children: [
-                  const SizedBox(
+                  SizedBox(
                     width: LumeSizes.trackNumber,
                     child: Icon(
                       LucideIcons.listMusic,
                       size: 16,
-                      color: LumeColors.textSecondary,
+                      color: context.lume.textSecondary,
                     ),
                   ),
                   const SizedBox(width: LumeSpacing.md),
@@ -184,14 +185,14 @@ class _PlaylistRowState extends State<_PlaylistRow> {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: LumeType.body.copyWith(
-                        color: LumeColors.textPrimary,
+                        color: context.lume.textPrimary,
                       ),
                     ),
                   ),
                   Text(
                     facts,
                     style: LumeType.caption.copyWith(
-                      color: LumeColors.textSecondary,
+                      color: context.lume.textSecondary,
                     ),
                   ),
                   SizedBox(
