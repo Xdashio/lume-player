@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:lume/core/theme/tokens.dart';
+import 'package:lume/core/widgets/page_frame.dart';
 import 'package:lume/core/widgets/toast.dart';
 import 'package:lume/features/home/application/recent_controller.dart';
 import 'package:lume/features/open_files/presentation/open_files_scope.dart';
@@ -22,26 +23,13 @@ class RecentVideos extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        LumeSpacing.xxxl,
-        LumeSpacing.xxl,
-        LumeSpacing.xxxl,
-        0,
-      ),
+    return PageFrame(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  l10n.homeRecent,
-                  style: LumeType.titleL.copyWith(
-                    color: LumeColors.textPrimary,
-                  ),
-                ),
-              ),
+          PageHeader(
+            title: l10n.homeRecent,
+            actions: [
               TextButton.icon(
                 onPressed: () => pickAndOpenFiles(context, ref),
                 icon: const Icon(LucideIcons.folderOpen, size: 18),
@@ -56,7 +44,7 @@ class RecentVideos extends ConsumerWidget {
               ),
             ],
           ),
-          const SizedBox(height: LumeSpacing.lg),
+          const SizedBox(height: LumeLayout.headerGap),
           Expanded(
             child: LayoutBuilder(
               builder: (context, constraints) {

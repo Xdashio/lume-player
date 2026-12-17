@@ -382,3 +382,47 @@ abstract final class LumeElevation {
     BoxShadow(color: Color(0x80000000), offset: Offset(0, 12), blurRadius: 32),
   ];
 }
+
+/// Page layout (docs/06 — Layout, P8-09): one frame for Home, Music,
+/// Settings, Queue and the detail pages so wide windows don't stretch rows
+/// edge to edge and every page header sits in the same place.
+abstract final class LumeLayout {
+  /// Space around a top-level page (Home, Music, Settings).
+  static const pagePadding = EdgeInsets.fromLTRB(
+    LumeSpacing.xxxl,
+    LumeSpacing.xxl,
+    LumeSpacing.xxxl,
+    0,
+  );
+
+  /// Space around a page reached with a back arrow (Queue, album, artist,
+  /// playlist): the arrow takes the header's left edge.
+  static const subPagePadding = EdgeInsets.fromLTRB(
+    LumeSpacing.xxxl,
+    LumeSpacing.lg,
+    LumeSpacing.xxxl,
+    0,
+  );
+
+  /// Widest a page's content grows; wider windows center it.
+  static const contentMaxWidth = 1280.0;
+
+  /// Height of every page header row (title + actions).
+  static const headerHeight = LumeSizes.minHit;
+
+  /// Gap between a page header and the content under it.
+  static const headerGap = LumeSpacing.lg;
+
+  /// One Settings column at most this wide.
+  static const settingsColumn = 560.0;
+
+  /// Gap between the two Settings columns.
+  static const settingsColumnGap = LumeSpacing.xxxl;
+
+  /// Settings content this wide or wider shows two columns.
+  static const settingsTwoColumns = settingsColumn * 2 + settingsColumnGap;
+
+  /// The mini bar's middle group (transport + seek) stops growing here and
+  /// stays centered.
+  static const miniBarCenterMax = 720.0;
+}

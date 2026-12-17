@@ -37,12 +37,7 @@ class MusicSettingsSection extends ConsumerWidget {
     AppSettings settings,
     AppSettingsController controller,
   ) {
-    return Container(
-      padding: const EdgeInsets.all(LumeSpacing.lg),
-      decoration: BoxDecoration(
-        color: LumeColors.tile,
-        borderRadius: BorderRadius.circular(LumeRadius.md),
-      ),
+    return SettingsCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

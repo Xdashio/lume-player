@@ -6,6 +6,7 @@ import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/data/api/opensubtitles_client.dart';
 import 'package:lume/data/secure_store.dart';
 import 'package:lume/features/settings/application/opensubtitles_account.dart';
+import 'package:lume/features/settings/presentation/settings_screen.dart';
 import 'package:lume/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -116,63 +117,55 @@ class _CardState extends ConsumerState<OpenSubtitlesAccountCard> {
       _advancedOpen ??= state.keySource == OsKeySource.none;
     }
     final advancedOpen = _advancedOpen ?? false;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: LumeColors.panel,
-        borderRadius: BorderRadius.circular(LumeRadius.md),
-        border: Border.all(color: LumeColors.panelBorder),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(LumeSpacing.xl),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _Header(
-              vip: (state?.signedIn ?? false) && (state?.info?.vip ?? false),
+    return SettingsCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _Header(
+            vip: (state?.signedIn ?? false) && (state?.info?.vip ?? false),
+          ),
+          const SizedBox(height: LumeSpacing.md),
+          if (state == null)
+            const _Spinner()
+          else if (state.signedIn)
+            _SignedIn(
+              state: state,
+              onRetry: _controller.refresh,
+              onSignOut: _controller.signOut,
+            )
+          else
+            _SignInForm(
+              expired: state.expired,
+              username: _username,
+              password: _password,
+              busy: _signingIn,
+              error: _signInError,
+              showPassword: _showPassword,
+              onTogglePassword: () =>
+                  setState(() => _showPassword = !_showPassword),
+              onSubmit: _signIn,
             ),
-            const SizedBox(height: LumeSpacing.md),
-            if (state == null)
-              const _Spinner()
-            else if (state.signedIn)
-              _SignedIn(
-                state: state,
-                onRetry: _controller.refresh,
-                onSignOut: _controller.signOut,
-              )
-            else
-              _SignInForm(
-                expired: state.expired,
-                username: _username,
-                password: _password,
-                busy: _signingIn,
-                error: _signInError,
-                showPassword: _showPassword,
-                onTogglePassword: () =>
-                    setState(() => _showPassword = !_showPassword),
-                onSubmit: _signIn,
-              ),
-            const SizedBox(height: LumeSpacing.lg),
-            const Divider(height: 1),
-            _AdvancedHeader(
-              open: advancedOpen,
-              onTap: () => setState(() => _advancedOpen = !advancedOpen),
+          const SizedBox(height: LumeSpacing.lg),
+          const Divider(height: 1),
+          _AdvancedHeader(
+            open: advancedOpen,
+            onTap: () => setState(() => _advancedOpen = !advancedOpen),
+          ),
+          if (advancedOpen && state != null)
+            _KeySection(
+              state: state,
+              field: _key,
+              busy: _savingKey,
+              error: _keyError,
+              showKey: _showKey,
+              onToggleKey: () => setState(() => _showKey = !_showKey),
+              onSave: _saveKey,
+              onRemove: () {
+                setState(() => _keyError = null);
+                _controller.removeKey();
+              },
             ),
-            if (advancedOpen && state != null)
-              _KeySection(
-                state: state,
-                field: _key,
-                busy: _savingKey,
-                error: _keyError,
-                showKey: _showKey,
-                onToggleKey: () => setState(() => _showKey = !_showKey),
-                onSave: _saveKey,
-                onRemove: () {
-                  setState(() => _keyError = null);
-                  _controller.removeKey();
-                },
-              ),
-          ],
-        ),
+        ],
       ),
     );
   }

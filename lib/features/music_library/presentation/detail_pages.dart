@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/core/widgets/album_art.dart';
+import 'package:lume/core/widgets/page_frame.dart';
 import 'package:lume/data/db/database.dart';
 import 'package:lume/features/music_library/application/library_views.dart';
 import 'package:lume/features/music_library/application/music_playback.dart';
@@ -126,18 +127,16 @@ class _Page extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(
-          LumeSpacing.xxxl,
-          LumeSpacing.lg,
-          LumeSpacing.xxxl,
-          LumeSpacing.xxl,
+      body: PageFrame(
+        subPage: true,
+        child: ListView(
+          padding: const EdgeInsets.only(bottom: LumeSpacing.xxl),
+          children: [
+            const Align(alignment: Alignment.centerLeft, child: _BackButton()),
+            const SizedBox(height: LumeSpacing.sm),
+            ...children,
+          ],
         ),
-        children: [
-          const Align(alignment: Alignment.centerLeft, child: _BackButton()),
-          const SizedBox(height: LumeSpacing.sm),
-          ...children,
-        ],
       ),
     );
   }

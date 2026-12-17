@@ -85,9 +85,10 @@ void main() {
     WidgetTester tester,
     MusicPlayback music, {
     String at = '/home',
+    Size size = const Size(1280, 720),
   }) async {
     tester.view
-      ..physicalSize = const Size(1280, 720)
+      ..physicalSize = size
       ..devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final recording = RecordingMusic(music);
@@ -202,6 +203,17 @@ void main() {
     await tester.tapAt(Offset(bar.left + bar.width / 2, bar.center.dy));
     await tester.pump();
     expect(music.asked, ['seek 90']);
+  });
+
+  testWidgets('on a wide window play controls and seek bar stay together '
+      'in the middle', (tester) async {
+    await pump(tester, waiting(), size: const Size(1920, 900));
+    final bar = tester.getRect(find.byType(MiniBar));
+    final previous = tester.getRect(find.byIcon(LucideIcons.skipBack));
+    final seek = tester.getRect(find.byType(SeekBar));
+    expect(seek.right - previous.left, lessThanOrEqualTo(720));
+    final groupCenter = (previous.left + seek.right) / 2;
+    expect((groupCenter - bar.center.dx).abs(), lessThan(120));
   });
 
   testWidgets('the queue button opens the queue and closes it again', (

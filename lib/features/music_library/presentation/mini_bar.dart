@@ -121,37 +121,52 @@ class MiniBar extends ConsumerWidget {
               ),
             ),
             const SizedBox(width: LumeSpacing.md),
-            _BarButton(
-              icon: LucideIcons.skipBack,
-              tooltip: l10n.miniBarPrevious(_mod),
-              onPressed: () => unawaited(controller.previous()),
-            ),
-            _BarButton(
-              icon: playing ? LucideIcons.pause : LucideIcons.play,
-              tooltip: playing ? l10n.miniBarPause : l10n.miniBarPlay,
-              filled: true,
-              onPressed: () => unawaited(controller.toggle()),
-            ),
-            _BarButton(
-              icon: LucideIcons.skipForward,
-              tooltip: l10n.miniBarNext(_mod),
-              onPressed: music.hasNext
-                  ? () => unawaited(controller.next())
-                  : null,
-            ),
-            const SizedBox(width: LumeSpacing.lg),
-            Text(formatPlaybackTime(progress.position), style: time),
-            const SizedBox(width: LumeSpacing.md),
+            // Transport and seek stay together and centered on wide
+            // windows instead of one very long seek bar (P8-09).
             Expanded(
-              child: SeekBar(
-                position: progress.position,
-                duration: progress.duration,
-                buffered: music.loaded ? player.buffered : 0,
-                onSeek: (at) => unawaited(controller.seek(at)),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(
+                    maxWidth: LumeLayout.miniBarCenterMax,
+                  ),
+                  child: Row(
+                    children: [
+                      _BarButton(
+                        icon: LucideIcons.skipBack,
+                        tooltip: l10n.miniBarPrevious(_mod),
+                        onPressed: () => unawaited(controller.previous()),
+                      ),
+                      _BarButton(
+                        icon: playing ? LucideIcons.pause : LucideIcons.play,
+                        tooltip: playing ? l10n.miniBarPause : l10n.miniBarPlay,
+                        filled: true,
+                        onPressed: () => unawaited(controller.toggle()),
+                      ),
+                      _BarButton(
+                        icon: LucideIcons.skipForward,
+                        tooltip: l10n.miniBarNext(_mod),
+                        onPressed: music.hasNext
+                            ? () => unawaited(controller.next())
+                            : null,
+                      ),
+                      const SizedBox(width: LumeSpacing.lg),
+                      Text(formatPlaybackTime(progress.position), style: time),
+                      const SizedBox(width: LumeSpacing.md),
+                      Expanded(
+                        child: SeekBar(
+                          position: progress.position,
+                          duration: progress.duration,
+                          buffered: music.loaded ? player.buffered : 0,
+                          onSeek: (at) => unawaited(controller.seek(at)),
+                        ),
+                      ),
+                      const SizedBox(width: LumeSpacing.md),
+                      Text(formatPlaybackTime(progress.duration), style: time),
+                    ],
+                  ),
+                ),
               ),
             ),
-            const SizedBox(width: LumeSpacing.md),
-            Text(formatPlaybackTime(progress.duration), style: time),
             const SizedBox(width: LumeSpacing.md),
             VolumeButton(
               volume: player.volume,
