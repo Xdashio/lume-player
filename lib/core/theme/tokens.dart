@@ -542,6 +542,15 @@ abstract final class LumeLibrary {
 
   /// The Lume mark in a drawn poster's corner.
   static const posterMark = 20.0;
+
+  /// A show's picture at the top of its page (V-08).
+  static const showArtWidth = 320.0;
+
+  /// The episode number column on a show's page.
+  static const episodeNumberWidth = 32.0;
+
+  /// An episode's frame on a show's page.
+  static const episodeThumbWidth = 128.0;
 }
 
 /// History on Recent (V-04): a dense list with columns that drop out on

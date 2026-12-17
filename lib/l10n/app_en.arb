@@ -2509,5 +2509,117 @@
   "libraryNoMatch": "Nothing here with this filter.",
   "@libraryNoMatch": {
     "description": "When a filter leaves no videos."
+  },
+  "navShows": "Shows",
+  "@navShows": {
+    "description": "Sidebar: the shows in the video folders (V-08)."
+  },
+  "libraryShowCount": "{count, plural, =1{1 show} other{{count} shows}}",
+  "@libraryShowCount": {
+    "description": "How many shows the Shows page has.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "librarySeasonCount": "{count, plural, =1{1 season} other{{count} seasons}}",
+  "@librarySeasonCount": {
+    "description": "How many seasons a show has.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "libraryEpisodeCount": "{count, plural, =1{1 episode} other{{count} episodes}}",
+  "@libraryEpisodeCount": {
+    "description": "How many episodes a show has.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "libraryWatchedOf": "{watched} of {total} watched",
+  "@libraryWatchedOf": {
+    "description": "How many of a show's episodes were watched.",
+    "placeholders": {
+      "watched": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "libraryAllWatched": "All watched",
+  "@libraryAllWatched": {
+    "description": "A show whose every episode was watched."
+  },
+  "libraryNoShows": "No shows in your video folders",
+  "@libraryNoShows": {
+    "description": "Shows empty state."
+  },
+  "libraryNoShowsBody": "An episode needs its season and number in the file name, like Harbor Lights S01E04.mkv.",
+  "@libraryNoShowsBody": {
+    "description": "Under libraryNoShows."
+  },
+  "showNextChip": "Next: {episode}",
+  "@showNextChip": {
+    "description": "On a show card: the episode to watch next, like \"Next: S1 E4\".",
+    "placeholders": {
+      "episode": {
+        "type": "String"
+      }
+    }
+  },
+  "showGone": "This show is no longer in your video folders",
+  "@showGone": {
+    "description": "A show page whose show was removed."
+  },
+  "showSeason": "Season {season}",
+  "@showSeason": {
+    "description": "Heading over a season's episodes.",
+    "placeholders": {
+      "season": {
+        "type": "int"
+      }
+    }
+  },
+  "showLabel": "Show",
+  "@showLabel": {
+    "description": "Small label over a show's title."
+  },
+  "showResume": "Resume {episode}",
+  "@showResume": {
+    "description": "Show page button for an unfinished episode, like \"Resume S1 E3\".",
+    "placeholders": {
+      "episode": {
+        "type": "String"
+      }
+    }
+  },
+  "showPlay": "Play {episode}",
+  "@showPlay": {
+    "description": "Show page button, like \"Play S1 E4\".",
+    "placeholders": {
+      "episode": {
+        "type": "String"
+      }
+    }
+  },
+  "showUpNext": "Up next",
+  "@showUpNext": {
+    "description": "Beside the episode to watch next."
+  },
+  "showEpisode": "Episode {number}",
+  "@showEpisode": {
+    "description": "An episode's name on a show page.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
   }
 }

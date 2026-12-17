@@ -233,6 +233,13 @@ class _SidebarContent extends ConsumerWidget {
                 onTap: () => context.go('/videos/movies'),
               ),
               _NavItem(
+                icon: LumeIcons.television,
+                label: l10n.navShows,
+                selected: under('/videos/shows'),
+                collapsed: collapsed,
+                onTap: () => context.go('/videos/shows'),
+              ),
+              _NavItem(
                 icon: LumeIcons.videoCamera,
                 label: l10n.navOtherVideos,
                 selected: under('/videos/other'),

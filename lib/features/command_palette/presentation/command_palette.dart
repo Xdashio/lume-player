@@ -108,6 +108,12 @@ List<PaletteItem> palettePages(AppLocalizations l10n) {
     ),
     PaletteItem(
       kind: PaletteKind.page,
+      title: l10n.navShows,
+      icon: LumeIcons.television,
+      run: (context, ref) => context.go('/videos/shows'),
+    ),
+    PaletteItem(
+      kind: PaletteKind.page,
       title: l10n.navOtherVideos,
       icon: LumeIcons.videoCamera,
       run: (context, ref) => context.go('/videos/other'),

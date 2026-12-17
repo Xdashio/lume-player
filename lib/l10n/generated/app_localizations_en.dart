@@ -1823,4 +1823,89 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get libraryNoMatch => 'Nothing here with this filter.';
+
+  @override
+  String get navShows => 'Shows';
+
+  @override
+  String libraryShowCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count shows',
+      one: '1 show',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String librarySeasonCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count seasons',
+      one: '1 season',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String libraryEpisodeCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count episodes',
+      one: '1 episode',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String libraryWatchedOf(int watched, int total) {
+    return '$watched of $total watched';
+  }
+
+  @override
+  String get libraryAllWatched => 'All watched';
+
+  @override
+  String get libraryNoShows => 'No shows in your video folders';
+
+  @override
+  String get libraryNoShowsBody =>
+      'An episode needs its season and number in the file name, like Harbor Lights S01E04.mkv.';
+
+  @override
+  String showNextChip(String episode) {
+    return 'Next: $episode';
+  }
+
+  @override
+  String get showGone => 'This show is no longer in your video folders';
+
+  @override
+  String showSeason(int season) {
+    return 'Season $season';
+  }
+
+  @override
+  String get showLabel => 'Show';
+
+  @override
+  String showResume(String episode) {
+    return 'Resume $episode';
+  }
+
+  @override
+  String showPlay(String episode) {
+    return 'Play $episode';
+  }
+
+  @override
+  String get showUpNext => 'Up next';
+
+  @override
+  String showEpisode(int number) {
+    return 'Episode $number';
+  }
 }

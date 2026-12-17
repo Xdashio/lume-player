@@ -188,47 +188,61 @@ class _LibraryCardState extends ConsumerState<LibraryCard> {
 /// in the corner. The same title always draws the same poster.
 class VideoPoster extends StatelessWidget {
   /// Creates the poster for [title].
-  const VideoPoster({required this.title, super.key});
+  const VideoPoster({required this.title, this.label = true, super.key});
 
   /// The video's clean title.
   final String title;
 
+  /// Whether the title is written on the poster. Episode rows leave it
+  /// off, since the show's name would repeat on every row.
+  final bool label;
+
   @override
   Widget build(BuildContext context) => ColoredBox(
     color: pigmentOf(title),
-    child: LayoutBuilder(
-      builder: (context, box) {
-        final size = (box.maxWidth * LumeLibrary.posterTitle).clamp(12.0, 28.0);
-        return Padding(
-          padding: const EdgeInsets.all(LumeSpacing.md),
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              Align(
-                alignment: Alignment.bottomLeft,
-                child: Text(
-                  title,
-                  maxLines: 3,
-                  overflow: TextOverflow.ellipsis,
-                  style: LumeType.titleL.copyWith(
-                    fontSize: size,
-                    height: 1.1,
-                    color: LumeDrawnArt.ink,
-                  ),
+    child: !label
+        ? Center(
+            child: LumeMark.glyph(
+              size: LumeLibrary.posterMark,
+              color: LumeDrawnArt.ink.withValues(alpha: 0.6),
+            ),
+          )
+        : LayoutBuilder(
+            builder: (context, box) {
+              final size = (box.maxWidth * LumeLibrary.posterTitle).clamp(
+                12.0,
+                28.0,
+              );
+              return Padding(
+                padding: const EdgeInsets.all(LumeSpacing.md),
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    Align(
+                      alignment: Alignment.bottomLeft,
+                      child: Text(
+                        title,
+                        maxLines: 3,
+                        overflow: TextOverflow.ellipsis,
+                        style: LumeType.titleL.copyWith(
+                          fontSize: size,
+                          height: 1.1,
+                          color: LumeDrawnArt.ink,
+                        ),
+                      ),
+                    ),
+                    Align(
+                      alignment: Alignment.topRight,
+                      child: LumeMark.glyph(
+                        size: LumeLibrary.posterMark,
+                        color: LumeDrawnArt.ink.withValues(alpha: 0.85),
+                      ),
+                    ),
+                  ],
                 ),
-              ),
-              Align(
-                alignment: Alignment.topRight,
-                child: LumeMark.glyph(
-                  size: LumeLibrary.posterMark,
-                  color: LumeDrawnArt.ink.withValues(alpha: 0.85),
-                ),
-              ),
-            ],
+              );
+            },
           ),
-        );
-      },
-    ),
   );
 }
 
@@ -240,8 +254,12 @@ class LibraryControls extends StatelessWidget {
     required this.onFilter,
     required this.sort,
     required this.onSort,
+    this.sorts = LibrarySort.values,
     super.key,
   });
+
+  /// The orders offered; shows have no year.
+  final List<LibrarySort> sorts;
 
   /// The chosen filter.
   final LibraryFilter filter;
@@ -299,7 +317,7 @@ class LibraryControls extends StatelessWidget {
           buttonKey: const Key('library-sort'),
           tooltip: l10n.librarySort,
           entries: [
-            for (final s in LibrarySort.values)
+            for (final s in sorts)
               LumeMenuItem(
                 id: 'library-sort-${s.name}',
                 label: sortLabel(s),
