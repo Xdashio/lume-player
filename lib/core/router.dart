@@ -62,6 +62,15 @@ GoRouter createRouter() {
           GoRoute(
             path: '/settings',
             builder: (context, state) => const SettingsScreen(),
+            routes: [
+              // One address per section (D-08), e.g. /settings/playback.
+              GoRoute(
+                path: ':section',
+                builder: (context, state) => SettingsScreen(
+                  page: SettingsPage.from(state.pathParameters['section']),
+                ),
+              ),
+            ],
           ),
         ],
       ),

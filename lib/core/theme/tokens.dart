@@ -482,6 +482,15 @@ abstract final class LumeCommandPalette {
   static const buttonWidth = 240.0;
 }
 
+/// Settings in two panes (D-08).
+abstract final class LumeSettings {
+  /// The section list on the left.
+  static const listWidth = 200.0;
+
+  /// Widest the open section grows.
+  static const contentMaxWidth = 680.0;
+}
+
 /// The right panel (D-07): lyrics and the queue beside the page on wide
 /// windows.
 abstract final class LumeRightPanel {

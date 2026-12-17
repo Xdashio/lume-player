@@ -14,6 +14,7 @@ import 'package:lume/features/command_palette/presentation/command_palette.dart'
 import 'package:lume/features/music_library/application/library_views.dart';
 import 'package:lume/features/now_playing/application/right_panel.dart';
 import 'package:lume/features/playlists/application/playlists.dart';
+import 'package:lume/features/settings/presentation/settings_screen.dart';
 import 'package:lume/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -93,6 +94,13 @@ class NavToolbar extends ConsumerWidget {
   ) {
     final l10n = AppLocalizations.of(context);
     final segments = Uri.parse(path).pathSegments;
+    if (segments.length == 2 && segments.first == 'settings') {
+      final page = SettingsPage.from(segments[1]);
+      return [
+        (label: l10n.navSettings, onTap: () => context.go('/settings')),
+        (label: page.label(l10n), onTap: null),
+      ];
+    }
     if (segments.length < 2 || segments.first != 'music') return const [];
     void section(int tab) {
       ref.read(musicTabProvider.notifier).select(tab);

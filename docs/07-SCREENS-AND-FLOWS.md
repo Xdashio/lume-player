@@ -160,6 +160,13 @@ the volume (docs/04).
 | Accounts | OpenSubtitles sign-in, own API key (advanced), remaining downloads |
 | About | Version, licenses (`showLicensePage` + bundled tools), GitHub link |
 
+**Two panes (D-08):** the section list on the left (General, Playback, Subtitles, Audio, Music,
+Library, Appearance, Accounts, About), the open section on the right, left-aligned and 680 wide at
+most. Each section has its own address, `/settings/<name>` (`/settings` opens General), so the
+command palette and Back/Forward reach it; the toolbar trail reads Settings › section. Rows are
+plain, with a hairline under each and no cards. Wide controls (segments) sit beside the setting's
+name when there is room. Reset to defaults sits at the foot of General.
+
 **As built (P8-02):** every section is on one page in that order, then **Reset to
 defaults** (asked first; clears every docs/03 key but the OpenSubtitles account and the
 per-speaker audio delays, then mpv and the equalizer follow). General has only the

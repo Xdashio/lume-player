@@ -17,7 +17,7 @@ Widget _app(FakeOsClient client) => ProviderScope(
     theme: lumeTheme(),
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
-    home: const SettingsScreen(),
+    home: const SettingsScreen(page: SettingsPage.accounts),
   ),
 );
 
@@ -52,7 +52,8 @@ void main() {
   ) async {
     await _open(tester, client);
     expect(find.text('Settings'), findsOneWidget);
-    expect(find.text('Accounts'), findsOneWidget);
+    // In the section list and as the section's title.
+    expect(find.text('Accounts'), findsNWidgets(2));
     expect(find.text('OpenSubtitles'), findsOneWidget);
     expect(find.textContaining('20 a day with a free account'), findsOne);
     expect(find.byKey(const ValueKey('os-sign-in')), findsOneWidget);

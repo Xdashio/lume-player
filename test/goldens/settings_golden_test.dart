@@ -9,7 +9,6 @@ import 'package:lume/core/theme/theme.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/data/api/opensubtitles_client.dart';
 import 'package:lume/features/settings/presentation/accounts_section.dart';
-import 'package:lume/features/settings/presentation/settings_screen.dart';
 import 'package:lume/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -52,10 +51,7 @@ Future<void> _shot(
             padding: EdgeInsets.all(LumeSpacing.xxxl),
             child: Align(
               alignment: Alignment.topLeft,
-              child: SizedBox(
-                width: SettingsScreen.maxWidth,
-                child: OpenSubtitlesAccountCard(),
-              ),
+              child: SizedBox(width: 560, child: OpenSubtitlesAccountCard()),
             ),
           ),
         ),

@@ -1,9 +1,9 @@
 import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
-import 'package:lume/features/settings/presentation/settings_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// One Settings section: its caption over a card of rows (docs/07).
+/// One Settings section (D-08): its name as the page title, then plain
+/// rows with a hairline under each. No card.
 class SettingsSection extends StatelessWidget {
   const SettingsSection({
     required this.title,
@@ -13,41 +13,39 @@ class SettingsSection extends StatelessWidget {
 
   final String title;
 
-  /// The rows; a divider goes between each.
+  /// The rows; a divider goes under each.
   final List<Widget> children;
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: LumeSpacing.xxl),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SettingsSectionTitle(title),
-          const SizedBox(height: LumeSpacing.sm),
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(LumeSpacing.lg),
-            decoration: BoxDecoration(
-              color: context.lume.tile,
-              borderRadius: BorderRadius.circular(LumeRadius.md),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                for (var i = 0; i < children.length; i++) ...[
-                  if (i > 0) ...[
-                    const SizedBox(height: LumeSpacing.lg),
-                    Divider(height: 1, color: context.lume.divider),
-                    const SizedBox(height: LumeSpacing.lg),
-                  ],
-                  children[i],
-                ],
-              ],
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(
+          height: LumeLayout.headerHeight,
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: Semantics(
+              header: true,
+              child: Text(
+                title,
+                style: LumeType.titleL.copyWith(
+                  color: context.lume.textPrimary,
+                ),
+              ),
             ),
           ),
+        ),
+        const SizedBox(height: LumeSpacing.sm),
+        for (final child in children) ...[
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: LumeSpacing.lg),
+            child: child,
+          ),
+          Divider(height: 1, color: context.lume.divider),
         ],
-      ),
+        const SizedBox(height: LumeSpacing.lg),
+      ],
     );
   }
 }
@@ -104,7 +102,8 @@ class SettingsRow extends StatelessWidget {
   );
 }
 
-/// A setting with its control under it (segments, a list).
+/// A setting whose control is wider (segments, a list): beside the name
+/// when there is room, else under it.
 class SettingsBlock extends StatelessWidget {
   const SettingsBlock({
     required this.title,
@@ -117,14 +116,31 @@ class SettingsBlock extends StatelessWidget {
   final String? hint;
   final Widget child;
 
+  /// From this width the control sits beside the name.
+  static const sideBySideFrom = 560.0;
+
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      SettingsLabel(title: title, hint: hint),
-      const SizedBox(height: LumeSpacing.md),
-      child,
-    ],
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      final label = SettingsLabel(title: title, hint: hint);
+      if (constraints.maxWidth >= sideBySideFrom) {
+        return Row(
+          children: [
+            Expanded(child: label),
+            const SizedBox(width: LumeSpacing.lg),
+            child,
+          ],
+        );
+      }
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          label,
+          const SizedBox(height: LumeSpacing.md),
+          child,
+        ],
+      );
+    },
   );
 }
 

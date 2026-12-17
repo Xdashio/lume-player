@@ -16,6 +16,7 @@ import 'package:lume/features/music_library/application/music_playback.dart';
 import 'package:lume/features/music_library/presentation/music_screen.dart';
 import 'package:lume/features/now_playing/application/right_panel.dart';
 import 'package:lume/features/open_files/presentation/open_files_scope.dart';
+import 'package:lume/features/settings/presentation/settings_screen.dart';
 import 'package:lume/l10n/generated/app_localizations.dart';
 import 'package:lume/services/settings_service.dart';
 import 'package:material_ui/material_ui.dart';
@@ -180,23 +181,13 @@ List<PaletteItem> _actions(AppLocalizations l10n) => [
 ];
 
 List<PaletteItem> _settings(AppLocalizations l10n) => [
-  for (final name in [
-    l10n.settingsAppearance,
-    l10n.settingsGeneral,
-    l10n.settingsPlayback,
-    l10n.settingsSubtitles,
-    l10n.settingsAudio,
-    l10n.settingsMusic,
-    l10n.settingsLibrary,
-    l10n.settingsAccounts,
-    l10n.settingsAbout,
-  ])
+  for (final page in SettingsPage.values)
     PaletteItem(
       kind: PaletteKind.setting,
-      title: name,
+      title: page.label(l10n),
       subtitle: l10n.navSettings,
-      icon: LucideIcons.settings2,
-      run: (context, ref) => context.go('/settings'),
+      icon: page.icon,
+      run: (context, ref) => context.go(page.path),
     ),
 ];
 

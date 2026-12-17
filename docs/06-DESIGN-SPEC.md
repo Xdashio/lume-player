@@ -157,6 +157,12 @@ Extra colors: `controlHover` `#FFFFFF14`, `knob` `#FFFFFF`.
   Selected row: `controlHover` fill with an ↵ hint. No amber.
 - Footer: key caps with "to move", "to choose", "to close".
 
+## Settings (`LumeSettings`, D-08)
+- Section list 200 wide under the page title: rows as tall as the sidebar's, 16px icon, open section
+  with a `tile` fill, `bodyStrong` and the amber edge bar. A `divider` hairline between the panes.
+- Section: its name in `titleL`, then rows 16 above and below with a `divider` hairline under each.
+  No card, no capitals. Content 680 wide at most, left-aligned.
+
 ## Right panel (`LumeRightPanel`, D-07)
 - Shows on windows 1200 wide and up, between the page and the window's right edge, full height above
   the mini bar. 340 wide by default, 280 to 480 by dragging its left edge (`ui.rightPanelWidth`).
