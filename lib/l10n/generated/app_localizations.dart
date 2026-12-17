@@ -175,6 +175,18 @@ abstract class AppLocalizations {
   /// **'Mini-player (P)'**
   String get playerMiniPlayer;
 
+  /// Mini-player button that puts the full window back, with its shortcut.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to full window (P)'**
+  String get miniPlayerRestore;
+
+  /// Mini-player button that stops the video and closes the mini-player.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get miniPlayerClose;
+
   /// Control bar subtitles on/off button tooltip, with its shortcut.
   ///
   /// In en, this message translates to:

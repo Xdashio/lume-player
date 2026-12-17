@@ -132,6 +132,14 @@ Only this section exists until P8-02. One OpenSubtitles card:
 - Hover: play/pause, seek bar, restore (↗), close.
 - Esc or restore → back to full window at the same position.
 
+As built (P8-01): P or the control bar button turn it on (the video has no
+right-click menu yet). A new one opens at 400×225 in the bottom-right corner of the
+full window; after that it opens where the last one was (`ui.miniPlayerBounds`,
+saved when it is moved, resized or closed). The video fills it: click plays or
+pauses, drag moves the window, double-click goes back. Its edges resize it, down to
+240×135. Close (×) stops the video and shows Home in the full window, like Back.
+From fullscreen it leaves fullscreen and goes back to fullscreen on restore.
+
 ## Key flows
 
 ### Open & resume

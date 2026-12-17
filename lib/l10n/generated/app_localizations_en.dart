@@ -52,6 +52,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get playerMiniPlayer => 'Mini-player (P)';
 
   @override
+  String get miniPlayerRestore => 'Back to full window (P)';
+
+  @override
+  String get miniPlayerClose => 'Close';
+
+  @override
   String get playerSubtitles => 'Subtitles (C)';
 
   @override
