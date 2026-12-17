@@ -1852,6 +1852,11 @@
     "description": "Tooltip on the mini bar's art and song name, which open Now Playing.",
     "type": "text"
   },
+  "nowPlayingHeading": "Now playing",
+  "@nowPlayingHeading": {
+    "description": "Heading beside the close button at the top left of Now Playing.",
+    "type": "text"
+  },
   "nowPlayingClose": "Close (Esc)",
   "@nowPlayingClose": {
     "description": "Button that closes Now Playing, with its shortcut.",

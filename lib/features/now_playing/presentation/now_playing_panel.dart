@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui' as ui;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lume/core/theme/palette.dart';
@@ -11,18 +12,13 @@ import 'package:lume/features/queue/presentation/queue_screen.dart';
 import 'package:lume/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The right side of Now Playing (docs/07): Lyrics and Queue tabs on a
-/// dark glass card over the blurred cover.
+/// The stage of Now Playing (docs/07, D-16): Lyrics and Queue tabs over
+/// large lyrics or the queue, straight on the cover's colours with no card.
 class NowPlayingPanel extends ConsumerWidget {
   const NowPlayingPanel({required this.track, required this.music, super.key});
 
   final Track track;
   final MusicPlayback music;
-
-  /// The card's fill: the panel colour at 60%, so the cover shows through.
-  /// Built from the panel token (not a fixed colour) so it follows the
-  /// theme once there is a light one.
-  static Color fillFrom(Color panel) => panel.withValues(alpha: 0.6);
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -31,78 +27,62 @@ class NowPlayingPanel extends ConsumerWidget {
     final select = ref.read(nowPlayingTabProvider.notifier).select;
     final controller = ref.read(musicPlaybackProvider.notifier);
 
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: fillFrom(context.lume.panel),
-        borderRadius: BorderRadius.circular(LumeRadius.lg),
-        border: Border.all(color: context.lume.panelBorder),
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(LumeRadius.lg),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                LumeSpacing.lg,
-                LumeSpacing.md,
-                LumeSpacing.md,
-                LumeSpacing.md,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        // Fixed height, level with the close button, so Clear coming and
+        // going doesn't move the tabs.
+        SizedBox(
+          height: LumeNowPlaying.topBar,
+          child: Row(
+            children: [
+              NowPlayingTabButton(
+                label: l10n.nowPlayingLyricsTab,
+                selected: tab == NowPlayingTab.lyrics,
+                onPressed: () => select(NowPlayingTab.lyrics),
               ),
-              // Fixed height, so Clear coming and going doesn't move the tabs.
-              child: SizedBox(
-                height: 48,
-                child: Row(
-                  children: [
-                    NowPlayingTabButton(
-                      label: l10n.nowPlayingLyricsTab,
-                      selected: tab == NowPlayingTab.lyrics,
-                      onPressed: () => select(NowPlayingTab.lyrics),
-                    ),
-                    const SizedBox(width: LumeSpacing.xs),
-                    NowPlayingTabButton(
-                      label: l10n.nowPlayingQueueTab,
-                      selected: tab == NowPlayingTab.queue,
-                      onPressed: () => select(NowPlayingTab.queue),
-                    ),
-                    const Spacer(),
-                    if (tab == NowPlayingTab.queue)
-                      TextButton(
-                        onPressed: music.tracks.length > 1
-                            ? () => unawaited(controller.clear())
-                            : null,
-                        style: TextButton.styleFrom(
-                          foregroundColor: context.lume.textPrimary,
-                          disabledForegroundColor: context.lume.textTertiary,
-                          textStyle: LumeType.bodyStrong,
-                        ),
-                        child: Text(l10n.queueClear),
-                      ),
-                  ],
-                ),
+              const SizedBox(width: LumeSpacing.xs),
+              NowPlayingTabButton(
+                label: l10n.nowPlayingQueueTab,
+                selected: tab == NowPlayingTab.queue,
+                onPressed: () => select(NowPlayingTab.queue),
               ),
-            ),
-            Divider(height: 1, color: context.lume.divider),
-            Expanded(
-              child: switch (tab) {
-                NowPlayingTab.lyrics => LyricsTab(
-                  key: ValueKey(track.id),
-                  track: track,
-                ),
-                NowPlayingTab.queue => Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    LumeSpacing.md,
-                    LumeSpacing.lg,
-                    LumeSpacing.md,
-                    0,
+              const Spacer(),
+              if (tab == NowPlayingTab.queue)
+                TextButton(
+                  onPressed: music.tracks.length > 1
+                      ? () => unawaited(controller.clear())
+                      : null,
+                  style: TextButton.styleFrom(
+                    foregroundColor: context.lume.textPrimary,
+                    disabledForegroundColor: context.lume.textTertiary,
+                    textStyle: LumeType.bodyStrong,
                   ),
-                  child: QueueList(music: music),
+                  child: Text(l10n.queueClear),
                 ),
-              },
-            ),
-          ],
+            ],
+          ),
         ),
-      ),
+        Expanded(
+          child: switch (tab) {
+            NowPlayingTab.lyrics => _SoftTop(
+              child: LyricsTab(
+                key: ValueKey(track.id),
+                track: track,
+                stage: true,
+              ),
+            ),
+            NowPlayingTab.queue => Padding(
+              // Headings level with the tab names, like the lyrics.
+              padding: const EdgeInsets.only(
+                left: LumeSpacing.md,
+                top: LumeSpacing.md,
+              ),
+              child: QueueList(music: music),
+            ),
+          },
+        ),
+      ],
     );
   }
 }
@@ -150,5 +130,25 @@ class NowPlayingTabButton extends StatelessWidget {
         ),
       ),
     ),
+  );
+}
+
+/// Lines scrolling up under the tabs fade out over the top
+/// [LumeNowPlaying.fade] pixels rather than being cut off. The fade is a
+/// short gradient that clamps, not one stretched over the whole list.
+class _SoftTop extends StatelessWidget {
+  const _SoftTop({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => ShaderMask(
+    blendMode: BlendMode.dstIn,
+    shaderCallback: (bounds) => ui.Gradient.linear(
+      bounds.topLeft,
+      bounds.topLeft + const Offset(0, LumeNowPlaying.fade),
+      const [Color(0x00000000), Color(0xFF000000)],
+    ),
+    child: child,
   );
 }

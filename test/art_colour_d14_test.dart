@@ -228,4 +228,20 @@ void main() {
       expect(find.byKey(const Key('art-wash')), findsOneWidget);
     });
   });
+
+  test('the wash grain is faint, even and the same every time (D-16)', () {
+    final a = grainPixels();
+    expect(a.length, LumeArtColour.grainTile * LumeArtColour.grainTile * 4);
+    expect(a, grainPixels());
+    var sum = 0;
+    for (var i = 0; i < a.length; i += 4) {
+      expect(a[i + 3], LumeArtColour.grainAlpha);
+      expect(a[i], a[i + 1]);
+      sum += a[i];
+    }
+    // Premultiplied: never brighter than its alpha allows, and mid grey
+    // on average, so it neither lightens nor darkens the wash.
+    expect(a.every((b) => b <= LumeArtColour.grainAlpha), isTrue);
+    expect(sum / (a.length / 4), closeTo(LumeArtColour.grainAlpha / 2, 0.2));
+  });
 }

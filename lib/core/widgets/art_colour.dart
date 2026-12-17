@@ -55,8 +55,83 @@ class ArtWash extends ConsumerWidget {
     return IgnorePointer(
       child: SizedBox.expand(
         key: const Key('art-wash'),
-        child: _Picture(spec: ArtPicture.wash(lume.surface, palette, strength)),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            _Picture(spec: ArtPicture.wash(lume.surface, palette, strength)),
+            const _Grain(),
+          ],
+        ),
       ),
+    );
+  }
+}
+
+/// A [LumeArtColour.grainTile] square tile of fine grey grain at
+/// [LumeArtColour.grainAlpha], as premultiplied RGBA bytes (the form the
+/// engine reads them in). The same every time.
+@visibleForTesting
+Uint8List grainPixels() {
+  const size = LumeArtColour.grainTile;
+  const alpha = LumeArtColour.grainAlpha;
+  final random = math.Random(16);
+  final bytes = Uint8List(size * size * 4);
+  for (var i = 0; i < bytes.length; i += 4) {
+    final grey = (random.nextInt(256) * alpha / 255).round();
+    bytes[i] = grey;
+    bytes[i + 1] = grey;
+    bytes[i + 2] = grey;
+    bytes[i + 3] = alpha;
+  }
+  return bytes;
+}
+
+/// Grain over the wash (D-16). A soft fall of colour across a whole window
+/// shows steps on an 8-bit screen; a faint, even noise breaks them up.
+class _Grain extends StatefulWidget {
+  const _Grain();
+
+  @override
+  State<_Grain> createState() => _GrainState();
+}
+
+class _GrainState extends State<_Grain> {
+  ui.Image? _tile;
+
+  @override
+  void initState() {
+    super.initState();
+    ui.decodeImageFromPixels(
+      grainPixels(),
+      LumeArtColour.grainTile,
+      LumeArtColour.grainTile,
+      ui.PixelFormat.rgba8888,
+      (image) {
+        if (!mounted) {
+          image.dispose();
+          return;
+        }
+        setState(() => _tile = image);
+      },
+    );
+  }
+
+  @override
+  void dispose() {
+    _tile?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final tile = _tile;
+    if (tile == null) return const SizedBox.expand();
+    return RawImage(
+      key: const Key('art-grain'),
+      image: tile,
+      fit: BoxFit.none,
+      alignment: Alignment.topLeft,
+      repeat: ImageRepeat.repeat,
     );
   }
 }

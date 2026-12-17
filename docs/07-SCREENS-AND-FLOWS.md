@@ -156,6 +156,20 @@ say so. The Queue tab is the queue page's list (`QueueList`) with Clear in the
 tab bar. Ctrl+L and the mini bar's lyrics button open Now Playing on Lyrics, and
 close it when Lyrics already shows.
 
+As built (D-16): the cover's colours fill the background (the D-14 wash with a
+faint grain over it so the soft fall shows no steps). The song sits on the left
+third (30% of the width, 260 to 420): cover, title (`displayS`), "artist · album",
+seek, controls spread edge to edge, and volume across the full width, all on the
+cover's left and right edges. The top row, 64 high, has close and "Now playing"
+on the left and the tabs over the stage on the right. The stage has no card:
+synced lyrics are `LumeType.lyric` (30/38), the sung line 800 weight, starting
+level with the tab names, and fading out under the tabs as they scroll up. The
+right panel keeps the smaller lines. Under 880 wide the stage sits under the
+song; from 600 wide the cover (200) sits beside the song, below that above it.
+Opening moves the cover up from the mini bar to its place while the view fades
+in, and closing moves it back down (`CoverSpot`, `CoverFlight`); with reduce
+motion it only fades.
+
 ### Equalizer dialog
 Opened with Ctrl+E (music keys), the mini bar's equalizer button, or the video
 panel's Equalizer row.

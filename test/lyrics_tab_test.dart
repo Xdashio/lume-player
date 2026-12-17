@@ -218,6 +218,32 @@ void main() {
       expect(colorOf(tester, 'Line 2'), LumeColors.textSecondary);
     });
 
+    testWidgets('on the stage the lines are large and the sung one bolder', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        FakeLookup((_, _) => synced(6)),
+        at: const Duration(seconds: 9),
+      );
+      TextStyle styleOf(String text) => tester
+          .widget<AnimatedDefaultTextStyle>(
+            find
+                .ancestor(
+                  of: find.text(text),
+                  matching: find.byType(AnimatedDefaultTextStyle),
+                )
+                .first,
+          )
+          .style;
+      expect(styleOf('Line 1').fontSize, LumeType.lyric.fontSize);
+      expect(styleOf('Line 2').fontWeight, FontWeight.w800);
+      expect(styleOf('Line 1').fontWeight, FontWeight.w700);
+      // The lines start level with the tab names over them.
+      final tab = tester.getRect(find.text('Lyrics'));
+      expect(tester.getRect(find.text('Line 1')).left, tab.left);
+    });
+
     testWidgets('clicking a line plays the song from there', (tester) async {
       final music = await pump(tester, FakeLookup((_, _) => synced(6)));
       await tester.tap(find.text('Line 4'));

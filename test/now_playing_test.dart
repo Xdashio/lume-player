@@ -8,6 +8,8 @@ import 'package:lume/app.dart';
 import 'package:lume/core/theme/lume_icons.dart';
 import 'package:lume/core/theme/theme.dart';
 import 'package:lume/core/theme/tokens.dart';
+import 'package:lume/core/widgets/album_art.dart';
+import 'package:lume/core/widgets/lume_slider.dart';
 import 'package:lume/data/db/database.dart' hide Playlist;
 import 'package:lume/features/music_library/application/music_playback.dart';
 import 'package:lume/features/music_library/presentation/mini_bar.dart';
@@ -161,11 +163,10 @@ void main() {
       findsOneWidget,
     );
     expect(
-      find.descendant(of: view, matching: find.text('Ada North')),
-      findsOneWidget,
-    );
-    expect(
-      find.descendant(of: view, matching: find.text('Night Lines')),
+      find.descendant(
+        of: view,
+        matching: find.text('Ada North  ·  Night Lines'),
+      ),
       findsOneWidget,
     );
     expect(
@@ -253,15 +254,71 @@ void main() {
     expect(view, findsNothing);
   });
 
-  testWidgets('it rises in over the slow motion time', (tester) async {
+  final flight = find.byKey(const Key('cover-flight'));
+  Rect coverIn(WidgetTester tester, Finder parent) => tester.getRect(
+    find.descendant(of: parent, matching: find.byType(AlbumArt)).first,
+  );
+
+  testWidgets('the cover moves up from the mini bar over the slow time', (
+    tester,
+  ) async {
     await pump(tester, waiting());
+    final mini = coverIn(tester, find.byType(MiniBar));
     await tester.tap(find.byTooltip('Open Now Playing'));
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 160));
-    final halfway = tester.getTopLeft(view).dy;
-    expect(halfway, greaterThan(0));
-    await tester.pump(const Duration(milliseconds: 200));
-    expect(tester.getTopLeft(view).dy, 0);
+    await tester.pump();
+    expect(flight, findsOneWidget);
+    expect(tester.getRect(flight), mini);
+    await tester.pump(const Duration(milliseconds: 120));
+    final midway = tester.getRect(flight);
+    expect(midway.width, greaterThan(mini.width));
+    expect(midway.top, lessThan(mini.top));
+    await tester.pumpAndSettle();
+    expect(flight, findsNothing);
+    final big = coverIn(tester, view);
+    expect(big.width, greaterThan(200));
+    // Both real covers show again once it lands.
+    for (final opacity in tester.widgetList<Opacity>(
+      find.ancestor(of: find.byType(AlbumArt), matching: find.byType(Opacity)),
+    )) {
+      expect(opacity.opacity, 1);
+    }
+  });
+
+  testWidgets('closing moves the cover back down to the mini bar', (
+    tester,
+  ) async {
+    await pump(tester, waiting());
+    final mini = coverIn(tester, find.byType(MiniBar));
+    await open(tester);
+    final big = coverIn(tester, view);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pump();
+    await tester.pump();
+    expect(tester.getRect(flight), big);
+    await tester.pumpAndSettle();
+    expect(flight, findsNothing);
+    expect(view, findsNothing);
+    expect(coverIn(tester, find.byType(MiniBar)), mini);
+  });
+
+  testWidgets('the song lines up on the cover edges; the stage beside it', (
+    tester,
+  ) async {
+    await pump(tester, waiting());
+    await open(tester);
+    final cover = coverIn(tester, view);
+    final title = tester.getRect(
+      find.descendant(of: view, matching: find.text('Blue Hour')),
+    );
+    final slider = tester.getRect(
+      find.descendant(of: view, matching: find.byType(LumeSlider)),
+    );
+    expect(title.left, cover.left);
+    expect(slider.right, cover.right);
+    final stage = tester.getRect(find.byType(NowPlayingPanel));
+    expect(stage.left, greaterThan(cover.right + LumeSpacing.xxxl));
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('with reduced motion it only fades, at once', (tester) async {
@@ -286,11 +343,25 @@ void main() {
     );
   });
 
-  test('the panel fill is the panel colour at 60%, not a fixed colour', () {
-    final fill = NowPlayingPanel.fillFrom(LumeColors.panel);
-    expect(fill.toARGB32(), 0x991B1B1B);
-    // A light panel colour gives a light glass, so light mode reads.
-    final light = NowPlayingPanel.fillFrom(const Color(0xFFFFFFFF));
-    expect(light.toARGB32(), 0x99FFFFFF);
+  testWidgets('the stage sits on the cover colours with no card', (
+    tester,
+  ) async {
+    await pump(tester, waiting());
+    await open(tester);
+    final boxes = tester.widgetList<DecoratedBox>(
+      find.descendant(
+        of: find.byType(NowPlayingPanel),
+        matching: find.byType(DecoratedBox),
+      ),
+    );
+    for (final box in boxes) {
+      final decoration = box.decoration;
+      if (decoration is BoxDecoration) {
+        // The tab underline is the only border; nothing is a filled,
+        // rounded card.
+        expect(decoration.borderRadius, isNull);
+        expect(decoration.color, isNull);
+      }
+    }
   });
 }

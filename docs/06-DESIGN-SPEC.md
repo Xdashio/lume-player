@@ -190,6 +190,8 @@ Extra colors: `controlHover` `#FFFFFF14`, `knob` `#FFFFFF`.
 - Album and artist pages: a band of base from the top of the page, 420 tall, fading out (34% dark, 22% light). Pages without a cover keep the plain surface.
 - Now Playing: vivid from the top left and base from the bottom right over the surface (55% dark, 30% light), fading over 320 ms when the song changes. Replaces the blurred cover.
 - Chrome stays neutral and amber stays the one accent, so the mini bar's progress stays amber.
+- D-16: a 64 px tile of grey grain at alpha 3 (premultiplied) repeats over the Now Playing wash, so the soft fall across a whole window shows no steps on an 8-bit screen.
+- Now Playing layout tokens are in `LumeNowPlaying` (top row 64, song column 30% at 260 to 420, lyric fade 32).
 
 ## Songs table (`LumeSongsTable`, D-09)
 

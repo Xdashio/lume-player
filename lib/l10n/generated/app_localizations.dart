@@ -2383,6 +2383,12 @@ abstract class AppLocalizations {
   /// **'Open Now Playing'**
   String get nowPlayingOpen;
 
+  /// Heading beside the close button at the top left of Now Playing.
+  ///
+  /// In en, this message translates to:
+  /// **'Now playing'**
+  String get nowPlayingHeading;
+
   /// Button that closes Now Playing, with its shortcut.
   ///
   /// In en, this message translates to:

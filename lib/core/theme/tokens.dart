@@ -129,6 +129,16 @@ abstract final class LumeType {
     letterSpacing: -0.3,
   );
 
+  /// 30/38 · 700, -0.4 letter-spacing — lyric lines on the Now Playing
+  /// stage (D-16). The right panel keeps [titleL].
+  static const lyric = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 30,
+    height: 38 / 30,
+    fontWeight: FontWeight.w700,
+    letterSpacing: -0.4,
+  );
+
   /// 22/28 · 700 — section titles ("Continue watching").
   static const titleL = TextStyle(
     fontFamily: fontFamily,
@@ -536,6 +546,41 @@ abstract final class LumeArtColour {
 
   /// How long a colour change fades when the song changes.
   static const fade = LumeMotion.slow;
+
+  /// Fine grain laid over the Now Playing wash so a wide, soft fall of
+  /// colour shows no steps (D-16): tile size in pixels and its alpha
+  /// out of 255.
+  static const grainTile = 64;
+  static const grainAlpha = 3;
+}
+
+/// Now Playing layout (docs/07 — Now Playing, D-16): the song on the left
+/// third, lyrics or queue as the main stage on the right.
+abstract final class LumeNowPlaying {
+  /// Height of the top row: close and "Now playing" on the left, the tabs
+  /// over the stage.
+  static const topBar = 64.0;
+
+  /// The song column's share of the width, and its bounds.
+  static const songShare = 0.3;
+  static const songMin = 260.0;
+  static const songMax = 420.0;
+
+  /// How far lines fade as they scroll up under the tabs.
+  static const fade = 32.0;
+
+  /// Room the title, seek, controls and volume need under the cover.
+  static const underArt = 300.0;
+
+  /// Smallest cover before the song column scrolls instead.
+  static const artMin = 160.0;
+
+  /// Cover size in a narrow window when it sits beside the song.
+  static const narrowArt = 200.0;
+
+  /// From this width a narrow window sets the cover beside the song;
+  /// below it the cover sits above.
+  static const sideBySide = 600.0;
 }
 
 /// Covers Lume draws when there is no picture (docs/06 — Drawn covers,

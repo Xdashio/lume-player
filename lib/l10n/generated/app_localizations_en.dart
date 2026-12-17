@@ -1363,6 +1363,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get nowPlayingOpen => 'Open Now Playing';
 
   @override
+  String get nowPlayingHeading => 'Now playing';
+
+  @override
   String get nowPlayingClose => 'Close (Esc)';
 
   @override

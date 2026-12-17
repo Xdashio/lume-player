@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -13,6 +14,7 @@ import 'package:lume/features/music_library/application/music_playback.dart';
 import 'package:lume/features/music_library/presentation/mini_bar.dart'
     show musicProgress;
 import 'package:lume/features/now_playing/application/now_playing.dart';
+import 'package:lume/features/now_playing/presentation/cover_flight.dart';
 import 'package:lume/features/now_playing/presentation/now_playing_panel.dart';
 import 'package:lume/features/video_player/presentation/time_format.dart';
 import 'package:lume/features/video_player/presentation/widgets/seek_bar.dart';
@@ -21,57 +23,127 @@ import 'package:lume/services/player_controller.dart';
 import 'package:lume/services/player_state.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// Whether Now Playing shows: open, with a song queued.
+final _shownProvider = Provider<bool>(
+  (ref) =>
+      ref.watch(nowPlayingProvider) &&
+      ref.watch(musicPlaybackProvider.select((m) => m.current != null)),
+);
+
 /// Shows [NowPlayingView] over the whole shell while it is open and a song
-/// is queued. It rises in over [LumeMotion.slow] (docs/06 — Motion), or
-/// fades straight in when the OS asks for reduced motion.
-class NowPlayingOverlay extends ConsumerWidget {
+/// is queued. It fades in over [LumeMotion.slow] while the cover moves up
+/// from the mini bar to its place, and back down on close (D-16). With
+/// reduced motion it only fades, at once.
+class NowPlayingOverlay extends ConsumerStatefulWidget {
   const NowPlayingOverlay({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    // A video takes the one player, so Now Playing steps aside for it.
-    ref.listen(playerControllerProvider.select((s) => s.mode), (_, mode) {
-      if (mode == PlaybackMode.video) {
-        ref.read(nowPlayingProvider.notifier).close();
-      }
+  ConsumerState<NowPlayingOverlay> createState() => _NowPlayingOverlayState();
+}
+
+class _NowPlayingOverlayState extends ConsumerState<NowPlayingOverlay>
+    with SingleTickerProviderStateMixin {
+  late final _flight = AnimationController(vsync: this)
+    ..addStatusListener((status) {
+      if (status == AnimationStatus.completed) _land();
     });
-    final open =
-        ref.watch(nowPlayingProvider) &&
-        ref.watch(musicPlaybackProvider.select((m) => m.current != null));
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
-    return AnimatedSwitcher(
-      duration: LumeMotion.durationOf(context, LumeMotion.slow),
-      switchInCurve: LumeMotion.baseCurve,
-      switchOutCurve: LumeMotion.baseCurve.flipped,
-      transitionBuilder: (child, animation) {
-        final faded = FadeTransition(opacity: animation, child: child);
-        if (reduceMotion) return faded;
-        return SlideTransition(
-          position: Tween(
-            begin: const Offset(0, 0.06),
-            end: Offset.zero,
-          ).animate(animation),
-          child: faded,
-        );
-      },
-      layoutBuilder: (current, previous) =>
-          Stack(children: [...previous, ?current]),
-      child: open
-          ? const NowPlayingView(key: ValueKey('now-playing'))
-          : const SizedBox.shrink(),
+  Track? _track;
+  Rect? _from;
+  Rect? _to;
+  bool _opening = true;
+
+  @override
+  void dispose() {
+    _flight.dispose();
+    super.dispose();
+  }
+
+  /// Moves the cover between the mini bar and Now Playing, once the frame
+  /// that opens or closes the view is laid out.
+  void _fly({required bool opening}) {
+    if (MediaQuery.disableAnimationsOf(context)) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final track = ref.read(musicPlaybackProvider).current;
+      final spots = ref.read(coverSpotsProvider);
+      final self = context.findRenderObject();
+      final mini = spots.rectOf(CoverSpotKind.miniBar, self);
+      final big = spots.rectOf(CoverSpotKind.nowPlaying, self);
+      if (track == null || mini == null || big == null) return;
+      setState(() {
+        _track = track;
+        _opening = opening;
+        _from = opening ? mini : big;
+        _to = opening ? big : mini;
+      });
+      ref.read(coverFlightProvider.notifier).set(flying: true);
+      _flight
+        ..duration = LumeMotion.durationOf(context, LumeMotion.slow)
+        ..forward(from: 0);
+    });
+  }
+
+  void _land() {
+    if (!mounted) return;
+    ref.read(coverFlightProvider.notifier).set(flying: false);
+    setState(() => _from = _to = _track = null);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    // A video takes the one player, so Now Playing steps aside for it.
+    ref
+      ..listen(playerControllerProvider.select((s) => s.mode), (_, mode) {
+        if (mode == PlaybackMode.video) {
+          ref.read(nowPlayingProvider.notifier).close();
+        }
+      })
+      ..listen(_shownProvider, (was, shown) {
+        if (was != shown) _fly(opening: shown);
+      });
+    final open = ref.watch(_shownProvider);
+    final track = _track;
+    final from = _from;
+    final to = _to;
+    return Stack(
+      children: [
+        Positioned.fill(
+          child: AnimatedSwitcher(
+            duration: LumeMotion.durationOf(context, LumeMotion.slow),
+            switchInCurve: LumeMotion.baseCurve,
+            switchOutCurve: LumeMotion.baseCurve.flipped,
+            transitionBuilder: (child, animation) =>
+                FadeTransition(opacity: animation, child: child),
+            layoutBuilder: (current, previous) =>
+                Stack(children: [...previous, ?current]),
+            child: open
+                ? const NowPlayingView(key: ValueKey('now-playing'))
+                : const SizedBox.shrink(),
+          ),
+        ),
+        if (track != null && from != null && to != null)
+          CoverFlight(
+            track: track,
+            from: from,
+            to: to,
+            fromRadius: _opening ? LumeRadius.sm : LumeRadius.lg,
+            toRadius: _opening ? LumeRadius.lg : LumeRadius.sm,
+            progress: _flight,
+          ),
+      ],
     );
   }
 }
 
-/// Now Playing (docs/07): large art over a blurred copy of it, title,
-/// artist and album, seek, controls with shuffle and repeat, and volume.
-/// Lyrics and Queue tabs sit on the right ([NowPlayingPanel]), or under
-/// the song in a narrow window. Esc or the close button goes back to where
-/// the user was.
+/// Now Playing (docs/07, D-16): the cover's colours fill the background;
+/// the song sits on the left third with its cover, title, seek, controls
+/// and volume all on one left edge; Lyrics or Queue take the rest as the
+/// main stage, with no card. In a narrow window the stage sits under the
+/// song. Esc or the close button goes back to where the user was.
 class NowPlayingView extends ConsumerStatefulWidget {
   const NowPlayingView({super.key});
 
-  /// From this width the tabs sit beside the song, not under it.
+  /// From this width the stage sits beside the song, not under it.
   static const splitWidth = 880.0;
 
   @override
@@ -104,6 +176,10 @@ class _NowPlayingViewState extends ConsumerState<NowPlayingView> {
     if (track == null) return const SizedBox.shrink();
     final l10n = AppLocalizations.of(context);
     final close = ref.read(nowPlayingProvider.notifier).close;
+    final topBar = SizedBox(
+      height: LumeNowPlaying.topBar,
+      child: _TopBar(onClose: close),
+    );
 
     return Focus(
       focusNode: _focus,
@@ -129,28 +205,57 @@ class _NowPlayingViewState extends ConsumerState<NowPlayingView> {
               SafeArea(
                 child: LayoutBuilder(
                   builder: (context, box) {
-                    // Room for the text and controls under the art.
-                    final artSize = (box.maxHeight - 340).clamp(120.0, 360.0);
                     if (box.maxWidth >= NowPlayingView.splitWidth) {
+                      final songWidth =
+                          (box.maxWidth * LumeNowPlaying.songShare).clamp(
+                            LumeNowPlaying.songMin,
+                            LumeNowPlaying.songMax,
+                          );
+                      final artSize =
+                          (box.maxHeight -
+                                  LumeNowPlaying.topBar -
+                                  LumeNowPlaying.underArt -
+                                  LumeSpacing.xxl)
+                              .clamp(LumeNowPlaying.artMin, songWidth);
                       return Row(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          Expanded(
-                            child: _Body(
-                              track: track,
-                              music: music,
-                              artSize: artSize,
-                            ),
-                          ),
                           Padding(
-                            padding: const EdgeInsets.fromLTRB(
-                              0,
-                              LumeSpacing.xxl,
-                              LumeSpacing.xxl,
-                              LumeSpacing.xxl,
+                            padding: const EdgeInsets.only(
+                              left: LumeSpacing.xxxl,
+                              right: LumeSpacing.xxxl * 2,
                             ),
                             child: SizedBox(
-                              width: (box.maxWidth * 0.42).clamp(380.0, 560.0),
+                              width: songWidth,
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  topBar,
+                                  Expanded(
+                                    child: SingleChildScrollView(
+                                      padding: const EdgeInsets.only(
+                                        top: LumeSpacing.lg,
+                                        bottom: LumeSpacing.xxl,
+                                      ),
+                                      child: Align(
+                                        alignment: Alignment.topLeft,
+                                        child: _Song(
+                                          track: track,
+                                          music: music,
+                                          artSize: artSize,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                          Expanded(
+                            child: Padding(
+                              padding: const EdgeInsets.only(
+                                right: LumeSpacing.xxl,
+                              ),
                               child: NowPlayingPanel(
                                 track: track,
                                 music: music,
@@ -160,26 +265,35 @@ class _NowPlayingViewState extends ConsumerState<NowPlayingView> {
                         ],
                       );
                     }
-                    // Narrow windows: the song, then the tabs below it.
+                    // Narrow windows: the song, then the stage under it.
+                    final inner = box.maxWidth - LumeSpacing.xxl * 2;
+                    final beside = box.maxWidth >= LumeNowPlaying.sideBySide;
                     return SingleChildScrollView(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: LumeSpacing.xxl,
+                      ),
                       child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          _Body(
-                            track: track,
-                            music: music,
-                            artSize: artSize,
-                            scrolls: false,
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.fromLTRB(
-                              LumeSpacing.xxl,
-                              0,
-                              LumeSpacing.xxl,
-                              LumeSpacing.xxl,
+                          topBar,
+                          Align(
+                            alignment: Alignment.topLeft,
+                            child: _Song(
+                              track: track,
+                              music: music,
+                              artSize: beside
+                                  ? LumeNowPlaying.narrowArt
+                                  : math.min(inner, 320),
+                              besideWidth: beside ? inner : null,
                             ),
-                            child: SizedBox(
-                              height: (box.maxHeight - LumeSpacing.xxxl * 2)
-                                  .clamp(360.0, 720.0),
+                          ),
+                          const SizedBox(height: LumeSpacing.xl),
+                          SizedBox(
+                            height: (box.maxHeight - LumeNowPlaying.topBar)
+                                .clamp(360.0, 720.0),
+                            // Tab names and lyrics on the cover's edge.
+                            child: Transform.translate(
+                              offset: const Offset(-LumeSpacing.md, 0),
                               child: NowPlayingPanel(
                                 track: track,
                                 music: music,
@@ -192,16 +306,6 @@ class _NowPlayingViewState extends ConsumerState<NowPlayingView> {
                   },
                 ),
               ),
-              Positioned(
-                top: LumeSpacing.lg,
-                left: LumeSpacing.lg,
-                child: IconButton(
-                  tooltip: l10n.nowPlayingClose,
-                  color: context.lume.textPrimary,
-                  icon: const Icon(LumeIcons.chevronDown, size: 24),
-                  onPressed: close,
-                ),
-              ),
             ],
           ),
         ),
@@ -210,21 +314,141 @@ class _NowPlayingViewState extends ConsumerState<NowPlayingView> {
   }
 }
 
-class _Body extends ConsumerWidget {
-  const _Body({
+/// Close and the view's name, at the top left.
+class _TopBar extends StatelessWidget {
+  const _TopBar({required this.onClose});
+
+  final VoidCallback onClose;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Row(
+      children: [
+        Transform.translate(
+          // The chevron's own edge, not its button's, lines up with the
+          // cover under it.
+          offset: const Offset(-LumeSpacing.md, 0),
+          child: IconButton(
+            tooltip: l10n.nowPlayingClose,
+            color: context.lume.textPrimary,
+            icon: const Icon(LumeIcons.chevronDown, size: 22),
+            onPressed: onClose,
+          ),
+        ),
+        Text(
+          l10n.nowPlayingHeading,
+          style: LumeType.body.copyWith(color: context.lume.textSecondary),
+        ),
+      ],
+    );
+  }
+}
+
+/// The song: cover, title, artist and album, seek, controls and volume,
+/// all on the cover's left edge and no wider than it. With [besideWidth]
+/// the cover sits on the left and the rest beside it, in that width.
+class _Song extends ConsumerWidget {
+  const _Song({
     required this.track,
     required this.music,
     required this.artSize,
-    this.scrolls = true,
+    this.besideWidth,
   });
 
   final Track track;
   final MusicPlayback music;
   final double artSize;
+  final double? besideWidth;
 
-  /// Whether the song scrolls on its own; off when the page around it
-  /// scrolls (narrow windows).
-  final bool scrolls;
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final cover = CoverSpot(
+      kind: CoverSpotKind.nowPlaying,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(LumeRadius.lg),
+          boxShadow: const [
+            BoxShadow(
+              color: Color(0x66000000),
+              blurRadius: 32,
+              offset: Offset(0, 12),
+            ),
+          ],
+        ),
+        child: AlbumArt(
+          artHash: track.artHash,
+          seed: albumArtSeed(track.album, track.albumArtist),
+          size: artSize,
+          radius: LumeRadius.lg,
+        ),
+      ),
+    );
+    final details = [
+      _Line(
+        track.title,
+        LumeType.displayS.copyWith(color: context.lume.textPrimary),
+      ),
+      const SizedBox(height: LumeSpacing.xs),
+      _Line(
+        [
+          track.artist,
+          track.album,
+        ].where((s) => s.trim().isNotEmpty).join('  ·  '),
+        LumeType.body.copyWith(color: context.lume.textSecondary),
+      ),
+      const SizedBox(height: LumeSpacing.lg),
+      _Transport(music: music),
+    ];
+    final width = besideWidth;
+    if (width != null) {
+      return SizedBox(
+        width: width,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            cover,
+            const SizedBox(width: LumeSpacing.xxl),
+            Expanded(
+              child: Align(
+                alignment: Alignment.topLeft,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(
+                    maxWidth: LumeNowPlaying.songMax,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    mainAxisSize: MainAxisSize.min,
+                    children: details,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+    return SizedBox(
+      width: artSize,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          cover,
+          const SizedBox(height: LumeSpacing.xl),
+          ...details,
+        ],
+      ),
+    );
+  }
+}
+
+/// Seek, the controls spread edge to edge, and volume across the full
+/// width under them.
+class _Transport extends ConsumerWidget {
+  const _Transport({required this.music});
+
+  final MusicPlayback music;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -244,148 +468,99 @@ class _Body extends ConsumerWidget {
       unawaited(playerController.setVolume(volume));
     }
 
-    final content = Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: LumeSpacing.xxl,
-        vertical: LumeSpacing.xl,
-      ),
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 480),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              DecoratedBox(
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(LumeRadius.lg),
-                  boxShadow: const [
-                    BoxShadow(
-                      color: Color(0x80000000),
-                      blurRadius: 32,
-                      offset: Offset(0, 12),
-                    ),
-                  ],
-                ),
-                child: AlbumArt(
-                  artHash: track.artHash,
-                  size: artSize,
-                  radius: LumeRadius.lg,
-                ),
-              ),
-              const SizedBox(height: LumeSpacing.xl),
-              _Line(
-                track.title,
-                LumeType.titleL.copyWith(color: context.lume.textPrimary),
-              ),
-              const SizedBox(height: LumeSpacing.xs),
-              _Line(
-                track.artist,
-                LumeType.bodyStrong.copyWith(color: context.lume.textSecondary),
-              ),
-              _Line(
-                track.album,
-                LumeType.body.copyWith(color: context.lume.textTertiary),
-              ),
-              const SizedBox(height: LumeSpacing.xl),
-              SeekBar(
-                position: progress.position,
-                duration: progress.duration,
-                buffered: music.loaded ? player.buffered : 0,
-                onSeek: (at) => unawaited(controller.seek(at)),
-              ),
-              const SizedBox(height: LumeSpacing.xs),
-              Row(
-                children: [
-                  Text(formatPlaybackTime(progress.position), style: time),
-                  const Spacer(),
-                  Text(formatPlaybackTime(progress.duration), style: time),
-                ],
-              ),
-              const SizedBox(height: LumeSpacing.lg),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  _ModeButton(
-                    tooltip: music.shuffle
-                        ? l10n.queueShuffleOn
-                        : l10n.queueShuffleOff,
-                    icon: LumeIcons.shuffle,
-                    on: music.shuffle,
-                    onPressed: () => unawaited(controller.toggleShuffle()),
-                  ),
-                  const SizedBox(width: LumeSpacing.lg),
-                  _ControlButton(
-                    icon: LumeIcons.skipBack,
-                    tooltip: l10n.miniBarPrevious(_mod(context)),
-                    onPressed: () => unawaited(controller.previous()),
-                  ),
-                  const SizedBox(width: LumeSpacing.md),
-                  _PlayButton(
-                    playing: playing,
-                    tooltip: playing ? l10n.miniBarPause : l10n.miniBarPlay,
-                    onPressed: () => unawaited(controller.toggle()),
-                  ),
-                  const SizedBox(width: LumeSpacing.md),
-                  _ControlButton(
-                    icon: LumeIcons.skipForward,
-                    tooltip: l10n.miniBarNext(_mod(context)),
-                    onPressed: music.hasNext
-                        ? () => unawaited(controller.next())
-                        : null,
-                  ),
-                  const SizedBox(width: LumeSpacing.lg),
-                  _ModeButton(
-                    tooltip: switch (music.repeat) {
-                      QueueRepeat.off => l10n.queueRepeatOff,
-                      QueueRepeat.all => l10n.queueRepeatAll,
-                      QueueRepeat.one => l10n.queueRepeatOne,
-                    },
-                    icon: music.repeat == QueueRepeat.one
-                        ? LumeIcons.repeat1
-                        : LumeIcons.repeat,
-                    on: music.repeat != QueueRepeat.off,
-                    onPressed: () => unawaited(controller.cycleRepeat()),
-                  ),
-                ],
-              ),
-              const SizedBox(height: LumeSpacing.lg),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  IconButton(
-                    tooltip: player.muted
-                        ? l10n.nowPlayingUnmute
-                        : l10n.nowPlayingMute,
-                    color: context.lume.textSecondary,
-                    icon: Icon(
-                      player.muted || player.volume <= 0
-                          ? LumeIcons.volumeX
-                          : player.volume < 50
-                          ? LumeIcons.volume1
-                          : LumeIcons.volume2,
-                      size: 18,
-                    ),
-                    onPressed: () => unawaited(playerController.toggleMute()),
-                  ),
-                  SizedBox(
-                    width: 200,
-                    child: LumeSlider(
-                      value: player.muted
-                          ? 0
-                          : (player.volume / 100).clamp(0.0, 1.0),
-                      onChanged: (v) => setVolume(v * 100),
-                      semanticLabel: l10n.playerVolume,
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        SeekBar(
+          position: progress.position,
+          duration: progress.duration,
+          buffered: music.loaded ? player.buffered : 0,
+          onSeek: (at) => unawaited(controller.seek(at)),
         ),
-      ),
+        const SizedBox(height: LumeSpacing.xs),
+        Row(
+          children: [
+            Text(formatPlaybackTime(progress.position), style: time),
+            const Spacer(),
+            Text(formatPlaybackTime(progress.duration), style: time),
+          ],
+        ),
+        const SizedBox(height: LumeSpacing.md),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            _ModeButton(
+              tooltip: music.shuffle
+                  ? l10n.queueShuffleOn
+                  : l10n.queueShuffleOff,
+              icon: LumeIcons.shuffle,
+              on: music.shuffle,
+              onPressed: () => unawaited(controller.toggleShuffle()),
+            ),
+            _ControlButton(
+              icon: LumeIcons.skipBack,
+              tooltip: l10n.miniBarPrevious(_mod(context)),
+              onPressed: () => unawaited(controller.previous()),
+            ),
+            _PlayButton(
+              playing: playing,
+              tooltip: playing ? l10n.miniBarPause : l10n.miniBarPlay,
+              onPressed: () => unawaited(controller.toggle()),
+            ),
+            _ControlButton(
+              icon: LumeIcons.skipForward,
+              tooltip: l10n.miniBarNext(_mod(context)),
+              onPressed: music.hasNext
+                  ? () => unawaited(controller.next())
+                  : null,
+            ),
+            _ModeButton(
+              tooltip: switch (music.repeat) {
+                QueueRepeat.off => l10n.queueRepeatOff,
+                QueueRepeat.all => l10n.queueRepeatAll,
+                QueueRepeat.one => l10n.queueRepeatOne,
+              },
+              icon: music.repeat == QueueRepeat.one
+                  ? LumeIcons.repeat1
+                  : LumeIcons.repeat,
+              on: music.repeat != QueueRepeat.off,
+              onPressed: () => unawaited(controller.cycleRepeat()),
+            ),
+          ],
+        ),
+        const SizedBox(height: LumeSpacing.md),
+        Row(
+          children: [
+            Transform.translate(
+              offset: const Offset(-LumeSpacing.sm, 0),
+              child: IconButton(
+                tooltip: player.muted
+                    ? l10n.nowPlayingUnmute
+                    : l10n.nowPlayingMute,
+                color: context.lume.textSecondary,
+                icon: Icon(
+                  player.muted || player.volume <= 0
+                      ? LumeIcons.volumeX
+                      : player.volume < 50
+                      ? LumeIcons.volume1
+                      : LumeIcons.volume2,
+                  size: 18,
+                ),
+                onPressed: () => unawaited(playerController.toggleMute()),
+              ),
+            ),
+            Expanded(
+              child: LumeSlider(
+                value: player.muted ? 0 : (player.volume / 100).clamp(0.0, 1.0),
+                onChanged: (v) => setVolume(v * 100),
+                semanticLabel: l10n.playerVolume,
+              ),
+            ),
+          ],
+        ),
+      ],
     );
-    if (!scrolls) return content;
-    return Center(child: SingleChildScrollView(child: content));
   }
 }
 
@@ -399,13 +574,8 @@ class _Line extends StatelessWidget {
   final TextStyle style;
 
   @override
-  Widget build(BuildContext context) => Text(
-    text,
-    maxLines: 1,
-    overflow: TextOverflow.ellipsis,
-    textAlign: TextAlign.center,
-    style: style,
-  );
+  Widget build(BuildContext context) =>
+      Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: style);
 }
 
 class _ControlButton extends StatelessWidget {

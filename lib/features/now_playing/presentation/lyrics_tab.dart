@@ -17,9 +17,13 @@ import 'package:material_ui/material_ui.dart';
 /// The Lyrics tab of Now Playing (docs/07): synced lines that follow the
 /// song, plain text, "Instrumental", or "No lyrics found" with Retry.
 class LyricsTab extends ConsumerWidget {
-  const LyricsTab({required this.track, super.key});
+  const LyricsTab({required this.track, this.stage = false, super.key});
 
   final Track track;
+
+  /// On the Now Playing stage (D-16): large lines ([LumeType.lyric]) on the
+  /// tabs' left edge. The right panel keeps the smaller size.
+  final bool stage;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -34,10 +38,12 @@ class LyricsTab extends ConsumerWidget {
           key: ValueKey(track.id),
           lines: value.lines,
           credit: _credit(l10n, value.source),
+          stage: stage,
         ),
         LyricsKind.plain => _PlainLyrics(
           text: value.plain ?? '',
           credit: _credit(l10n, value.source),
+          stage: stage,
         ),
         LyricsKind.instrumental => _Message(
           icon: LumeIcons.music,
@@ -62,6 +68,10 @@ class LyricsTab extends ConsumerWidget {
   }
 }
 
+/// Left inset of the lyrics: on the stage, level with the tab names.
+double _lyricsInset({required bool stage}) =>
+    stage ? LumeSpacing.md : LumeSpacing.xl;
+
 String? _credit(AppLocalizations l10n, LyricsSource source) => switch (source) {
   LyricsSource.embedded => l10n.lyricsFromEmbedded,
   LyricsSource.lrcFile => l10n.lyricsFromFile,
@@ -85,9 +95,17 @@ Duration _songPosition(WidgetRef ref) {
 /// [manualScrollPause] after the user scrolls it. A click on a line plays
 /// the song from there.
 class SyncedLyrics extends ConsumerStatefulWidget {
-  const SyncedLyrics({required this.lines, this.credit, super.key});
+  const SyncedLyrics({
+    required this.lines,
+    this.credit,
+    this.stage = false,
+    super.key,
+  });
 
   final List<LyricLine> lines;
+
+  /// Large lines on the Now Playing stage (D-16).
+  final bool stage;
 
   /// Where the lyrics came from, shown small under the last line.
   final String? credit;
@@ -203,7 +221,7 @@ class _SyncedLyricsState extends ConsumerState<SyncedLyrics> {
           child: SingleChildScrollView(
             controller: _scroll,
             padding: EdgeInsets.fromLTRB(
-              LumeSpacing.xl,
+              _lyricsInset(stage: widget.stage),
               top,
               LumeSpacing.xl,
               bottom,
@@ -216,6 +234,7 @@ class _SyncedLyricsState extends ConsumerState<SyncedLyrics> {
                     key: _keys[i],
                     line: lines[i],
                     current: i == index,
+                    stage: widget.stage,
                     onTap: () => unawaited(seek(lines[i].time)),
                   ),
                 if (credit != null) ...[
@@ -236,12 +255,14 @@ class _LyricLineView extends StatelessWidget {
     required this.line,
     required this.current,
     required this.onTap,
+    this.stage = false,
     super.key,
   });
 
   final LyricLine line;
   final bool current;
   final VoidCallback onTap;
+  final bool stage;
 
   /// How much the line being sung grows (docs/07).
   static const currentScale = 1.05;
@@ -271,10 +292,11 @@ class _LyricLineView extends StatelessWidget {
               child: AnimatedDefaultTextStyle(
                 duration: duration,
                 curve: LumeMotion.baseCurve,
-                style: LumeType.titleL.copyWith(
+                style: (stage ? LumeType.lyric : LumeType.titleL).copyWith(
                   color: current
                       ? context.lume.textPrimary
                       : context.lume.textSecondary,
+                  fontWeight: stage && current ? FontWeight.w800 : null,
                   height: 1.3,
                 ),
                 child: Text(text),
@@ -288,22 +310,28 @@ class _LyricLineView extends StatelessWidget {
 }
 
 class _PlainLyrics extends StatelessWidget {
-  const _PlainLyrics({required this.text, this.credit});
+  const _PlainLyrics({required this.text, this.credit, this.stage = false});
 
   final String text;
   final String? credit;
+  final bool stage;
 
   @override
   Widget build(BuildContext context) {
     final credit = this.credit;
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(LumeSpacing.xl),
+      padding: EdgeInsets.fromLTRB(
+        _lyricsInset(stage: stage),
+        LumeSpacing.xl,
+        LumeSpacing.xl,
+        LumeSpacing.xl,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
             text.trim(),
-            style: LumeType.title.copyWith(
+            style: (stage ? LumeType.titleL : LumeType.title).copyWith(
               color: context.lume.textPrimary,
               height: 1.6,
             ),

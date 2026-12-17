@@ -13,6 +13,7 @@ import 'package:lume/features/equalizer/presentation/equalizer_dialog.dart';
 import 'package:lume/features/music_library/application/music_playback.dart';
 import 'package:lume/features/now_playing/application/now_playing.dart';
 import 'package:lume/features/now_playing/application/right_panel.dart';
+import 'package:lume/features/now_playing/presentation/cover_flight.dart';
 import 'package:lume/features/video_player/presentation/time_format.dart';
 import 'package:lume/features/video_player/presentation/widgets/player_shortcuts.dart'
     show isTyping;
@@ -103,9 +104,12 @@ class MiniBar extends ConsumerWidget {
               onTap: ref.read(nowPlayingProvider.notifier).open,
               child: Row(
                 children: [
-                  AlbumArt(
-                    artHash: track.artHash,
-                    seed: albumArtSeed(track.album, track.albumArtist),
+                  CoverSpot(
+                    kind: CoverSpotKind.miniBar,
+                    child: AlbumArt(
+                      artHash: track.artHash,
+                      seed: albumArtSeed(track.album, track.albumArtist),
+                    ),
                   ),
                   const SizedBox(width: LumeSpacing.md),
                   SizedBox(
