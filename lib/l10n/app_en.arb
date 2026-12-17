@@ -1962,5 +1962,33 @@
   "settingsThemeLight": "Light",
   "@settingsThemeLight": {
     "description": "Settings → Appearance (P8-07)."
+  },
+  "navWatch": "Watch",
+  "@navWatch": {
+    "description": "Sidebar group of video pages."
+  },
+  "navListen": "Listen",
+  "@navListen": {
+    "description": "Sidebar group of music pages."
+  },
+  "navRecent": "Recent",
+  "@navRecent": {
+    "description": "Sidebar item for recently played videos."
+  },
+  "sidebarCollapse": "Collapse sidebar",
+  "@sidebarCollapse": {
+    "description": "Sidebar toggle tooltip while the sidebar is open."
+  },
+  "sidebarExpand": "Expand sidebar",
+  "@sidebarExpand": {
+    "description": "Sidebar toggle tooltip while the sidebar is collapsed."
+  },
+  "sidebarNewPlaylist": "New playlist",
+  "@sidebarNewPlaylist": {
+    "description": "Plus button next to the sidebar's Playlists heading."
+  },
+  "sidebarResize": "Drag to resize the sidebar",
+  "@sidebarResize": {
+    "description": "Tooltip and label of the sidebar's resize edge."
   }
 }

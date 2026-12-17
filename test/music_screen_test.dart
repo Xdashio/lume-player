@@ -200,6 +200,16 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  /// What the sidebar does for Albums, Artists or Playlists (D-04).
+  Future<void> openSection(WidgetTester tester, int index) async {
+    ProviderScope.containerOf(tester.element(find.byType(MusicScreen)))
+        .read(musicTabProvider.notifier)
+        .select(index);
+    await tester.pumpAndSettle();
+  }
+
+  final section = find.byKey(const Key('music-section'));
+
   List<String> songTitles(WidgetTester tester) => [
     for (final row in tester.widgetList<TrackRow>(find.byType(TrackRow)))
       row.track.title,
@@ -301,7 +311,7 @@ void main() {
     await seedLibrary(db);
     await pump(tester);
 
-    await tester.tap(find.text('Albums'));
+    await openSection(tester, 1);
     await tester.pumpAndSettle();
     expect(find.byType(AlbumCard), findsNWidgets(3));
 
@@ -327,7 +337,7 @@ void main() {
     await seedLibrary(db);
     await pump(tester);
 
-    await tester.tap(find.text('Artists'));
+    await openSection(tester, 2);
     await tester.pumpAndSettle();
     expect(find.byType(ArtistCard), findsNWidgets(2));
 
@@ -446,12 +456,12 @@ void main() {
 
       await tester.enterText(box, 'ada');
       await tester.pump(const Duration(milliseconds: 100));
-      expect(find.text('Playlists'), findsOneWidget, reason: 'not yet');
+      expect(section, findsOneWidget, reason: 'not yet');
 
       await tester.pump(const Duration(milliseconds: 60));
       await tester.pumpAndSettle();
 
-      expect(find.text('Playlists'), findsNothing);
+      expect(section, findsNothing);
       expect(songTitles(tester), ['Amber', 'Blue Hour', 'Coastline']);
       expect(find.byType(AlbumCard), findsNWidgets(2));
       expect(find.byType(ArtistCard), findsOneWidget);
@@ -487,18 +497,18 @@ void main() {
 
       await tester.enterText(box, 'tides');
       await tester.pumpAndSettle(searchDebounce);
-      expect(find.text('Playlists'), findsNothing);
+      expect(section, findsNothing);
 
       await tester.tap(find.byTooltip('Clear search'));
       await tester.pumpAndSettle();
-      expect(find.text('Playlists'), findsOneWidget);
+      expect(section, findsOneWidget);
       expect(tester.widget<TextField>(box).controller!.text, isEmpty);
 
       await tester.enterText(box, 'tides');
       await tester.pumpAndSettle(searchDebounce);
       await tester.sendKeyEvent(LogicalKeyboardKey.escape);
       await tester.pumpAndSettle();
-      expect(find.text('Playlists'), findsOneWidget);
+      expect(section, findsOneWidget);
     });
 
     musicTest('an album in the results opens its page', (tester) async {
@@ -524,7 +534,7 @@ void main() {
 
   group('playlists', () {
     Future<void> openTab(WidgetTester tester) async {
-      await tester.tap(find.text('Playlists'));
+      await openSection(tester, 3);
       await tester.pumpAndSettle();
     }
 
@@ -713,7 +723,7 @@ void main() {
     musicTest("an album's Play and Shuffle play its songs", (tester) async {
       await seedLibrary(db);
       await pump(tester);
-      await tester.tap(find.text('Albums'));
+      await openSection(tester, 1);
       await tester.pumpAndSettle();
       await tester.tap(find.text('Night Lines'));
       await tester.pumpAndSettle();

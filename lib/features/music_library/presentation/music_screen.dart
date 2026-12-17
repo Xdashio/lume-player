@@ -270,8 +270,16 @@ class _Header extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
+    // With a folder, the title names the section the sidebar picked.
     return PageHeader(
-      title: l10n.navMusic,
+      title: !showAdd
+          ? l10n.navMusic
+          : switch (ref.watch(musicTabProvider)) {
+              1 => l10n.musicTabAlbums,
+              2 => l10n.musicTabArtists,
+              3 => l10n.musicTabPlaylists,
+              _ => l10n.musicTabSongs,
+            },
       actions: [
         const ScanStatus(),
         if (search case final search?) ...[
@@ -363,67 +371,21 @@ class _FirstRun extends ConsumerWidget {
 /// The empty-state layout, shared with the rest of the app (P8-06).
 typedef MusicEmptyState = EmptyState;
 
-class _Tabs extends ConsumerStatefulWidget {
+/// The Music section the sidebar picked: Songs, Albums, Artists or
+/// Playlists (D-04; the tabs moved into the sidebar).
+class _Tabs extends ConsumerWidget {
   const _Tabs();
 
   @override
-  ConsumerState<_Tabs> createState() => _TabsState();
-}
-
-class _TabsState extends ConsumerState<_Tabs>
-    with SingleTickerProviderStateMixin {
-  late final TabController _tabs = TabController(
-    length: 4,
-    vsync: this,
-    initialIndex: ref.read(musicTabProvider),
-  )..addListener(_saveTab);
-
-  void _saveTab() => ref.read(musicTabProvider.notifier).select(_tabs.index);
-
-  @override
-  void dispose() {
-    _tabs.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        TabBar(
-          controller: _tabs,
-          isScrollable: true,
-          tabAlignment: TabAlignment.start,
-          labelColor: context.lume.textPrimary,
-          unselectedLabelColor: context.lume.textSecondary,
-          labelStyle: LumeType.bodyStrong,
-          unselectedLabelStyle: LumeType.body,
-          indicatorColor: context.lume.accent,
-          dividerColor: context.lume.divider,
-          tabs: [
-            Tab(text: l10n.musicTabSongs),
-            Tab(text: l10n.musicTabAlbums),
-            Tab(text: l10n.musicTabArtists),
-            Tab(text: l10n.musicTabPlaylists),
-          ],
-        ),
-        const SizedBox(height: LumeSpacing.md),
-        Expanded(
-          child: TabBarView(
-            controller: _tabs,
-            children: const [
-              _SongsTab(),
-              _AlbumsTab(),
-              _ArtistsTab(),
-              PlaylistsTab(),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
+  Widget build(BuildContext context, WidgetRef ref) => KeyedSubtree(
+    key: const Key('music-section'),
+    child: switch (ref.watch(musicTabProvider)) {
+      1 => const _AlbumsTab(),
+      2 => const _ArtistsTab(),
+      3 => const PlaylistsTab(),
+      _ => const _SongsTab(),
+    },
+  );
 }
 
 /// What a tab shows before it has anything: a note while the first scan

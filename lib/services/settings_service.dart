@@ -35,6 +35,8 @@ abstract final class SettingKeys {
 
   static const uiThemeMode = 'ui.themeMode';
   static const uiMiniPlayerBounds = 'ui.miniPlayerBounds';
+  static const uiSidebarWidth = 'ui.sidebarWidth';
+  static const uiSidebarCollapsed = 'ui.sidebarCollapsed';
   static const openSubtitlesUsername = 'opensubtitles.username';
 
   /// What Settings → Reset to defaults clears: every key but the
@@ -158,6 +160,8 @@ abstract class AppSettings with _$AppSettings {
     @Default([0, 0, 0, 0, 0, 0, 0, 0, 0, 0]) List<double> eqBands,
     @Default(0.0) double eqPreamp,
     @Default('system') String themeMode,
+    @Default(232.0) double sidebarWidth,
+    @Default(false) bool sidebarCollapsed,
     MiniPlayerBounds? miniPlayerBounds,
     String? openSubtitlesUsername,
   }) = _AppSettings;
@@ -250,6 +254,15 @@ class AppSettingsController extends _$AppSettingsController {
 
   Future<Result<void, LumeError>> setEqPreamp(double value) =>
       _update(() => ref.read(settingsServiceProvider).setEqPreamp(value));
+
+  Future<Result<void, LumeError>> setSidebarWidth(double value) =>
+      _update(() => ref.read(settingsServiceProvider).setSidebarWidth(value));
+
+  Future<Result<void, LumeError>> setSidebarCollapsed({
+    required bool collapsed,
+  }) => _update(
+    () => ref.read(settingsServiceProvider).setSidebarCollapsed(collapsed),
+  );
 
   Future<Result<void, LumeError>> setMiniPlayerBounds(
     MiniPlayerBounds? value,
@@ -471,6 +484,13 @@ class SettingsService {
   Future<Result<void, LumeError>> setEqPreamp(double value) =>
       _write(SettingKeys.eqPreamp, value);
 
+  /// The sidebar's width when open (D-04), kept inside 200–320.
+  Future<Result<void, LumeError>> setSidebarWidth(double value) =>
+      _write(SettingKeys.uiSidebarWidth, value.clamp(200.0, 320.0));
+
+  Future<Result<void, LumeError>> setSidebarCollapsed(bool value) =>
+      _write(SettingKeys.uiSidebarCollapsed, value);
+
   Future<Result<void, LumeError>> setMiniPlayerBounds(
     MiniPlayerBounds? value,
   ) => _write(SettingKeys.uiMiniPlayerBounds, value?.toJson());
@@ -575,6 +595,16 @@ class SettingsService {
             SettingKeys.uiThemeMode,
             _defaults.themeMode,
             (v) => v! as String,
+          ),
+          sidebarWidth: decodeKey(
+            SettingKeys.uiSidebarWidth,
+            _defaults.sidebarWidth,
+            (v) => (v! as num).toDouble().clamp(200.0, 320.0),
+          ),
+          sidebarCollapsed: decodeKey(
+            SettingKeys.uiSidebarCollapsed,
+            _defaults.sidebarCollapsed,
+            (v) => v! as bool,
           ),
           eqEnabled: decodeKey(
             SettingKeys.eqEnabled,

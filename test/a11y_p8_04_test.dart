@@ -110,8 +110,10 @@ void main() {
         expect(side!.color, LumeColors.accent);
         expect(side.width, LumeSizes.focusRing);
         expect(side.strokeAlign, BorderSide.strokeAlignOutside);
-        // Segments keep a hairline border when unfocused (D-02).
-        if (style != theme.segmentedButtonTheme.style) {
+        // Segments and outlined buttons keep a hairline border when
+        // unfocused (D-02, D-04).
+        if (style != theme.segmentedButtonTheme.style &&
+            style != theme.outlinedButtonTheme.style) {
           expect(style.side!.resolve({}), isNull);
         }
       }
@@ -256,7 +258,7 @@ void main() {
     ) async {
       final semantics = tester.ensureSemantics();
       await pumpApp(tester);
-      for (final page in ['Music', 'Settings']) {
+      for (final page in ['Songs', 'Settings']) {
         await open(tester, page);
         await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
         await expectLater(tester, meetsGuideline(textContrastGuideline));
@@ -270,14 +272,14 @@ void main() {
       FocusManager.instance.highlightStrategy =
           FocusHighlightStrategy.alwaysTraditional;
       await pumpApp(tester);
-      await open(tester, 'Music');
+      await open(tester, 'Songs');
 
       bool onRow() =>
           FocusManager.instance.primaryFocus?.context
               ?.findAncestorWidgetOfExactType<TrackRow>() !=
           null;
       var tabs = 0;
-      while (!onRow() && tabs < 30) {
+      while (!onRow() && tabs < 40) {
         await tester.sendKeyEvent(LogicalKeyboardKey.tab);
         await tester.pump();
         tabs++;
@@ -304,7 +306,7 @@ void main() {
       await close(tester);
     });
 
-    testWidgets('reduce motion stops the rail highlight animating', (
+    testWidgets('reduce motion stops the sidebar highlight animating', (
       tester,
     ) async {
       tester.platformDispatcher.accessibilityFeaturesTestValue =
@@ -316,7 +318,7 @@ void main() {
 
       final rail = tester.widgetList<AnimatedContainer>(
         find.ancestor(
-          of: find.text('Home'),
+          of: find.text('Recent'),
           matching: find.byType(AnimatedContainer),
         ),
       );

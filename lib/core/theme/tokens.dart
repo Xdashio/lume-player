@@ -461,3 +461,32 @@ abstract final class LumeLayout {
   /// Gap between a page header and the content under it.
   static const headerGap = LumeSpacing.lg;
 }
+
+/// The sidebar (docs/06 — Sidebar, D-04).
+abstract final class LumeSidebar {
+  /// Width when open, by default.
+  static const width = 232.0;
+
+  /// Narrowest and widest the resize edge allows.
+  static const minWidth = 200.0;
+  static const maxWidth = 320.0;
+
+  /// Width when collapsed to icons.
+  static const collapsedWidth = 64.0;
+
+  /// Windows narrower than this show the sidebar collapsed.
+  static const autoCollapseBelow = 1000.0;
+
+  /// Height of a navigation row.
+  static const item = 34.0;
+
+  /// The active item's edge bar.
+  static const edgeBarWidth = 3.0;
+  static const edgeBarHeight = 18.0;
+
+  /// The grab area of the resize edge.
+  static const resizeHandle = 6.0;
+
+  /// Small cover beside a playlist's name.
+  static const playlistArt = 20.0;
+}

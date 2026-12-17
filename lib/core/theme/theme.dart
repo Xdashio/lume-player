@@ -140,7 +140,24 @@ ThemeData lumeTheme([LumePalette palette = LumePalette.dark]) {
         ),
       ),
     ),
-    outlinedButtonTheme: OutlinedButtonThemeData(style: focusRing),
+    // Ink text on a hairline: amber stays for Play (docs/06, D-02).
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: focusRing.copyWith(
+        foregroundColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.disabled)
+              ? palette.textTertiary
+              : palette.textPrimary,
+        ),
+        iconColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.disabled)
+              ? palette.textTertiary
+              : palette.textSecondary,
+        ),
+        side: WidgetStateProperty.resolveWith(
+          (states) => ring(states) ?? BorderSide(color: palette.divider),
+        ),
+      ),
+    ),
     // A switch can't take an outside ring without moving its layout, so
     // a focused switch draws its track outline in accent at ring width.
     switchTheme: SwitchThemeData(

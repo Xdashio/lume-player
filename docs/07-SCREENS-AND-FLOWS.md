@@ -2,7 +2,7 @@
 
 ## Navigation map
 ```
-App shell (left rail: Home · Music · Settings)
+App shell (sidebar: Watch · Listen · Playlists · Settings, D-04)
 ├── Home ............ recent videos, "Open file", drop zone
 ├── Video player .... full window, own route, hides rail
 │     └── Panel pages (see below)

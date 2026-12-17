@@ -1,18 +1,21 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lume/app.dart';
 import 'package:lume/core/router.dart';
 import 'package:lume/core/theme/palette.dart';
+import 'package:lume/data/db/database.dart';
 import 'package:lume/data/secure_store.dart';
 import 'package:lume/features/home/presentation/home_screen.dart';
 import 'package:lume/features/music_library/presentation/music_screen.dart';
 import 'package:lume/features/settings/presentation/settings_screen.dart';
 import 'package:lume/services/fake_engine.dart';
 import 'package:lume/services/player_service.dart';
+import 'package:lume/services/settings_service.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
-  testWidgets('shell renders the rail and navigates between routes', (
+  testWidgets('shell renders the sidebar and navigates between routes', (
     WidgetTester tester,
   ) async {
     final router = createRouter();
@@ -35,18 +38,19 @@ void main() {
       ),
     );
 
-    // Home is the initial route and the rail is visible.
+    // Home is the initial route; the 800 px test window shows the
+    // sidebar collapsed to icons with tooltips (D-04).
     expect(find.byType(AppShell), findsOneWidget);
     expect(find.byType(HomeScreen), findsOneWidget);
-    expect(find.text('Home'), findsWidgets);
+    expect(find.byTooltip('Recent'), findsOneWidget);
 
-    // Navigate via the rail.
-    await tester.tap(find.text('Music'));
+    // Navigate via the sidebar.
+    await tester.tap(find.byTooltip('Songs'));
     await tester.pumpAndSettle();
     expect(find.byType(MusicScreen), findsOneWidget);
     expect(find.byType(HomeScreen), findsNothing);
 
-    await tester.tap(find.text('Settings'));
+    await tester.tap(find.byTooltip('Settings'));
     await tester.pumpAndSettle();
     expect(find.byType(SettingsScreen), findsOneWidget);
     expect(find.byType(MusicScreen), findsNothing);
@@ -64,52 +68,60 @@ void main() {
     ('dark', Brightness.dark, LumePalette.dark),
     ('light', Brightness.light, LumePalette.light),
   ]) {
-    testWidgets(
-      'active rail item uses accentMuted background and accent icon/label '
-      '($name system theme)',
-      (WidgetTester tester) async {
-        tester.platformDispatcher.platformBrightnessTestValue = brightness;
-        addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
-        final router = createRouter();
-        addTearDown(router.dispose);
+    testWidgets('the active sidebar item is bold with an amber edge bar '
+        '($name system theme)', (WidgetTester tester) async {
+      tester.platformDispatcher.platformBrightnessTestValue = brightness;
+      addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+      tester.view
+        ..physicalSize = const Size(1280, 800)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final router = createRouter();
+      addTearDown(router.dispose);
+      final db = AppDatabase.forTesting();
 
-        // LumeApp reads providers (open files), so it needs a scope.
-        await tester.pumpWidget(
-          ProviderScope(
-            overrides: [
-              playerEngineProvider.overrideWithValue(FakeEngine()),
-              // The real keychain does disk work that fake time never
-              // finishes.
-              secureStoreProvider.overrideWithValue(MemorySecureStore()),
-            ],
-            child: LumeApp(router: router),
-          ),
-        );
+      // LumeApp reads providers (open files), so it needs a scope.
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            appDatabaseProvider.overrideWithValue(db),
+            playerEngineProvider.overrideWithValue(FakeEngine()),
+            // The real keychain does disk work that fake time never
+            // finishes.
+            secureStoreProvider.overrideWithValue(MemorySecureStore()),
+          ],
+          child: LumeApp(router: router),
+        ),
+      );
+      await tester.pumpAndSettle();
 
-        // Initial route is /home, so the Home rail item is selected.
-        final homeText = find.text('Home').first;
-        expect(homeText, findsOneWidget);
-        final homeContainer = find.ancestor(
-          of: homeText,
-          matching: find.byType(AnimatedContainer),
-        );
-        expect(homeContainer, findsOneWidget);
+      // Initial route is /home, so Recent is the active item.
+      final bar = find.byKey(const Key('sidebar-edge-bar'));
+      expect(bar, findsOneWidget);
+      final decoration =
+          tester.widget<Container>(bar).decoration! as BoxDecoration;
+      expect(decoration.color, palette.accent);
 
-        final container = tester.widget<AnimatedContainer>(homeContainer);
-        final decoration = container.decoration as BoxDecoration?;
-        expect(decoration, isNotNull);
-        expect(decoration!.color, equals(palette.accentMuted));
+      final recent = tester.widget<Text>(find.text('Recent'));
+      expect(recent.style?.fontWeight, FontWeight.w700);
+      expect(recent.style?.color, palette.textPrimary);
+      final songs = tester.widget<Text>(find.text('Songs'));
+      expect(songs.style?.fontWeight, FontWeight.w500);
 
-        final icon = tester.widget<Icon>(
-          find.descendant(of: homeContainer, matching: find.byType(Icon)).first,
-        );
-        expect(icon.color, equals(palette.accent));
+      // Ctrl+B collapses it to icons; Recent keeps its tooltip.
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+      await tester.sendKeyEvent(LogicalKeyboardKey.keyB);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Recent'), findsNothing);
+      expect(find.byTooltip('Recent'), findsOneWidget);
 
-        final text = tester.widget<Text>(
-          find.descendant(of: homeContainer, matching: find.byType(Text)).first,
-        );
-        expect(text.style?.color, equals(palette.accentHover));
-      },
-    );
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(Duration.zero);
+      await tester.runAsync(db.close);
+    });
   }
 }

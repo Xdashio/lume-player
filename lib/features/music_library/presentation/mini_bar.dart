@@ -90,7 +90,7 @@ class MiniBar extends ConsumerWidget {
       child: Container(
         height: LumeSizes.miniBar,
         decoration: BoxDecoration(
-          color: context.lume.surface,
+          color: context.lume.chrome,
           border: Border(top: BorderSide(color: context.lume.divider)),
         ),
         padding: const EdgeInsets.symmetric(horizontal: LumeSpacing.lg),

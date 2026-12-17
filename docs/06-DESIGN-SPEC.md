@@ -130,6 +130,16 @@ Extra colors: `controlHover` `#FFFFFF14`, `knob` `#FFFFFF`.
 - Every page header is one row 36 high: back arrow (sub-pages), title in `titleL`, actions on the right
   (`PageHeader`). 16 between the header and the content.
 
+## Sidebar (`LumeSidebar`, D-04)
+- `chrome` background with a hairline on its right. 232 wide by default; drag the right edge between
+  200 and 320 (saved as `ui.sidebarWidth`).
+- Collapses to 64 (icons with tooltips, groups as hairlines) with its toggle or Ctrl+B (⌘B), saved as
+  `ui.sidebarCollapsed`. Windows under 1000 start collapsed; the toggle opens it until the app restarts.
+- Wordmark at the top. Groups in small capitals: Watch (Recent), Listen (Songs, Albums, Artists),
+  Playlists (heading opens all playlists, + makes one, then each playlist). Settings at the foot.
+- Rows 34 high. Active row: bold label, `controlHover` fill, accent icon and a 3×18 accent edge bar.
+  No other amber in the sidebar. The Music tabs are gone; the sidebar picks the section.
+
 ## Components
 
 ### Floating panel

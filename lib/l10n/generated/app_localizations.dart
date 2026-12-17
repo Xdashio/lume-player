@@ -2556,6 +2556,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Light'**
   String get settingsThemeLight;
+
+  /// Sidebar group of video pages.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch'**
+  String get navWatch;
+
+  /// Sidebar group of music pages.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen'**
+  String get navListen;
+
+  /// Sidebar item for recently played videos.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent'**
+  String get navRecent;
+
+  /// Sidebar toggle tooltip while the sidebar is open.
+  ///
+  /// In en, this message translates to:
+  /// **'Collapse sidebar'**
+  String get sidebarCollapse;
+
+  /// Sidebar toggle tooltip while the sidebar is collapsed.
+  ///
+  /// In en, this message translates to:
+  /// **'Expand sidebar'**
+  String get sidebarExpand;
+
+  /// Plus button next to the sidebar's Playlists heading.
+  ///
+  /// In en, this message translates to:
+  /// **'New playlist'**
+  String get sidebarNewPlaylist;
+
+  /// Tooltip and label of the sidebar's resize edge.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag to resize the sidebar'**
+  String get sidebarResize;
 }
 
 class _AppLocalizationsDelegate

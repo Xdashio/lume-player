@@ -1448,4 +1448,25 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsThemeLight => 'Light';
+
+  @override
+  String get navWatch => 'Watch';
+
+  @override
+  String get navListen => 'Listen';
+
+  @override
+  String get navRecent => 'Recent';
+
+  @override
+  String get sidebarCollapse => 'Collapse sidebar';
+
+  @override
+  String get sidebarExpand => 'Expand sidebar';
+
+  @override
+  String get sidebarNewPlaylist => 'New playlist';
+
+  @override
+  String get sidebarResize => 'Drag to resize the sidebar';
 }
