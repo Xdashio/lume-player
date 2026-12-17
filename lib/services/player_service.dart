@@ -90,6 +90,31 @@ class PlayerService {
 
   Future<void> pause() => _engine.pause();
 
+  /// Sets mpv's hardware decoding mode (`player.hwdec`) while it plays:
+  /// mpv switches decoders on the fly.
+  Future<void> setHardwareDecoding(String mode) =>
+      _engine.setProperty('hwdec', mode);
+
+  /// How mpv decodes and draws the video now, for the log: the hardware
+  /// decoder in use (`no` for the CPU), the codec, and the frames dropped.
+  Future<String> videoDecoderReport() async {
+    Future<String> read(String name) async {
+      try {
+        final value = (await _engine.getProperty(name)).trim();
+        return value.isEmpty ? '?' : value;
+      } on Object {
+        return '?';
+      }
+    }
+
+    return 'hwdec=${await read('hwdec')} '
+        'in-use=${await read('hwdec-current')} '
+        'codec=${await read('video-codec')} '
+        'vo=${await read('current-vo')} '
+        'dropped=${await read('frame-drop-count')} '
+        'decoder-dropped=${await read('decoder-frame-drop-count')}';
+  }
+
   Future<void> seek(Duration position) => _engine.seek(position);
 
   /// Relative seek in seconds (docs/04 — ±10s = relative).

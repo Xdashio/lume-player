@@ -12,6 +12,7 @@ import 'package:lume/features/equalizer/application/eq_controller.dart';
 import 'package:lume/features/music_library/application/music_playback.dart';
 import 'package:lume/features/open_files/application/open_files_controller.dart';
 import 'package:lume/features/open_files/data/single_instance.dart';
+import 'package:lume/features/video_player/application/decoder_log.dart';
 import 'package:lume/services/library_service.dart';
 import 'package:lume/services/logging_service.dart';
 import 'package:lume/services/media_kit_engine.dart';
@@ -87,6 +88,8 @@ Future<void> main(List<String> args) async {
     unawaited(container.read(musicPlaybackProvider.notifier).restore());
     // The saved equalizer goes back on (P6-05).
     unawaited(container.read(eqControllerProvider.notifier).restore());
+    // How each video is decoded goes to lume.log (scratches on screen).
+    container.read(decoderLogProvider);
     forwarded.stream.listen((paths) async {
       await _bringToFront();
       final forwardedFiles = filesFromArgs(paths);

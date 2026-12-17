@@ -1,10 +1,11 @@
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/features/settings/presentation/accounts_section.dart';
 import 'package:lume/features/settings/presentation/music_section.dart';
+import 'package:lume/features/settings/presentation/playback_section.dart';
 import 'package:lume/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Settings (docs/07): for now Music and Accounts. General · Playback ·
+/// Settings (docs/07): for now Playback, Music and Accounts. General · Playback ·
 /// Subtitles · Library · About arrive in P8-02.
 class SettingsScreen extends StatelessWidget {
   /// Creates the Settings screen.
@@ -33,6 +34,7 @@ class SettingsScreen extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: LumeSpacing.xxl),
+                const PlaybackSettingsSection(),
                 const MusicSettingsSection(),
                 SettingsSectionTitle(l10n.settingsAccounts),
                 const SizedBox(height: LumeSpacing.sm),
