@@ -1,3 +1,4 @@
+import 'package:lume/core/shell/nav_history.dart';
 import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:material_ui/material_ui.dart';
@@ -10,13 +11,17 @@ class PageFrame extends StatelessWidget {
 
   final Widget child;
 
-  /// Reached with a back arrow: less space on top (docs/06 — Layout).
+  /// A detail page (Queue, a playlist) rather than a top-level one.
   final bool subPage;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: subPage ? LumeLayout.subPagePadding : LumeLayout.pagePadding,
-    child: child,
+  Widget build(BuildContext context) => PageStorage(
+    // Shared across visits, so Back lands where the user left (D-05).
+    bucket: navPageStorage,
+    child: Padding(
+      padding: subPage ? LumeLayout.subPagePadding : LumeLayout.pagePadding,
+      child: child,
+    ),
   );
 }
 

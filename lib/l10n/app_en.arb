@@ -1270,10 +1270,6 @@
   "@musicComingSoon": {
     "description": "Tooltip on music actions that do nothing yet."
   },
-  "musicBack": "Back",
-  "@musicBack": {
-    "description": "Tooltip of the back button on album and artist pages."
-  },
   "musicSongCount": "{count, plural, =1{1 song} other{{count} songs}}",
   "@musicSongCount": {
     "description": "Number of songs.",
@@ -1970,6 +1966,14 @@
   "navListen": "Listen",
   "@navListen": {
     "description": "Sidebar group of music pages."
+  },
+  "navBack": "Back",
+  "@navBack": {
+    "description": "Toolbar button that goes to the page shown before (D-05)."
+  },
+  "navForward": "Forward",
+  "@navForward": {
+    "description": "Toolbar button that goes forward again after Back (D-05)."
   },
   "navRecent": "Recent",
   "@navRecent": {

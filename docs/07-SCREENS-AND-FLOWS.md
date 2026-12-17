@@ -4,10 +4,10 @@
 ```
 App shell (sidebar: Watch · Listen · Playlists · Settings, D-04)
 ├── Home ............ recent videos, "Open file", drop zone
-├── Video player .... full window, own route, hides rail
+├── Video player .... full window, own route, hides the sidebar
 │     └── Panel pages (see below)
 ├── Music
-│     ├── Songs · Albums · Artists · Playlists  (tabs)
+│     ├── Songs · Albums · Artists · Playlists  (sections, picked in the sidebar)
 │     ├── Album detail · Artist detail · Playlist detail
 │     ├── Now Playing (overlay, art + lyrics + queue)
 │     └── Equalizer (dialog)
@@ -15,6 +15,14 @@ App shell (sidebar: Watch · Listen · Playlists · Settings, D-04)
 └── Mini-player ..... separate small window mode
 ```
 Music **mini bar** stays at the bottom of every screen except the video player.
+
+### History (D-05)
+- Every shell page visited (with the Music section it showed) is a history entry, 100 at most.
+  Back and Forward in the toolbar, Alt+← / Alt+→ (also ⌘[ / ⌘] on macOS) and the mouse's side
+  buttons move through it. A new page after Back drops what was ahead.
+- Detail pages show a trail in the toolbar (Albums › Harmattan); the section in it opens that section.
+- The video player is never an entry. Its Back returns to the page shown before it (Home if none).
+- Each page's scroll offset is kept, so Back lands where the user left it.
 
 ## Home
 - Empty state: big drop zone "Drop a video here or **Open file** (Ctrl+O)".

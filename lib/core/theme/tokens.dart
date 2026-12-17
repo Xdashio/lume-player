@@ -435,19 +435,23 @@ abstract final class LumeLayout {
   /// Space between the sidebar and a page, and on the page's right.
   static const gutter = LumeSpacing.xxxl;
 
-  /// Space around a top-level page (Home, Music, Settings).
+  /// Height of the Back/Forward toolbar over every page (D-05).
+  static const toolbarHeight = 44.0;
+
+  /// Space around a top-level page (Home, Music, Settings), under the
+  /// toolbar.
   static const pagePadding = EdgeInsets.fromLTRB(
     gutter,
-    LumeSpacing.xxl,
+    LumeSpacing.sm,
     gutter,
     0,
   );
 
-  /// Space around a page reached with a back arrow (Queue, album, artist,
-  /// playlist): the arrow takes the header's left edge.
+  /// Space around a detail page (Queue, album, artist, playlist). The
+  /// toolbar's trail names where it sits, so it needs no back arrow.
   static const subPagePadding = EdgeInsets.fromLTRB(
     gutter,
-    LumeSpacing.lg,
+    LumeSpacing.sm,
     gutter,
     0,
   );

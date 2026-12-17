@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
@@ -37,13 +36,6 @@ class QueueScreen extends ConsumerWidget {
           children: [
             PageHeader(
               title: l10n.queueTitle,
-              leading: IconButton(
-                tooltip: l10n.musicBack,
-                color: context.lume.textSecondary,
-                icon: const Icon(LucideIcons.arrowLeft, size: 20),
-                onPressed: () =>
-                    context.canPop() ? context.pop() : context.go('/music'),
-              ),
               actions: [
                 _ModeButton(
                   tooltip: music.shuffle
@@ -151,6 +143,7 @@ class _UpNext extends ConsumerWidget {
       );
     }
     return ReorderableListView.builder(
+      key: const PageStorageKey('queue'),
       buildDefaultDragHandles: false,
       padding: const EdgeInsets.only(bottom: LumeSpacing.xxl),
       itemCount: count,

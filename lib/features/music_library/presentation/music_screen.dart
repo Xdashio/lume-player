@@ -433,6 +433,7 @@ class _SongList extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     // A fixed row height keeps long libraries cheap to scroll.
     return ListView.builder(
+      key: const PageStorageKey('songs'),
       padding: const EdgeInsets.only(
         top: LumeSpacing.lg,
         bottom: LumeSpacing.xxl,
@@ -577,6 +578,7 @@ class _AlbumsTab extends ConsumerWidget {
     if (albums == null) return const SizedBox.shrink();
     if (albums.isEmpty) return const _NothingYet();
     return CardGrid(
+      storageKey: 'albums',
       padding: const EdgeInsets.only(
         top: LumeSpacing.lg,
         bottom: LumeSpacing.xxl,
@@ -596,6 +598,7 @@ class _ArtistsTab extends ConsumerWidget {
     if (artists == null) return const SizedBox.shrink();
     if (artists.isEmpty) return const _NothingYet();
     return CardGrid(
+      storageKey: 'artists',
       padding: const EdgeInsets.only(
         top: LumeSpacing.lg,
         bottom: LumeSpacing.xxl,

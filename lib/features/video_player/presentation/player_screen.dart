@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
+import 'package:lume/core/shell/nav_history.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/core/widgets/toast.dart';
 import 'package:lume/features/home/application/recent_controller.dart'
@@ -148,12 +148,13 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
     }
   }
 
-  /// Back: the video stops (its place is saved) and Home shows. Without
-  /// the stop its sound went on playing behind Home.
+  /// Back: the video stops (its place is saved) and the page shown before
+  /// the player comes back (Home when there was none). Without the stop its
+  /// sound went on playing behind it.
   Future<void> _leave() async {
     if (_isFullscreen) await _toggleFullscreen();
     await _controller.stopVideo();
-    if (mounted) context.go('/home');
+    if (mounted) leaveToPreviousPage(ref, context);
   }
 
   void _togglePanel() => _openPanel(PanelStart.home);
@@ -362,7 +363,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
                   fileName: failedFileName(player.media),
                   onOpenAnother: () =>
                       unawaited(pickAndOpenFiles(context, ref)),
-                  onBack: () => context.go('/home'),
+                  onBack: () => leaveToPreviousPage(ref, context),
                 ),
 
               // Layers 2-4: scrims, top bar, control bar - fade together.

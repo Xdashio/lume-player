@@ -326,7 +326,8 @@ void main() {
     );
     expect(play.onPressed, isNotNull);
 
-    await tester.tap(find.byTooltip('Back'));
+    // The shell's toolbar leads back (D-05); here the router stands in.
+    router.go('/music');
     await tester.pumpAndSettle();
     expect(find.byType(AlbumCard), findsNWidgets(3), reason: 'same tab');
   });

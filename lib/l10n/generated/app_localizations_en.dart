@@ -877,9 +877,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get musicComingSoon => 'Coming soon';
 
   @override
-  String get musicBack => 'Back';
-
-  @override
   String musicSongCount(int count) {
     final intl.NumberFormat countNumberFormat =
         intl.NumberFormat.decimalPattern(localeName);
@@ -1454,6 +1451,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get navListen => 'Listen';
+
+  @override
+  String get navBack => 'Back';
+
+  @override
+  String get navForward => 'Forward';
 
   @override
   String get navRecent => 'Recent';

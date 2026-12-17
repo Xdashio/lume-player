@@ -1,3 +1,4 @@
+import 'package:lume/core/shell/nav_history.dart';
 import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/core/widgets/page_frame.dart';
@@ -26,31 +27,35 @@ class SettingsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
-      body: SingleChildScrollView(
-        padding: LumeLayout.pagePadding.copyWith(bottom: LumeLayout.gutter),
-        child: Align(
-          alignment: Alignment.topLeft,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: maxWidth),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                PageHeader(title: l10n.navSettings),
-                const SizedBox(height: LumeLayout.headerGap),
-                const AppearanceSettingsSection(),
-                const GeneralSettingsSection(),
-                const PlaybackSettingsSection(),
-                const SubtitleSettingsSection(),
-                const AudioSettingsSection(),
-                const MusicSettingsSection(),
-                const LibrarySettingsSection(),
-                SettingsSectionTitle(l10n.settingsAccounts),
-                const SizedBox(height: LumeSpacing.sm),
-                const OpenSubtitlesAccountCard(),
-                const SizedBox(height: LumeSpacing.xxl),
-                const AboutSettingsSection(),
-                const ResetSettingsButton(),
-              ],
+      body: PageStorage(
+        bucket: navPageStorage,
+        child: SingleChildScrollView(
+          key: const PageStorageKey('settings'),
+          padding: LumeLayout.pagePadding.copyWith(bottom: LumeLayout.gutter),
+          child: Align(
+            alignment: Alignment.topLeft,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: maxWidth),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  PageHeader(title: l10n.navSettings),
+                  const SizedBox(height: LumeLayout.headerGap),
+                  const AppearanceSettingsSection(),
+                  const GeneralSettingsSection(),
+                  const PlaybackSettingsSection(),
+                  const SubtitleSettingsSection(),
+                  const AudioSettingsSection(),
+                  const MusicSettingsSection(),
+                  const LibrarySettingsSection(),
+                  SettingsSectionTitle(l10n.settingsAccounts),
+                  const SizedBox(height: LumeSpacing.sm),
+                  const OpenSubtitlesAccountCard(),
+                  const SizedBox(height: LumeSpacing.xxl),
+                  const AboutSettingsSection(),
+                  const ResetSettingsButton(),
+                ],
+              ),
             ),
           ),
         ),

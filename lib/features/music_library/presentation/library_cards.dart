@@ -138,6 +138,7 @@ class CardGrid extends StatelessWidget {
     required this.count,
     required this.item,
     this.padding = EdgeInsets.zero,
+    this.storageKey,
     super.key,
   });
 
@@ -145,12 +146,16 @@ class CardGrid extends StatelessWidget {
   final Widget Function(BuildContext context, int index) item;
   final EdgeInsets padding;
 
+  /// Names the grid's saved scroll offset (D-05).
+  final String? storageKey;
+
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
         final grid = cardGrid(constraints.maxWidth - padding.horizontal);
         return GridView.builder(
+          key: storageKey == null ? null : PageStorageKey(storageKey),
           padding: padding,
           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: grid.columns,

@@ -1,8 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:lume/core/shell/nav_history.dart';
 import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/core/widgets/album_art.dart';
@@ -27,8 +27,10 @@ class AlbumPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final album = ref.watch(albumSummaryProvider(albumId));
-    final tracks = ref.watch(albumTracksProvider(albumId)).value ?? const [];
-    if (!album.hasValue) return const _Page(children: []);
+    final tracksValue = ref.watch(albumTracksProvider(albumId));
+    // Wait for both, so a restored scroll offset lands on the full page.
+    if (!album.hasValue || !tracksValue.hasValue) return const Scaffold();
+    final tracks = tracksValue.requireValue;
     final summary = album.requireValue;
     if (summary == null) {
       return _Gone(message: l10n.musicAlbumGone);
@@ -39,6 +41,7 @@ class AlbumPage extends ConsumerWidget {
       trackLength(summary.durationMs),
     ].join(' · ');
     return _Page(
+      storageKey: 'album-$albumId',
       children: [
         _DetailHeader(
           art: AlbumArt(
@@ -78,12 +81,18 @@ class ArtistPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final artist = ref.watch(artistSummaryProvider(artistId));
-    final albums = ref.watch(artistAlbumsProvider(artistId)).value ?? const [];
-    final tracks = ref.watch(artistTracksProvider(artistId)).value ?? const [];
-    if (!artist.hasValue) return const _Page(children: []);
+    final albumsValue = ref.watch(artistAlbumsProvider(artistId));
+    final tracksValue = ref.watch(artistTracksProvider(artistId));
+    // Wait for all three, so a restored scroll offset lands on the full page.
+    if (!artist.hasValue || !albumsValue.hasValue || !tracksValue.hasValue) {
+      return const Scaffold();
+    }
+    final albums = albumsValue.requireValue;
+    final tracks = tracksValue.requireValue;
     final summary = artist.requireValue;
     if (summary == null) return _Gone(message: l10n.musicArtistGone);
     return _Page(
+      storageKey: 'artist-$artistId',
       children: [
         _DetailHeader(
           art: AlbumArt(
@@ -122,37 +131,27 @@ class ArtistPage extends ConsumerWidget {
   }
 }
 
-/// A scrolling page with a back button.
+/// A scrolling detail page. The toolbar's trail and Back lead out of it
+/// (D-05), and its scroll offset comes back when the user returns.
 class _Page extends StatelessWidget {
-  const _Page({required this.children});
+  const _Page({required this.children, this.storageKey});
 
   final List<Widget> children;
+
+  /// Names this page's saved scroll offset; none for a page that is gone.
+  final String? storageKey;
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: ListView(
-        padding: LumeLayout.subPagePadding.copyWith(bottom: LumeSpacing.xxl),
-        children: [
-          const Align(alignment: Alignment.centerLeft, child: _BackButton()),
-          const SizedBox(height: LumeSpacing.sm),
-          ...children,
-        ],
+      body: PageStorage(
+        bucket: navPageStorage,
+        child: ListView(
+          key: storageKey == null ? null : PageStorageKey(storageKey),
+          padding: LumeLayout.subPagePadding.copyWith(bottom: LumeSpacing.xxl),
+          children: children,
+        ),
       ),
-    );
-  }
-}
-
-class _BackButton extends StatelessWidget {
-  const _BackButton();
-
-  @override
-  Widget build(BuildContext context) {
-    return IconButton(
-      tooltip: AppLocalizations.of(context).musicBack,
-      color: context.lume.textSecondary,
-      icon: const Icon(LucideIcons.arrowLeft, size: 20),
-      onPressed: () => context.canPop() ? context.pop() : context.go('/music'),
     );
   }
 }

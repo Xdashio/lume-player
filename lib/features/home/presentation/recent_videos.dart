@@ -60,6 +60,7 @@ class RecentVideos extends ConsumerWidget {
                 final cardWidth =
                     (constraints.maxWidth - gap * (columns - 1)) / columns;
                 return GridView.builder(
+                  key: const PageStorageKey('recent'),
                   padding: const EdgeInsets.only(bottom: LumeSpacing.xxl),
                   gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: columns,

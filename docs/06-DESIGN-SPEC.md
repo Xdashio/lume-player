@@ -140,6 +140,12 @@ Extra colors: `controlHover` `#FFFFFF14`, `knob` `#FFFFFF`.
 - Rows 34 high. Active row: bold label, `controlHover` fill, accent icon and a 3×18 accent edge bar.
   No other amber in the sidebar. The Music tabs are gone; the sidebar picks the section.
 
+## Toolbar (`LumeLayout.toolbarHeight`, D-05)
+- 44 high over every shell page, aligned to the page gutter. Back and Forward arrows (18px icons,
+  `textTertiary` when they can't move), then the trail on a detail page: section in `textSecondary`
+  (clickable), `›` in `textTertiary`, the page's name in `textPrimary`. No trail on top-level pages.
+- Pages under it take 8 on top (`pagePadding`, `subPagePadding`). Detail pages have no back arrow.
+
 ## Components
 
 ### Floating panel

@@ -81,6 +81,7 @@ class _PlaylistPageState extends ConsumerState<PlaylistPage> {
                   body: l10n.musicPlaylistEmptyBody,
                 )
               : ReorderableListView.builder(
+                  key: PageStorageKey('playlist-$_id'),
                   buildDefaultDragHandles: false,
                   padding: const EdgeInsets.only(bottom: LumeSpacing.xxl),
                   itemCount: items.length,
@@ -153,20 +154,7 @@ class _Frame extends StatelessWidget {
         subPage: true,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Align(
-              alignment: Alignment.centerLeft,
-              child: IconButton(
-                tooltip: AppLocalizations.of(context).musicBack,
-                color: context.lume.textSecondary,
-                icon: const Icon(LucideIcons.arrowLeft, size: 20),
-                onPressed: () =>
-                    context.canPop() ? context.pop() : context.go('/music'),
-              ),
-            ),
-            const SizedBox(height: LumeSpacing.sm),
-            ...children,
-          ],
+          children: [...children],
         ),
       ),
     );

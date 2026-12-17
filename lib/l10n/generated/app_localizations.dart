@@ -1567,12 +1567,6 @@ abstract class AppLocalizations {
   /// **'Coming soon'**
   String get musicComingSoon;
 
-  /// Tooltip of the back button on album and artist pages.
-  ///
-  /// In en, this message translates to:
-  /// **'Back'**
-  String get musicBack;
-
   /// Number of songs.
   ///
   /// In en, this message translates to:
@@ -2568,6 +2562,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Listen'**
   String get navListen;
+
+  /// Toolbar button that goes to the page shown before (D-05).
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get navBack;
+
+  /// Toolbar button that goes forward again after Back (D-05).
+  ///
+  /// In en, this message translates to:
+  /// **'Forward'**
+  String get navForward;
 
   /// Sidebar item for recently played videos.
   ///

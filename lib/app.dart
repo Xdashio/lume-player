@@ -1,5 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:lume/core/shell/nav_history.dart';
+import 'package:lume/core/shell/nav_toolbar.dart';
 import 'package:lume/core/shell/sidebar.dart';
 import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/theme.dart';
@@ -31,9 +33,12 @@ class LumeApp extends ConsumerWidget {
     return MaterialApp.router(
       routerConfig: router,
       builder: (context, child) => WindowBrightnessSync(
-        child: OpenFilesScope(
+        child: NavHistoryScope(
           router: router,
-          child: WatchSessionScope(child: child ?? const SizedBox.shrink()),
+          child: OpenFilesScope(
+            router: router,
+            child: WatchSessionScope(child: child ?? const SizedBox.shrink()),
+          ),
         ),
       ),
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
@@ -56,7 +61,7 @@ ThemeMode themeModeFrom(String? value) => switch (value) {
 };
 
 /// App shell: the sidebar (Watch · Listen · Playlists · Settings), the
-/// routed content, the music mini bar along the bottom, Now Playing over
+/// Back/Forward toolbar over the routed content (D-05), the music mini bar along the bottom, Now Playing over
 /// it all when open, and the music keys (docs/08).
 ///
 /// Rendered by the `ShellRoute` for `/home`, `/music` and `/settings`.
@@ -76,29 +81,39 @@ class AppShell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SidebarShortcut(
-      child: MusicShortcuts(
-        child: Scaffold(
-          body: Stack(
-            fit: StackFit.expand,
-            children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Expanded(
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Sidebar(currentPath: currentPath),
-                        Expanded(child: child),
-                      ],
+      child: HistoryShortcuts(
+        child: MusicShortcuts(
+          child: Scaffold(
+            body: Stack(
+              fit: StackFit.expand,
+              children: [
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Sidebar(currentPath: currentPath),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                NavToolbar(currentPath: currentPath),
+                                Expanded(child: child),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                  MiniBar(currentPath: currentPath),
-                ],
-              ),
-              // Opened from the mini bar; covers the sidebar and the bar too.
-              const NowPlayingOverlay(),
-            ],
+                    MiniBar(currentPath: currentPath),
+                  ],
+                ),
+                // Opened from the mini bar; covers the sidebar and the bar too.
+                const NowPlayingOverlay(),
+              ],
+            ),
           ),
         ),
       ),

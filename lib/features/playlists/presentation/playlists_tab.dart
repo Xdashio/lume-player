@@ -42,6 +42,7 @@ class PlaylistsTab extends ConsumerWidget {
         const SizedBox(height: LumeSpacing.md),
         Expanded(
           child: ListView.builder(
+            key: const PageStorageKey('playlists'),
             padding: const EdgeInsets.only(bottom: LumeSpacing.xxl),
             itemExtent: LumeSizes.trackRow,
             itemCount: playlists.length,
