@@ -88,6 +88,14 @@ class MediaKitEngine implements PlayerEngine {
     _player.stream.error.listen(
       (e) => _eventsController.add(EngineEvent.error(e)),
     );
+    // mpv fills in the video's size once the first frame is decoded, so
+    // this also marks how long an open took (docs/01 — Open file).
+    _player.stream.videoParams.listen((v) {
+      final (w, h) = (v.dw ?? v.w, v.dh ?? v.h);
+      if (w != null && h != null) {
+        _eventsController.add(EngineEvent.size(w, h));
+      }
+    });
 
     // Playlist events (gapless, next/prev)
     _player.stream.playlist.listen((v) {
@@ -370,6 +378,10 @@ Map<String, String> initOptions(AppSettings settings) {
     // Subtitles are drawn by Flutter on the same frame as the picture, so
     // they need no shift. The Audio page's own delay (P2-05) adds to this.
     'audio-delay': '$pipelineAudioDelay',
+    // media_kit keeps 32 MB of what was already played for seeking back;
+    // local files reread fast, so 8 MB is plenty and a long film stays
+    // smaller in memory (docs/01 — Memory, P8-05).
+    'demuxer-max-back-bytes': '${8 * 1024 * 1024}',
     if (slang.isNotEmpty) 'slang': slang,
     if (alang.isNotEmpty) 'alang': alang,
   };

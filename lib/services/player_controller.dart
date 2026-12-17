@@ -2,7 +2,9 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:lume/core/media_files.dart';
+import 'package:lume/core/perf_timer.dart';
 import 'package:lume/services/audio_output.dart';
+import 'package:lume/services/logging_service.dart';
 import 'package:lume/services/player_engine.dart';
 import 'package:lume/services/player_service.dart';
 import 'package:lume/services/player_state.dart';
@@ -91,11 +93,25 @@ class PlayerController extends _$PlayerController {
       volume: (v) =>
           state = state.copyWith(volume: userVolume(v, state.volumeBoost)),
       rate: (v) => state = state.copyWith(speed: v),
-      size: (w, h) => state = state.copyWith(width: w, height: h),
+      size: _onSize,
       error: (v) => state = state.copyWith(error: v),
       playlist: _onPlaylist,
       subDelay: (v) => state = state.copyWith(subDelay: v),
     );
+  }
+
+  /// Times each video open to its first frame (docs/01: under 500 ms).
+  final _openTimer = OpenTimer();
+
+  void _onSize(int w, int h) {
+    state = state.copyWith(width: w, height: h);
+    if (w <= 0 || h <= 0) return;
+    final ms = _openTimer.finish();
+    if (ms != null) {
+      unawaited(
+        ref.read(loggingServiceProvider).info('open', 'first frame $ms ms'),
+      );
+    }
   }
 
   void _onTrack(Track track) {
@@ -200,6 +216,11 @@ class PlayerController extends _$PlayerController {
       if (mode == PlaybackMode.video) await _service.setRepeat(QueueRepeat.off);
     }
     if (mode == PlaybackMode.video) await _applyVideoDefaults();
+    if (mode == PlaybackMode.video) {
+      _openTimer.begin();
+    } else {
+      _openTimer.cancel();
+    }
     await _service.open(paths, index: index);
   }
 

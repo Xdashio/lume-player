@@ -153,6 +153,7 @@ class LibraryService {
   }
 
   Future<ScanSummary> _scanOnce() async {
+    final clock = Stopwatch()..start();
     final dao = _db.libraryDao;
     final roots = [
       for (final f in await dao.listFolders()) (id: f.id, path: f.path),
@@ -209,7 +210,8 @@ class LibraryService {
       updated: updated,
       removed: removed,
     );
-    _log?.call('scan done: $summary');
+    final seconds = (clock.elapsedMilliseconds / 1000).toStringAsFixed(1);
+    _log?.call('scan done: $summary in $seconds s');
     for (final id in missing) {
       final path = roots.firstWhere((r) => r.id == id).path;
       _log?.call('folder not found, tracks kept: $path');
