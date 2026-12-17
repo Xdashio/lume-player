@@ -1455,9 +1455,15 @@
       }
     }
   },
-  "miniBarLyrics": "Lyrics · Coming soon",
+  "miniBarLyrics": "Lyrics ({mod}+L)",
   "@miniBarLyrics": {
-    "description": "Mini bar lyrics button tooltip; lyrics arrive in a later phase."
+    "description": "Mini bar lyrics button tooltip; opens Now Playing on the Lyrics tab. mod is Ctrl or ⌘.",
+    "placeholders": {
+      "mod": {
+        "type": "String",
+        "example": "Ctrl"
+      }
+    }
   },
   "miniBarQueue": "Queue",
   "@miniBarQueue": {
@@ -1503,5 +1509,67 @@
   "@nowPlayingUnmute": {
     "description": "Now Playing volume icon tooltip when muted.",
     "type": "text"
+  },
+  "miniBarCloseLyrics": "Close lyrics ({mod}+L)",
+  "@miniBarCloseLyrics": {
+    "description": "Mini bar lyrics button tooltip while the lyrics show; mod is Ctrl or ⌘.",
+    "placeholders": {
+      "mod": {
+        "type": "String",
+        "example": "Ctrl"
+      }
+    }
+  },
+  "nowPlayingLyricsTab": "Lyrics",
+  "@nowPlayingLyricsTab": {
+    "description": "Now Playing tab with the song's lyrics."
+  },
+  "nowPlayingQueueTab": "Queue",
+  "@nowPlayingQueueTab": {
+    "description": "Now Playing tab with the queue."
+  },
+  "lyricsLoading": "Looking for lyrics…",
+  "@lyricsLoading": {
+    "description": "Lyrics tab while the lookup runs."
+  },
+  "lyricsNone": "No lyrics found",
+  "@lyricsNone": {
+    "description": "Lyrics tab when no source has lyrics for the song."
+  },
+  "lyricsNoneHint": "Lume looked in the song's tags, for a .lrc file beside it, and on LRCLIB.",
+  "@lyricsNoneHint": {
+    "description": "Under 'No lyrics found'."
+  },
+  "lyricsOffline": "Couldn't reach LRCLIB. Check your connection, then try again.",
+  "@lyricsOffline": {
+    "description": "Under 'No lyrics found' when LRCLIB couldn't be reached."
+  },
+  "lyricsRetry": "Retry",
+  "@lyricsRetry": {
+    "description": "Button that looks for lyrics again, LRCLIB included."
+  },
+  "lyricsInstrumental": "Instrumental",
+  "@lyricsInstrumental": {
+    "description": "Lyrics tab for a song without words."
+  },
+  "lyricsInstrumentalHint": "This song has no words.",
+  "@lyricsInstrumentalHint": {
+    "description": "Under 'Instrumental'."
+  },
+  "lyricsFromEmbedded": "Lyrics from the song's tags",
+  "@lyricsFromEmbedded": {
+    "description": "Small credit under the lyrics."
+  },
+  "lyricsFromFile": "Lyrics from a .lrc file",
+  "@lyricsFromFile": {
+    "description": "Small credit under the lyrics."
+  },
+  "lyricsFromLrclib": "Lyrics from LRCLIB",
+  "@lyricsFromLrclib": {
+    "description": "Small credit under the lyrics."
+  },
+  "lyricsLineHint": "Play from here",
+  "@lyricsLineHint": {
+    "description": "Screen reader hint on a synced lyrics line; a click seeks there."
   }
 }

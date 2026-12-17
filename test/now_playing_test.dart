@@ -10,10 +10,12 @@ import 'package:lume/core/theme/theme.dart';
 import 'package:lume/data/db/database.dart' hide Playlist;
 import 'package:lume/features/music_library/application/music_playback.dart';
 import 'package:lume/features/music_library/presentation/mini_bar.dart';
+import 'package:lume/features/now_playing/application/lyrics.dart';
 import 'package:lume/features/now_playing/application/now_playing.dart';
 import 'package:lume/features/now_playing/presentation/now_playing_view.dart';
 import 'package:lume/l10n/generated/app_localizations.dart';
 import 'package:lume/services/fake_engine.dart';
+import 'package:lume/services/lyrics_service.dart';
 import 'package:lume/services/player_controller.dart';
 import 'package:lume/services/player_service.dart';
 import 'package:material_ui/material_ui.dart';
@@ -108,6 +110,10 @@ void main() {
         overrides: [
           playerEngineProvider.overrideWithValue(engine),
           musicPlaybackProvider.overrideWith(() => recording),
+          // The Lyrics tab shows too; it finds nothing here.
+          lyricsLookupProvider.overrideWithValue(
+            (_, {retry = false}) async => const LyricsResult.none(),
+          ),
         ],
         child: MaterialApp.router(
           routerConfig: router,

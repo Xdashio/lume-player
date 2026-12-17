@@ -11,6 +11,7 @@ import 'package:lume/features/music_library/application/music_playback.dart';
 import 'package:lume/features/music_library/presentation/mini_bar.dart'
     show musicProgress;
 import 'package:lume/features/now_playing/application/now_playing.dart';
+import 'package:lume/features/now_playing/presentation/now_playing_panel.dart';
 import 'package:lume/features/video_player/presentation/time_format.dart';
 import 'package:lume/features/video_player/presentation/widgets/seek_bar.dart';
 import 'package:lume/l10n/generated/app_localizations.dart';
@@ -64,11 +65,14 @@ class NowPlayingOverlay extends ConsumerWidget {
 
 /// Now Playing (docs/07): large art over a blurred copy of it, title,
 /// artist and album, seek, controls with shuffle and repeat, and volume.
-/// Esc or the close button goes back to where the user was.
-///
-/// The Lyrics and Queue tabs on the right arrive in P7-03.
+/// Lyrics and Queue tabs sit on the right ([NowPlayingPanel]), or under
+/// the song in a narrow window. Esc or the close button goes back to where
+/// the user was.
 class NowPlayingView extends ConsumerStatefulWidget {
   const NowPlayingView({super.key});
+
+  /// From this width the tabs sit beside the song, not under it.
+  static const splitWidth = 880.0;
 
   @override
   ConsumerState<NowPlayingView> createState() => _NowPlayingViewState();
@@ -124,12 +128,68 @@ class _NowPlayingViewState extends ConsumerState<NowPlayingView> {
               _BlurredArt(artHash: track.artHash),
               SafeArea(
                 child: LayoutBuilder(
-                  builder: (context, box) => _Body(
-                    track: track,
-                    music: music,
+                  builder: (context, box) {
                     // Room for the text and controls under the art.
-                    artSize: (box.maxHeight - 340).clamp(120.0, 360.0),
-                  ),
+                    final artSize = (box.maxHeight - 340).clamp(120.0, 360.0);
+                    if (box.maxWidth >= NowPlayingView.splitWidth) {
+                      return Row(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Expanded(
+                            child: _Body(
+                              track: track,
+                              music: music,
+                              artSize: artSize,
+                            ),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(
+                              0,
+                              LumeSpacing.xxl,
+                              LumeSpacing.xxl,
+                              LumeSpacing.xxl,
+                            ),
+                            child: SizedBox(
+                              width: (box.maxWidth * 0.42).clamp(380.0, 560.0),
+                              child: NowPlayingPanel(
+                                track: track,
+                                music: music,
+                              ),
+                            ),
+                          ),
+                        ],
+                      );
+                    }
+                    // Narrow windows: the song, then the tabs below it.
+                    return SingleChildScrollView(
+                      child: Column(
+                        children: [
+                          _Body(
+                            track: track,
+                            music: music,
+                            artSize: artSize,
+                            scrolls: false,
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(
+                              LumeSpacing.xxl,
+                              0,
+                              LumeSpacing.xxl,
+                              LumeSpacing.xxl,
+                            ),
+                            child: SizedBox(
+                              height: (box.maxHeight - LumeSpacing.xxxl * 2)
+                                  .clamp(360.0, 720.0),
+                              child: NowPlayingPanel(
+                                track: track,
+                                music: music,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  },
                 ),
               ),
               Positioned(
@@ -184,11 +244,16 @@ class _Body extends ConsumerWidget {
     required this.track,
     required this.music,
     required this.artSize,
+    this.scrolls = true,
   });
 
   final Track track;
   final MusicPlayback music;
   final double artSize;
+
+  /// Whether the song scrolls on its own; off when the page around it
+  /// scrolls (narrow windows).
+  final bool scrolls;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -208,12 +273,12 @@ class _Body extends ConsumerWidget {
       unawaited(playerController.setVolume(volume));
     }
 
-    return Center(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(
-          horizontal: LumeSpacing.xxl,
-          vertical: LumeSpacing.xl,
-        ),
+    final content = Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: LumeSpacing.xxl,
+        vertical: LumeSpacing.xl,
+      ),
+      child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 480),
           child: Column(
@@ -348,6 +413,8 @@ class _Body extends ConsumerWidget {
         ),
       ),
     );
+    if (!scrolls) return content;
+    return Center(child: SingleChildScrollView(child: content));
   }
 }
 
