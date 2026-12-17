@@ -526,6 +526,24 @@ abstract final class LumeRecent {
   static const hoverPlay = 44.0;
 }
 
+/// The video library grids: Movies, Other videos and Shows (V-07).
+abstract final class LumeLibrary {
+  /// Narrowest a grid card gets; the grid fits as many as it can.
+  static const cardMinWidth = 184.0;
+
+  /// Gap between cards, both ways.
+  static const gridGap = 16.0;
+
+  /// Room under the frame for the title and its caption.
+  static const captionHeight = 48.0;
+
+  /// The drawn poster's title, as a share of the card's width.
+  static const posterTitle = 0.085;
+
+  /// The Lume mark in a drawn poster's corner.
+  static const posterMark = 20.0;
+}
+
 /// History on Recent (V-04): a dense list with columns that drop out on
 /// a narrow window.
 abstract final class LumeHistory {

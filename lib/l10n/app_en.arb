@@ -2402,5 +2402,112 @@
   "settingsVideoScanning": "Scanning…",
   "@settingsVideoScanning": {
     "description": "Shown while the video folders are scanned."
+  },
+  "navMovies": "Movies",
+  "@navMovies": {
+    "description": "Sidebar: the films in the video folders (V-07)."
+  },
+  "navOtherVideos": "Other videos",
+  "@navOtherVideos": {
+    "description": "Sidebar: videos that are neither films nor episodes (V-07)."
+  },
+  "libraryFilmCount": "{count, plural, =1{1 film} other{{count} films}}",
+  "@libraryFilmCount": {
+    "description": "How many films the Movies page has.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "libraryVideoCount": "{count, plural, =1{1 video} other{{count} videos}}",
+  "@libraryVideoCount": {
+    "description": "How many videos the Other videos page has.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "libraryInFolder": "{things} in {folder}",
+  "@libraryInFolder": {
+    "description": "The count and the folder they live in, like \"12 films in ~/Videos/Movies\".",
+    "placeholders": {
+      "things": {
+        "type": "String"
+      },
+      "folder": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryInProgressCount": "{count} in progress",
+  "@libraryInProgressCount": {
+    "description": "How many are started and not finished.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "libraryNotWatched": "Not watched",
+  "@libraryNotWatched": {
+    "description": "Library filter: never started."
+  },
+  "libraryWatched": "Watched",
+  "@libraryWatched": {
+    "description": "Spoken on a watched library card."
+  },
+  "librarySort": "Sort",
+  "@librarySort": {
+    "description": "Tooltip on the library sort menu."
+  },
+  "librarySortRecentlyWatched": "Recently watched",
+  "@librarySortRecentlyWatched": {
+    "description": "Library order."
+  },
+  "librarySortTitle": "Title",
+  "@librarySortTitle": {
+    "description": "Library order."
+  },
+  "librarySortYear": "Year",
+  "@librarySortYear": {
+    "description": "Library order: newest year first."
+  },
+  "librarySortRecentlyAdded": "Recently added",
+  "@librarySortRecentlyAdded": {
+    "description": "Library order."
+  },
+  "libraryNoFolders": "No video folders yet",
+  "@libraryNoFolders": {
+    "description": "Library empty state when no folder is watched."
+  },
+  "libraryNoFoldersBody": "Add a folder of films and shows, and Lume sorts it into movies, shows and other videos.",
+  "@libraryNoFoldersBody": {
+    "description": "Under libraryNoFolders."
+  },
+  "libraryAddFolder": "Add a video folder",
+  "@libraryAddFolder": {
+    "description": "Opens Settings, Library."
+  },
+  "libraryNoMovies": "No films in your video folders",
+  "@libraryNoMovies": {
+    "description": "Movies empty state."
+  },
+  "libraryNoMoviesBody": "A film needs its year in the file name, like Arrival (2016).mkv.",
+  "@libraryNoMoviesBody": {
+    "description": "Under libraryNoMovies."
+  },
+  "libraryNoOther": "No other videos",
+  "@libraryNoOther": {
+    "description": "Other videos empty state."
+  },
+  "libraryNoOtherBody": "Clips without a year or an episode number show here.",
+  "@libraryNoOtherBody": {
+    "description": "Under libraryNoOther."
+  },
+  "libraryNoMatch": "Nothing here with this filter.",
+  "@libraryNoMatch": {
+    "description": "When a filter leaves no videos."
   }
 }

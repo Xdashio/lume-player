@@ -132,13 +132,16 @@ class RecentController extends _$RecentController {
   File? _thumbnail(Directory? dir, String mediaKey) =>
       dir == null ? null : existingThumbnail(dir, mediaKey);
 
-  /// Marks [mediaKey] watched or not watched (V-05).
+  /// Marks [mediaKey] watched or not watched (V-05). A library video
+  /// that was never played is added from its [path] (V-07).
   Future<Result<void, LumeError>> markWatched(
     String mediaKey, {
     required bool watched,
+    String? path,
+    int size = 0,
   }) => ref
       .read(mediaHistoryServiceProvider)
-      .markWatched(mediaKey, watched: watched);
+      .markWatched(mediaKey, watched: watched, path: path, size: size);
 
   /// Takes [mediaKey] off Continue watching; History keeps it (V-05).
   Future<Result<void, LumeError>> hideFromContinue(String mediaKey) =>
