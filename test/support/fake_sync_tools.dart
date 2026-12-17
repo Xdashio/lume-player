@@ -56,15 +56,21 @@ class FakeSyncTools {
       File(p.join(dir.path, 'mode')).writeAsStringSync(mode);
 
   /// Where the stand-in ffmpeg's sound has speech, and how long it runs.
-  void speechAt(List<(double, double)> spans, {required double length}) =>
-      File(p.join(dir.path, 'speech.json')).writeAsStringSync(
-        jsonEncode({
-          'length': length,
-          'spans': [
-            for (final (a, b) in spans) [a, b],
-          ],
-        }),
-      );
+  /// With [centre] false the centre channel is quiet and the speech is
+  /// only in the front channels, as in a film whose dialogue is elsewhere.
+  void speechAt(
+    List<(double, double)> spans, {
+    required double length,
+    bool centre = true,
+  }) => File(p.join(dir.path, 'speech.json')).writeAsStringSync(
+    jsonEncode({
+      'length': length,
+      'centre': centre,
+      'spans': [
+        for (final (a, b) in spans) [a, b],
+      ],
+    }),
+  );
 
   /// What the stand-in ffmpeg takes out of the video as its subtitles
   /// (two short lines when never set).
@@ -147,6 +153,9 @@ if sys.argv[-1] == "pipe:1":
     for a, b in spec["spans"]:
         for i in range(max(0, int(a * rate)), min(n, int(b * rate))):
             out[i] = int(9000 * math.sin(i * 0.9)) + rnd.randint(-60, 60)
+    af = sys.argv[sys.argv.index("-af") + 1] if "-af" in sys.argv else ""
+    if "pan=mono|c0=FC," in af and not spec.get("centre", True):
+        out = array.array("h", (rnd.randint(-60, 60) for _ in range(n)))
     sys.stdout.buffer.write(out.tobytes())
     sys.exit(0)
 embedded = os.path.join(d, "embedded.srt")

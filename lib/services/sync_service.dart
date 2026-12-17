@@ -372,68 +372,98 @@ class SyncService {
     final from = math.max(probe.fileStart ?? 0, 0).toDouble();
     final gap = math.max((probe.audioStart ?? from) - from, 0).toDouble();
     final length = probe.duration == null ? null : probe.duration! - from;
-    final centreOnly = (probe.channels ?? 0) >= 6;
+    final surround = (probe.channels ?? 0) >= 6;
     _log(
       'quick sync: sound has ${probe.channels ?? '?'} channels, film '
       '${probe.duration?.round() ?? '?'} s, file starts at '
       '${probe.fileStart ?? '?'} s, sound at ${probe.audioStart ?? '?'} s; '
-      'reading ${centreOnly ? 'the centre channel' : 'all channels'}',
+      'reading ${surround ? 'the centre channel' : 'all channels'}',
     );
-    final detector = SpeechDetector();
-    run.report(const SyncProgress(SyncStage.reading));
-    var lastPercent = -1;
-    var lastLogged = 0;
-    void heard(List<int> bytes) {
-      detector.addBytes(bytes);
-      if (length == null || length <= 0) return;
-      final fraction = math.min(detector.windows / 100 / length, 1).toDouble();
-      final percent = (fraction * 100).floor();
-      if (percent == lastPercent) return;
-      lastPercent = percent;
-      run.report(SyncProgress(SyncStage.reading, fraction: fraction));
-      if (percent >= lastLogged + 25 && percent < 100) {
-        lastLogged = percent - percent % 25;
-        _log(
-          'quick sync: read $lastLogged% of the sound in '
-          '${watch.elapsed.inSeconds} s',
+
+    // Time spent reading sound, apart from matching.
+    var readIn = Duration.zero;
+
+    // One read of the sound, as speech flags (null after a failure).
+    Future<(LumeError?, Uint8List?)> listen(SpeechChannels channels) async {
+      final detector = SpeechDetector();
+      final started = watch.elapsed;
+      run.report(const SyncProgress(SyncStage.reading));
+      var lastPercent = -1;
+      var lastLogged = 0;
+      void heard(List<int> bytes) {
+        detector.addBytes(bytes);
+        if (length == null || length <= 0) return;
+        final fraction = math
+            .min(detector.windows / 100 / length, 1)
+            .toDouble();
+        final percent = (fraction * 100).floor();
+        if (percent == lastPercent) return;
+        lastPercent = percent;
+        run.report(SyncProgress(SyncStage.reading, fraction: fraction));
+        if (percent >= lastLogged + 25 && percent < 100) {
+          lastLogged = percent - percent % 25;
+          _log(
+            'quick sync: read $lastLogged% of the sound in '
+            '${(watch.elapsed - started).inSeconds} s',
+          );
+        }
+      }
+
+      final failure = await _runTool(
+        run,
+        ffmpeg,
+        speechAudioArgs(
+          video,
+          audioIndex: audioTrack,
+          channels: channels,
+          from: from,
+        ),
+        deadline: deadline,
+        onStdout: heard,
+      );
+      if (failure != null) return (failure, null);
+      if (detector.windows == 0) {
+        return (
+          const LumeError(
+            code: LumeErrorCode.syncFailed,
+            message: 'The video has no sound to sync to.',
+          ),
+          null,
         );
       }
+      final speech = detector.speech();
+      readIn += watch.elapsed - started;
+      final spoken = speech.where((v) => v == 1).length;
+      _log(
+        'quick sync: read ${speech.length ~/ 100} s of sound in '
+        '${(watch.elapsed - started).inSeconds} s, speech in '
+        '${(spoken * 100 / speech.length).round()}% of it; matching',
+      );
+      run.report(const SyncProgress(SyncStage.matching));
+      return (null, speech);
     }
 
-    final failure = await _runTool(
-      run,
-      ffmpeg,
-      speechAudioArgs(
-        video,
-        audioIndex: audioTrack,
-        centreOnly: centreOnly,
-        from: from,
-      ),
-      deadline: deadline,
-      onStdout: heard,
+    final (failure, speech) = await listen(
+      surround ? SpeechChannels.centre : SpeechChannels.all,
     );
     if (failure != null) return (failure, null);
-    if (detector.windows == 0) {
-      return (
-        const LumeError(
-          code: LumeErrorCode.syncFailed,
-          message: 'The video has no sound to sync to.',
-        ),
-        null,
-      );
-    }
-    final speech = detector.speech();
-    final readIn = watch.elapsed;
-    final spoken = speech.where((v) => v == 1).length;
-    _log(
-      'quick sync: read ${speech.length ~/ 100} s of sound in '
-      '${readIn.inSeconds} s, speech in '
-      '${(spoken * 100 / speech.length).round()}% of it; matching',
-    );
-    run.report(const SyncProgress(SyncStage.matching));
 
     // The search takes a second or so on a long film: off the UI thread.
-    final found = await _align(speech, cues);
+    var found = await _align(speech!, cues);
+    if (!found.confident && surround && !run.cancelled) {
+      // Some 5.1 files keep the dialogue off the centre channel: read
+      // the front channels too before giving up.
+      _log(
+        'quick sync: no clear match on the centre channel ($found); '
+        'reading the front channels',
+      );
+      final (mixFailure, mixed) = await listen(SpeechChannels.frontMix);
+      if (mixFailure != null) return (mixFailure, null);
+      final onMix = await _align(mixed!, cues);
+      if (onMix.confident || onMix.confidence > found.confidence) {
+        found = onMix;
+      }
+    }
     final alignment = gap == 0
         ? found
         : found.shiftedBy(Duration(microseconds: (gap * 1e6).round()));

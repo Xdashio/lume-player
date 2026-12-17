@@ -28,10 +28,23 @@ const speechWindow = Duration(milliseconds: 10);
 
 const _samplesPerWindow = speechSampleRate ~/ 100;
 
+/// Which of a film's channels Quick sync listens to.
+enum SpeechChannels {
+  /// Every channel mixed to one: stereo and mono sound.
+  all,
+
+  /// The centre channel alone: films put the dialogue there, away from
+  /// the music and effects.
+  centre,
+
+  /// The front channels mixed: for 5.1 files whose dialogue is not on the
+  /// centre (a stereo mix stored as 5.1, a mislabelled layout).
+  frontMix,
+}
+
 /// ffmpeg arguments that write [video]'s audio stream [audioIndex] (or its
-/// first) to stdout as raw 16-bit 8 kHz mono, kept to the voice band.
-/// [centreOnly] keeps just the centre channel of surround sound, where
-/// films put the dialogue.
+/// first) to stdout as raw 16-bit 8 kHz mono, kept to the voice band,
+/// from the [channels] asked for.
 ///
 /// The sound starts at [from] seconds on the file's own clock, the
 /// player's 0:00: what comes before (the encoder's lead-in that AAC and
@@ -40,7 +53,7 @@ const _samplesPerWindow = speechSampleRate ~/ 100;
 List<String> speechAudioArgs(
   String video, {
   int? audioIndex,
-  bool centreOnly = false,
+  SpeechChannels channels = SpeechChannels.all,
   double from = 0,
 }) => [
   '-nostdin',
@@ -54,11 +67,15 @@ List<String> speechAudioArgs(
   '-vn',
   '-sn',
   '-dn',
-  if (!centreOnly) ...['-ac', '1'],
+  if (channels == SpeechChannels.all) ...['-ac', '1'],
   '-af',
   [
     'atrim=start=${from.toStringAsFixed(6)}',
-    if (centreOnly) 'pan=mono|c0=FC',
+    ?switch (channels) {
+      SpeechChannels.all => null,
+      SpeechChannels.centre => 'pan=mono|c0=FC',
+      SpeechChannels.frontMix => 'pan=mono|c0=0.4*FL+0.4*FR+0.4*FC',
+    },
     'highpass=f=250',
     'lowpass=f=3400',
   ].join(','),

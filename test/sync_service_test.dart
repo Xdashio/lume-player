@@ -159,7 +159,7 @@ void main() {
       expect(args, containsAllInOrder(['-map', '0:a:1?']));
     });
 
-    test('keeps only the centre channel of surround sound', () async {
+    test('reads the centre channel of surround sound', () async {
       tools.probe(channels: 6);
       expect(
         await run(SyncFile(late2)),
@@ -171,6 +171,28 @@ void main() {
         args[args.indexOf('-af') + 1],
         'atrim=start=0.000000,pan=mono|c0=FC,highpass=f=250,lowpass=f=3400',
       );
+    });
+
+    test('reads the front channels when the centre has no speech', () async {
+      tools
+        ..probe(channels: 6)
+        ..speechAt(lines, length: lines.last.$2 + 10, centre: false);
+      final log = <String>[];
+      final result = await run(
+        SyncFile(late2),
+        using: SyncService(tools: tools.locator, log: log.add),
+      );
+      final outcome = (result as Success<SyncOutcome, LumeError>).value;
+      expect(
+        (outcome.shift! + const Duration(seconds: 2)).inMilliseconds.abs(),
+        lessThanOrEqualTo(50),
+      );
+      expect(log, contains(contains('reading the front channels')));
+      final reads = [
+        for (final call in tools.calls) (call['args'] as List).cast<String>(),
+      ];
+      expect(reads, hasLength(2));
+      expect(reads.last[reads.last.indexOf('-af') + 1], contains('0.4*FL'));
     });
 
     test('starts the sound at the 0:00 the player shows', () async {
