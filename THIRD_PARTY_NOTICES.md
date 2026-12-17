@@ -13,8 +13,9 @@ packages.
 
 - License: GPL-2.0-or-later, or LGPL-2.1-or-later for LGPL builds
 - Source: https://github.com/mpv-player/mpv
-- On Linux Lume uses the system's libmpv; on Windows the libmpv build
-  that media_kit ships.
+- The .deb uses the system's libmpv. The AppImage carries the build
+  machine's libmpv (Ubuntu 22.04) and the libraries it needs; on Windows
+  Lume ships the libmpv build that media_kit provides.
 
 ## FFmpeg
 
@@ -71,6 +72,27 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
+
+## Libraries in the Linux AppImage
+
+The AppImage carries libmpv and the libraries it loads, copied from the
+Ubuntu 22.04 build machine: FFmpeg's libraries, codec libraries (such as
+x264, x265, dav1d, libvpx, opus, vorbis), libass, HarfBuzz, FriBidi,
+FreeType, Lua and others. Each keeps its own free license (GPL, LGPL,
+BSD, MIT or similar).
+
+- Licenses and sources: the Ubuntu packages of the same names, listed at
+  https://packages.ubuntu.com/jammy/ (each package's copyright file)
+- The exact list is the AppImage's usr/lib folder.
+
+## Microsoft Visual C++ runtime
+
+The Windows installer and zip carry msvcp140.dll, vcruntime140.dll and
+vcruntime140_1.dll, which Flutter apps need.
+
+- License: Microsoft Visual C++ Redistributable license terms, which allow
+  shipping these files with an app
+- Source: part of Visual Studio; https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist
 
 ## GNU General Public License
 

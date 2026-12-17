@@ -1,0 +1,152 @@
+# Release build for Lume — docs/09-BUILD-RELEASE.md (Release workflow, P9-05).
+#
+# Pushing a tag like v1.0.0 builds the Linux and Windows packages, writes
+# SHA256SUMS and opens a *draft* GitHub release with them attached. Nothing
+# is published until a maintainer reviews the draft and presses Publish.
+# macOS is left out while P9-04 is on hold.
+#
+# The OpenSubtitles key comes from the OS_API_KEY repository secret; without
+# it the build still works and users enter their own key in Settings.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Tag to build (must already exist), e.g. v1.0.0
+        required: true
+
+permissions:
+  contents: read
+
+env:
+  TAG: ${{ github.event.inputs.tag || github.ref_name }}
+
+jobs:
+  linux:
+    name: linux packages
+    # The oldest supported Ubuntu, so the AppImage's glibc covers newer ones.
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev libmpv-dev libsecret-1-dev file
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Check the tag matches pubspec
+        shell: bash
+        run: |
+          version=$(sed -n 's/^version: *\([0-9.]*\).*/\1/p' pubspec.yaml)
+          if [ "v$version" != "$TAG" ]; then
+            echo "Tag $TAG does not match pubspec version $version" >&2
+            exit 1
+          fi
+
+      - name: flutter test
+        run: |
+          flutter pub get
+          flutter test
+
+      - name: flutter build linux
+        env:
+          OS_API_KEY: ${{ secrets.OS_API_KEY }}
+        run: flutter build linux --release --dart-define=OS_API_KEY="$OS_API_KEY"
+
+      - name: Fetch bundled tools
+        run: dart run tools/fetch_tools.dart
+
+      - name: Package .deb and AppImage
+        run: tools/package_linux.sh all
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist-linux
+          path: |
+            dist/*.deb
+            dist/*.AppImage
+          if-no-files-found: error
+
+  windows:
+    name: windows packages
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Install Inno Setup
+        run: choco install innosetup --no-progress -y
+
+      - name: flutter test
+        run: |
+          flutter pub get
+          flutter test --exclude-tags golden
+
+      - name: flutter build windows
+        shell: pwsh
+        env:
+          OS_API_KEY: ${{ secrets.OS_API_KEY }}
+        run: flutter build windows --release "--dart-define=OS_API_KEY=$env:OS_API_KEY"
+
+      - name: Fetch bundled tools
+        run: dart run tools/fetch_tools.dart
+
+      - name: Package installer and zip
+        shell: pwsh
+        run: ./tools/package_windows.ps1
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist-windows
+          path: |
+            dist/*.exe
+            dist/*.zip
+          if-no-files-found: error
+
+  draft-release:
+    name: draft release
+    needs: [linux, windows]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Write SHA256SUMS
+        working-directory: dist
+        run: |
+          sha256sum * > SHA256SUMS
+          cat SHA256SUMS
+
+      - name: Create draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$TAG" dist/* \
+            --draft \
+            --verify-tag \
+            --title "Lume $TAG" \
+            --notes-file .github/release-notes.md

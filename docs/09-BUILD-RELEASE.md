@@ -126,6 +126,23 @@ After `flutter build windows --release` and `dart run tools/fetch_tools.dart`, o
 - **Windows:** unsigned → SmartScreen warning. Optional later: code-signing certificate or SignPath (free for OSS).
 - **Linux:** publish SHA256 sums.
 
+## Release workflow (`.github/workflows/release.yml`, P9-05)
+Pushing a tag `vX.Y.Z` (it must match `version:` in `pubspec.yaml`) runs the tests, builds
+and packages on each OS, and opens a **draft** GitHub release:
+
+| Job | Runner | Makes |
+|-----|--------|-------|
+| linux | ubuntu-22.04 | `.deb` and `.AppImage` (`tools/package_linux.sh all`) |
+| windows | windows-latest | installer and portable zip (`tools/package_windows.ps1`, Inno Setup from Chocolatey) |
+| draft-release | ubuntu-latest | `SHA256SUMS`, then `gh release create --draft` with every file |
+
+- The OpenSubtitles key is read from the `OS_API_KEY` repository secret and passed with
+  `--dart-define`. Without the secret the build still works; users add their own key.
+- Release notes start from `.github/release-notes.md`; edit them on the draft before
+  pressing Publish. Nothing is public until then.
+- It can also be started by hand (Actions → Release → Run workflow) for a tag that exists.
+- macOS is not built while P9-04 is on hold.
+
 ## File associations
 Video: mkv, mp4, m4v, avi, mov, webm, wmv, flv, ts, m2ts, mpg.
 Audio: mp3, flac, m4a, ogg, opus, wav, aiff.
