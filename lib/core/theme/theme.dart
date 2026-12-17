@@ -1,3 +1,4 @@
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:material_ui/material_ui.dart';
@@ -64,6 +65,57 @@ ThemeData lumeTheme([LumePalette palette = LumePalette.dark]) {
         ),
     iconTheme: IconThemeData(color: palette.textSecondary),
     dividerTheme: DividerThemeData(color: palette.divider),
+    // docs/06 — Menu: one look for every menu (D-18). A focused item is
+    // shown by its fill, since hover moves focus too; LumeMenu adds the
+    // ring when the keys moved it.
+    menuTheme: MenuThemeData(
+      style: MenuStyle(
+        backgroundColor: WidgetStatePropertyAll(palette.panel),
+        surfaceTintColor: const WidgetStatePropertyAll(Colors.transparent),
+        elevation: const WidgetStatePropertyAll(8),
+        visualDensity: VisualDensity.standard,
+        padding: const WidgetStatePropertyAll(EdgeInsets.all(LumeSpacing.xs)),
+        side: WidgetStatePropertyAll(BorderSide(color: palette.panelBorder)),
+        shape: const WidgetStatePropertyAll(
+          RoundedRectangleBorder(
+            borderRadius: BorderRadius.all(Radius.circular(LumeRadius.md)),
+          ),
+        ),
+      ),
+      submenuIcon: WidgetStatePropertyAll(
+        Icon(LucideIcons.chevronRight, size: 14, color: palette.textTertiary),
+      ),
+    ),
+    menuButtonTheme: MenuButtonThemeData(
+      style: ButtonStyle(
+        foregroundColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.disabled)
+              ? palette.textTertiary
+              : palette.textPrimary,
+        ),
+        iconColor: WidgetStatePropertyAll(palette.textSecondary),
+        iconSize: const WidgetStatePropertyAll(16),
+        textStyle: const WidgetStatePropertyAll(LumeType.body),
+        minimumSize: const WidgetStatePropertyAll(Size(0, LumeSizes.menuItem)),
+        padding: const WidgetStatePropertyAll(
+          EdgeInsets.symmetric(horizontal: LumeSpacing.md),
+        ),
+        // Hover moves focus, so the fill follows focus alone: while a
+        // submenu holds, the item it passes over stays plain.
+        backgroundColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.focused)
+              ? palette.controlHover
+              : Colors.transparent,
+        ),
+        overlayColor: const WidgetStatePropertyAll(Colors.transparent),
+        visualDensity: VisualDensity.standard,
+        shape: const WidgetStatePropertyAll(
+          RoundedRectangleBorder(
+            borderRadius: BorderRadius.all(Radius.circular(LumeRadius.sm)),
+          ),
+        ),
+      ),
+    ),
     iconButtonTheme: IconButtonThemeData(style: focusRing),
     // Text buttons are ink, not amber: amber is only for what plays (D-02).
     textButtonTheme: TextButtonThemeData(
@@ -119,7 +171,6 @@ ThemeData lumeTheme([LumePalette palette = LumePalette.dark]) {
         ),
       ),
     ),
-    menuButtonTheme: MenuButtonThemeData(style: focusRing),
     hoverColor: palette.tileHover,
     focusColor: palette.accentMuted,
     splashColor: palette.accentMuted,

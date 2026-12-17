@@ -10,6 +10,7 @@ import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/core/widgets/empty_state.dart';
 import 'package:lume/core/widgets/focus_ring.dart';
 import 'package:lume/core/widgets/lume_mark.dart';
+import 'package:lume/core/widgets/lume_menu.dart';
 import 'package:lume/core/widgets/toast.dart';
 import 'package:lume/data/db/database.dart';
 import 'package:lume/features/music_library/application/library_views.dart';
@@ -587,40 +588,26 @@ class SongsHeader extends ConsumerWidget {
             ),
             SizedBox(
               width: LumeSizes.minHit,
-              child: PopupMenuButton<SongSort>(
+              child: LumeMenuButton(
                 tooltip: l10n.musicSortBy,
-                padding: EdgeInsets.zero,
-                color: context.lume.panel,
                 icon: Icon(
                   LucideIcons.arrowUpDown,
                   size: 16,
                   color: context.lume.textSecondary,
                 ),
-                onSelected: sorter.sortBy,
-                itemBuilder: (context) => [
+                entries: [
                   for (final MapEntry(key: sort, value: name) in names.entries)
-                    PopupMenuItem(
-                      value: sort,
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              name,
-                              style: LumeType.body.copyWith(
-                                color: sort == order.by
-                                    ? context.lume.accent
-                                    : context.lume.textPrimary,
-                              ),
-                            ),
-                          ),
-                          if (sort == order.by)
-                            Icon(
+                    LumeMenuItem(
+                      label: name,
+                      selected: sort == order.by,
+                      trailing: sort == order.by
+                          ? Icon(
                               arrow,
                               size: 14,
-                              color: context.lume.textPrimary,
-                            ),
-                        ],
-                      ),
+                              color: context.lume.textSecondary,
+                            )
+                          : null,
+                      onSelected: () => sorter.sortBy(sort),
                     ),
                 ],
               ),

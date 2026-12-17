@@ -5,6 +5,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/core/widgets/focus_ring.dart';
+import 'package:lume/core/widgets/lume_menu.dart';
 import 'package:lume/core/widgets/toast.dart';
 import 'package:lume/features/home/application/recent_controller.dart';
 import 'package:lume/features/open_files/presentation/open_files_scope.dart';
@@ -102,18 +103,9 @@ String recentCaption(AppLocalizations l10n, RecentVideo video) {
   return l10n.recentPlay;
 }
 
-/// The right-click menu choices on a Recent card.
-enum RecentMenuAction {
-  /// Take the video off Recent.
-  remove,
-
-  /// Show the file in its folder.
-  showInFolder,
-}
-
 /// One Recent card: thumbnail with a progress bar, title and where it
 /// resumes. Click plays; right-click → Remove from recent, Show in folder.
-class RecentVideoCard extends ConsumerWidget {
+class RecentVideoCard extends ConsumerStatefulWidget {
   /// Creates the card for [video].
   const RecentVideoCard({required this.video, super.key});
 
@@ -121,16 +113,38 @@ class RecentVideoCard extends ConsumerWidget {
   final RecentVideo video;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<RecentVideoCard> createState() => _RecentVideoCardState();
+}
+
+class _RecentVideoCardState extends ConsumerState<RecentVideoCard> {
+  final _menu = MenuController();
+
+  RecentVideo get video => widget.video;
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final caption = recentCaption(l10n, video);
     return Semantics(
       button: true,
       label: '${video.title}, $caption',
       excludeSemantics: true,
-      child: GestureDetector(
-        onSecondaryTapUp: (details) =>
-            unawaited(_showMenu(context, ref, details.globalPosition)),
+      child: LumeContextMenu(
+        controller: _menu,
+        entries: [
+          LumeMenuItem(
+            label: l10n.recentRemove,
+            onSelected: () => unawaited(
+              ref
+                  .read(recentControllerProvider.notifier)
+                  .remove(video.mediaKey),
+            ),
+          ),
+          LumeMenuItem(
+            label: l10n.recentShowInFolder,
+            onSelected: () => unawaited(_showInFolder()),
+          ),
+        ],
         child: FocusRing(
           borderRadius: BorderRadius.circular(LumeRadius.md),
           child: InkWell(
@@ -212,42 +226,13 @@ class RecentVideoCard extends ConsumerWidget {
     );
   }
 
-  Future<void> _showMenu(
-    BuildContext context,
-    WidgetRef ref,
-    Offset position,
-  ) async {
+  Future<void> _showInFolder() async {
     final l10n = AppLocalizations.of(context);
-    final overlay =
-        Overlay.of(context).context.findRenderObject()! as RenderBox;
-    final choice = await showMenu<RecentMenuAction>(
-      context: context,
-      color: context.lume.panel,
-      position: RelativeRect.fromRect(
-        position & Size.zero,
-        Offset.zero & overlay.size,
-      ),
-      items: [
-        PopupMenuItem(
-          value: RecentMenuAction.remove,
-          child: Text(l10n.recentRemove, style: LumeType.body),
-        ),
-        PopupMenuItem(
-          value: RecentMenuAction.showInFolder,
-          child: Text(l10n.recentShowInFolder, style: LumeType.body),
-        ),
-      ],
-    );
-    if (choice == null || !context.mounted) return;
-    final controller = ref.read(recentControllerProvider.notifier);
-    switch (choice) {
-      case RecentMenuAction.remove:
-        await controller.remove(video.mediaKey);
-      case RecentMenuAction.showInFolder:
-        final shown = await controller.showInFolder(video.path);
-        if (!shown && context.mounted) {
-          unawaited(showToast(context, l10n.recentRevealFailed));
-        }
+    final shown = await ref
+        .read(recentControllerProvider.notifier)
+        .showInFolder(video.path);
+    if (!shown && mounted) {
+      unawaited(showToast(context, l10n.recentRevealFailed));
     }
   }
 }

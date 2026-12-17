@@ -2,6 +2,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:lume/core/languages.dart';
 import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
+import 'package:lume/core/widgets/lume_menu.dart';
 import 'package:lume/features/video_player/presentation/track_labels.dart'
     show languageName;
 import 'package:lume/l10n/generated/app_localizations.dart';
@@ -45,24 +46,17 @@ class LanguageList extends StatelessWidget {
             onDeleted: () => onChanged([...codes]..remove(code)),
           ),
         if (left.isNotEmpty)
-          PopupMenuButton<String>(
-            key: const Key('lang-add'),
+          LumeMenuButton(
+            buttonKey: const Key('lang-add'),
             tooltip: l10n.settingsAddLanguage,
-            color: context.lume.panel,
-            onSelected: (code) => onChanged([...codes, code]),
-            itemBuilder: (context) => [
+            entries: [
               for (final code in left)
-                PopupMenuItem(
-                  value: code,
-                  child: Text(
-                    _name(code),
-                    style: LumeType.body.copyWith(
-                      color: context.lume.textPrimary,
-                    ),
-                  ),
+                LumeMenuItem(
+                  label: _name(code),
+                  onSelected: () => onChanged([...codes, code]),
                 ),
             ],
-            child: Padding(
+            label: Padding(
               padding: const EdgeInsets.symmetric(
                 horizontal: LumeSpacing.sm,
                 vertical: LumeSpacing.xs,

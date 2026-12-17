@@ -383,7 +383,9 @@ void main() {
       );
       await tester.pumpAndSettle();
       await tester.tap(find.text(item));
-      // A newer toast replaces the one showing once it has slid away.
+      // The item runs once the menu has closed, a frame later; a newer
+      // toast replaces the one showing once it has slid away.
+      await tester.pump();
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 500));
     }
@@ -634,7 +636,7 @@ void main() {
         buttons: kSecondaryButton,
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Add to playlist ›'));
+      await tester.tap(find.text('Add to playlist'));
       await tester.pumpAndSettle();
       expect(find.text('New playlist…'), findsOneWidget);
       await tester.tap(find.text('Mix'));
@@ -658,7 +660,7 @@ void main() {
         buttons: kSecondaryButton,
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Add to playlist ›'));
+      await tester.tap(find.text('Add to playlist'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('New playlist…'));
       await tester.pumpAndSettle();

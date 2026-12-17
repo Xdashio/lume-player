@@ -109,13 +109,15 @@ case: no uppercase micro-labels.
 | `fast` | 120ms easeOut | hover, press |
 | `base` | 200ms easeOutCubic | panel page slide, fade controls |
 | `slow` | 320ms easeOutCubic | Now Playing open |
+| `menuDwell` | 300ms | rest inside a submenu's safe triangle before the item under the pointer takes over |
+| `menuSwitch` | 150ms | rest outside the triangle before another item takes over |
 Respect OS "reduce motion": durations → 0, no slides (crossfade).
 
 ### Elevation
 Panel: shadow `0 12 32 rgba(0,0,0,.5)` + 1px `panelBorder`.
 
 ### Sizes (`LumeSizes`)
-`minHit 36` · `controlIcon 22` · `sliderTrack 4` · `sliderKnob 14` (ring 2) ·
+`minHit 36` · `menuItem 32` · `controlIcon 22` · `sliderTrack 4` · `sliderKnob 14` (ring 2) ·
 `seekBar 3` → `seekBarHover 5` · `seekBarHit 20` · `chapterGap 2` · `seekBarMargin 64` ·
 `volumeSlider 88` (expanded width) · `focusRing 2` · `scrimHeight 180`.
 Extra colors: `controlHover` `#FFFFFF14`, `knob` `#FFFFFF`.
@@ -166,6 +168,23 @@ Icons 22, color `textPrimary`, hover bg circle `#FFFFFF14`.
 
 ### Top bar
 Back arrow (left) · title centered (`title`) · nothing on right in v1 (no cast).
+
+### Menu
+One component for every context and overflow menu (`LumeMenu`,
+`lib/core/widgets/lume_menu.dart`, D-18): the player right-click menu, song
+rows, Recent cards, the sort menu, playlist menus and the language list.
+- Panel: `panel` bg, 1px `panelBorder`, radius md, padding 4, as wide as its longest item.
+- Items 32h: optional 16px icon in `textSecondary`, label `body` in `textPrimary`,
+  shortcut and submenu chevron in `textTertiary`. A list of choices shows an
+  `accent` check beside the one in use.
+- Focus fills the item with `controlHover` (hover moves focus); from the keyboard
+  it also gets the 2px accent ring, drawn inside.
+- Submenus hold while the pointer heads for them: inside the triangle from the
+  pointer to the submenu's near edge, other items don't take over. Resting there
+  for `menuDwell` hands over to the item under the pointer; outside the triangle
+  another item takes over after `menuSwitch`.
+- Keyboard: arrows move, Right opens a submenu, Left and Esc close it, Enter picks.
+- In the player the menu is dark in both modes, like the rest of the player.
 
 ### Toast
 Bottom-center above control bar, `panel` bg, radius md, max 420w, auto-dismiss 3s,

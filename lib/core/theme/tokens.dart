@@ -235,6 +235,14 @@ abstract final class LumeMotion {
   /// How long a toast stays before it dismisses (docs/06 — Toast).
   static const toast = Duration(seconds: 3);
 
+  /// How long the pointer may rest inside a submenu's safe triangle
+  /// before the item under it takes over (docs/06 — Menu).
+  static const menuDwell = Duration(milliseconds: 300);
+
+  /// How long the pointer must rest on another item, outside the safe
+  /// triangle, before an open submenu gives way to it (docs/06 — Menu).
+  static const menuSwitch = Duration(milliseconds: 150);
+
   /// How long the player's on-screen note stays (docs/08).
   static const osd = Duration(seconds: 1);
 
@@ -253,6 +261,9 @@ abstract final class LumeMotion {
 abstract final class LumeSizes {
   /// Minimum hit area for any control (36×36).
   static const minHit = 36.0;
+
+  /// Height of a menu item (docs/06 — Menu).
+  static const menuItem = 32.0;
 
   /// Height of the music mini bar (docs/06 — Mini bar).
   static const miniBar = 72.0;

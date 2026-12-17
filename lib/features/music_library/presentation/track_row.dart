@@ -7,8 +7,10 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/core/widgets/focus_ring.dart';
+import 'package:lume/core/widgets/lume_menu.dart';
 import 'package:lume/core/widgets/tag_style.dart';
 import 'package:lume/core/widgets/toast.dart';
+import 'package:lume/data/db/daos/playlist_dao.dart';
 import 'package:lume/data/db/database.dart';
 import 'package:lume/features/music_library/application/library_views.dart';
 import 'package:lume/features/music_library/application/music_playback.dart';
@@ -21,16 +23,6 @@ import 'package:material_ui/material_ui.dart';
 /// A track's length as the library shows it, like "3:05".
 String trackLength(int durationMs) =>
     formatPlaybackTime(Duration(milliseconds: durationMs));
-
-/// The right-click menu choices on a song (docs/07 — Music).
-enum TrackMenuAction {
-  playNext,
-  addToQueue,
-  addToPlaylist,
-  goToAlbum,
-  goToArtist,
-  showInFolder,
-}
 
 /// One song in a list (docs/06 — Track row): number (a play button on
 /// hover), title over artist, album, and length. Right-click opens the
@@ -65,7 +57,10 @@ class TrackRow extends ConsumerStatefulWidget {
 }
 
 class _TrackRowState extends ConsumerState<TrackRow> {
+  final _menu = MenuController();
+  final _rowKey = GlobalKey();
   bool _hover = false;
+  bool _menuOpen = false;
 
   @override
   Widget build(BuildContext context) {
@@ -76,177 +71,176 @@ class _TrackRowState extends ConsumerState<TrackRow> {
     final isCurrent = music.current?.path == track.path;
     final playing = isCurrent && music.loaded && music.playing;
     final play = isCurrent ? _toggle : widget.onPlay;
-    return Semantics(
-      label:
-          '${track.title}, ${track.artist}, ${trackLength(track.durationMs)}',
-      button: true,
-      onTap: play,
-      excludeSemantics: true,
-      child: FocusRing(
-        borderRadius: BorderRadius.circular(LumeRadius.sm),
-        child: FocusableActionDetector(
-          shortcuts: const {
-            SingleActivator(LogicalKeyboardKey.enter): _EnterIntent(),
-            SingleActivator(LogicalKeyboardKey.numpadEnter): _EnterIntent(),
-            SingleActivator(LogicalKeyboardKey.f10, shift: true):
-                _TrackMenuIntent(),
-            SingleActivator(LogicalKeyboardKey.contextMenu): _TrackMenuIntent(),
-          },
-          actions: {
-            _EnterIntent: CallbackAction<_EnterIntent>(
-              onInvoke: (_) {
-                play?.call();
-                return null;
-              },
-            ),
-            _TrackMenuIntent: CallbackAction<_TrackMenuIntent>(
-              onInvoke: (_) {
-                final box = context.findRenderObject()! as RenderBox;
-                unawaited(
-                  _showMenu(
-                    box.localToGlobal(box.size.bottomLeft(Offset.zero)),
+    // The menu sits outside the row's focus ring, so its own focus
+    // doesn't light the ring while it is open.
+    return LumeMenu(
+      controller: _menu,
+      entries: _menuEntries(l10n),
+      onOpen: () => setState(() => _menuOpen = true),
+      onClose: () => setState(() => _menuOpen = false),
+      child: Semantics(
+        label:
+            '${track.title}, ${track.artist}, ${trackLength(track.durationMs)}',
+        button: true,
+        onTap: play,
+        excludeSemantics: true,
+        child: FocusRing(
+          borderRadius: BorderRadius.circular(LumeRadius.sm),
+          child: FocusableActionDetector(
+            shortcuts: const {
+              SingleActivator(LogicalKeyboardKey.enter): _EnterIntent(),
+              SingleActivator(LogicalKeyboardKey.numpadEnter): _EnterIntent(),
+              SingleActivator(LogicalKeyboardKey.f10, shift: true):
+                  _TrackMenuIntent(),
+              SingleActivator(LogicalKeyboardKey.contextMenu):
+                  _TrackMenuIntent(),
+            },
+            actions: {
+              _EnterIntent: CallbackAction<_EnterIntent>(
+                onInvoke: (_) {
+                  play?.call();
+                  return null;
+                },
+              ),
+              _TrackMenuIntent: CallbackAction<_TrackMenuIntent>(
+                onInvoke: (_) {
+                  _openMenuBelow(context);
+                  return null;
+                },
+              ),
+            },
+            child: MouseRegion(
+              onEnter: (_) => setState(() => _hover = true),
+              onExit: (_) => setState(() => _hover = false),
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onSecondaryTapUp: (details) =>
+                    _menu.open(position: details.localPosition),
+                child: Container(
+                  key: _rowKey,
+                  height: LumeSizes.trackRow,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: LumeSpacing.sm,
                   ),
-                );
-                return null;
-              },
-            ),
-          },
-          child: MouseRegion(
-            onEnter: (_) => setState(() => _hover = true),
-            onExit: (_) => setState(() => _hover = false),
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onSecondaryTapUp: (details) =>
-                  unawaited(_showMenu(details.globalPosition)),
-              child: Container(
-                height: LumeSizes.trackRow,
-                padding: const EdgeInsets.symmetric(horizontal: LumeSpacing.sm),
-                decoration: BoxDecoration(
-                  color: _hover ? context.lume.controlHover : null,
-                  borderRadius: BorderRadius.circular(LumeRadius.sm),
-                ),
-                child: Row(
-                  children: [
-                    SizedBox(
-                      width: LumeSizes.trackNumber,
-                      child: _hover
-                          ? IconButton(
-                              tooltip: playing
-                                  ? l10n.musicPause
-                                  : l10n.musicPlay,
-                              padding: EdgeInsets.zero,
-                              iconSize: 16,
-                              color: isCurrent
-                                  ? context.lume.accent
-                                  : context.lume.textSecondary,
-                              icon: Icon(
-                                playing ? LucideIcons.pause : LucideIcons.play,
+                  decoration: BoxDecoration(
+                    color: _hover ? context.lume.controlHover : null,
+                    borderRadius: BorderRadius.circular(LumeRadius.sm),
+                  ),
+                  child: Row(
+                    children: [
+                      SizedBox(
+                        width: LumeSizes.trackNumber,
+                        child: _hover
+                            ? IconButton(
+                                tooltip: playing
+                                    ? l10n.musicPause
+                                    : l10n.musicPlay,
+                                padding: EdgeInsets.zero,
+                                iconSize: 16,
+                                color: isCurrent
+                                    ? context.lume.accent
+                                    : context.lume.textSecondary,
+                                icon: Icon(
+                                  playing
+                                      ? LucideIcons.pause
+                                      : LucideIcons.play,
+                                ),
+                                onPressed: play,
+                              )
+                            : isCurrent
+                            ? Icon(
+                                playing
+                                    ? LucideIcons.audioLines
+                                    : LucideIcons.pause,
+                                size: 16,
+                                color: context.lume.accent,
+                              )
+                            : Text(
+                                widget.number?.toString() ?? '',
+                                textAlign: TextAlign.center,
+                                style: LumeType.mono.copyWith(
+                                  color: context.lume.textTertiary,
+                                ),
                               ),
-                              onPressed: play,
-                            )
-                          : isCurrent
-                          ? Icon(
-                              playing
-                                  ? LucideIcons.audioLines
-                                  : LucideIcons.pause,
-                              size: 16,
-                              color: context.lume.accent,
-                            )
-                          : Text(
-                              widget.number?.toString() ?? '',
-                              textAlign: TextAlign.center,
-                              style: LumeType.mono.copyWith(
-                                color: context.lume.textTertiary,
+                      ),
+                      const SizedBox(width: LumeSpacing.md),
+                      Expanded(
+                        flex: 5,
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              track.title,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: LumeType.body.copyWith(
+                                color: isCurrent
+                                    ? context.lume.accent
+                                    : context.lume.textPrimary,
                               ),
                             ),
-                    ),
-                    const SizedBox(width: LumeSpacing.md),
-                    Expanded(
-                      flex: 5,
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            track.title,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: LumeType.body.copyWith(
-                              color: isCurrent
-                                  ? context.lume.accent
-                                  : context.lume.textPrimary,
+                            Text(
+                              track.artist,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: LumeType.caption.copyWith(
+                                color: tagColor(
+                                  track.artist,
+                                  context.lume.textSecondary,
+                                ),
+                              ),
                             ),
-                          ),
-                          Text(
-                            track.artist,
+                          ],
+                        ),
+                      ),
+                      if (widget.showAlbum) ...[
+                        const SizedBox(width: LumeSpacing.md),
+                        Expanded(
+                          flex: 3,
+                          child: Text(
+                            track.album,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: LumeType.caption.copyWith(
+                            style: secondary.copyWith(
                               color: tagColor(
-                                track.artist,
+                                track.album,
                                 context.lume.textSecondary,
                               ),
                             ),
                           ),
-                        ],
-                      ),
-                    ),
-                    if (widget.showAlbum) ...[
-                      const SizedBox(width: LumeSpacing.md),
-                      Expanded(
-                        flex: 3,
+                        ),
+                      ],
+                      SizedBox(
+                        width: LumeSizes.trackDuration,
                         child: Text(
-                          track.album,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: secondary.copyWith(
-                            color: tagColor(
-                              track.album,
-                              context.lume.textSecondary,
-                            ),
+                          trackLength(track.durationMs),
+                          textAlign: TextAlign.right,
+                          style: LumeType.mono.copyWith(
+                            color: context.lume.textSecondary,
                           ),
                         ),
                       ),
-                    ],
-                    SizedBox(
-                      width: LumeSizes.trackDuration,
-                      child: Text(
-                        trackLength(track.durationMs),
-                        textAlign: TextAlign.right,
-                        style: LumeType.mono.copyWith(
-                          color: context.lume.textSecondary,
-                        ),
+                      // The song menu, for those who don't right-click. Same
+                      // width as the sort button over the Songs list, so
+                      // columns line up.
+                      SizedBox(
+                        width: LumeSizes.minHit,
+                        child: _hover
+                            ? Builder(
+                                builder: (button) => IconButton(
+                                  tooltip: l10n.musicMore,
+                                  padding: EdgeInsets.zero,
+                                  iconSize: 16,
+                                  color: context.lume.textSecondary,
+                                  icon: const Icon(LucideIcons.ellipsis),
+                                  onPressed: () => _openMenuBelow(button),
+                                ),
+                              )
+                            : null,
                       ),
-                    ),
-                    // The song menu, for those who don't right-click. Same
-                    // width as the sort button over the Songs list, so
-                    // columns line up.
-                    SizedBox(
-                      width: LumeSizes.minHit,
-                      child: _hover
-                          ? Builder(
-                              builder: (button) => IconButton(
-                                tooltip: l10n.musicMore,
-                                padding: EdgeInsets.zero,
-                                iconSize: 16,
-                                color: context.lume.textSecondary,
-                                icon: const Icon(LucideIcons.ellipsis),
-                                onPressed: () {
-                                  final box =
-                                      button.findRenderObject()! as RenderBox;
-                                  unawaited(
-                                    _showMenu(
-                                      box.localToGlobal(
-                                        box.size.bottomLeft(Offset.zero),
-                                      ),
-                                    ),
-                                  );
-                                },
-                              ),
-                            )
-                          : null,
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -259,126 +253,119 @@ class _TrackRowState extends ConsumerState<TrackRow> {
   void _toggle() =>
       unawaited(ref.read(musicPlaybackProvider.notifier).toggle());
 
-  Future<void> _showMenu(Offset position) async {
-    final l10n = AppLocalizations.of(context);
-    final overlay =
-        Overlay.of(context).context.findRenderObject()! as RenderBox;
-    PopupMenuItem<TrackMenuAction> item(TrackMenuAction value, String label) =>
-        PopupMenuItem(
-          value: value,
-          child: Text(
-            label,
-            style: LumeType.body.copyWith(color: context.lume.textPrimary),
-          ),
-        );
-    final where = RelativeRect.fromRect(
-      position & Size.zero,
-      Offset.zero & overlay.size,
+  /// Opens the song menu under [anchor]: the row, or its "…" button.
+  void _openMenuBelow(BuildContext anchor) {
+    final row = _rowKey.currentContext?.findRenderObject() as RenderBox?;
+    final box = anchor.findRenderObject() as RenderBox?;
+    if (row == null || box == null) return;
+    _menu.open(
+      position: row.globalToLocal(
+        box.localToGlobal(box.size.bottomLeft(Offset.zero)),
+      ),
     );
-    final choice = await showMenu<TrackMenuAction>(
-      context: context,
-      color: context.lume.panel,
-      position: where,
-      items: [
-        item(TrackMenuAction.playNext, l10n.musicPlayNext),
-        item(TrackMenuAction.addToQueue, l10n.musicAddToQueue),
-        item(TrackMenuAction.addToPlaylist, '${l10n.musicAddToPlaylist} ›'),
-        const PopupMenuDivider(),
-        // Not on the album's own page.
-        if (widget.showAlbum)
-          item(TrackMenuAction.goToAlbum, l10n.musicGoToAlbum),
-        item(TrackMenuAction.goToArtist, l10n.musicGoToArtist),
-        item(TrackMenuAction.showInFolder, l10n.musicShowInFolder),
-      ],
-    );
-    if (choice == null || !mounted) return;
+  }
+
+  /// The song menu (docs/07 — Music), with "Add to playlist" as a
+  /// submenu of the playlists by name and "New playlist…".
+  List<LumeMenuEntry> _menuEntries(AppLocalizations l10n) {
     final track = widget.track;
-    switch (choice) {
-      case TrackMenuAction.goToAlbum:
-        unawaited(context.push('/music/album/${track.albumId}'));
-      case TrackMenuAction.goToArtist:
-        unawaited(context.push('/music/artist/${track.artistId}'));
-      case TrackMenuAction.showInFolder:
-        final shown = await ref
-            .read(libraryActionsProvider.notifier)
-            .showInFolder(track.path);
-        if (!shown && mounted) {
-          unawaited(showToast(context, l10n.recentRevealFailed));
-        }
-      case TrackMenuAction.playNext:
-        final music = ref.read(musicPlaybackProvider.notifier);
-        final first = ref.read(musicPlaybackProvider).current == null;
-        await music.playNext([track]);
-        if (!first && mounted) {
-          unawaited(showToast(context, l10n.queueAddedNext(track.title)));
-        }
-      case TrackMenuAction.addToQueue:
-        final music = ref.read(musicPlaybackProvider.notifier);
-        final first = ref.read(musicPlaybackProvider).current == null;
-        await music.addToQueue([track]);
-        if (!first && mounted) {
-          unawaited(showToast(context, l10n.queueAdded(track.title)));
-        }
-      case TrackMenuAction.addToPlaylist:
-        await _addToPlaylist(where);
+    // Only an open menu needs the playlists.
+    final playlists = _menuOpen
+        ? ref.watch(playlistListProvider).value ?? const <PlaylistSummary>[]
+        : const <PlaylistSummary>[];
+    return [
+      LumeMenuItem(
+        label: l10n.musicPlayNext,
+        onSelected: () => unawaited(_playNext()),
+      ),
+      LumeMenuItem(
+        label: l10n.musicAddToQueue,
+        onSelected: () => unawaited(_addToQueue()),
+      ),
+      LumeSubmenu(
+        id: 'track-menu-playlist',
+        label: l10n.musicAddToPlaylist,
+        children: [
+          LumeMenuItem(
+            id: 'track-menu-new-playlist',
+            label: '${l10n.musicNewPlaylist}…',
+            onSelected: () => unawaited(_addToNewPlaylist()),
+          ),
+          if (playlists.isNotEmpty) const LumeMenuDivider(),
+          for (final playlist in playlists)
+            LumeMenuItem(
+              id: 'track-menu-playlist-${playlist.id}',
+              label: playlist.name,
+              onSelected: () =>
+                  unawaited(_addToPlaylist(playlist.id, playlist.name)),
+            ),
+        ],
+      ),
+      const LumeMenuDivider(),
+      // Not on the album's own page.
+      if (widget.showAlbum)
+        LumeMenuItem(
+          label: l10n.musicGoToAlbum,
+          onSelected: () =>
+              unawaited(context.push('/music/album/${track.albumId}')),
+        ),
+      LumeMenuItem(
+        label: l10n.musicGoToArtist,
+        onSelected: () =>
+            unawaited(context.push('/music/artist/${track.artistId}')),
+      ),
+      LumeMenuItem(
+        label: l10n.musicShowInFolder,
+        onSelected: () => unawaited(_showInFolder()),
+      ),
+    ];
+  }
+
+  Future<void> _showInFolder() async {
+    final l10n = AppLocalizations.of(context);
+    final shown = await ref
+        .read(libraryActionsProvider.notifier)
+        .showInFolder(widget.track.path);
+    if (!shown && mounted) {
+      unawaited(showToast(context, l10n.recentRevealFailed));
     }
   }
 
-  /// The "Add to playlist ›" step: a second menu, where the first was,
-  /// listing the playlists by name and "New playlist…" (docs/07). A
-  /// popup menu has no submenus, so it opens after the first closes.
-  Future<void> _addToPlaylist(RelativeRect where) async {
+  Future<void> _playNext() async {
     final l10n = AppLocalizations.of(context);
-    final actions = ref.read(playlistActionsProvider.notifier);
-    final List<Playlist> playlists;
-    try {
-      playlists = await actions.forMenu();
-    } on Object {
-      if (mounted) unawaited(showToast(context, l10n.musicPlaylistFailed));
-      return;
-    }
-    if (!mounted) return;
-    const newPlaylist = -1;
-    final picked = await showMenu<int>(
-      context: context,
-      color: context.lume.panel,
-      position: where,
-      items: [
-        PopupMenuItem(
-          value: newPlaylist,
-          child: Text(
-            '${l10n.musicNewPlaylist}…',
-            style: LumeType.body.copyWith(color: context.lume.textPrimary),
-          ),
-        ),
-        if (playlists.isNotEmpty) const PopupMenuDivider(),
-        for (final playlist in playlists)
-          PopupMenuItem(
-            value: playlist.id,
-            child: Text(
-              playlist.name,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: LumeType.body.copyWith(color: context.lume.textPrimary),
-            ),
-          ),
-      ],
-    );
-    if (picked == null || !mounted) return;
-    final int id;
-    final String name;
-    if (picked == newPlaylist) {
-      final created = await createPlaylistFlow(context, ref);
-      if (created == null) return;
-      id = created.id;
-      name = created.name;
-    } else {
-      id = picked;
-      name = playlists.firstWhere((p) => p.id == picked).name;
-    }
-    if (!mounted) return;
     final track = widget.track;
-    final added = await actions.addTracks(id, [track.id]);
+    final music = ref.read(musicPlaybackProvider.notifier);
+    final first = ref.read(musicPlaybackProvider).current == null;
+    await music.playNext([track]);
+    if (!first && mounted) {
+      unawaited(showToast(context, l10n.queueAddedNext(track.title)));
+    }
+  }
+
+  Future<void> _addToQueue() async {
+    final l10n = AppLocalizations.of(context);
+    final track = widget.track;
+    final music = ref.read(musicPlaybackProvider.notifier);
+    final first = ref.read(musicPlaybackProvider).current == null;
+    await music.addToQueue([track]);
+    if (!first && mounted) {
+      unawaited(showToast(context, l10n.queueAdded(track.title)));
+    }
+  }
+
+  Future<void> _addToNewPlaylist() async {
+    final created = await createPlaylistFlow(context, ref);
+    if (created == null || !mounted) return;
+    await _addToPlaylist(created.id, created.name);
+  }
+
+  Future<void> _addToPlaylist(int id, String name) async {
+    final l10n = AppLocalizations.of(context);
+    final track = widget.track;
+    final added = await ref.read(playlistActionsProvider.notifier).addTracks(
+      id,
+      [track.id],
+    );
     if (!mounted) return;
     unawaited(
       showToast(

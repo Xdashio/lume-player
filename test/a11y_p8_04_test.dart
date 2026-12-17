@@ -105,7 +105,6 @@ void main() {
         theme.filledButtonTheme.style,
         theme.outlinedButtonTheme.style,
         theme.segmentedButtonTheme.style,
-        theme.menuButtonTheme.style,
       ]) {
         final side = style!.side!.resolve({WidgetState.focused});
         expect(side!.color, LumeColors.accent);
@@ -116,6 +115,15 @@ void main() {
           expect(style.side!.resolve({}), isNull);
         }
       }
+    });
+
+    test('a menu item shows focus by its fill', () {
+      final style = lumeTheme().menuButtonTheme.style!;
+      expect(
+        style.backgroundColor!.resolve({WidgetState.focused}),
+        LumePalette.dark.controlHover,
+      );
+      expect(style.backgroundColor!.resolve({}), Colors.transparent);
     });
 
     test('a focused switch outlines its track in accent', () {

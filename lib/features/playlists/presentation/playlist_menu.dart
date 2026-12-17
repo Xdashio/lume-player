@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:lume/core/result.dart';
 import 'package:lume/core/theme/palette.dart';
-import 'package:lume/core/theme/tokens.dart';
+import 'package:lume/core/widgets/lume_menu.dart';
 import 'package:lume/core/widgets/toast.dart';
 import 'package:lume/features/playlists/application/playlists.dart';
 import 'package:lume/features/playlists/presentation/playlist_dialogs.dart';
@@ -31,34 +31,23 @@ class PlaylistMenuButton extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    PopupMenuEntry<_PlaylistMenuAction> item(
+    LumeMenuItem item(
       _PlaylistMenuAction action,
       IconData icon,
       String label,
-    ) => PopupMenuItem(
-      value: action,
-      child: Row(
-        children: [
-          Icon(icon, size: 16, color: context.lume.textSecondary),
-          const SizedBox(width: LumeSpacing.sm),
-          Text(
-            label,
-            style: LumeType.body.copyWith(color: context.lume.textPrimary),
-          ),
-        ],
-      ),
+    ) => LumeMenuItem(
+      icon: icon,
+      label: label,
+      onSelected: () => unawaited(_handle(context, ref, action)),
     );
-    return PopupMenuButton<_PlaylistMenuAction>(
+    return LumeMenuButton(
       tooltip: l10n.musicPlaylistMenu,
-      padding: EdgeInsets.zero,
-      color: context.lume.panel,
       icon: Icon(
         LucideIcons.ellipsis,
         size: 18,
         color: context.lume.textSecondary,
       ),
-      onSelected: (action) => unawaited(_handle(context, ref, action)),
-      itemBuilder: (context) => [
+      entries: [
         item(
           _PlaylistMenuAction.rename,
           LucideIcons.pencil,
@@ -69,7 +58,7 @@ class PlaylistMenuButton extends ConsumerWidget {
           LucideIcons.download,
           l10n.musicExportM3u,
         ),
-        const PopupMenuDivider(),
+        const LumeMenuDivider(),
         item(
           _PlaylistMenuAction.delete,
           LucideIcons.trash2,
