@@ -514,7 +514,7 @@ abstract class AppLocalizations {
   /// Recent video card menu item.
   ///
   /// In en, this message translates to:
-  /// **'Remove from recent'**
+  /// **'Remove from history'**
   String get recentRemove;
 
   /// Recent video card menu item.
@@ -2904,6 +2904,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Drag to resize the sidebar'**
   String get sidebarResize;
+
+  /// Video menu item: play from where it stopped.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume from {time}'**
+  String videoResumeFrom(String time);
+
+  /// Video menu item for a video with nothing to resume.
+  ///
+  /// In en, this message translates to:
+  /// **'Play'**
+  String get videoPlay;
+
+  /// Video menu item: play from the beginning, keeping history.
+  ///
+  /// In en, this message translates to:
+  /// **'Play from the start'**
+  String get videoPlayFromStart;
+
+  /// Video menu item.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as watched'**
+  String get videoMarkWatched;
+
+  /// Video menu item.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as unwatched'**
+  String get videoMarkUnwatched;
+
+  /// Video menu item: hides it from the Continue row, History keeps it.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from Continue watching'**
+  String get videoRemoveContinue;
+
+  /// Video menu item for a moved or deleted file: pick where it is now.
+  ///
+  /// In en, this message translates to:
+  /// **'Locate file…'**
+  String get videoLocate;
+
+  /// Toast when the picked file is a different video.
+  ///
+  /// In en, this message translates to:
+  /// **'That file isn’t {title}. Pick the moved copy of the same video.'**
+  String videoLocateWrong(String title);
+
+  /// Video menu item that shows a dialog about the file.
+  ///
+  /// In en, this message translates to:
+  /// **'File details'**
+  String get videoDetails;
+
+  /// Row in the file details dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Location'**
+  String get videoDetailsLocation;
+
+  /// Row in the file details dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Size'**
+  String get videoDetailsSize;
+
+  /// Row in the file details dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Length'**
+  String get videoDetailsLength;
+
+  /// Row in the file details dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Progress'**
+  String get videoDetailsProgress;
+
+  /// Row in the file details dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Last watched'**
+  String get videoDetailsLastWatched;
+
+  /// Value in the file details dialog when it is not known.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown'**
+  String get videoDetailsUnknown;
+
+  /// Button that closes the file details dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get videoDetailsClose;
+
+  /// File size in megabytes.
+  ///
+  /// In en, this message translates to:
+  /// **'{size} MB'**
+  String videoSizeMegabytes(String size);
+
+  /// File size in gigabytes.
+  ///
+  /// In en, this message translates to:
+  /// **'{size} GB'**
+  String videoSizeGigabytes(String size);
 }
 
 class _AppLocalizationsDelegate

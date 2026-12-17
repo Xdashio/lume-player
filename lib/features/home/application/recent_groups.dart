@@ -17,9 +17,12 @@ const continueWatchingMax = 12;
 );
 
 /// Whether [video] belongs under Continue watching: started, not
-/// finished, and still where it was.
+/// finished, still where it was, and not taken off by hand.
 bool inContinueWatching(RecentVideo video) =>
-    !video.missing && !video.completed && video.resumeAt != null;
+    !video.missing &&
+    !video.completed &&
+    !video.continueHidden &&
+    video.resumeAt != null;
 
 /// The History filter chips (V-04).
 enum HistoryFilter {

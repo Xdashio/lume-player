@@ -182,6 +182,45 @@ void main() {
       expect(calls().where((c) => c.startsWith('seek')), isEmpty);
     });
 
+    test('startNext: resume seeks even when set to never (V-05)', () async {
+      await start(resume: 'never');
+      final a = video('a.mkv');
+      await watchedBefore(a, const Duration(seconds: 65));
+      session().startNext(a, fromStart: false);
+      await open(a);
+
+      expect(offer(), isNull);
+      expect(calls(), contains('seek([0:01:05.000000])'));
+    });
+
+    test('startNext: from the start skips the offer, once (V-05)', () async {
+      await start();
+      final a = video('a.mkv');
+      final b = video('b.mkv');
+      await watchedBefore(a, const Duration(seconds: 65));
+      await watchedBefore(b, const Duration(seconds: 65));
+      session().startNext(a, fromStart: true);
+      await open(a);
+
+      expect(offer(), isNull);
+      expect(calls().where((c) => c.startsWith('seek')), isEmpty);
+
+      // The pick is used up: the next open follows the setting again.
+      await open(b);
+      expect(offer()?.path, b);
+    });
+
+    test('startNext for another file is dropped', () async {
+      await start();
+      final a = video('a.mkv');
+      final b = video('b.mkv');
+      await watchedBefore(a, const Duration(seconds: 65));
+      session().startNext(b, fromStart: true);
+      await open(a);
+
+      expect(offer()?.path, a);
+    });
+
     test('no offer under 30s or at 95%', () async {
       await start();
       final early = video('early.mkv');

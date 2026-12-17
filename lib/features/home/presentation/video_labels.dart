@@ -62,6 +62,26 @@ String? videoLength(AppLocalizations l10n, Duration duration) {
   return l10n.videoLengthHours(minutes ~/ 60, minutes % 60);
 }
 
+/// A file size like "1.4 GB" or "700 MB" (V-05); null when unknown.
+String? videoSize(AppLocalizations l10n, int bytes) {
+  if (bytes <= 0) return null;
+  const mb = 1024 * 1024;
+  const gb = 1024 * mb;
+  if (bytes >= gb) {
+    return l10n.videoSizeGigabytes((bytes / gb).toStringAsFixed(1));
+  }
+  return l10n.videoSizeMegabytes((bytes / mb).ceil().toString());
+}
+
+/// How much was watched, in words: "58%", "Watched" or "Not started".
+String videoProgress(AppLocalizations l10n, RecentVideo video) {
+  if (video.completed) return l10n.historyWatched;
+  if (video.position <= Duration.zero || video.duration <= Duration.zero) {
+    return l10n.historyNotStarted;
+  }
+  return '${(video.progress * 100).round()}%';
+}
+
 /// When a History row was played (V-04): the time today and yesterday
 /// (the group says the day), "Mon 22:14" within the week, else the date.
 String historyTime(BuildContext context, DateTime when, {DateTime? now}) {

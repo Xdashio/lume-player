@@ -559,6 +559,9 @@ abstract final class LumeHistory {
 
   /// The search box.
   static const searchWidth = 240.0;
+
+  /// Label column in the File details dialog (V-05).
+  static const detailsLabelWidth = 120.0;
 }
 
 /// Album and artist pages (docs/06 — Album and artist pages, D-10).

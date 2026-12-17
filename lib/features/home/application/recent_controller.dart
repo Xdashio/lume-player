@@ -24,6 +24,8 @@ class RecentVideo {
     this.thumbnail,
     this.missing = false,
     this.lastPlayed,
+    this.size = 0,
+    this.continueHidden = false,
   });
 
   /// The media key (docs/03).
@@ -53,6 +55,12 @@ class RecentVideo {
   /// Whether the file is no longer where it was opened from (moved or
   /// deleted, P8-06). Streams and URLs are never missing.
   final bool missing;
+
+  /// The file's size in bytes when it was last opened.
+  final int size;
+
+  /// Whether it was taken off Continue watching by hand (V-05).
+  final bool continueHidden;
 
   /// What the file name says: the clean title, year, season and episode
   /// (V-01), so cards never show release tags like "1080p.BluRay.x265".
@@ -114,6 +122,8 @@ class RecentController extends _$RecentController {
             thumbnail: _thumbnail(thumbnails, row.mediaKey),
             missing: isMissingFile(row.path),
             lastPlayed: row.lastPlayedAt,
+            size: row.size,
+            continueHidden: row.continueHidden,
           ),
       ],
     );
@@ -122,7 +132,19 @@ class RecentController extends _$RecentController {
   File? _thumbnail(Directory? dir, String mediaKey) =>
       dir == null ? null : existingThumbnail(dir, mediaKey);
 
-  /// Takes [mediaKey] off Recent (right-click → Remove from recent).
+  /// Marks [mediaKey] watched or not watched (V-05).
+  Future<Result<void, LumeError>> markWatched(
+    String mediaKey, {
+    required bool watched,
+  }) => ref
+      .read(mediaHistoryServiceProvider)
+      .markWatched(mediaKey, watched: watched);
+
+  /// Takes [mediaKey] off Continue watching; History keeps it (V-05).
+  Future<Result<void, LumeError>> hideFromContinue(String mediaKey) =>
+      ref.read(mediaHistoryServiceProvider).hideFromContinue(mediaKey);
+
+  /// Takes [mediaKey] off Recent (right-click → Remove from history).
   Future<Result<void, LumeError>> remove(String mediaKey) =>
       ref.read(mediaHistoryServiceProvider).removeFromRecent(mediaKey);
 

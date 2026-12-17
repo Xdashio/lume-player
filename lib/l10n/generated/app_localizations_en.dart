@@ -251,7 +251,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get recentRemove => 'Remove from recent';
+  String get recentRemove => 'Remove from history';
 
   @override
   String get recentShowInFolder => 'Show in folder';
@@ -1647,4 +1647,66 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sidebarResize => 'Drag to resize the sidebar';
+
+  @override
+  String videoResumeFrom(String time) {
+    return 'Resume from $time';
+  }
+
+  @override
+  String get videoPlay => 'Play';
+
+  @override
+  String get videoPlayFromStart => 'Play from the start';
+
+  @override
+  String get videoMarkWatched => 'Mark as watched';
+
+  @override
+  String get videoMarkUnwatched => 'Mark as unwatched';
+
+  @override
+  String get videoRemoveContinue => 'Remove from Continue watching';
+
+  @override
+  String get videoLocate => 'Locate file…';
+
+  @override
+  String videoLocateWrong(String title) {
+    return 'That file isn’t $title. Pick the moved copy of the same video.';
+  }
+
+  @override
+  String get videoDetails => 'File details';
+
+  @override
+  String get videoDetailsLocation => 'Location';
+
+  @override
+  String get videoDetailsSize => 'Size';
+
+  @override
+  String get videoDetailsLength => 'Length';
+
+  @override
+  String get videoDetailsProgress => 'Progress';
+
+  @override
+  String get videoDetailsLastWatched => 'Last watched';
+
+  @override
+  String get videoDetailsUnknown => 'Unknown';
+
+  @override
+  String get videoDetailsClose => 'Close';
+
+  @override
+  String videoSizeMegabytes(String size) {
+    return '$size MB';
+  }
+
+  @override
+  String videoSizeGigabytes(String size) {
+    return '$size GB';
+  }
 }

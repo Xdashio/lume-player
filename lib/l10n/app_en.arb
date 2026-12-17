@@ -224,21 +224,32 @@
   "@videoEpisode": {
     "description": "Season and episode read from a video's file name (V-01), like S1 E4.",
     "placeholders": {
-      "season": {"type": "int"},
-      "episode": {"type": "int"}
+      "season": {
+        "type": "int"
+      },
+      "episode": {
+        "type": "int"
+      }
     }
   },
   "videoEpisodeOnly": "Episode {episode}",
   "@videoEpisodeOnly": {
     "description": "Episode number read from a video's file name when it names no season.",
     "placeholders": {
-      "episode": {"type": "int"}
+      "episode": {
+        "type": "int"
+      }
     }
   },
   "videoToday": "Today, {time}",
   "@videoToday": {
     "description": "When a video was last watched, earlier today (V-03).",
-    "placeholders": {"time": {"type": "String", "example": "00:12"}}
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "00:12"
+      }
+    }
   },
   "videoYesterday": "Yesterday",
   "@videoYesterday": {
@@ -247,60 +258,115 @@
   "videoLengthHours": "{hours} h {minutes} min",
   "@videoLengthHours": {
     "description": "A video's length, an hour or more (V-04).",
-    "placeholders": {"hours": {"type": "int"}, "minutes": {"type": "int"}}
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
   },
   "videoLengthMinutes": "{minutes} min",
   "@videoLengthMinutes": {
     "description": "A video's length, under an hour (V-04).",
-    "placeholders": {"minutes": {"type": "int"}}
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
   },
   "historyTitle": "History",
-  "@historyTitle": {"description": "Heading over every video played, under Continue watching (V-04)."},
+  "@historyTitle": {
+    "description": "Heading over every video played, under Continue watching (V-04)."
+  },
   "historyAll": "All",
-  "@historyAll": {"description": "History filter: every video."},
+  "@historyAll": {
+    "description": "History filter: every video."
+  },
   "historyInProgress": "In progress",
-  "@historyInProgress": {"description": "History filter: videos started and not finished."},
+  "@historyInProgress": {
+    "description": "History filter: videos started and not finished."
+  },
   "historyWatched": "Watched",
-  "@historyWatched": {"description": "History filter: videos watched to the end."},
+  "@historyWatched": {
+    "description": "History filter: videos watched to the end."
+  },
   "historySearch": "Search history",
-  "@historySearch": {"description": "Hint in the box that searches History by title."},
+  "@historySearch": {
+    "description": "Hint in the box that searches History by title."
+  },
   "historyToday": "Today",
-  "@historyToday": {"description": "History group: played today."},
+  "@historyToday": {
+    "description": "History group: played today."
+  },
   "historyYesterday": "Yesterday",
-  "@historyYesterday": {"description": "History group: played yesterday."},
+  "@historyYesterday": {
+    "description": "History group: played yesterday."
+  },
   "historyThisWeek": "Earlier this week",
-  "@historyThisWeek": {"description": "History group: played in the last seven days, before yesterday."},
+  "@historyThisWeek": {
+    "description": "History group: played in the last seven days, before yesterday."
+  },
   "historyOlder": "Older",
-  "@historyOlder": {"description": "History group: played more than a week ago."},
+  "@historyOlder": {
+    "description": "History group: played more than a week ago."
+  },
   "historyProgress": "Progress",
-  "@historyProgress": {"description": "History column heading: how much was watched."},
+  "@historyProgress": {
+    "description": "History column heading: how much was watched."
+  },
   "historyLastWatched": "Last watched",
-  "@historyLastWatched": {"description": "History column heading: when it was last played."},
+  "@historyLastWatched": {
+    "description": "History column heading: when it was last played."
+  },
   "historyLength": "Length",
-  "@historyLength": {"description": "History column heading: how long the video is."},
+  "@historyLength": {
+    "description": "History column heading: how long the video is."
+  },
   "historyNotStarted": "Not started",
-  "@historyNotStarted": {"description": "History row: the video was opened but not watched."},
+  "@historyNotStarted": {
+    "description": "History row: the video was opened but not watched."
+  },
   "historySeeAll": "See all {count}",
   "@historySeeAll": {
     "description": "Link beside Continue watching when more videos are unfinished than fit the row.",
-    "placeholders": {"count": {"type": "int"}}
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "historyEmpty": "Nothing here yet.",
-  "@historyEmpty": {"description": "History with the In progress or Watched filter and no videos."},
-  "historyNoMatch": "No videos match \u201c{query}\u201d.",
+  "@historyEmpty": {
+    "description": "History with the In progress or Watched filter and no videos."
+  },
+  "historyNoMatch": "No videos match “{query}”.",
   "@historyNoMatch": {
     "description": "History search found nothing.",
-    "placeholders": {"query": {"type": "String"}}
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
   },
   "historyMore": "More for {title}",
   "@historyMore": {
     "description": "Tooltip of the ⋯ button on a History row or card.",
-    "placeholders": {"title": {"type": "String"}}
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
   },
   "historyPlay": "Play {title}",
   "@historyPlay": {
     "description": "Tooltip of the play button on a History row.",
-    "placeholders": {"title": {"type": "String"}}
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
   },
   "recentContinue": "Continue watching",
   "@recentContinue": {
@@ -343,7 +409,7 @@
       }
     }
   },
-  "recentRemove": "Remove from recent",
+  "recentRemove": "Remove from history",
   "@recentRemove": {
     "description": "Recent video card menu item.",
     "type": "text"
@@ -2215,5 +2281,97 @@
   "sidebarResize": "Drag to resize the sidebar",
   "@sidebarResize": {
     "description": "Tooltip and label of the sidebar's resize edge."
+  },
+  "videoResumeFrom": "Resume from {time}",
+  "@videoResumeFrom": {
+    "description": "Video menu item: play from where it stopped.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "videoPlay": "Play",
+  "@videoPlay": {
+    "description": "Video menu item for a video with nothing to resume."
+  },
+  "videoPlayFromStart": "Play from the start",
+  "@videoPlayFromStart": {
+    "description": "Video menu item: play from the beginning, keeping history."
+  },
+  "videoMarkWatched": "Mark as watched",
+  "@videoMarkWatched": {
+    "description": "Video menu item."
+  },
+  "videoMarkUnwatched": "Mark as unwatched",
+  "@videoMarkUnwatched": {
+    "description": "Video menu item."
+  },
+  "videoRemoveContinue": "Remove from Continue watching",
+  "@videoRemoveContinue": {
+    "description": "Video menu item: hides it from the Continue row, History keeps it."
+  },
+  "videoLocate": "Locate file…",
+  "@videoLocate": {
+    "description": "Video menu item for a moved or deleted file: pick where it is now."
+  },
+  "videoLocateWrong": "That file isn’t {title}. Pick the moved copy of the same video.",
+  "@videoLocateWrong": {
+    "description": "Toast when the picked file is a different video.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "videoDetails": "File details",
+  "@videoDetails": {
+    "description": "Video menu item that shows a dialog about the file."
+  },
+  "videoDetailsLocation": "Location",
+  "@videoDetailsLocation": {
+    "description": "Row in the file details dialog."
+  },
+  "videoDetailsSize": "Size",
+  "@videoDetailsSize": {
+    "description": "Row in the file details dialog."
+  },
+  "videoDetailsLength": "Length",
+  "@videoDetailsLength": {
+    "description": "Row in the file details dialog."
+  },
+  "videoDetailsProgress": "Progress",
+  "@videoDetailsProgress": {
+    "description": "Row in the file details dialog."
+  },
+  "videoDetailsLastWatched": "Last watched",
+  "@videoDetailsLastWatched": {
+    "description": "Row in the file details dialog."
+  },
+  "videoDetailsUnknown": "Unknown",
+  "@videoDetailsUnknown": {
+    "description": "Value in the file details dialog when it is not known."
+  },
+  "videoDetailsClose": "Close",
+  "@videoDetailsClose": {
+    "description": "Button that closes the file details dialog."
+  },
+  "videoSizeMegabytes": "{size} MB",
+  "@videoSizeMegabytes": {
+    "description": "File size in megabytes.",
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "videoSizeGigabytes": "{size} GB",
+  "@videoSizeGigabytes": {
+    "description": "File size in gigabytes.",
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
   }
 }
