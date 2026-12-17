@@ -220,6 +220,21 @@
   "@homeAddMusicFolder": {
     "description": "First run button that adds a music folder to the library."
   },
+  "videoEpisode": "S{season} E{episode}",
+  "@videoEpisode": {
+    "description": "Season and episode read from a video's file name (V-01), like S1 E4.",
+    "placeholders": {
+      "season": {"type": "int"},
+      "episode": {"type": "int"}
+    }
+  },
+  "videoEpisodeOnly": "Episode {episode}",
+  "@videoEpisodeOnly": {
+    "description": "Episode number read from a video's file name when it names no season.",
+    "placeholders": {
+      "episode": {"type": "int"}
+    }
+  },
   "recentContinue": "Continue watching",
   "@recentContinue": {
     "description": "Heading over unfinished videos on Recent (D-11)."

@@ -54,7 +54,8 @@ final _junk = RegExp(
   'blu-?ray|bdrip|brrip|web-?dl|web-?rip|web|hdtv|dvdrip|dvd|hdrip|remux|'
   'x26[45]|h ?26[45]|hevc|avc|av1|xvid|divx|'
   r'aac\d?|ac3|dts|ddp?\d?|truehd|atmos|'
-  'proper|repack|extended|unrated|limited|internal|multi|subbed|dubbed'
+  'proper|repack|remastered|imax|extended|unrated|limited|internal|'
+  'multi|subbed|dubbed'
   r')\b',
   caseSensitive: false,
 );

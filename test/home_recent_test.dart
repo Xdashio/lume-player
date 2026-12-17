@@ -179,6 +179,25 @@ void main() {
     expect(find.byType(HomeWelcome), findsNothing);
   });
 
+  testWidgets('cards show the title without release tags, and the year', (
+    tester,
+  ) async {
+    const raw = 'Captain.America.Civil.War.2016.PROPER.REMASTERED.1080p.x265';
+    await pumpHome(tester, [
+      videoAt(
+        raw,
+        position: const Duration(minutes: 40),
+        duration: const Duration(minutes: 147),
+      ),
+      videoAt('Harbor.Lights.S01E04.720p.WEB-DL'),
+    ]);
+    expect(find.text('Captain America Civil War'), findsOneWidget);
+    expect(find.text('2016 · 1 h 47 min left'), findsOneWidget);
+    expect(find.text(raw), findsNothing);
+    expect(find.text('Harbor Lights'), findsOneWidget);
+    expect(find.text('S1 E4'), findsOneWidget);
+  });
+
   testWidgets('clicking a card opens the video in the player', (tester) async {
     final video = videoAt(
       'Arrival',

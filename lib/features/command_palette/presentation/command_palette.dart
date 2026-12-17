@@ -270,7 +270,7 @@ class _CommandPaletteState extends ConsumerState<CommandPalette> {
       for (final video in data.videos)
         PaletteItem(
           kind: PaletteKind.video,
-          title: video.title,
+          title: video.displayTitle,
           subtitle: recentCaption(l10n, video),
           icon: LumeIcons.film,
           run: (context, ref) =>

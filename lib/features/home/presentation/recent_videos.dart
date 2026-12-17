@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lume/core/filename_parser.dart';
 import 'package:lume/core/theme/lume_icons.dart';
 import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
@@ -197,10 +198,30 @@ String? timeLeft(AppLocalizations l10n, RecentVideo video) {
   return l10n.recentHoursLeft(minutes ~/ 60, minutes % 60);
 }
 
-/// What a Recent card says under its title: how much is left of an
-/// unfinished video, or that the file is gone. A new or watched video
-/// says nothing; its bar shows which.
+/// What the file name says beside the title (V-01): "S1 E4" for an
+/// episode, the year for a film, or null when it says neither.
+String? videoDetail(AppLocalizations l10n, ParsedName name) {
+  final episode = name.episode;
+  if (episode != null) {
+    final season = name.season;
+    return season == null
+        ? l10n.videoEpisodeOnly(episode)
+        : l10n.videoEpisode(season, episode);
+  }
+  return name.year?.toString();
+}
+
+/// What a Recent card says under its title: the year or episode, then
+/// how much is left of an unfinished video, or that the file is gone.
+/// A new or watched video says only its year or episode; its bar shows
+/// the rest.
 String recentCaption(AppLocalizations l10n, RecentVideo video) {
+  final state = _recentState(l10n, video);
+  final detail = videoDetail(l10n, video.name);
+  return [?detail, if (state.isNotEmpty) state].join(' · ');
+}
+
+String _recentState(AppLocalizations l10n, RecentVideo video) {
   if (video.missing) return l10n.recentMissing;
   if (video.completed) return '';
   final at = video.resumeAt;
@@ -251,7 +272,7 @@ class _RecentVideoCardState extends ConsumerState<RecentVideoCard> {
     final caption = recentCaption(l10n, video);
     final thumb = _Frame(video: video);
     final title = Text(
-      video.title,
+      video.displayTitle,
       maxLines: widget.layout == RecentCardLayout.row ? 2 : 1,
       overflow: TextOverflow.ellipsis,
       style:
@@ -305,7 +326,9 @@ class _RecentVideoCardState extends ConsumerState<RecentVideoCard> {
     };
     return Semantics(
       button: true,
-      label: caption.isEmpty ? video.title : '${video.title}, $caption',
+      label: caption.isEmpty
+          ? video.displayTitle
+          : '${video.displayTitle}, $caption',
       excludeSemantics: true,
       child: LumeContextMenu(
         controller: _menu,
@@ -345,7 +368,7 @@ class _RecentVideoCardState extends ConsumerState<RecentVideoCard> {
     unawaited(
       showToast(
         context,
-        l10n.recentMissingToast(video.title),
+        l10n.recentMissingToast(video.displayTitle),
         actions: [
           (
             label: l10n.recentRemoveShort,
