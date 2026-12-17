@@ -298,7 +298,7 @@ Square art radius md, title `body` 600 (1 line), artist `textSecondary` (1 line)
 Grid min width 168.
 
 ### Track row
-44h: # / play-on-hover · title + artist · album · duration `mono`. Playing row title in `accent`.
+44h: # / play-on-hover · title + artist · album · duration `mono`. Playing row title in `accent`, with a sound icon for the number; while paused the number itself is in `accent` (no pause icon, which would read as a button).
 
 ### Mini bar (music)
 72h bottom bar: art 48 · title/artist · ⏮ ⏯ ⏭ · seek · volume · equalizer (accent while on) · lyrics · queue.

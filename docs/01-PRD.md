@@ -11,6 +11,9 @@ anything (libmpv), looks like a modern streaming player, and fixes subtitles for
 ## Platforms
 Linux (x64), Windows 10/11 (x64), macOS 12+ (Apple Silicon + Intel). No mobile, no web.
 
+v1.0 ships for Linux and Windows. macOS follows once a contributor has a Mac that can build
+it (Flutter needs Xcode 15, so macOS 13.5 or later); see docs/13-MACOS-SETUP.md.
+
 ## v1 features
 
 ### Video

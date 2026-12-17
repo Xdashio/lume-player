@@ -29,7 +29,7 @@ String trackLength(int durationMs) =>
 /// hover), title over artist (or Title, Artist and Album columns on the
 /// Songs table), album, and length. Right-click opens the
 /// song menu. The song playing now shows a sound icon and its title in
-/// accent; its button pauses and plays it.
+/// accent (its number in accent while paused); its button pauses and plays it.
 ///
 /// From the keyboard (docs/08 — Music) a row is a Tab stop: Enter plays
 /// it and Shift+F10 or the Menu key opens the song menu.
@@ -163,19 +163,21 @@ class _TrackRowState extends ConsumerState<TrackRow> {
                                 ),
                                 onPressed: play,
                               )
-                            : isCurrent
+                            : playing
                             ? Icon(
-                                playing
-                                    ? LumeIcons.audioLines
-                                    : LumeIcons.pause,
+                                LumeIcons.audioLines,
                                 size: 16,
                                 color: context.lume.accent,
                               )
+                            // Paused: the number in accent, not a pause icon
+                            // that reads as a button.
                             : Text(
                                 widget.number?.toString() ?? '',
                                 textAlign: TextAlign.center,
                                 style: LumeType.mono.copyWith(
-                                  color: context.lume.textTertiary,
+                                  color: isCurrent
+                                      ? context.lume.accent
+                                      : context.lume.textTertiary,
                                 ),
                               ),
                       ),

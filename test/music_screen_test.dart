@@ -679,5 +679,26 @@ void main() {
       expect(music.toggles, 1);
       expect(music.played, isEmpty);
     });
+    musicTest('a paused song shows its number in accent, not a pause '
+        'icon', (tester) async {
+      await seedLibrary(db);
+      await pump(tester);
+      final songs = await tester.runAsync(db.libraryDao.listTracks);
+      final amber = songs!.indexWhere((t) => t.title == 'Amber');
+      music.show(songs, amber, playing: false);
+      await tester.pumpAndSettle();
+
+      final row = find.widgetWithText(TrackRow, 'Amber');
+      expect(
+        find.descendant(of: row, matching: find.byIcon(LumeIcons.pause)),
+        findsNothing,
+      );
+      final numbers = tester
+          .widgetList<Text>(
+            find.descendant(of: row, matching: find.byType(Text)),
+          )
+          .where((t) => int.tryParse(t.data ?? '') != null);
+      expect(numbers.single.style?.color, LumeColors.accent);
+    });
   });
 }
