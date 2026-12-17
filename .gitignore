@@ -52,3 +52,4 @@ app.*.map.json
 
 # Golden test failure output
 test/goldens/failures/
+/dist/

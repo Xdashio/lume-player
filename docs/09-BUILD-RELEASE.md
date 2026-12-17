@@ -83,6 +83,24 @@ where each tool was found at startup (`[tools]` lines in `lume.log`).
 media_kit bundles libmpv on Windows and macOS via `media_kit_libs_video`; on Linux
 it uses the system libmpv, hence bundling in the AppImage.
 
+### Linux packages (`tools/package_linux.sh`, P9-02)
+After `flutter build linux --release` and `dart run tools/fetch_tools.dart`:
+
+    tools/package_linux.sh            # dist/lume_<version>_amd64.deb and dist/Lume-<version>-x86_64.AppImage
+    tools/package_linux.sh deb        # or deb, appimage, appdir (AppDir only, for testing)
+
+- **.deb:** the bundle in `/opt/lume`, `/usr/bin/lume`, the desktop entry, hicolor icons and
+  AppStream data from `linux/packaging/`. Depends on `libgtk-3-0`, `libmpv2 | libmpv1`
+  (media_kit loads either), `libsecret-1-0`. `MAINTAINER` sets the control field.
+- **AppImage:** the bundle in `usr/lib/lume`, plus the build machine's libmpv and every
+  library `ldd` lists for it, except names in `linux/packaging/appimage-excludelist` (C
+  runtime, graphics drivers, sound servers, GTK/GLib that Flutter takes from the system).
+  `AppRun` points `LD_LIBRARY_PATH` and `LIBMPV_LIBRARY_PATH` at the bundled copy. Packed by
+  appimagetool 1.9.0 (pinned with its SHA-256; `APPIMAGETOOL` overrides), run with
+  `APPIMAGE_EXTRACT_AND_RUN=1` so CI needs no FUSE. Build it on the oldest Ubuntu you
+  support (22.04) so its glibc covers newer systems.
+- Version comes from `pubspec.yaml` (`VERSION` overrides); output goes to `dist/` (`OUT`).
+
 ### Signing
 - **macOS:** unsigned builds are blocked by Gatekeeper ("right-click → Open"). Plan:
   ship unsigned v1.0 with instructions; sign + notarize when an Apple Developer account exists.

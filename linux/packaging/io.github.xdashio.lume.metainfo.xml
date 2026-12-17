@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- AppStream data for software centres (P9-02). -->
+<component type="desktop-application">
+  <id>io.github.xdashio.lume</id>
+  <name>Lume Video Player</name>
+  <summary>Play your videos and music</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <description>
+    <p>
+      Lume plays the video and music files on your computer. It finds
+      subtitles and keeps them in sync, remembers where you stopped, and
+      shows your music library with lyrics and a queue.
+    </p>
+  </description>
+  <launchable type="desktop-id">io.github.xdashio.lume.desktop</launchable>
+  <url type="homepage">https://github.com/Xdashio/lume-player</url>
+  <url type="bugtracker">https://github.com/Xdashio/lume-player/issues</url>
+  <content_rating type="oars-1.1"/>
+  <provides>
+    <binary>lume</binary>
+  </provides>
+  <releases>
+    <release version="1.0.0"/>
+  </releases>
+</component>

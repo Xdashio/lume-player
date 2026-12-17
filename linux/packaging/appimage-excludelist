@@ -1,0 +1,94 @@
+# Libraries the AppImage never bundles (P9-02). tools/package_linux.sh copies
+# libmpv and everything it links to into the AppImage, except names that
+# start with one of these. They are on every Linux desktop, and a bundled copy
+# would clash with the system's own: the C library, graphics drivers, the
+# sound server's client, and the GTK stack that Flutter itself uses.
+
+# C runtime and loader
+ld-linux
+libc.so
+libm.so
+libdl.so
+libpthread.so
+librt.so
+libresolv.so
+libutil.so
+libnsl.so
+libnss_
+libanl.so
+libmvec.so
+libthread_db.so
+libBrokenLocale.so
+libstdc++.so
+libgcc_s.so
+
+# Graphics: drivers come from the system and must match it
+libGL.so
+libGLX.so
+libGLdispatch.so
+libOpenGL.so
+libEGL.so
+libGLESv2.so
+libglapi.so
+libgbm.so
+libdrm.so
+libvulkan.so
+libOpenCL.so
+libwayland-
+libxkbcommon.so
+libX11.so
+libX11-xcb.so
+libxcb
+libXau.so
+libXdmcp.so
+libXext.so
+libXrender.so
+libXfixes.so
+libXi.so
+libXrandr.so
+libXcursor.so
+libXss.so
+libXv.so
+libXpresent.so
+libdecor-0.so
+
+# Sound servers: the client must match the running server
+libasound.so
+libjack.so
+libpipewire-0.3.so
+
+# GTK and GLib: Flutter's window uses the system's copy
+libgtk-3.so
+libgdk-3.so
+libglib-2.0.so
+libgobject-2.0.so
+libgio-2.0.so
+libgmodule-2.0.so
+libgthread-2.0.so
+libpango
+libcairo
+libatk
+libatspi.so
+libgdk_pixbuf-2.0.so
+libepoxy.so
+libpixman-1.so
+libharfbuzz.so
+libfontconfig.so
+libfreetype.so
+libpng16.so
+libffi.so
+libpcre
+libmount.so
+libblkid.so
+libselinux.so
+libexpat.so
+libz.so
+
+# System services
+libdbus-1.so
+libsystemd.so
+libudev.so
+libapparmor.so
+libcap.so
+libuuid.so
+libcom_err.so
