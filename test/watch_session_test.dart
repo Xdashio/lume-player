@@ -11,6 +11,7 @@ import 'package:lume/services/player_controller.dart';
 import 'package:lume/services/player_engine.dart';
 import 'package:lume/services/player_service.dart';
 import 'package:lume/services/settings_service.dart';
+import 'package:lume/services/video_thumbnails.dart';
 import 'package:media_kit/media_kit.dart' hide PlayerState;
 import 'package:mocktail/mocktail.dart';
 import 'package:path/path.dart' as p;
@@ -76,6 +77,7 @@ void main() {
   Future<void> start({
     String resume = 'ask',
     Completer<AppSettings>? settings,
+    FrameJudge? judge,
   }) async {
     await SettingsService(db).setResume(resume);
     container = ProviderContainer(
@@ -88,6 +90,7 @@ void main() {
         appDatabaseProvider.overrideWithValue(db),
         mediaKeyHasherProvider.overrideWithValue((path) async => keyOf(path)),
         thumbnailsDirProvider.overrideWith((ref) async => thumbs),
+        frameJudgeProvider.overrideWithValue(judge ?? (_) async => true),
       ],
     )..read(watchSessionProvider);
   }
@@ -307,37 +310,119 @@ void main() {
   });
 
   group('thumbnail', () {
-    test('saved once at 10% into the thumbnails folder', () async {
+    String target(String path) => p.join(thumbs.path, '${keyOf(path)}-2.jpg');
+    Iterable<String> shots() => calls().where((c) => c.contains('screenshot'));
+
+    Future<void> playFrom(String path) async {
+      await open(path);
+      await emit(const EngineEvent.playing(true));
+    }
+
+    test('taken after 3s of steady play past 10%, once', () async {
       await start();
       final a = video('a.mkv');
-      await open(a);
+      await playFrom(a);
 
       await position(const Duration(seconds: 10));
-      expect(calls().where((c) => c.contains('screenshot')), isEmpty);
-
       await position(const Duration(seconds: 20));
+      await position(const Duration(seconds: 22));
+      expect(shots(), isEmpty);
+
+      await position(const Duration(milliseconds: 23500));
       await Future<void>.delayed(_tick);
-      final target = p.join(thumbs.path, '${keyOf(a)}.jpg');
       expect(
         calls(),
-        contains('command([[screenshot-to-file, $target, video]])'),
+        contains('command([[screenshot-to-file, ${target(a)}, video]])'),
       );
       expect(thumbs.existsSync(), isTrue);
 
       await position(const Duration(seconds: 30));
-      expect(calls().where((c) => c.contains('screenshot')), hasLength(1));
+      expect(shots(), hasLength(1));
+    });
+
+    test('a jump (resume or seek) starts the wait again', () async {
+      await start();
+      final a = video('a.mkv');
+      await playFrom(a);
+
+      await position(const Duration(seconds: 20));
+      await position(const Duration(seconds: 22));
+      await position(const Duration(seconds: 90));
+      await position(const Duration(seconds: 92));
+      expect(shots(), isEmpty);
+
+      await position(const Duration(milliseconds: 93500));
+      await Future<void>.delayed(_tick);
+      expect(shots(), hasLength(1));
+    });
+
+    test('nothing while paused', () async {
+      await start();
+      final a = video('a.mkv');
+      await open(a);
+      await position(const Duration(seconds: 20));
+      await position(const Duration(seconds: 25));
+      expect(shots(), isEmpty);
+    });
+
+    test('a dark or flat frame is retaken 30s later', () async {
+      final verdicts = [false, true];
+      await start(judge: (_) async => verdicts.removeAt(0));
+      final a = video('a.mkv');
+      await playFrom(a);
+
+      await position(const Duration(seconds: 20));
+      await position(const Duration(seconds: 22));
+      await position(const Duration(seconds: 24));
+      await Future<void>.delayed(_tick);
+      expect(shots(), hasLength(1));
+
+      // Retried from 30s on (24s + 30s), after 3s of steady play again.
+      for (var s = 26; s <= 56; s += 2) {
+        await position(Duration(seconds: s));
+      }
+      expect(shots(), hasLength(1));
+
+      await position(const Duration(seconds: 58));
+      await Future<void>.delayed(_tick);
+      expect(shots(), hasLength(2));
+      expect(verdicts, isEmpty);
+    });
+
+    test('a new frame replaces a thumbnail from before', () async {
+      final a = video('a.mkv');
+      await start(
+        judge: (frame) async {
+          frame.writeAsStringSync('jpg');
+          return true;
+        },
+      );
+      thumbs.createSync();
+      final legacy = File(p.join(thumbs.path, '${keyOf(a)}.jpg'))
+        ..writeAsStringSync('old');
+      await playFrom(a);
+      await position(const Duration(seconds: 20));
+      await position(const Duration(seconds: 22));
+      await position(const Duration(seconds: 24));
+      await Future<void>.delayed(_tick);
+
+      expect(shots(), hasLength(1));
+      expect(File(target(a)).existsSync(), isTrue);
+      expect(legacy.existsSync(), isFalse);
     });
 
     test('an existing thumbnail is kept', () async {
       await start();
       final a = video('a.mkv');
       thumbs.createSync();
-      File(p.join(thumbs.path, '${keyOf(a)}.jpg')).writeAsStringSync('jpg');
-      await open(a);
+      File(target(a)).writeAsStringSync('jpg');
+      await playFrom(a);
 
       await position(const Duration(seconds: 20));
+      await position(const Duration(seconds: 22));
+      await position(const Duration(seconds: 24));
       await Future<void>.delayed(_tick);
-      expect(calls().where((c) => c.contains('screenshot')), isEmpty);
+      expect(shots(), isEmpty);
     });
   });
 

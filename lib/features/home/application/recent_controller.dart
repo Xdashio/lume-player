@@ -5,6 +5,7 @@ import 'package:lume/core/filename_parser.dart';
 import 'package:lume/core/result.dart';
 import 'package:lume/features/home/data/file_manager.dart';
 import 'package:lume/services/media_history_service.dart';
+import 'package:lume/services/video_thumbnails.dart';
 import 'package:path/path.dart' as p;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -42,7 +43,7 @@ class RecentVideo {
   /// Whether it was watched to 95%.
   final bool completed;
 
-  /// The thumbnail taken at 10%, when there is one.
+  /// The thumbnail taken once playback ran steadily past 10% (V-02).
   final File? thumbnail;
 
   /// Whether the file is no longer where it was opened from (moved or
@@ -113,11 +114,8 @@ class RecentController extends _$RecentController {
     );
   }
 
-  File? _thumbnail(Directory? dir, String mediaKey) {
-    if (dir == null) return null;
-    final file = File(p.join(dir.path, '$mediaKey.jpg'));
-    return file.existsSync() ? file : null;
-  }
+  File? _thumbnail(Directory? dir, String mediaKey) =>
+      dir == null ? null : existingThumbnail(dir, mediaKey);
 
   /// Takes [mediaKey] off Recent (right-click → Remove from recent).
   Future<Result<void, LumeError>> remove(String mediaKey) =>

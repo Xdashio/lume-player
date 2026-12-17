@@ -82,7 +82,7 @@ final class RecentControllerProvider
   RecentController create() => RecentController();
 }
 
-String _$recentControllerHash() => r'a82597dc8981c65e0a1b9cd2755b5452a81295d7';
+String _$recentControllerHash() => r'f9f64df126412015c8a889ff899bb91b390f2027';
 
 /// Home's Recent list, newest first, kept up to date.
 
