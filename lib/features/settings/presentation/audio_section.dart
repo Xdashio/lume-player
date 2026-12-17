@@ -35,7 +35,6 @@ class AudioSettingsSection extends ConsumerWidget {
         ),
         SettingsRow(
           title: l10n.equalizerTitle,
-          hint: l10n.settingsEqualizerHint,
           trailing: OutlinedButton(
             key: const Key('settings-open-eq'),
             onPressed: () => unawaited(showEqualizerDialog(context)),

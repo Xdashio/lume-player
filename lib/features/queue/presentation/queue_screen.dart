@@ -75,7 +75,6 @@ class QueueScreen extends ConsumerWidget {
             if (current == null)
               Expanded(
                 child: MusicEmptyState(
-                  icon: LumeIcons.listMusic,
                   title: l10n.queueEmpty,
                   body: l10n.queueEmptyHint,
                 ),

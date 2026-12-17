@@ -7,7 +7,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lume/core/result.dart';
-import 'package:lume/core/theme/lume_icons.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/data/api/opensubtitles_client.dart';
 import 'package:lume/data/db/database.dart' show AppDatabase;
@@ -99,18 +98,10 @@ void main() {
           spacing: LumeSpacing.sm,
           runSpacing: LumeSpacing.sm,
           children: [
-            PanelTile(
-              icon: LumeIcons.captions,
-              label: 'Subtitles',
-              value: 'English',
-            ),
-            PanelTile(
-              icon: LumeIcons.audioLines,
-              label: 'Audio',
-              value: 'English 7.1',
-            ),
-            PanelTile(icon: LumeIcons.gauge, label: 'Speed', value: '1x'),
-            PanelTile(icon: LumeIcons.scan, label: 'Zoom', value: 'Original'),
+            PanelTile(label: 'Subtitles', value: 'English'),
+            PanelTile(label: 'Audio', value: 'English 7.1'),
+            PanelTile(label: 'Speed', value: '1x'),
+            PanelTile(label: 'Zoom', value: 'Original'),
           ],
         ),
       ),
@@ -126,14 +117,8 @@ void main() {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const PanelRow(
-              icon: LumeIcons.moon,
-              label: 'Sleep timer',
-              value: 'Off',
-              chevron: true,
-            ),
+            const PanelRow(label: 'Sleep timer', value: 'Off', chevron: true),
             PanelRow(
-              icon: LumeIcons.captions,
               label: 'Enable subtitles',
               trailing: PanelToggle(
                 value: true,

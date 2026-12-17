@@ -120,7 +120,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String recentResume(String time) {
-    return 'Resume $time';
+    return 'Stopped at $time';
   }
 
   @override
@@ -1022,8 +1022,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsGapless => 'Gapless playback';
 
   @override
-  String get settingsGaplessHint =>
-      'Plays songs back to back with no silence between them.';
+  String get settingsGaplessHint => 'No silence between songs.';
 
   @override
   String get settingsPlayback => 'Playback';
@@ -1033,7 +1032,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsHwdecHint =>
-      'Uses the graphics chip to decode video. If the picture flickers or shows scratches, try Compatible, then Off.';
+      'Picture flickers or scratches? Try Compatible, then Off.';
 
   @override
   String get settingsHwdecFast => 'Fast';
@@ -1189,13 +1188,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsOpenWithHint =>
-      'In your file manager, right-click a video or song, choose Open with, then pick Lume Video Player. Tick “Always use this app” to make Lume the default.';
+      'In your file manager, right-click a file, choose Open with, then Lume Video Player.';
 
   @override
   String get settingsSeekStep => 'Seek step';
-
-  @override
-  String get settingsSeekStepHint => 'How far ← and → jump in a video.';
 
   @override
   String settingsSeconds(int seconds) {
@@ -1204,10 +1200,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsResume => 'Resume where you left off';
-
-  @override
-  String get settingsResumeHint =>
-      'What happens when you open a video you stopped partway through.';
 
   @override
   String get settingsResumeAsk => 'Ask';
@@ -1222,17 +1214,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsDefaultSpeed => 'Default speed';
 
   @override
-  String get settingsDefaultSpeedHint => 'The speed each video starts at.';
-
-  @override
   String get settingsSubtitles => 'Subtitles';
 
   @override
   String get settingsShowSubtitles => 'Show subtitles';
 
   @override
-  String get settingsShowSubtitlesHint =>
-      'Whether subtitles show when you start watching. C switches them while you watch.';
+  String get settingsShowSubtitlesHint => 'C switches them while you watch.';
 
   @override
   String get settingsSidecar => 'Load subtitle files next to the video';
@@ -1263,17 +1251,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsSubtitleStyleHint =>
-      'Change it while a video plays, from the subtitle panel (G).';
+      'Also in the subtitle panel (G) while a video plays.';
 
   @override
   String get settingsResetStyle => 'Reset look';
 
   @override
   String get settingsAudio => 'Audio';
-
-  @override
-  String get settingsEqualizerHint =>
-      'Shape the sound with ten bands and presets.';
 
   @override
   String get settingsOpenEqualizer => 'Open equalizer';
@@ -1322,10 +1306,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsViewLicenses => 'View licenses';
 
   @override
-  String get settingsLicensesHint =>
-      'Lume is built on open-source software, including mpv, FFmpeg and alass.';
-
-  @override
   String get settingsSourceCode => 'Source code';
 
   @override
@@ -1333,9 +1313,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsLogFiles => 'Log files';
-
-  @override
-  String get settingsOpenLogsHint => 'The log helps when you report a problem.';
 
   @override
   String get settingsCouldNotOpen => 'Couldn\'t open that.';
@@ -1475,8 +1452,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsTheme => 'Theme';
 
   @override
-  String get settingsThemeHint =>
-      'System follows your computer\'s light or dark setting. Videos always play on a dark screen.';
+  String get settingsThemeHint => 'Videos always play on a dark screen.';
 
   @override
   String get settingsThemeSystem => 'System';

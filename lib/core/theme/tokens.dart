@@ -26,6 +26,10 @@ abstract final class LumeColors {
   /// 1px panel border — `#FFFFFF` @ 8%.
   static const panelBorder = Color(0x14FFFFFF);
 
+  /// The player's floating panel: a darker glass with no border (D-17),
+  /// `#0F0F0F` @ 92%, so it reads as part of the dark player, not a card.
+  static const playerGlass = Color(0xEB0F0F0F);
+
   /// Panel tiles, inputs.
   static const tile = Color(0xFF1F1F1F);
 
@@ -417,8 +421,8 @@ abstract final class LumeSizes {
   static const musicSearchWidth = 280.0;
   static const scanStatusWidth = 220.0;
 
-  /// Empty-state icon on the Music screen.
-  static const emptyIcon = 48.0;
+  /// Widest an empty or failed state's text runs (D-17).
+  static const emptyWidth = 480.0;
 
   /// The Lume mark on first-run empty states (Home, Music).
   static const emptyMark = 64.0;

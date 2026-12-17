@@ -29,16 +29,25 @@ class PlaylistsTab extends ConsumerWidget {
     if (playlists == null) return const SizedBox.shrink();
     if (playlists.isEmpty) {
       return MusicEmptyState(
-        icon: LumeIcons.listMusic,
         title: l10n.musicNoPlaylists,
         body: l10n.musicNoPlaylistsBody,
-        action: const _Buttons(),
+        actions: _actions(context, ref),
       );
     }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const Align(alignment: Alignment.centerLeft, child: _Buttons()),
+        Align(
+          alignment: Alignment.centerLeft,
+          // Text buttons, their labels on the list's edge.
+          child: Transform.translate(
+            offset: const Offset(-LumeSpacing.md, 0),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: _actions(context, ref),
+            ),
+          ),
+        ),
         const SizedBox(height: LumeSpacing.md),
         Expanded(
           child: ListView.builder(
@@ -57,47 +66,37 @@ class PlaylistsTab extends ConsumerWidget {
   }
 }
 
-class _Buttons extends ConsumerWidget {
-  const _Buttons();
+/// New playlist and Import .m3u, as text buttons (D-17).
+List<Widget> _actions(BuildContext context, WidgetRef ref) {
+  final l10n = AppLocalizations.of(context);
+  return [
+    TextButton(
+      onPressed: () => unawaited(createPlaylistFlow(context, ref)),
+      child: Text(l10n.musicNewPlaylist),
+    ),
+    TextButton(
+      onPressed: () => unawaited(_import(context, ref)),
+      child: Text(l10n.musicImportM3u),
+    ),
+  ];
+}
 
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context);
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        FilledButton.icon(
-          onPressed: () => unawaited(createPlaylistFlow(context, ref)),
-          icon: const Icon(LumeIcons.plus, size: 18),
-          label: Text(l10n.musicNewPlaylist),
-        ),
-        const SizedBox(width: LumeSpacing.md),
-        OutlinedButton.icon(
-          onPressed: () => unawaited(_import(context, ref)),
-          icon: const Icon(LumeIcons.fileInput, size: 18),
-          label: Text(l10n.musicImportM3u),
-        ),
-      ],
-    );
-  }
-
-  Future<void> _import(BuildContext context, WidgetRef ref) async {
-    final l10n = AppLocalizations.of(context);
-    final imported = await ref
-        .read(playlistActionsProvider.notifier)
-        .importFile(label: l10n.musicImportM3u);
-    if (!context.mounted) return;
-    final message = switch (imported) {
-      Success(value: null) => null, // The file dialog was closed.
-      Success(value: final done?) => l10n.musicImported(
-        done.name,
-        done.added,
-        done.missing,
-      ),
-      Failure() => l10n.musicImportFailed,
-    };
-    if (message != null) unawaited(showToast(context, message));
-  }
+Future<void> _import(BuildContext context, WidgetRef ref) async {
+  final l10n = AppLocalizations.of(context);
+  final imported = await ref
+      .read(playlistActionsProvider.notifier)
+      .importFile(label: l10n.musicImportM3u);
+  if (!context.mounted) return;
+  final message = switch (imported) {
+    Success(value: null) => null, // The file dialog was closed.
+    Success(value: final done?) => l10n.musicImported(
+      done.name,
+      done.added,
+      done.missing,
+    ),
+    Failure() => l10n.musicImportFailed,
+  };
+  if (message != null) unawaited(showToast(context, message));
 }
 
 /// Asks for a name and makes a playlist with it. Returns it, or null

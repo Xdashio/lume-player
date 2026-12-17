@@ -165,15 +165,15 @@ class _FirstRun extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     return MusicEmptyState(
-      icon: LumeIcons.music,
       graphic: const LumeMark.glyph(size: LumeSizes.emptyMark),
       title: l10n.musicEmptyTitle,
       body: l10n.musicEmptyBody,
-      action: FilledButton.icon(
-        onPressed: () => addFolder(context, ref),
-        icon: const Icon(LumeIcons.folderPlus, size: 18),
-        label: Text(l10n.musicAddFolder),
-      ),
+      actions: [
+        FilledButton(
+          onPressed: () => addFolder(context, ref),
+          child: Text(l10n.musicAddFolder),
+        ),
+      ],
     );
   }
 }
@@ -209,7 +209,6 @@ class _NothingYet extends ConsumerWidget {
     final scanning =
         ref.watch(libraryScanProgressProvider).value?.running ?? true;
     return MusicEmptyState(
-      icon: LumeIcons.music,
       title: scanning ? l10n.musicNoSongsYet : l10n.musicNothingFound,
     );
   }

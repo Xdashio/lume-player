@@ -217,10 +217,12 @@ Extra colors: `controlHover` `#FFFFFF14`, `knob` `#FFFFFF`.
 - Padding 20. Pages slide horizontally (base). Header row on sub-pages:
   back arrow + title (`body` 600) + optional right action (e.g. "Customize", "Reset").
 - Closes on: Esc, click outside, gear button again.
+- Background `LumeColors.playerGlass` (#0F0F0F at 92%), no border (D-17).
 
 ### Tile (2×2 grid on panel home)
 - 105×62, radius md, bg `tile`, padding 12.
-- Icon 12 + `caption` label in `textSecondary`; value below in `bodyStrong`.
+- Value first in `bodyStrong` `textPrimary`; label under it in `caption` `textSecondary`,
+  sentence case. No icon (D-17).
 - Hover `tileHover`; click → sub-page.
 
 ### Row
@@ -272,6 +274,16 @@ rows, Recent cards, the sort menu, playlist menus and the language list.
   another item takes over after `menuSwitch`.
 - Keyboard: arrows move, Right opens a submenu, Left and Esc close it, Enter picks.
 - In the player the menu is dark in both modes, like the rest of the player.
+
+### Empty and failed states (`EmptyState`, D-17)
+- Set on the content's left edge, up to `LumeSizes.emptyWidth` (480) wide, xl above and below.
+- Heading `title`, then one specific line in `body` `textSecondary`. No stock icon.
+- Actions are text buttons, labels on the text's edge. Only an empty library's first step
+  (Add folder) is a filled button; first run puts the Lume mark above the heading.
+- Lyrics states use it at the lyrics inset, with Retry as a text button.
+- Can't play: on the player's black surface in dark, heading in `display`, the file name,
+  one line on why, then Open another file (focused) and Back to Home as text buttons.
+- Settings keep a hint line only where the setting needs it to be understood.
 
 ### Toast
 Bottom-center above control bar, `panel` bg, radius md, max 420w, auto-dismiss 3s,

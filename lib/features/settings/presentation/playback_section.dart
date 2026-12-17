@@ -58,7 +58,6 @@ class PlaybackSettingsSection extends ConsumerWidget {
         ),
         SettingsBlock(
           title: l10n.settingsSeekStep,
-          hint: l10n.settingsSeekStepHint,
           child: SettingsSegments<int>(
             values: seekSteps,
             labels: [for (final s in seekSteps) l10n.settingsSeconds(s)],
@@ -69,7 +68,6 @@ class PlaybackSettingsSection extends ConsumerWidget {
         ),
         SettingsBlock(
           title: l10n.settingsResume,
-          hint: l10n.settingsResumeHint,
           child: SettingsSegments<String>(
             values: const ['ask', 'always', 'never'],
             labels: [
@@ -83,7 +81,6 @@ class PlaybackSettingsSection extends ConsumerWidget {
         ),
         SettingsRow(
           title: l10n.settingsDefaultSpeed,
-          hint: l10n.settingsDefaultSpeedHint,
           trailing: SettingsDropdown<double>(
             key: const Key('settings-default-speed'),
             values: speedSteps,

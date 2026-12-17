@@ -304,7 +304,7 @@ abstract class AppLocalizations {
   /// Recent video card: where the video will continue.
   ///
   /// In en, this message translates to:
-  /// **'Resume {time}'**
+  /// **'Stopped at {time}'**
   String recentResume(String time);
 
   /// Recent video card: the video was watched to the end.
@@ -1780,7 +1780,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsGaplessHint.
   ///
   /// In en, this message translates to:
-  /// **'Plays songs back to back with no silence between them.'**
+  /// **'No silence between songs.'**
   String get settingsGaplessHint;
 
   /// No description provided for @settingsPlayback.
@@ -1798,7 +1798,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsHwdecHint.
   ///
   /// In en, this message translates to:
-  /// **'Uses the graphics chip to decode video. If the picture flickers or shows scratches, try Compatible, then Off.'**
+  /// **'Picture flickers or scratches? Try Compatible, then Off.'**
   String get settingsHwdecHint;
 
   /// No description provided for @settingsHwdecFast.
@@ -2074,7 +2074,7 @@ abstract class AppLocalizations {
   /// How to make Lume open files from the file manager.
   ///
   /// In en, this message translates to:
-  /// **'In your file manager, right-click a video or song, choose Open with, then pick Lume Video Player. Tick “Always use this app” to make Lume the default.'**
+  /// **'In your file manager, right-click a file, choose Open with, then Lume Video Player.'**
   String get settingsOpenWithHint;
 
   /// Settings → Playback: how far the arrow keys jump.
@@ -2082,12 +2082,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Seek step'**
   String get settingsSeekStep;
-
-  /// Hint under Seek step.
-  ///
-  /// In en, this message translates to:
-  /// **'How far ← and → jump in a video.'**
-  String get settingsSeekStepHint;
 
   /// A number of seconds, short.
   ///
@@ -2100,12 +2094,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Resume where you left off'**
   String get settingsResume;
-
-  /// Hint under Resume.
-  ///
-  /// In en, this message translates to:
-  /// **'What happens when you open a video you stopped partway through.'**
-  String get settingsResumeHint;
 
   /// Resume choice: ask each time.
   ///
@@ -2131,12 +2119,6 @@ abstract class AppLocalizations {
   /// **'Default speed'**
   String get settingsDefaultSpeed;
 
-  /// Hint under Default speed.
-  ///
-  /// In en, this message translates to:
-  /// **'The speed each video starts at.'**
-  String get settingsDefaultSpeedHint;
-
   /// Settings section for subtitles.
   ///
   /// In en, this message translates to:
@@ -2152,7 +2134,7 @@ abstract class AppLocalizations {
   /// Hint under Show subtitles.
   ///
   /// In en, this message translates to:
-  /// **'Whether subtitles show when you start watching. C switches them while you watch.'**
+  /// **'C switches them while you watch.'**
   String get settingsShowSubtitlesHint;
 
   /// Settings → Subtitles: load .srt and similar files from the video's folder.
@@ -2206,7 +2188,7 @@ abstract class AppLocalizations {
   /// Hint under Subtitle look.
   ///
   /// In en, this message translates to:
-  /// **'Change it while a video plays, from the subtitle panel (G).'**
+  /// **'Also in the subtitle panel (G) while a video plays.'**
   String get settingsSubtitleStyleHint;
 
   /// Button that puts the subtitle look back to the default.
@@ -2220,12 +2202,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Audio'**
   String get settingsAudio;
-
-  /// Hint beside the Equalizer button in Settings → Audio.
-  ///
-  /// In en, this message translates to:
-  /// **'Shape the sound with ten bands and presets.'**
-  String get settingsEqualizerHint;
 
   /// Button that opens the equalizer.
   ///
@@ -2305,12 +2281,6 @@ abstract class AppLocalizations {
   /// **'View licenses'**
   String get settingsViewLicenses;
 
-  /// Hint beside the Licenses button.
-  ///
-  /// In en, this message translates to:
-  /// **'Lume is built on open-source software, including mpv, FFmpeg and alass.'**
-  String get settingsLicensesHint;
-
   /// Button that opens Lume's GitHub page.
   ///
   /// In en, this message translates to:
@@ -2328,12 +2298,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Log files'**
   String get settingsLogFiles;
-
-  /// Hint beside Open log folder.
-  ///
-  /// In en, this message translates to:
-  /// **'The log helps when you report a problem.'**
-  String get settingsOpenLogsHint;
 
   /// Toast when a folder or web page couldn't be opened.
   ///
@@ -2590,7 +2554,7 @@ abstract class AppLocalizations {
   /// Settings → Appearance (P8-07).
   ///
   /// In en, this message translates to:
-  /// **'System follows your computer\'s light or dark setting. Videos always play on a dark screen.'**
+  /// **'Videos always play on a dark screen.'**
   String get settingsThemeHint;
 
   /// Settings → Appearance (P8-07).

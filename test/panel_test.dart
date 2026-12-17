@@ -129,14 +129,7 @@ void main() {
     ) async {
       var taps = 0;
       await tester.pumpWidget(
-        _app(
-          PanelTile(
-            icon: LumeIcons.gauge,
-            label: 'Speed',
-            value: '1x',
-            onTap: () => taps++,
-          ),
-        ),
+        _app(PanelTile(label: 'Speed', value: '1x', onTap: () => taps++)),
       );
       expect(find.text('Speed'), findsOneWidget);
       expect(find.text('1x'), findsOneWidget);

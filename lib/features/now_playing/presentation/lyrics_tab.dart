@@ -2,9 +2,9 @@ import 'dart:async';
 
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:lume/core/theme/lume_icons.dart';
 import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
+import 'package:lume/core/widgets/empty_state.dart';
 import 'package:lume/data/db/database.dart' show Track;
 import 'package:lume/features/music_library/application/music_playback.dart';
 import 'package:lume/features/now_playing/application/lyrics.dart';
@@ -46,22 +46,22 @@ class LyricsTab extends ConsumerWidget {
           stage: stage,
         ),
         LyricsKind.instrumental => _Message(
-          icon: LumeIcons.music,
           title: l10n.lyricsInstrumental,
           body: l10n.lyricsInstrumentalHint,
+          stage: stage,
         ),
         LyricsKind.none => _Message(
-          icon: LumeIcons.lyrics,
           title: l10n.lyricsNone,
           body: value.offline ? l10n.lyricsOffline : l10n.lyricsNoneHint,
           onRetry: retry,
+          stage: stage,
         ),
       },
       AsyncError() => _Message(
-        icon: LumeIcons.lyrics,
         title: l10n.lyricsNone,
         body: l10n.lyricsOffline,
         onRetry: retry,
+        stage: stage,
       ),
       _ => _Loading(label: l10n.lyricsLoading),
     };
@@ -387,57 +387,37 @@ class _Loading extends StatelessWidget {
 
 /// A centred icon, title and line of help, with Retry when [onRetry] is
 /// set.
+/// No lyrics, instrumental, or failed: a plain heading and one line on
+/// the lyrics' edge, with Retry as a text button (D-17).
 class _Message extends StatelessWidget {
   const _Message({
-    required this.icon,
     required this.title,
     required this.body,
+    required this.stage,
     this.onRetry,
   });
 
-  final IconData icon;
   final String title;
   final String body;
+  final bool stage;
   final VoidCallback? onRetry;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final retry = onRetry;
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(LumeSpacing.xxl),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: 32, color: context.lume.textTertiary),
-            const SizedBox(height: LumeSpacing.md),
-            Text(
-              title,
-              textAlign: TextAlign.center,
-              style: LumeType.title.copyWith(color: context.lume.textPrimary),
-            ),
-            const SizedBox(height: LumeSpacing.xs),
-            Text(
-              body,
-              textAlign: TextAlign.center,
-              style: LumeType.body.copyWith(color: context.lume.textSecondary),
-            ),
-            if (retry != null) ...[
-              const SizedBox(height: LumeSpacing.lg),
-              OutlinedButton.icon(
-                onPressed: retry,
-                icon: const Icon(LumeIcons.refreshCw, size: 16),
-                label: Text(l10n.lyricsRetry),
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: context.lume.textPrimary,
-                  side: BorderSide(color: context.lume.panelBorder),
-                  minimumSize: const Size(0, LumeSizes.minHit),
-                ),
-              ),
-            ],
-          ],
-        ),
+    return Padding(
+      padding: EdgeInsetsDirectional.only(
+        start: _lyricsInset(stage: stage),
+        end: LumeSpacing.xl,
+      ),
+      child: EmptyState(
+        title: title,
+        body: body,
+        actions: [
+          if (retry != null)
+            TextButton(onPressed: retry, child: Text(l10n.lyricsRetry)),
+        ],
       ),
     );
   }

@@ -53,10 +53,7 @@ class _PlaylistPageState extends ConsumerState<PlaylistPage> {
       return _Frame(
         children: [
           const SizedBox(height: LumeSpacing.xxxl),
-          MusicEmptyState(
-            icon: LumeIcons.listMusic,
-            title: l10n.musicPlaylistGone,
-          ),
+          MusicEmptyState(title: l10n.musicPlaylistGone),
         ],
       );
     }
@@ -77,7 +74,6 @@ class _PlaylistPageState extends ConsumerState<PlaylistPage> {
         Expanded(
           child: items.isEmpty
               ? MusicEmptyState(
-                  icon: LumeIcons.music,
                   title: l10n.musicPlaylistEmpty,
                   body: l10n.musicPlaylistEmptyBody,
                 )

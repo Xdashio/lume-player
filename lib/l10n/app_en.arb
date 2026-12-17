@@ -187,7 +187,7 @@
     "description": "Heading above the recent videos on Home.",
     "type": "text"
   },
-  "recentResume": "Resume {time}",
+  "recentResume": "Stopped at {time}",
   "@recentResume": {
     "description": "Recent video card: where the video will continue.",
     "type": "text",
@@ -1443,10 +1443,10 @@
   "settingsReplayGainTrack": "Per song",
   "settingsReplayGainAlbum": "Per album",
   "settingsGapless": "Gapless playback",
-  "settingsGaplessHint": "Plays songs back to back with no silence between them.",
+  "settingsGaplessHint": "No silence between songs.",
   "settingsPlayback": "Playback",
   "settingsHwdec": "Hardware decoding",
-  "settingsHwdecHint": "Uses the graphics chip to decode video. If the picture flickers or shows scratches, try Compatible, then Off.",
+  "settingsHwdecHint": "Picture flickers or scratches? Try Compatible, then Off.",
   "settingsHwdecFast": "Fast",
   "settingsHwdecCompatible": "Compatible",
   "settingsHwdecOff": "Off",
@@ -1617,17 +1617,13 @@
   "@settingsOpenWith": {
     "description": "Title of the help about opening files with Lume from the file manager."
   },
-  "settingsOpenWithHint": "In your file manager, right-click a video or song, choose Open with, then pick Lume Video Player. Tick “Always use this app” to make Lume the default.",
+  "settingsOpenWithHint": "In your file manager, right-click a file, choose Open with, then Lume Video Player.",
   "@settingsOpenWithHint": {
     "description": "How to make Lume open files from the file manager."
   },
   "settingsSeekStep": "Seek step",
   "@settingsSeekStep": {
     "description": "Settings → Playback: how far the arrow keys jump."
-  },
-  "settingsSeekStepHint": "How far ← and → jump in a video.",
-  "@settingsSeekStepHint": {
-    "description": "Hint under Seek step."
   },
   "settingsSeconds": "{seconds} s",
   "@settingsSeconds": {
@@ -1641,10 +1637,6 @@
   "settingsResume": "Resume where you left off",
   "@settingsResume": {
     "description": "Settings → Playback: what happens when a video was watched before."
-  },
-  "settingsResumeHint": "What happens when you open a video you stopped partway through.",
-  "@settingsResumeHint": {
-    "description": "Hint under Resume."
   },
   "settingsResumeAsk": "Ask",
   "@settingsResumeAsk": {
@@ -1662,10 +1654,6 @@
   "@settingsDefaultSpeed": {
     "description": "Settings → Playback: the speed a video starts at."
   },
-  "settingsDefaultSpeedHint": "The speed each video starts at.",
-  "@settingsDefaultSpeedHint": {
-    "description": "Hint under Default speed."
-  },
   "settingsSubtitles": "Subtitles",
   "@settingsSubtitles": {
     "description": "Settings section for subtitles."
@@ -1674,7 +1662,7 @@
   "@settingsShowSubtitles": {
     "description": "Settings → Subtitles: whether subtitles show when a video opens."
   },
-  "settingsShowSubtitlesHint": "Whether subtitles show when you start watching. C switches them while you watch.",
+  "settingsShowSubtitlesHint": "C switches them while you watch.",
   "@settingsShowSubtitlesHint": {
     "description": "Hint under Show subtitles."
   },
@@ -1715,7 +1703,7 @@
   "@settingsSubtitleStyle": {
     "description": "Settings → Subtitles: the size, colour and background of subtitles."
   },
-  "settingsSubtitleStyleHint": "Change it while a video plays, from the subtitle panel (G).",
+  "settingsSubtitleStyleHint": "Also in the subtitle panel (G) while a video plays.",
   "@settingsSubtitleStyleHint": {
     "description": "Hint under Subtitle look."
   },
@@ -1726,10 +1714,6 @@
   "settingsAudio": "Audio",
   "@settingsAudio": {
     "description": "Settings section for audio."
-  },
-  "settingsEqualizerHint": "Shape the sound with ten bands and presets.",
-  "@settingsEqualizerHint": {
-    "description": "Hint beside the Equalizer button in Settings → Audio."
   },
   "settingsOpenEqualizer": "Open equalizer",
   "@settingsOpenEqualizer": {
@@ -1798,10 +1782,6 @@
   "@settingsViewLicenses": {
     "description": "Button that opens the open-source licenses page."
   },
-  "settingsLicensesHint": "Lume is built on open-source software, including mpv, FFmpeg and alass.",
-  "@settingsLicensesHint": {
-    "description": "Hint beside the Licenses button."
-  },
   "settingsSourceCode": "Source code",
   "@settingsSourceCode": {
     "description": "Button that opens Lume's GitHub page."
@@ -1813,10 +1793,6 @@
   "settingsLogFiles": "Log files",
   "@settingsLogFiles": {
     "description": "Settings → About: the row with the Open log folder button."
-  },
-  "settingsOpenLogsHint": "The log helps when you report a problem.",
-  "@settingsOpenLogsHint": {
-    "description": "Hint beside Open log folder."
   },
   "settingsCouldNotOpen": "Couldn't open that.",
   "@settingsCouldNotOpen": {
@@ -2013,7 +1989,7 @@
   "@settingsTheme": {
     "description": "Settings → Appearance (P8-07)."
   },
-  "settingsThemeHint": "System follows your computer's light or dark setting. Videos always play on a dark screen.",
+  "settingsThemeHint": "Videos always play on a dark screen.",
   "@settingsThemeHint": {
     "description": "Settings → Appearance (P8-07)."
   },

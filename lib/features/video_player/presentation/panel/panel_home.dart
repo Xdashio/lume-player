@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:lume/core/theme/lume_icons.dart';
 import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/features/equalizer/application/eq_controller.dart';
@@ -52,25 +51,21 @@ class PanelHome extends ConsumerWidget {
           runSpacing: LumeSpacing.sm,
           children: [
             PanelTile(
-              icon: LumeIcons.captions,
               label: l10n.panelSubtitles,
               value: subtitleTileValue(player) ?? l10n.panelOff,
               onTap: () => navigator.push(subtitlesPage(l10n)),
             ),
             PanelTile(
-              icon: LumeIcons.audioLines,
               label: l10n.panelAudio,
               value: audioTileValue(player) ?? l10n.panelNoAudio,
               onTap: () => navigator.push(audioPage(l10n)),
             ),
             PanelTile(
-              icon: LumeIcons.gauge,
               label: l10n.panelSpeed,
               value: l10n.panelSpeedValue(formatSpeed(player.speed)),
               onTap: openPlayback,
             ),
             PanelTile(
-              icon: LumeIcons.scan,
               label: l10n.panelZoom,
               value: switch (player.zoom) {
                 ZoomMode.original => l10n.panelZoomOriginal,
@@ -83,7 +78,6 @@ class PanelHome extends ConsumerWidget {
         ),
         const SizedBox(height: LumeSpacing.sm),
         PanelRow(
-          icon: LumeIcons.moon,
           label: l10n.panelSleepTimer,
           value:
               sleepTimerValue(ref.watch(sleepTimerProvider), l10n) ??
@@ -92,7 +86,6 @@ class PanelHome extends ConsumerWidget {
           onTap: () => navigator.push(sleepTimerPage(l10n)),
         ),
         PanelRow(
-          icon: LumeIcons.slidersVertical,
           label: l10n.panelEqualizer,
           value: ref.watch(eqControllerProvider.select((e) => e.enabled))
               ? l10n.panelOn
@@ -108,7 +101,6 @@ class PanelHome extends ConsumerWidget {
           ),
         ),
         PanelRow(
-          icon: LumeIcons.captions,
           label: l10n.panelEnableSubtitles,
           trailing: PanelToggle(
             value: player.subtitlesVisible,
@@ -120,13 +112,11 @@ class PanelHome extends ConsumerWidget {
               ref.read(playerControllerProvider.notifier).toggleSubtitles(),
         ),
         PanelRow(
-          icon: LumeIcons.timer,
           label: l10n.panelPlaybackSettings,
           chevron: true,
           onTap: openPlayback,
         ),
         PanelRow(
-          icon: LumeIcons.type,
           label: l10n.panelSubtitleSettings,
           chevron: true,
           onTap: () => open(l10n.panelSubtitleSettings),

@@ -264,3 +264,10 @@ Panel → Subtitles → Sync to audio → Start sync → running → "Shifted by
 
 ### First music launch
 Music tab → empty state → Add folder → scan → albums appear progressively → play → mini bar + OS media controls active.
+
+## Copy and states (D-17)
+- Empty pages say what is missing in one line under a plain heading, with text buttons
+  (New playlist, Import .m3u) on the left edge. No icon above them.
+- Recent cards show where a video stopped ("Stopped at 12:04"), not a Resume label.
+- A file that can't be played shows its name and the reason on the dark player, with
+  Open another file and Back to Home.

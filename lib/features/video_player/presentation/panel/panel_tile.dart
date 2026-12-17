@@ -4,18 +4,17 @@ import 'package:lume/core/widgets/focus_ring.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Panel home tile (docs/06 — Tile): 105×62, `tile` background, radius md,
-/// padding 12. Icon and uppercase `caption` label on top, value below in
-/// `bodyStrong`. Hover lightens to `tileHover`; click opens its sub-page.
+/// padding 12. The value first in `bodyStrong`, its label under it in
+/// `caption` (D-17: no icon, the value is what you came to read). Hover
+/// lightens to `tileHover`; click opens its sub-page.
 class PanelTile extends StatelessWidget {
   const PanelTile({
-    required this.icon,
     required this.label,
     required this.value,
     this.onTap,
     super.key,
   });
 
-  final IconData icon;
   final String label;
   final String value;
   final VoidCallback? onTap;
@@ -47,26 +46,6 @@ class PanelTile extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Row(
-                      children: [
-                        Icon(
-                          icon,
-                          size: LumeSizes.tileIcon,
-                          color: context.lume.textSecondary,
-                        ),
-                        const SizedBox(width: LumeSpacing.xs),
-                        Expanded(
-                          child: Text(
-                            label,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: LumeType.caption.copyWith(
-                              color: context.lume.textSecondary,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
                     // A value a little too wide shrinks to fit rather than
                     // losing its end ("English 5.1", not "English …").
                     FittedBox(
@@ -79,6 +58,14 @@ class PanelTile extends StatelessWidget {
                         style: LumeType.bodyStrong.copyWith(
                           color: context.lume.textPrimary,
                         ),
+                      ),
+                    ),
+                    Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: LumeType.caption.copyWith(
+                        color: context.lume.textSecondary,
                       ),
                     ),
                   ],

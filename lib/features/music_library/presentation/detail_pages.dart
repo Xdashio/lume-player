@@ -517,7 +517,7 @@ class _Gone extends StatelessWidget {
     return _Page(
       children: [
         const SizedBox(height: LumeSpacing.xxxl),
-        MusicEmptyState(icon: LumeIcons.discAlbum, title: message),
+        MusicEmptyState(title: message),
       ],
     );
   }

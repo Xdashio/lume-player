@@ -44,7 +44,6 @@ class AboutSettingsSection extends ConsumerWidget {
         ),
         SettingsRow(
           title: l10n.settingsLicenses,
-          hint: l10n.settingsLicensesHint,
           trailing: OutlinedButton(
             key: const Key('settings-licenses'),
             onPressed: () => showLicensePage(
@@ -58,7 +57,6 @@ class AboutSettingsSection extends ConsumerWidget {
         ),
         SettingsRow(
           title: l10n.settingsLogFiles,
-          hint: l10n.settingsOpenLogsHint,
           trailing: OutlinedButton.icon(
             key: const Key('settings-logs'),
             onPressed: () => unawaited(_open(context, actions.openLogFolder)),

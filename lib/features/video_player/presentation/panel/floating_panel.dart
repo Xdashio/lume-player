@@ -1,4 +1,3 @@
-import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/features/video_player/presentation/panel/panel_header.dart';
 import 'package:material_ui/material_ui.dart';
@@ -19,8 +18,9 @@ class PanelPage {
 }
 
 /// The floating settings card from docs/06 — Floating panel: 274 wide,
-/// `panel` background, 1px border, radius lg, panel shadow. At most
-/// [LumeSizes.panelMaxHeightFraction] of the window high; pages scroll inside.
+/// [LumeColors.playerGlass] with no border (D-17), radius lg, panel
+/// shadow. At most [LumeSizes.panelMaxHeightFraction] of the window high;
+/// pages scroll inside.
 class FloatingPanel extends StatelessWidget {
   const FloatingPanel({
     required this.home,
@@ -43,9 +43,8 @@ class FloatingPanel extends StatelessWidget {
         width: LumeSizes.panelWidth,
         constraints: BoxConstraints(maxHeight: maxHeight),
         decoration: BoxDecoration(
-          color: context.lume.panel,
+          color: LumeColors.playerGlass,
           borderRadius: BorderRadius.circular(LumeRadius.lg),
-          border: Border.all(color: context.lume.panelBorder),
           boxShadow: LumeElevation.panel,
         ),
         child: ClipRRect(
