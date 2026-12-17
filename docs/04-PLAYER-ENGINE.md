@@ -142,9 +142,11 @@ every file); the filter builder is `lib/services/eq_filter.dart`.
 
 **Windows:** `af=lavfi=[equalizer=…]` works, but the bundled libmpv has no
 lavfi `volume` filter, so `volume=<preamp>dB` fails to initialize. Omit the
-preamp stage and apply it via the main `volume` property (or drop preamp) on
-Windows; Linux can keep the full chain. P6-05 drops it: the dialog hides the
-preamp on Windows.
+preamp stage and apply it via the main `volume` property on Windows; Linux
+keeps the full chain. `PlayerService` does this (`preampByVolume`): the volume
+it sends mpv is multiplied by `10^(preamp/60)` (mpv's software volume is
+cubic, so that is `preamp` dB), and volume readings are divided back, so the
+app's volume slider is unchanged. Without it a boosting preset clips.
 
 ## Music vs video
 - Audio-only files: open with `vid=no` (don't render cover art as video).

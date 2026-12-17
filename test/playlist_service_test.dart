@@ -1,5 +1,7 @@
+import 'dart:convert';
 import 'dart:io';
 
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lume/core/errors.dart';
 import 'package:lume/data/db/database.dart';
@@ -161,6 +163,50 @@ void main() {
         'Driftwood',
       ]);
     });
+
+    test('import reads file URIs and a Latin-1 file', () async {
+      final file = File(p.join(dir.path, 'Café.m3u'))
+        ..writeAsBytesSync(
+          latin1.encode(
+            '#EXTINF:95,Caf\u00e9 mix\n'
+            '${Uri.file(song('Amber'))}\n'
+            '${song('echo')}\n',
+          ),
+        );
+
+      final imported = (await service.importM3u(file.path)).valueOrNull!;
+
+      expect(imported.name, 'Café');
+      expect(imported.added, 2);
+      expect(imported.missing, 0);
+      expect(await titlesOf(imported.playlistId), ['Amber', 'echo']);
+    });
+
+    test(
+      'on Windows, import matches paths in any letter case and slash',
+      () async {
+        final windows = PlaylistService(db, now: () => clock, windows: true);
+        final any = (await db.libraryDao.listTracks()).first;
+        await db
+            .into(db.tracks)
+            .insert(
+              any
+                  .toCompanion(true)
+                  .copyWith(
+                    id: const Value.absent(),
+                    path: const Value(r'C:\Music\Song.mp3'),
+                    title: const Value('Windows song'),
+                  ),
+            );
+        final file = File(p.join(dir.path, 'win.m3u'))
+          ..writeAsStringSync('c:/music/SONG.MP3\r\n');
+
+        final imported = (await windows.importM3u(file.path)).valueOrNull!;
+
+        expect(imported.added, 1);
+        expect(await titlesOf(imported.playlistId), ['Windows song']);
+      },
+    );
 
     test('import of a missing file fails without making a playlist', () async {
       final result = await service.importM3u(p.join(dir.path, 'nope.m3u'));

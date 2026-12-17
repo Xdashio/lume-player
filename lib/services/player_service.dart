@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io' show Platform;
+import 'dart:math' as math;
 
 import 'package:lume/core/languages.dart';
 import 'package:lume/services/eq_filter.dart';
@@ -34,7 +35,9 @@ class PlayerService {
     this._engine, {
     ColorBackend? colorBackend,
     this.colorSyncDelay = const Duration(seconds: 1),
-  }) : colorBackend = colorBackend ?? defaultColorBackend();
+    bool? preampByVolume,
+  }) : colorBackend = colorBackend ?? defaultColorBackend(),
+       preampByVolume = preampByVolume ?? Platform.isWindows;
 
   final PlayerEngine _engine;
 
@@ -55,10 +58,36 @@ class PlayerService {
   /// rewritten with the latest values.
   final Duration colorSyncDelay;
 
+  /// Whether the EQ preamp is applied through mpv's `volume` instead of a
+  /// lavfi `volume` stage. The libmpv bundled on Windows has no `volume`
+  /// filter (docs/04), so there the preamp scales the volume Lume sends.
+  final bool preampByVolume;
+
+  /// The volume the app asked for, before the preamp ([preampByVolume]).
+  double _volume = 100;
+
+  /// What [_volume] is multiplied by to apply the preamp. mpv's software
+  /// volume is cubic (gain = (volume/100)^3), so +p dB is 10^(p/60).
+  double _preampFactor = 1;
+
   /// The underlying engine (for VideoController access).
   PlayerEngine get engine => _engine;
 
-  Stream<EngineEvent> get events => _engine.events;
+  /// Engine events. With [preampByVolume], volume readings are given back
+  /// without the preamp, so the app sees the volume it set.
+  Stream<EngineEvent> get events {
+    if (!preampByVolume) return _engine.events;
+    return _engine.events.map(
+      (event) =>
+          event.whenOrNullCustom(
+            volume: (v) {
+              _volume = v / _preampFactor;
+              return EngineEvent.volume(_volume);
+            },
+          ) ??
+          event,
+    );
+  }
 
   Future<void> open(List<String> paths, {int index = 0}) =>
       _engine.open(paths, index: index);
@@ -140,7 +169,10 @@ class PlayerService {
 
   Future<void> setRate(double rate) => _engine.setRate(rate);
 
-  Future<void> setVolume(double volume) => _engine.setVolume(volume);
+  Future<void> setVolume(double volume) {
+    _volume = volume;
+    return _engine.setVolume(volume * _preampFactor);
+  }
 
   /// With [always], mpv stops at the end of every file instead of moving to
   /// the next one (sleep timer "End of file"); otherwise only after the last.
@@ -280,8 +312,8 @@ class PlayerService {
   }
 
   /// Applies the 10-band equalizer plus preamp as the mpv `af` filter
-  /// (docs/04 — Equalizer). On Windows the bundled libmpv has no lavfi
-  /// `volume` filter, so the preamp stage is omitted.
+  /// (docs/04 — Equalizer). With [preampByVolume] (Windows, whose libmpv
+  /// has no lavfi `volume` filter) the preamp scales the volume instead.
   Future<void> setEqualizer(List<double> bands, double preamp) async {
     if (bands.length != eqBandCount) {
       return;
@@ -289,12 +321,25 @@ class PlayerService {
     final filter = buildEqFilter(
       bands: bands,
       preamp: preamp,
-      includePreamp: !Platform.isWindows,
+      includePreamp: !preampByVolume,
     );
     await _engine.setProperty('af', filter);
+    if (preampByVolume) {
+      await _setPreamp(eqIsFlat(bands, preamp) ? 0 : preamp);
+    }
   }
 
-  Future<void> clearEqualizer() => _engine.setProperty('af', '');
+  Future<void> clearEqualizer() async {
+    await _engine.setProperty('af', '');
+    if (preampByVolume) await _setPreamp(0);
+  }
+
+  Future<void> _setPreamp(double db) async {
+    final factor = math.pow(10, db / 60).toDouble();
+    if (factor == _preampFactor) return;
+    _preampFactor = factor;
+    await _engine.setVolume(_volume * factor);
+  }
 
   Future<void> next() => _engine.command(['playlist-next', 'weak']);
   Future<void> previous() => _engine.command(['playlist-prev', 'weak']);

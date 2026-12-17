@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:io' show Platform;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lume/core/errors.dart';
@@ -69,15 +68,12 @@ class EqualizerDialog extends ConsumerWidget {
                 eq: eq,
                 onPreset: (name) => saved(controller.setPreset(name)),
               ),
-              // Windows' libmpv can't apply a preamp (docs/04).
-              if (!Platform.isWindows) ...[
-                const SizedBox(height: LumeSpacing.lg),
-                _PreampRow(
-                  l10n: l10n,
-                  eq: eq,
-                  onPreamp: (db) => saved(controller.setPreamp(db)),
-                ),
-              ],
+              const SizedBox(height: LumeSpacing.lg),
+              _PreampRow(
+                l10n: l10n,
+                eq: eq,
+                onPreamp: (db) => saved(controller.setPreamp(db)),
+              ),
               const SizedBox(height: LumeSpacing.lg),
               _BandsRow(l10n: l10n, eq: eq, setSlider: setSlider),
             ],
