@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lume/features/video_player/application/folder_playlist.dart';
 import 'package:lume/features/video_player/application/watch_session.dart';
 import 'package:lume/features/video_player/presentation/time_format.dart';
 import 'package:lume/features/video_player/presentation/track_labels.dart';
@@ -9,6 +10,7 @@ import 'package:lume/l10n/generated/app_localizations.dart';
 import 'package:lume/services/player_controller.dart';
 import 'package:lume/services/player_state.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:path/path.dart' as p;
 
 // ------------------------------------------------------------------ intents
 
@@ -95,14 +97,14 @@ class SpeedResetIntent extends Intent {
   const SpeedResetIntent();
 }
 
-/// Next / previous opened file (N / Shift+N).
+/// Next / previous video: the files opened together, or the video's
+/// folder (N / Shift+N).
 class PlaylistIntent extends Intent {
   const PlaylistIntent({required this.next});
   final bool next;
 }
 
-// TODO(P2): Screenshot to Pictures/Lume needs screenshot-directory (docs/04).
-/// Save a screenshot (S). Not wired yet.
+/// Save a screenshot to `<Pictures>/Lume` (S).
 class ScreenshotIntent extends Intent {
   const ScreenshotIntent();
 }
@@ -217,6 +219,7 @@ class PlayerShortcuts extends ConsumerWidget {
     required this.isFullscreen,
     this.isPanelOpen = false,
     this.onTogglePanel,
+    this.onScreenshot,
     super.key,
   });
 
@@ -230,6 +233,9 @@ class PlayerShortcuts extends ConsumerWidget {
 
   /// G key: open or close the settings panel.
   final VoidCallback? onTogglePanel;
+
+  /// S key: save a screenshot.
+  final VoidCallback? onScreenshot;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -363,12 +369,26 @@ class PlayerShortcuts extends ConsumerWidget {
         }),
       ),
       PlaylistIntent: on<PlaylistIntent>(
-        (i) => run(i.next ? controller.next : controller.previous),
+        (i) => run(() async {
+          final step = await ref
+              .read(folderPlaylistProvider.notifier)
+              .step(next: i.next);
+          final path = step.path;
+          if (step.outcome == FolderStepOutcome.opened && path != null) {
+            final name = p.basenameWithoutExtension(path);
+            onMessage(
+              i.next ? l10n.osdNextVideo(name) : l10n.osdPreviousVideo(name),
+            );
+          } else if (step.outcome == FolderStepOutcome.none &&
+              read().isLoaded) {
+            onMessage(i.next ? l10n.osdLastInFolder : l10n.osdFirstInFolder);
+          }
+        }),
       ),
-      // Not wired yet: the keys are claimed so they don't reach anything
-      // else, and do nothing until their phase. Like the others they stand
-      // aside while a text box has focus, so S and P can be typed.
-      ScreenshotIntent: on<ScreenshotIntent>((_) {}),
+      ScreenshotIntent: on<ScreenshotIntent>((_) => onScreenshot?.call()),
+      // Not wired yet: the key is claimed so it doesn't reach anything
+      // else, and does nothing until its phase. Like the others it stands
+      // aside while a text box has focus, so P can be typed.
       MiniPlayerIntent: on<MiniPlayerIntent>((_) {}),
       SettingsPanelIntent: on<SettingsPanelIntent>(
         (_) => onTogglePanel?.call(),

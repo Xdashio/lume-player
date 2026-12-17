@@ -112,8 +112,12 @@ class PlayerController extends _$PlayerController {
         ? localPath(medias[index].uri)
         : null;
     if (media == state.media) {
-      if (index != state.playlistIndex) {
-        state = state.copyWith(playlistIndex: index);
+      if (index != state.playlistIndex ||
+          medias.length != state.playlistLength) {
+        state = state.copyWith(
+          playlistIndex: index,
+          playlistLength: medias.length,
+        );
       }
       return;
     }
@@ -123,6 +127,7 @@ class PlayerController extends _$PlayerController {
     state = state.copyWith(
       media: media,
       playlistIndex: index,
+      playlistLength: medias.length,
       position: Duration.zero,
       duration: Duration.zero,
       buffered: 0,

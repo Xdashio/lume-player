@@ -24,6 +24,10 @@ abstract class PlayerState with _$PlayerState {
     /// in a queue twice, so the path alone doesn't say which.
     @Default(-1) int playlistIndex,
 
+    /// How many entries the playlist holds: more than one when files were
+    /// opened together (N moves through them, not the folder).
+    @Default(0) int playlistLength,
+
     /// Whether the player holds a video or music (docs/02 — One player,
     /// two modes).
     @Default(PlaybackMode.video) PlaybackMode mode,

@@ -4,7 +4,12 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lume/core/theme/tokens.dart';
+import 'package:lume/core/widgets/toast.dart';
+import 'package:lume/features/home/application/recent_controller.dart'
+    show fileManagerProvider;
 import 'package:lume/features/open_files/presentation/file_drop_target.dart';
+import 'package:lume/features/video_player/application/folder_playlist.dart';
+import 'package:lume/features/video_player/application/screenshots.dart';
 import 'package:lume/features/video_player/application/sleep_timer.dart';
 import 'package:lume/features/video_player/application/subtitle_style.dart';
 import 'package:lume/features/video_player/presentation/panel/audio_page.dart'
@@ -17,6 +22,7 @@ import 'package:lume/features/video_player/presentation/widgets/player_osd.dart'
 import 'package:lume/features/video_player/presentation/widgets/player_shortcuts.dart';
 import 'package:lume/features/video_player/presentation/widgets/player_top_bar.dart';
 import 'package:lume/features/video_player/presentation/widgets/subtitle_overlay.dart';
+import 'package:lume/features/video_player/presentation/widgets/video_context_menu.dart';
 import 'package:lume/l10n/generated/app_localizations.dart';
 import 'package:lume/services/player_controller.dart';
 import 'package:lume/services/player_service.dart';
@@ -29,7 +35,10 @@ import 'package:window_manager/window_manager.dart';
 ///
 /// Layers (bottom to top): video, scrims, top bar, control bar, panel, toasts.
 /// - Mouse idle 2.5s while playing -> hide chrome + cursor ([AutoHide]).
-/// - Click video = play/pause; double-click = fullscreen; wheel = volume.
+/// - Click video = play/pause; double-click = fullscreen; wheel = volume;
+///   right-click = [VideoContextMenu].
+/// - N / Shift+N: next or previous video in the folder; an episode moves on
+///   to the next by itself ([FolderPlaylist]). S saves a screenshot.
 /// - Keys and the top-left note: [PlayerShortcuts], [PlayerOsd] (docs/08).
 /// - Gear button or G opens the [FloatingPanel]; Esc, a click outside it or
 ///   the gear again closes it (docs/06).
@@ -111,6 +120,33 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
     }());
   }
 
+  /// S key and the right-click menu: saves the frame to `<Pictures>/Lume`
+  /// and offers to show it.
+  void _takeScreenshot() {
+    unawaited(() async {
+      final path = await ref.read(screenshotTakerProvider).take();
+      if (!mounted) return;
+      final l10n = AppLocalizations.of(context);
+      if (path == null) {
+        unawaited(showToast(context, l10n.screenshotFailed));
+        return;
+      }
+      unawaited(
+        showToast(
+          context,
+          l10n.screenshotSaved,
+          actions: [
+            (
+              label: l10n.screenshotShowInFolder,
+              onPressed: () =>
+                  unawaited(ref.read(fileManagerProvider).reveal(path)),
+            ),
+          ],
+        ),
+      );
+    }());
+  }
+
   /// Skip buttons and the wheel over the seek bar.
   void _seekRelative(int seconds) {
     final l10n = AppLocalizations.of(context);
@@ -127,8 +163,11 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
     final player = ref.watch(playerControllerProvider);
     final l10n = AppLocalizations.of(context);
     final fade = LumeMotion.durationOf(context, LumeMotion.base);
-    // Lets mpv draw styled ASS and image subtitles (P3-04).
-    ref.watch(subtitleRendererProvider);
+    // Lets mpv draw styled ASS and image subtitles (P3-04), and keeps the
+    // folder playlist listening for the end of an episode.
+    ref
+      ..watch(subtitleRendererProvider)
+      ..watch(folderPlaylistProvider);
     ref.listen(sleepTimerProvider, (_, timer) {
       if (timer.fired) _osd.show(l10n.osdSleepPaused);
     });
@@ -156,6 +195,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
       isFullscreen: _isFullscreen,
       isPanelOpen: _panelOpen,
       onTogglePanel: _togglePanel,
+      onScreenshot: _takeScreenshot,
       child: _buildScreen(player, l10n, fade),
     );
   }
@@ -259,21 +299,24 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
   Widget _buildVideoLayer(PlayerState player) {
     return Listener(
       onPointerSignal: _onVideoWheel,
-      child: GestureDetector(
-        onTap: () => unawaited(_controller.playOrPause()),
-        onDoubleTap: () => unawaited(_toggleFullscreen()),
-        behavior: HitTestBehavior.opaque,
-        // Lume draws the subtitles itself (SubtitleOverlay).
-        child: Video(
-          controller: _videoController,
-          controls: null,
-          fit: switch (player.zoom) {
-            ZoomMode.original => BoxFit.contain,
-            ZoomMode.fill => BoxFit.cover,
-            ZoomMode.stretch => BoxFit.fill,
-          },
-          subtitleViewConfiguration: const SubtitleViewConfiguration(
-            visible: false,
+      child: VideoContextMenu(
+        onScreenshot: _takeScreenshot,
+        child: GestureDetector(
+          onTap: () => unawaited(_controller.playOrPause()),
+          onDoubleTap: () => unawaited(_toggleFullscreen()),
+          behavior: HitTestBehavior.opaque,
+          // Lume draws the subtitles itself (SubtitleOverlay).
+          child: Video(
+            controller: _videoController,
+            controls: null,
+            fit: switch (player.zoom) {
+              ZoomMode.original => BoxFit.contain,
+              ZoomMode.fill => BoxFit.cover,
+              ZoomMode.stretch => BoxFit.fill,
+            },
+            subtitleViewConfiguration: const SubtitleViewConfiguration(
+              visible: false,
+            ),
           ),
         ),
       ),

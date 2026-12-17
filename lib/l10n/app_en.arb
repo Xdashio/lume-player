@@ -1478,5 +1478,76 @@
   "actionSave": "Save",
   "@actionSave": {
     "description": "Button that confirms a dialog's change."
+  },
+  "osdNextVideo": "Next: {name}",
+  "@osdNextVideo": {
+    "description": "Note when N opens the next video in the folder.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "osdPreviousVideo": "Previous: {name}",
+  "@osdPreviousVideo": {
+    "description": "Note when Shift+N opens the previous video in the folder.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "osdLastInFolder": "Last video in this folder",
+  "@osdLastInFolder": {
+    "description": "Note when N is pressed on the last video."
+  },
+  "osdFirstInFolder": "First video in this folder",
+  "@osdFirstInFolder": {
+    "description": "Note when Shift+N is pressed on the first video."
+  },
+  "screenshotSaved": "Screenshot saved",
+  "@screenshotSaved": {
+    "description": "Toast after S saves a screenshot."
+  },
+  "screenshotShowInFolder": "Show in folder",
+  "@screenshotShowInFolder": {
+    "description": "Button on the screenshot toast."
+  },
+  "screenshotFailed": "Couldn't save the screenshot",
+  "@screenshotFailed": {
+    "description": "Toast when a screenshot can't be saved."
+  },
+  "videoMenuSubtitles": "Subtitles",
+  "@videoMenuSubtitles": {
+    "description": "Video right-click menu: subtitle tracks."
+  },
+  "videoMenuAudio": "Audio",
+  "@videoMenuAudio": {
+    "description": "Video right-click menu: audio tracks."
+  },
+  "videoMenuSpeed": "Speed",
+  "@videoMenuSpeed": {
+    "description": "Video right-click menu: playback speed."
+  },
+  "videoMenuScreenshot": "Screenshot",
+  "@videoMenuScreenshot": {
+    "description": "Video right-click menu: save a screenshot."
+  },
+  "videoMenuOff": "Off",
+  "@videoMenuOff": {
+    "description": "Video right-click menu: subtitles off."
+  },
+  "videoMenuNone": "None in this video",
+  "@videoMenuNone": {
+    "description": "Video right-click menu: the video has no such tracks."
+  },
+  "videoMenuSpeedValue": "{speed}×",
+  "@videoMenuSpeedValue": {
+    "description": "Video right-click menu: one speed.",
+    "placeholders": {
+      "speed": {
+        "type": "String"
+      }
+    }
   }
 }

@@ -343,6 +343,18 @@ void main() {
 
     testWidgets('N and Shift+N move through the opened files', (tester) async {
       await pump(tester);
+      // Three files opened together, the middle one playing.
+      engine.emit(
+        EngineEvent.playlist(
+          Playlist([
+            Media('/v/a.mkv'),
+            Media('/v/b.mkv'),
+            Media('/v/c.mkv'),
+          ], index: 1),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 20));
+      engine.clearCalls();
       await press(tester, LogicalKeyboardKey.keyN);
       await press(tester, LogicalKeyboardKey.keyN, shift: true);
       expect(calls(), [
@@ -351,12 +363,10 @@ void main() {
       ]);
     });
 
-    testWidgets('keys for later phases do nothing yet', (tester) async {
+    testWidgets('P does nothing yet', (tester) async {
       await pump(tester);
       await load(tester);
-      for (final key in [LogicalKeyboardKey.keyS, LogicalKeyboardKey.keyP]) {
-        await press(tester, key);
-      }
+      await press(tester, LogicalKeyboardKey.keyP);
       expect(calls(), isEmpty);
       expect(messages, isEmpty);
     });

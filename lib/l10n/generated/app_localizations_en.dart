@@ -1085,4 +1085,52 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get actionSave => 'Save';
+
+  @override
+  String osdNextVideo(String name) {
+    return 'Next: $name';
+  }
+
+  @override
+  String osdPreviousVideo(String name) {
+    return 'Previous: $name';
+  }
+
+  @override
+  String get osdLastInFolder => 'Last video in this folder';
+
+  @override
+  String get osdFirstInFolder => 'First video in this folder';
+
+  @override
+  String get screenshotSaved => 'Screenshot saved';
+
+  @override
+  String get screenshotShowInFolder => 'Show in folder';
+
+  @override
+  String get screenshotFailed => 'Couldn\'t save the screenshot';
+
+  @override
+  String get videoMenuSubtitles => 'Subtitles';
+
+  @override
+  String get videoMenuAudio => 'Audio';
+
+  @override
+  String get videoMenuSpeed => 'Speed';
+
+  @override
+  String get videoMenuScreenshot => 'Screenshot';
+
+  @override
+  String get videoMenuOff => 'Off';
+
+  @override
+  String get videoMenuNone => 'None in this video';
+
+  @override
+  String videoMenuSpeedValue(String speed) {
+    return '$speed×';
+  }
 }
