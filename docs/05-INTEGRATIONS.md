@@ -97,6 +97,21 @@ Lookup order for a track (`LyricsService`):
 Use `syncedLyrics` if present, else `plainLyrics`. `instrumental: true` → show "Instrumental".
 Parse LRC in an isolate: `[mm:ss.xx]` lines, multiple stamps per line, `[offset:±ms]`.
 
+As built (P7-01): `lib/data/api/lrclib_client.dart`, `lib/services/lrc.dart`,
+`lib/services/lyrics_service.dart`.
+- User-Agent `Lume v<version> (https://github.com/Xdashio/lume-player)`, as LRCLIB asks.
+- Sidecar names tried: `song.lrc` and `song.mp3.lrc` (also `.LRC`); UTF-8, UTF-16
+  with BOM, else Latin-1.
+- `/get` is skipped when the track has no artist, album or duration; `/search`
+  matches title and artist ignoring case, accents and extras like "(Remastered)".
+  Synced beats plain, then the closer duration.
+- Cache: an instrumental is stored as source `lrclib` with no text. A cached
+  `none` still checks the embedded tag and sidecar each time (cheap); only LRCLIB
+  waits 30 days. When LRCLIB can't be reached nothing is cached, so Retry works
+  at once. `lyricsFor(track, retry: true)` skips the cache.
+- LRC: `[mm:ss]`, `.x`/`.xx`/`.xxx` or `:xx` fractions, `[h:mm:ss.xx]`, enhanced
+  `<mm:ss.xx>` word stamps stripped, malformed lines skipped.
+
 ---
 
 ## alass (subtitle sync to audio)
