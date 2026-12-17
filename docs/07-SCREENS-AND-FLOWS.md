@@ -158,7 +158,8 @@ seeks; a line without words shows ♪. Plain lyrics scroll as text. A small cred
 says where the lyrics came from. "No lyrics found" says where Lume looked (or that
 LRCLIB couldn't be reached) and Retry asks every source again. Instrumental songs
 say so. The Queue tab is the queue page's list (`QueueList`) with Clear in the
-tab bar. Ctrl+L and the mini bar's lyrics button open Now Playing on Lyrics, and
+tab bar. Every Clear keeps the playing song and shows "Queue cleared" with Undo,
+which puts the songs back around that song (UX-05). Ctrl+L and the mini bar's lyrics button open Now Playing on Lyrics, and
 close it when Lyrics already shows.
 
 As built (D-16): the cover's colours fill the background (the D-14 wash with a

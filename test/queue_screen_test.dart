@@ -55,6 +55,9 @@ class RecordingQueue extends MusicPlaybackController {
   Future<void> clear() async => asked.add('clear');
 
   @override
+  Future<void> undoClear() async => asked.add('undo clear');
+
+  @override
   Future<void> toggleShuffle({math.Random? random}) async {
     asked.add('shuffle');
     state = state.copyWith(shuffle: !state.shuffle);
@@ -202,8 +205,13 @@ void main() {
     expect(find.byIcon(LumeIcons.repeat1), findsOneWidget);
 
     await tester.tap(find.widgetWithText(TextButton, 'Clear'));
-    await tester.pump();
+    await tester.pumpAndSettle();
     expect(queue.asked, ['shuffle', 'repeat', 'repeat', 'clear']);
+    // The toast offers Undo.
+    expect(find.text('Queue cleared'), findsOneWidget);
+    await tester.tap(find.widgetWithText(TextButton, 'Undo'));
+    await tester.pump();
+    expect(queue.asked.last, 'undo clear');
   });
 
   testWidgets('with nothing after the current song it says so', (tester) async {

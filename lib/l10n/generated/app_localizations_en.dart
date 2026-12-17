@@ -1169,6 +1169,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get queueClear => 'Clear';
 
   @override
+  String get queueCleared => 'Queue cleared';
+
+  @override
+  String get toastUndo => 'Undo';
+
+  @override
+  String get musicOpenPlaylist => 'Open playlist';
+
+  @override
+  String musicRemovedManyFromPlaylist(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Removed $count songs from the playlist',
+      one: 'Removed 1 song from the playlist',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get queueRemove => 'Remove from queue';
 
   @override

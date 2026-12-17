@@ -77,15 +77,27 @@ class PlaylistService {
   Future<Result<void, LumeError>> delete(int id) =>
       _dbGuard(() => _playlists.deletePlaylist(id));
 
-  /// Appends the songs [trackIds] to playlist [id] and returns how many
-  /// rows were added. A song already in the playlist is added again.
-  Future<Result<int, LumeError>> addTracks(int id, List<int> trackIds) async {
-    if (trackIds.isEmpty) return const Result.success(0);
-    return _dbGuard(() async {
-      await _playlists.addTracks(id, trackIds, _now());
-      return trackIds.length;
-    });
+  /// Appends the songs [trackIds] to playlist [id] and returns the new
+  /// rows' ids (their count is how many were added; [removeItems] undoes
+  /// the add). A song already in the playlist is added again.
+  Future<Result<List<int>, LumeError>> addTracks(
+    int id,
+    List<int> trackIds,
+  ) async {
+    if (trackIds.isEmpty) return const Result.success([]);
+    return _dbGuard(() => _playlists.addTracks(id, trackIds, _now()));
   }
+
+  /// Takes the rows [itemIds] out of playlist [id] (Undo of [addTracks]).
+  Future<Result<void, LumeError>> removeItems(int id, List<int> itemIds) =>
+      _dbGuard(() => _playlists.removeItems(id, itemIds, _now()));
+
+  /// Puts songs back at the places they had: [rows] are (position,
+  /// track id) pairs from before a removal (its Undo).
+  Future<Result<void, LumeError>> restoreItems(
+    int id,
+    List<(int position, int trackId)> rows,
+  ) => _dbGuard(() => _playlists.insertAt(id, rows, _now()));
 
   /// Takes the row [itemId] out of playlist [id]; the songs after it
   /// move up a place.

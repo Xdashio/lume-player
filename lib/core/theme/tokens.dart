@@ -249,6 +249,10 @@ abstract final class LumeMotion {
   /// How long a toast stays before it dismisses (docs/06 — Toast).
   static const toast = Duration(seconds: 3);
 
+  /// How long a toast with a button (Undo, Open) stays, so there is time
+  /// to reach the button (UX-05).
+  static const toastWithAction = Duration(seconds: 6);
+
   /// How long the pointer may rest inside a submenu's safe triangle
   /// before the item under it takes over (docs/06 — Menu).
   static const menuDwell = Duration(milliseconds: 300);

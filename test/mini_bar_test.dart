@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/gestures.dart';
@@ -8,6 +9,7 @@ import 'package:go_router/go_router.dart';
 import 'package:lume/app.dart';
 import 'package:lume/core/theme/lume_icons.dart';
 import 'package:lume/core/theme/theme.dart';
+import 'package:lume/core/widgets/toast.dart';
 import 'package:lume/data/db/database.dart' hide Playlist;
 import 'package:lume/features/equalizer/presentation/equalizer_dialog.dart';
 import 'package:lume/features/music_library/application/music_playback.dart';
@@ -364,6 +366,25 @@ void main() {
       matching: find.byType(AnimatedContainer),
     );
     expect(tester.getSize(closed.first).width, 0);
+  });
+
+  testWidgets('a toast from a page floats above the bar', (tester) async {
+    await pump(tester, waiting());
+    final page = tester.element(find.byType(TextField));
+    unawaited(showToast(page, 'Added to Road trip'));
+    await tester.pumpAndSettle();
+    final toast = tester.getRect(
+      find
+          .ancestor(
+            of: find.text('Added to Road trip'),
+            matching: find.byType(Material),
+          )
+          .first,
+    );
+    final bar = tester.getRect(find.byType(MiniBar));
+    expect(toast.bottom, lessThanOrEqualTo(bar.top));
+    // Still centred in the window.
+    expect(toast.center.dx, closeTo(640, 1));
   });
 
   testWidgets('a narrower bar sheds parts in steps', (tester) async {

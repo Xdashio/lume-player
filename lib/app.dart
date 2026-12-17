@@ -94,22 +94,31 @@ class AppShell extends StatelessWidget {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
+                      // Toasts from the pages, sidebar and right panel sit
+                      // in this part, so they float above the mini bar
+                      // rather than over its seek bar (UX-05).
                       Expanded(
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            Sidebar(currentPath: currentPath),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: [
-                                  NavToolbar(currentPath: currentPath),
-                                  Expanded(child: child),
-                                ],
-                              ),
+                        child: ScaffoldMessenger(
+                          child: Scaffold(
+                            backgroundColor: Colors.transparent,
+                            body: Row(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                Sidebar(currentPath: currentPath),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
+                                    children: [
+                                      NavToolbar(currentPath: currentPath),
+                                      Expanded(child: child),
+                                    ],
+                                  ),
+                                ),
+                                const RightPanel(),
+                              ],
                             ),
-                            const RightPanel(),
-                          ],
+                          ),
                         ),
                       ),
                       MiniBar(currentPath: currentPath),

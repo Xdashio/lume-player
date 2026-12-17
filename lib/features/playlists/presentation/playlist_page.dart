@@ -130,18 +130,37 @@ class _PlaylistPageState extends ConsumerState<PlaylistPage> {
     final l10n = AppLocalizations.of(context);
     final ids = {for (final t in picked) t.id};
     final actions = ref.read(playlistActionsProvider.notifier);
+    final id = _id;
+    // Where each song was, so Undo can put it back there.
+    final gone = [
+      for (var i = 0; i < items.length; i++)
+        if (ids.contains(items[i].track.id)) (i, items[i].track.id),
+    ];
     var removed = true;
     for (final item in items) {
       if (!ids.contains(item.track.id)) continue;
       removed =
-          (await actions.removeTrack(_id, item.itemId)).isSuccess && removed;
+          (await actions.removeTrack(id, item.itemId)).isSuccess && removed;
     }
-    ref.read(trackSelectionProvider('playlist-$_id').notifier).clear();
+    ref.read(trackSelectionProvider('playlist-$id').notifier).clear();
     if (!mounted) return;
+    if (!removed) {
+      unawaited(showToast(context, l10n.musicPlaylistFailed));
+      return;
+    }
     unawaited(
       showToast(
         context,
-        removed ? l10n.musicRemovedFromPlaylist : l10n.musicPlaylistFailed,
+        gone.length == 1
+            ? l10n.musicRemovedFromPlaylist
+            : l10n.musicRemovedManyFromPlaylist(gone.length),
+        duration: LumeMotion.toastWithAction,
+        actions: [
+          (
+            label: l10n.toastUndo,
+            onPressed: () => unawaited(actions.restoreItems(id, gone)),
+          ),
+        ],
       ),
     );
   }

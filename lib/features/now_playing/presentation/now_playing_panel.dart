@@ -8,6 +8,7 @@ import 'package:lume/data/db/database.dart' show Track;
 import 'package:lume/features/music_library/application/music_playback.dart';
 import 'package:lume/features/now_playing/application/now_playing.dart';
 import 'package:lume/features/now_playing/presentation/lyrics_tab.dart';
+import 'package:lume/features/queue/presentation/clear_queue.dart';
 import 'package:lume/features/queue/presentation/queue_screen.dart';
 import 'package:lume/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
@@ -25,7 +26,6 @@ class NowPlayingPanel extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final tab = ref.watch(nowPlayingTabProvider);
     final select = ref.read(nowPlayingTabProvider.notifier).select;
-    final controller = ref.read(musicPlaybackProvider.notifier);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -51,7 +51,7 @@ class NowPlayingPanel extends ConsumerWidget {
               if (tab == NowPlayingTab.queue)
                 TextButton(
                   onPressed: music.tracks.length > 1
-                      ? () => unawaited(controller.clear())
+                      ? () => unawaited(clearQueue(context, ref))
                       : null,
                   style: TextButton.styleFrom(
                     foregroundColor: context.lume.textPrimary,

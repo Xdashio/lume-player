@@ -390,6 +390,11 @@ class MusicPlaybackController extends Notifier<MusicPlayback> {
     final i = state.index;
     final n = state.tracks.length;
     final key = state.keys[i];
+    _cleared = (
+      key: key,
+      before: state.tracks.sublist(0, i),
+      after: state.tracks.sublist(i + 1),
+    );
     state = state.copyWith(
       tracks: List.unmodifiable([current]),
       keys: List.unmodifiable([key]),
@@ -406,6 +411,21 @@ class MusicPlaybackController extends Notifier<MusicPlayback> {
     }
     _scheduleSave();
   }
+
+  /// Puts back what the last [clear] took out, around the same song, if
+  /// it still plays (the Undo on the "Queue cleared" toast, UX-05). Songs
+  /// added since stay after the ones put back.
+  Future<void> undoClear() async {
+    final cleared = _cleared;
+    _cleared = null;
+    if (cleared == null || state.current == null) return;
+    if (state.keys[state.index] != cleared.key) return;
+    await _insert(cleared.after, state.index + 1);
+    await _insert(cleared.before, 0);
+  }
+
+  /// What the last [clear] took out, for [undoClear].
+  ({int key, List<Track> before, List<Track> after})? _cleared;
 
   /// Turns shuffle on (the songs after the current one go in a random
   /// order) or off (they go back to the order they came in).

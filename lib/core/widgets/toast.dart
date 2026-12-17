@@ -6,7 +6,8 @@ import 'package:material_ui/material_ui.dart';
 typedef ToastAction = ({String label, VoidCallback onPressed});
 
 /// Shows [message] as a toast: bottom center, `panel` background,
-/// radius md, at most 420 wide, gone after 3 seconds (docs/06 — Toast).
+/// radius md, at most 420 wide, gone after [duration]: 3 seconds, or
+/// [LumeMotion.toastWithAction] for an Undo (docs/06 — Toast).
 ///
 /// [actions] become `accent` buttons; pressing one closes the toast. One
 /// action sits beside the message, two or more go on a row under it.
@@ -16,6 +17,7 @@ Future<SnackBarClosedReason?> showToast(
   BuildContext context,
   String message, {
   List<ToastAction> actions = const [],
+  Duration duration = LumeMotion.toast,
 }) {
   final messenger = ScaffoldMessenger.maybeOf(context);
   if (messenger == null) return Future.value();
@@ -66,9 +68,11 @@ Future<SnackBarClosedReason?> showToast(
       behavior: SnackBarBehavior.floating,
       width: LumeSizes.toastMaxWidth,
       backgroundColor: context.lume.panel,
-      duration: LumeMotion.toast,
+      duration: duration,
+      // A hairline keeps the toast apart from a dark page (UX-05).
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(LumeRadius.md),
+        side: BorderSide(color: context.lume.divider),
       ),
     ),
   );

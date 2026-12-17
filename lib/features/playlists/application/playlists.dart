@@ -58,10 +58,19 @@ class PlaylistActions extends _$PlaylistActions {
   /// Deletes playlist [id]; its songs stay in the library.
   Future<Result<void, LumeError>> delete(int id) => _service.delete(id);
 
-  /// Appends [trackIds] to playlist [id], counting how many rows were
-  /// added.
-  Future<Result<int, LumeError>> addTracks(int id, List<int> trackIds) =>
+  /// Appends [trackIds] to playlist [id], returning the new rows' ids.
+  Future<Result<List<int>, LumeError>> addTracks(int id, List<int> trackIds) =>
       _service.addTracks(id, trackIds);
+
+  /// Takes the rows [itemIds] out of playlist [id] (Undo of [addTracks]).
+  Future<Result<void, LumeError>> removeItems(int id, List<int> itemIds) =>
+      _service.removeItems(id, itemIds);
+
+  /// Puts removed songs back at their places (Undo of a removal).
+  Future<Result<void, LumeError>> restoreItems(
+    int id,
+    List<(int position, int trackId)> rows,
+  ) => _service.restoreItems(id, rows);
 
   /// Takes the row [itemId] out of playlist [id].
   Future<Result<void, LumeError>> removeTrack(int id, int itemId) =>
