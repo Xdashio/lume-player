@@ -213,6 +213,15 @@ class WatchSession extends _$WatchSession {
     final session = _session;
     if (session == null) return;
 
+    // A file that can't play has no place on Recent (P8-06).
+    if (next.openFailed) {
+      if (!session.failed) {
+        session.failed = true;
+        unawaited(_forget(session));
+      }
+      return;
+    }
+
     final wasPlaying = session.playing;
     session
       ..position = next.position
@@ -243,6 +252,7 @@ class WatchSession extends _$WatchSession {
         session
           ..key = value.mediaKey
           ..saved = Duration(milliseconds: value.lastPositionMs);
+        if (session.failed) return _forget(session);
         final prefs = await ref
             .read(mediaHistoryServiceProvider)
             .prefs(value.mediaKey);
@@ -402,6 +412,14 @@ class WatchSession extends _$WatchSession {
     }
   }
 
+  /// Takes a file that failed to open back off Recent. Before its key is
+  /// known, [_register] calls this again once it is.
+  Future<void> _forget(_Session session) async {
+    final key = session.key;
+    if (key == null) return;
+    await ref.read(mediaHistoryServiceProvider).removeFromRecent(key);
+  }
+
   Future<void> _save(_Session session) async {
     final key = session.key;
     // Until the resume choice is made, the saved position is still the one
@@ -441,6 +459,9 @@ class _Session {
 
   final String path;
   String? key;
+
+  /// Whether the file failed to open: it is kept off Recent.
+  bool failed = false;
 
   /// Position saved from an earlier watch.
   Duration saved = Duration.zero;

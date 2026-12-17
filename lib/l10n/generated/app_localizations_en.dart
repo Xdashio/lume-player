@@ -136,6 +136,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String get recentRevealFailed => 'The folder couldn\'t be opened.';
 
   @override
+  String get playerCantPlay => 'Lume can\'t play this file';
+
+  @override
+  String get playerCantPlayBody =>
+      'It may be damaged, cut short, or in a format Lume doesn\'t support.';
+
+  @override
+  String get playerOpenAnother => 'Open another file';
+
+  @override
+  String get playerBackHome => 'Back to Home';
+
+  @override
+  String get recentMissing => 'File not found';
+
+  @override
+  String recentMissingToast(String title) {
+    return '$title was moved or deleted.';
+  }
+
+  @override
+  String get recentRemoveShort => 'Remove';
+
+  @override
   String osdVolume(String percent) {
     return 'Volume $percent%';
   }

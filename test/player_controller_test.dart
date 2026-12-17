@@ -72,7 +72,6 @@ void main() {
       await emit(const EngineEvent.volume(80));
       await emit(const EngineEvent.rate(1.5));
       await emit(const EngineEvent.size(1920, 1080));
-      await emit(const EngineEvent.error('boom'));
       await emit(const EngineEvent.subDelay(0.5));
 
       final s = read();
@@ -82,8 +81,35 @@ void main() {
       expect(s.volume, 80);
       expect(s.speed, 1.5);
       expect((s.width, s.height), (1920, 1080));
-      expect(s.error, 'boom');
+      expect(s.error, isNull);
       expect(s.subDelay, 0.5);
+    });
+
+    // Real time: the controller listens outside any fake zone.
+    final pastGrace = openFailGrace + const Duration(milliseconds: 150);
+
+    test('an error before the file loads is a failed open (P8-06)', () async {
+      await emit(const EngineEvent.error('vd: could not open codec'));
+      expect(read().openFailed, isFalse, reason: 'grace period');
+      await Future<void>.delayed(pastGrace);
+      expect(read().openFailed, isTrue);
+      expect(read().error, 'vd: could not open codec');
+    });
+
+    test('an error followed by a duration is not a failure', () async {
+      await emit(const EngineEvent.error('ao: no audio device'));
+      await emit(const EngineEvent.duration(Duration(minutes: 3)));
+      await Future<void>.delayed(pastGrace);
+      expect(read().openFailed, isFalse);
+      expect(read().error, isNull);
+    });
+
+    test('an error once the file plays is only logged', () async {
+      await emit(const EngineEvent.duration(Duration(minutes: 3)));
+      await emit(const EngineEvent.error('stream: read error'));
+      await Future<void>.delayed(pastGrace);
+      expect(read().error, isNull);
+      expect(read().openFailed, isFalse);
     });
 
     test('completed stops playing', () async {

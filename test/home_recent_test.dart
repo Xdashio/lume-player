@@ -61,6 +61,7 @@ void main() {
     Duration position = Duration.zero,
     Duration duration = Duration.zero,
     bool completed = false,
+    bool missing = false,
   }) {
     final file = File('${dir.path}/$name.mkv')..writeAsStringSync('x');
     return RecentVideo(
@@ -70,6 +71,7 @@ void main() {
       position: position,
       duration: duration,
       completed: completed,
+      missing: missing,
     );
   }
 
@@ -209,6 +211,35 @@ void main() {
 
     expect(find.text("That file can't be found."), findsOneWidget);
     expect(engine.calls, isEmpty);
+  });
+
+  testWidgets('a card for a moved file is marked and offers Remove (P8-06)', (
+    tester,
+  ) async {
+    await pumpHome(tester, [videoAt('Moved', missing: true)]);
+
+    expect(find.text('File not found'), findsOneWidget);
+    await tester.tap(find.text('Moved'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(find.text('Moved was moved or deleted.'), findsOneWidget);
+    expect(engine.calls, isEmpty);
+
+    // Let the toast finish fading in before pressing its action.
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.tap(find.text('Remove'));
+    await tester.pumpAndSettle();
+    expect(recent.removed, ['key-Moved']);
+  });
+
+  test('isMissingFile checks local files only', () {
+    final here = File('${dir.path}/here.mkv')..writeAsStringSync('x');
+    expect(isMissingFile(here.path), isFalse);
+    expect(isMissingFile(here.uri.toString()), isFalse);
+    expect(isMissingFile('${dir.path}/gone.mkv'), isTrue);
+    expect(isMissingFile(Uri.file('${dir.path}/gone.mkv').toString()), isTrue);
+    expect(isMissingFile('https://example.com/a.mp4'), isFalse);
   });
 
   test('progress and resume point of a recent video', () {

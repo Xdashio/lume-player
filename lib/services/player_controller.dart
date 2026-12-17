@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:lume/core/media_files.dart';
 import 'package:lume/services/audio_output.dart';
+import 'package:lume/services/logging_service.dart';
 import 'package:lume/services/player_engine.dart';
 import 'package:lume/services/player_service.dart';
 import 'package:lume/services/player_state.dart';
@@ -49,6 +50,10 @@ double mpvVolume(double volume, double boost) =>
 double userVolume(double mpv, double boost) =>
     (mpv / math.pow(boost / 100, 1 / 3)).clamp(0.0, maxVolume);
 
+/// How long an error before the first frame may wait for the file to
+/// start anyway before Lume says it can't be played (P8-06).
+const openFailGrace = Duration(milliseconds: 1500);
+
 /// Owns [PlayerState] for the UI (docs/02 — State flow).
 ///
 /// mpv events → PlayerService → this controller → widgets.
@@ -60,6 +65,10 @@ class PlayerController extends _$PlayerController {
   Duration? _pendingPosition;
   double? _pendingBuffered;
 
+  /// Waits before calling an open failed: mpv reports some errors (no
+  /// sound device, a bad frame) on files that then play fine.
+  Timer? _failTimer;
+
   PlayerService get _service => ref.read(playerServiceProvider);
 
   @override
@@ -67,6 +76,7 @@ class PlayerController extends _$PlayerController {
     final service = ref.watch(playerServiceProvider);
     final subscription = service.events.listen(_onEvent);
     ref.onDispose(() {
+      _failTimer?.cancel();
       _throttle?.cancel();
       _throttle = null;
       _pendingPosition = null;
@@ -83,7 +93,14 @@ class PlayerController extends _$PlayerController {
     event.whenOrNullCustom<void>(
       position: (v) => _queue(position: v),
       buffer: (v) => _queue(buffered: v),
-      duration: (v) => state = state.copyWith(duration: v),
+      duration: (v) {
+        // It plays after all: whatever mpv said before doesn't stop it.
+        if (v > Duration.zero) _failTimer?.cancel();
+        state = state.copyWith(
+          duration: v,
+          error: v > Duration.zero ? null : state.error,
+        );
+      },
       playing: (v) => state = state.copyWith(playing: v),
       completed: () => state = state.copyWith(playing: false),
       tracks: (v) => state = state.copyWith(tracks: v),
@@ -92,10 +109,24 @@ class PlayerController extends _$PlayerController {
           state = state.copyWith(volume: userVolume(v, state.volumeBoost)),
       rate: (v) => state = state.copyWith(speed: v),
       size: (w, h) => state = state.copyWith(width: w, height: h),
-      error: (v) => state = state.copyWith(error: v),
+      error: _onError,
       playlist: _onPlaylist,
       subDelay: (v) => state = state.copyWith(subDelay: v),
     );
+  }
+
+  /// mpv's errors go to the log. One that comes before the file has
+  /// started, and isn't followed by its length within [openFailGrace],
+  /// means the file can't be played (P8-06): [PlayerState.openFailed].
+  void _onError(Object error) {
+    unawaited(ref.read(loggingServiceProvider).warning('player', '$error'));
+    if (state.isLoaded) return;
+    _failTimer?.cancel();
+    _failTimer = Timer(openFailGrace, () {
+      if (ref.mounted && !state.isLoaded) {
+        state = state.copyWith(error: error);
+      }
+    });
   }
 
   void _onTrack(Track track) {
@@ -177,6 +208,7 @@ class PlayerController extends _$PlayerController {
     // Start clean, so reopening the file already loaded still reads as a
     // new open (resume, history).
     _pendingPosition = null;
+    _failTimer?.cancel();
     final switching = mode != state.mode;
     state = state.copyWith(
       error: null,

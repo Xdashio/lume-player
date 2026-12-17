@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/features/open_files/presentation/file_drop_target.dart';
+import 'package:lume/features/open_files/presentation/open_files_scope.dart';
 import 'package:lume/features/video_player/application/sleep_timer.dart';
 import 'package:lume/features/video_player/application/subtitle_style.dart';
 import 'package:lume/features/video_player/presentation/panel/audio_page.dart'
@@ -13,6 +14,7 @@ import 'package:lume/features/video_player/presentation/panel/floating_panel.dar
 import 'package:lume/features/video_player/presentation/panel/panel_home.dart';
 import 'package:lume/features/video_player/presentation/widgets/auto_hide.dart';
 import 'package:lume/features/video_player/presentation/widgets/control_bar.dart';
+import 'package:lume/features/video_player/presentation/widgets/open_failed_view.dart';
 import 'package:lume/features/video_player/presentation/widgets/player_osd.dart';
 import 'package:lume/features/video_player/presentation/widgets/player_shortcuts.dart';
 import 'package:lume/features/video_player/presentation/widgets/player_top_bar.dart';
@@ -192,7 +194,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
   ) {
     return AutoHide(
       // Controls stay up while the panel is open.
-      active: player.playing && !_panelOpen,
+      active: player.playing && !_panelOpen && !player.openFailed,
       builder: (context, visible) => Scaffold(
         backgroundColor: LumeColors.bg,
         // Drop a video to replace it, a subtitle to load it (docs/07).
@@ -206,6 +208,16 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
               // Subtitles: above the video, lifted over the control bar
               // while it shows. C key hides them.
               _buildSubtitles(player, l10n, aboveControls: visible),
+
+              // The file couldn't be played (P8-06): say so instead of a
+              // black screen, with a way out.
+              if (player.openFailed)
+                OpenFailedView(
+                  fileName: failedFileName(player.media),
+                  onOpenAnother: () =>
+                      unawaited(pickAndOpenFiles(context, ref)),
+                  onBack: () => context.go('/home'),
+                ),
 
               // Layers 2-4: scrims, top bar, control bar - fade together.
               IgnorePointer(
@@ -223,7 +235,8 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                         onBack: () => context.go('/home'),
                         title: pausedTitle(player),
                       ),
-                      _buildControlBar(player),
+                      // Nothing to control when the file can't play.
+                      if (!player.openFailed) _buildControlBar(player),
                     ],
                   ),
                 ),

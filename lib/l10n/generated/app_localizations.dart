@@ -331,6 +331,48 @@ abstract class AppLocalizations {
   /// **'The folder couldn\'t be opened.'**
   String get recentRevealFailed;
 
+  /// Heading over the player when a video can't be opened or played (P8-06).
+  ///
+  /// In en, this message translates to:
+  /// **'Lume can\'t play this file'**
+  String get playerCantPlay;
+
+  /// Text under playerCantPlay.
+  ///
+  /// In en, this message translates to:
+  /// **'It may be damaged, cut short, or in a format Lume doesn\'t support.'**
+  String get playerCantPlayBody;
+
+  /// Button on the can't-play message that shows the file dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Open another file'**
+  String get playerOpenAnother;
+
+  /// Button on the can't-play message that leaves the player.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to Home'**
+  String get playerBackHome;
+
+  /// Caption on a Recent card whose file was moved or deleted (P8-06).
+  ///
+  /// In en, this message translates to:
+  /// **'File not found'**
+  String get recentMissing;
+
+  /// Toast after clicking a Recent card whose file is gone.
+  ///
+  /// In en, this message translates to:
+  /// **'{title} was moved or deleted.'**
+  String recentMissingToast(String title);
+
+  /// Toast button that takes a missing video off Recent.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get recentRemoveShort;
+
   /// On-screen note after a volume change.
   ///
   /// In en, this message translates to:

@@ -218,6 +218,39 @@
     "description": "Toast when Show in folder fails.",
     "type": "text"
   },
+  "playerCantPlay": "Lume can't play this file",
+  "@playerCantPlay": {
+    "description": "Heading over the player when a video can't be opened or played (P8-06)."
+  },
+  "playerCantPlayBody": "It may be damaged, cut short, or in a format Lume doesn't support.",
+  "@playerCantPlayBody": {
+    "description": "Text under playerCantPlay."
+  },
+  "playerOpenAnother": "Open another file",
+  "@playerOpenAnother": {
+    "description": "Button on the can't-play message that shows the file dialog."
+  },
+  "playerBackHome": "Back to Home",
+  "@playerBackHome": {
+    "description": "Button on the can't-play message that leaves the player."
+  },
+  "recentMissing": "File not found",
+  "@recentMissing": {
+    "description": "Caption on a Recent card whose file was moved or deleted (P8-06)."
+  },
+  "recentMissingToast": "{title} was moved or deleted.",
+  "@recentMissingToast": {
+    "description": "Toast after clicking a Recent card whose file is gone.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "recentRemoveShort": "Remove",
+  "@recentRemoveShort": {
+    "description": "Toast button that takes a missing video off Recent."
+  },
   "osdVolume": "Volume {percent}%",
   "@osdVolume": {
     "description": "On-screen note after a volume change.",

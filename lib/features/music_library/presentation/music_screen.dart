@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:lume/core/theme/tokens.dart';
+import 'package:lume/core/widgets/empty_state.dart';
 import 'package:lume/core/widgets/toast.dart';
 import 'package:lume/data/db/database.dart';
 import 'package:lume/features/music_library/application/library_views.dart';
@@ -352,53 +353,8 @@ class _FirstRun extends ConsumerWidget {
   }
 }
 
-/// A centred icon, heading, text and button for an empty music view.
-class MusicEmptyState extends StatelessWidget {
-  const MusicEmptyState({
-    required this.icon,
-    required this.title,
-    this.body,
-    this.action,
-    super.key,
-  });
-
-  final IconData icon;
-  final String title;
-  final String? body;
-  final Widget? action;
-
-  @override
-  Widget build(BuildContext context) {
-    final body = this.body;
-    final action = this.action;
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: LumeSizes.emptyIcon, color: LumeColors.textTertiary),
-          const SizedBox(height: LumeSpacing.lg),
-          Text(
-            title,
-            textAlign: TextAlign.center,
-            style: LumeType.title.copyWith(color: LumeColors.textPrimary),
-          ),
-          if (body != null) ...[
-            const SizedBox(height: LumeSpacing.sm),
-            Text(
-              body,
-              textAlign: TextAlign.center,
-              style: LumeType.body.copyWith(color: LumeColors.textSecondary),
-            ),
-          ],
-          if (action != null) ...[
-            const SizedBox(height: LumeSpacing.xl),
-            action,
-          ],
-        ],
-      ),
-    );
-  }
-}
+/// The empty-state layout, shared with the rest of the app (P8-06).
+typedef MusicEmptyState = EmptyState;
 
 class _Tabs extends ConsumerStatefulWidget {
   const _Tabs();
