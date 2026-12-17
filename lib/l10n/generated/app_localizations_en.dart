@@ -158,6 +158,78 @@ class AppLocalizationsEn extends AppLocalizations {
   String get videoYesterday => 'Yesterday';
 
   @override
+  String videoLengthHours(int hours, int minutes) {
+    return '$hours h $minutes min';
+  }
+
+  @override
+  String videoLengthMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String get historyTitle => 'History';
+
+  @override
+  String get historyAll => 'All';
+
+  @override
+  String get historyInProgress => 'In progress';
+
+  @override
+  String get historyWatched => 'Watched';
+
+  @override
+  String get historySearch => 'Search history';
+
+  @override
+  String get historyToday => 'Today';
+
+  @override
+  String get historyYesterday => 'Yesterday';
+
+  @override
+  String get historyThisWeek => 'Earlier this week';
+
+  @override
+  String get historyOlder => 'Older';
+
+  @override
+  String get historyProgress => 'Progress';
+
+  @override
+  String get historyLastWatched => 'Last watched';
+
+  @override
+  String get historyLength => 'Length';
+
+  @override
+  String get historyNotStarted => 'Not started';
+
+  @override
+  String historySeeAll(int count) {
+    return 'See all $count';
+  }
+
+  @override
+  String get historyEmpty => 'Nothing here yet.';
+
+  @override
+  String historyNoMatch(String query) {
+    return 'No videos match “$query”.';
+  }
+
+  @override
+  String historyMore(String title) {
+    return 'More for $title';
+  }
+
+  @override
+  String historyPlay(String title) {
+    return 'Play $title';
+  }
+
+  @override
   String get recentContinue => 'Continue watching';
 
   @override

@@ -52,3 +52,26 @@ String lastWatchedLabel(BuildContext context, DateTime when, {DateTime? now}) {
 }
 
 DateTime _day(DateTime t) => DateTime(t.year, t.month, t.day);
+
+/// How long a video is, like "2 h 4 min" or "42 min" (V-04); null when
+/// Lume doesn't know yet.
+String? videoLength(AppLocalizations l10n, Duration duration) {
+  if (duration <= Duration.zero) return null;
+  final minutes = (duration.inSeconds / 60).round();
+  if (minutes < 60) return l10n.videoLengthMinutes(minutes);
+  return l10n.videoLengthHours(minutes ~/ 60, minutes % 60);
+}
+
+/// When a History row was played (V-04): the time today and yesterday
+/// (the group says the day), "Mon 22:14" within the week, else the date.
+String historyTime(BuildContext context, DateTime when, {DateTime? now}) {
+  final locale = Localizations.localeOf(context).toLanguageTag();
+  final today = _day(now ?? DateTime.now());
+  final days = (today.difference(_day(when)).inHours / 24).round();
+  if (days <= 1) return clockTime(context, when);
+  if (days < 7) {
+    return '${DateFormat.E(locale).format(when)} ${clockTime(context, when)}';
+  }
+  if (when.year == today.year) return DateFormat.MMMd(locale).format(when);
+  return DateFormat.yMMMd(locale).format(when);
+}

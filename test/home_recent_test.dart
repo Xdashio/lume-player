@@ -9,6 +9,7 @@ import 'package:lume/core/errors.dart';
 import 'package:lume/core/result.dart';
 import 'package:lume/features/home/application/recent_controller.dart';
 import 'package:lume/features/home/data/file_manager.dart';
+import 'package:lume/features/home/presentation/history_list.dart';
 import 'package:lume/features/home/presentation/home_screen.dart';
 import 'package:lume/features/home/presentation/recent_videos.dart';
 import 'package:lume/l10n/generated/app_localizations.dart';
@@ -63,6 +64,7 @@ void main() {
     Duration duration = Duration.zero,
     bool completed = false,
     bool missing = false,
+    DateTime? at,
   }) {
     final file = File('${dir.path}/$name.mkv')..writeAsStringSync('x');
     return RecentVideo(
@@ -73,6 +75,7 @@ void main() {
       duration: duration,
       completed: completed,
       missing: missing,
+      lastPlayed: at,
     );
   }
 
@@ -122,25 +125,60 @@ void main() {
     expect(find.byType(RecentVideoCard), findsNothing);
   });
 
-  testWidgets("a show's episodes stack into one card that plays on", (
+  testWidgets('History lists every video by day, with filter and search', (
     tester,
   ) async {
+    final now = DateTime.now();
     await pumpHome(tester, [
-      videoAt('Harbor.Lights.S01E02', completed: true),
-      videoAt('Harbor.Lights.S01E01', completed: true),
-      videoAt('Heat'),
-      videoAt('Harbor Lights - 1x03'),
+      videoAt(
+        'Arrival.2016.1080p',
+        position: const Duration(minutes: 30),
+        duration: const Duration(minutes: 117),
+        at: now,
+      ),
+      videoAt(
+        'Heat.1995',
+        position: const Duration(minutes: 170),
+        duration: const Duration(minutes: 170),
+        completed: true,
+        at: now.subtract(const Duration(days: 1)),
+      ),
+      videoAt(
+        'Harbor.Lights.S01E04',
+        at: now.subtract(const Duration(days: 9)),
+      ),
     ]);
 
-    expect(find.byType(RecentSeriesCard), findsOneWidget);
-    expect(find.text('Harbor Lights'), findsOneWidget);
-    expect(find.text('3 episodes, 2 watched'), findsOneWidget);
-    expect(find.byType(RecentVideoCard), findsOneWidget);
+    expect(find.text('History'), findsOneWidget);
+    expect(find.byType(HistoryRow), findsNWidgets(3));
+    expect(find.text('Today'), findsOneWidget);
+    expect(find.text('Yesterday'), findsWidgets);
+    expect(find.text('Older'), findsOneWidget);
+    expect(find.text('26%'), findsOneWidget);
+    expect(find.text('Watched'), findsWidgets);
+    expect(find.text('Not started'), findsOneWidget);
+    expect(find.text('2 h 50 min'), findsOneWidget);
 
-    await tester.tap(find.byType(RecentSeriesCard));
+    await tester.tap(find.text('In progress'));
     await tester.pumpAndSettle();
-    // The newest episode not yet watched.
-    expect(engine.calls.single.toString(), contains('Harbor Lights - 1x03'));
+    expect(find.byType(HistoryRow), findsOneWidget);
+
+    await tester.tap(find.text('All'));
+    await tester.enterText(find.byKey(const Key('history-search')), 'harbor');
+    await tester.pumpAndSettle();
+    expect(find.byType(HistoryRow), findsOneWidget);
+    expect(find.text('S1 E4'), findsOneWidget);
+
+    await tester.enterText(find.byKey(const Key('history-search')), 'zzz');
+    await tester.pumpAndSettle();
+    expect(find.text('No videos match \u201czzz\u201d.'), findsOneWidget);
+  });
+
+  testWidgets('a History row plays on click', (tester) async {
+    await pumpHome(tester, [videoAt('Heat.1995')]);
+    await tester.tap(find.byType(HistoryRow));
+    await tester.pumpAndSettle();
+    expect(engine.calls.single.toString(), contains('Heat.1995'));
   });
 
   testWidgets('Recent says how much is left, nothing for new or watched', (
@@ -162,16 +200,16 @@ void main() {
     ]);
 
     expect(find.text('Recent'), findsOneWidget);
-    expect(find.byType(RecentVideoCard), findsNWidgets(3));
-    // Arrival is unfinished: it leads Continue watching.
+    // Only Arrival is unfinished: it is the one Continue watching card,
+    // and History lists all three.
+    expect(find.byType(RecentVideoCard), findsOneWidget);
+    expect(find.byType(HistoryRow), findsNWidgets(3));
     expect(find.text('Continue watching'), findsOneWidget);
     expect(
-      tester.getTopLeft(find.text('Arrival')).dy,
-      lessThan(tester.getTopLeft(find.text('Earlier')).dy),
+      tester.getTopLeft(find.byType(RecentVideoCard)).dy,
+      lessThan(tester.getTopLeft(find.text('History')).dy),
     );
     expect(find.text('58 min left'), findsOneWidget);
-    expect(find.text('Earlier'), findsOneWidget);
-    expect(find.text('Watched'), findsNothing);
     expect(find.text('Play'), findsNothing);
     expect(find.textContaining('Open file'), findsOneWidget);
     expect(find.byType(HomeWelcome), findsNothing);
@@ -189,8 +227,9 @@ void main() {
       ),
       videoAt('Harbor.Lights.S01E04.720p.WEB-DL'),
     ]);
-    expect(find.text('Captain America Civil War'), findsOneWidget);
-    expect(find.text('2016'), findsOneWidget);
+    // Once on its Continue watching card, once in History.
+    expect(find.text('Captain America Civil War'), findsNWidgets(2));
+    expect(find.text('2016'), findsNWidgets(2));
     expect(find.text('1 h 47 min left'), findsOneWidget);
     expect(find.text(raw), findsNothing);
     expect(find.text('Harbor Lights'), findsOneWidget);
@@ -266,7 +305,7 @@ void main() {
     );
     await pumpHome(tester, [video]);
 
-    await tester.tap(find.text('Arrival'));
+    await tester.tap(find.text('Arrival').first);
     await tester.pumpAndSettle();
 
     expect(
