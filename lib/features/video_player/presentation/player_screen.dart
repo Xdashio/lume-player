@@ -8,12 +8,10 @@ import 'package:lume/core/widgets/toast.dart';
 import 'package:lume/features/home/application/recent_controller.dart'
     show fileManagerProvider;
 import 'package:lume/features/open_files/presentation/file_drop_target.dart';
-<<<<<<< HEAD
-import 'package:lume/features/video_player/application/mini_player.dart';
-=======
+import 'package:lume/features/open_files/presentation/open_files_scope.dart';
 import 'package:lume/features/video_player/application/folder_playlist.dart';
+import 'package:lume/features/video_player/application/mini_player.dart';
 import 'package:lume/features/video_player/application/screenshots.dart';
->>>>>>> origin/p8/03-video-extras
 import 'package:lume/features/video_player/application/sleep_timer.dart';
 import 'package:lume/features/video_player/application/subtitle_style.dart';
 import 'package:lume/features/video_player/presentation/panel/audio_page.dart'
@@ -23,6 +21,7 @@ import 'package:lume/features/video_player/presentation/panel/panel_home.dart';
 import 'package:lume/features/video_player/presentation/widgets/auto_hide.dart';
 import 'package:lume/features/video_player/presentation/widgets/control_bar.dart';
 import 'package:lume/features/video_player/presentation/widgets/mini_player_view.dart';
+import 'package:lume/features/video_player/presentation/widgets/open_failed_view.dart';
 import 'package:lume/features/video_player/presentation/widgets/player_osd.dart';
 import 'package:lume/features/video_player/presentation/widgets/player_shortcuts.dart';
 import 'package:lume/features/video_player/presentation/widgets/player_top_bar.dart';
@@ -265,10 +264,10 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
       onToggleFullscreen: () => unawaited(_toggleFullscreen()),
       isFullscreen: _isFullscreen,
       isPanelOpen: _panelOpen,
-<<<<<<< HEAD
       onTogglePanel: mini ? null : _togglePanel,
       isMiniPlayer: mini,
       onToggleMiniPlayer: () => unawaited(_toggleMiniPlayer()),
+      onScreenshot: _takeScreenshot,
       child: mini
           ? _buildMiniPlayer(player, l10n)
           : _buildScreen(player, l10n, fade),
@@ -293,11 +292,6 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
           PlayerOsd(controller: _osd),
         ],
       ),
-=======
-      onTogglePanel: _togglePanel,
-      onScreenshot: _takeScreenshot,
-      child: _buildScreen(player, l10n, fade),
->>>>>>> origin/p8/03-video-extras
     );
   }
 
@@ -333,7 +327,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
   ) {
     return AutoHide(
       // Controls stay up while the panel is open.
-      active: player.playing && !_panelOpen,
+      active: player.playing && !_panelOpen && !player.openFailed,
       builder: (context, visible) => Scaffold(
         backgroundColor: LumeColors.bg,
         // Drop a video to replace it, a subtitle to load it (docs/07).
@@ -347,6 +341,16 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
               // Subtitles: above the video, lifted over the control bar
               // while it shows. C key hides them.
               _buildSubtitles(player, l10n, aboveControls: visible),
+
+              // The file couldn't be played (P8-06): say so instead of a
+              // black screen, with a way out.
+              if (player.openFailed)
+                OpenFailedView(
+                  fileName: failedFileName(player.media),
+                  onOpenAnother: () =>
+                      unawaited(pickAndOpenFiles(context, ref)),
+                  onBack: () => context.go('/home'),
+                ),
 
               // Layers 2-4: scrims, top bar, control bar - fade together.
               IgnorePointer(
@@ -364,7 +368,8 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
                         onBack: _leave,
                         title: pausedTitle(player),
                       ),
-                      _buildControlBar(player),
+                      // Nothing to control when the file can't play.
+                      if (!player.openFailed) _buildControlBar(player),
                     ],
                   ),
                 ),
@@ -400,34 +405,14 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
   Widget _buildVideoLayer(PlayerState player) {
     return Listener(
       onPointerSignal: _onVideoWheel,
-<<<<<<< HEAD
-      child: GestureDetector(
-        onTap: () => unawaited(_controller.playOrPause()),
-        onDoubleTap: () => unawaited(_toggleFullscreen()),
-        behavior: HitTestBehavior.opaque,
-        child: _buildVideo(player),
-=======
       child: VideoContextMenu(
         onScreenshot: _takeScreenshot,
         child: GestureDetector(
           onTap: () => unawaited(_controller.playOrPause()),
           onDoubleTap: () => unawaited(_toggleFullscreen()),
           behavior: HitTestBehavior.opaque,
-          // Lume draws the subtitles itself (SubtitleOverlay).
-          child: Video(
-            controller: _videoController,
-            controls: null,
-            fit: switch (player.zoom) {
-              ZoomMode.original => BoxFit.contain,
-              ZoomMode.fill => BoxFit.cover,
-              ZoomMode.stretch => BoxFit.fill,
-            },
-            subtitleViewConfiguration: const SubtitleViewConfiguration(
-              visible: false,
-            ),
-          ),
+          child: _buildVideo(player),
         ),
->>>>>>> origin/p8/03-video-extras
       ),
     );
   }

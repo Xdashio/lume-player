@@ -93,6 +93,7 @@ class RecentVideos extends ConsumerWidget {
 /// What a Recent card's caption says: "Resume 1:02:13", "Watched" or
 /// "Play".
 String recentCaption(AppLocalizations l10n, RecentVideo video) {
+  if (video.missing) return l10n.recentMissing;
   if (video.completed) return l10n.recentWatched;
   final at = video.resumeAt;
   if (at != null) return l10n.recentResume(formatPlaybackTime(at));
@@ -131,7 +132,9 @@ class RecentVideoCard extends ConsumerWidget {
         child: InkWell(
           borderRadius: BorderRadius.circular(LumeRadius.md),
           hoverColor: LumeColors.controlHover,
-          onTap: () => openDroppedFiles(context, ref, [video.path]),
+          onTap: video.missing
+              ? () => _explainMissing(context, ref)
+              : () => openDroppedFiles(context, ref, [video.path]),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -142,11 +145,23 @@ class RecentVideoCard extends ConsumerWidget {
                   child: Stack(
                     fit: StackFit.expand,
                     children: [
-                      _Thumbnail(video: video),
-                      Align(
-                        alignment: Alignment.bottomCenter,
-                        child: _Progress(value: video.progress),
+                      Opacity(
+                        opacity: video.missing ? 0.35 : 1,
+                        child: _Thumbnail(video: video),
                       ),
+                      if (video.missing)
+                        const Center(
+                          child: Icon(
+                            LucideIcons.fileWarning,
+                            size: LumeSizes.dropZoneIcon,
+                            color: LumeColors.textSecondary,
+                          ),
+                        )
+                      else
+                        Align(
+                          alignment: Alignment.bottomCenter,
+                          child: _Progress(value: video.progress),
+                        ),
                     ],
                   ),
                 ),
@@ -170,6 +185,24 @@ class RecentVideoCard extends ConsumerWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  /// A missing file can't play: say so, and offer to take it off Recent.
+  void _explainMissing(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final controller = ref.read(recentControllerProvider.notifier);
+    unawaited(
+      showToast(
+        context,
+        l10n.recentMissingToast(video.title),
+        actions: [
+          (
+            label: l10n.recentRemoveShort,
+            onPressed: () => unawaited(controller.remove(video.mediaKey)),
+          ),
+        ],
       ),
     );
   }

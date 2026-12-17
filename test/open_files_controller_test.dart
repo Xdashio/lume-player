@@ -206,7 +206,10 @@ void main() {
 
   test('player open clears an earlier error', () async {
     engine.emit(const EngineEvent.error('bad file'));
-    await Future<void>.delayed(Duration.zero);
+    // An error before anything loads becomes a failed open after a grace.
+    await Future<void>.delayed(
+      openFailGrace + const Duration(milliseconds: 100),
+    );
     expect(container.read(playerControllerProvider).error, 'bad file');
 
     await opener().openPaths([file('film.mkv')]);

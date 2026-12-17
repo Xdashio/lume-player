@@ -85,6 +85,10 @@ abstract class PlayerState with _$PlayerState {
   /// Whether media is loaded (duration > 0).
   bool get isLoaded => duration > Duration.zero;
 
+  /// The file couldn't be opened or played: damaged, cut short or in a
+  /// format mpv can't read (P8-06). Cleared by the next open.
+  bool get openFailed => error != null && !isLoaded;
+
   /// Playback progress 0.0–1.0.
   double get progress {
     if (duration <= Duration.zero) return 0;

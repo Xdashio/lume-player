@@ -368,21 +368,6 @@ void main() {
       ]);
     });
 
-<<<<<<< HEAD
-    testWidgets('S does nothing yet', (tester) async {
-      await pump(tester);
-      await load(tester);
-      await press(tester, LogicalKeyboardKey.keyS);
-=======
-    testWidgets('P does nothing yet', (tester) async {
-      await pump(tester);
-      await load(tester);
-      await press(tester, LogicalKeyboardKey.keyP);
->>>>>>> origin/p8/03-video-extras
-      expect(calls(), isEmpty);
-      expect(messages, isEmpty);
-    });
-
     testWidgets('P turns the mini-player on and off', (tester) async {
       await pump(tester);
       await load(tester);

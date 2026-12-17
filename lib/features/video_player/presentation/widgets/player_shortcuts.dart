@@ -218,12 +218,9 @@ class PlayerShortcuts extends ConsumerWidget {
     required this.isFullscreen,
     this.isPanelOpen = false,
     this.onTogglePanel,
-<<<<<<< HEAD
     this.isMiniPlayer = false,
     this.onToggleMiniPlayer,
-=======
     this.onScreenshot,
->>>>>>> origin/p8/03-video-extras
     super.key,
   });
 
@@ -238,16 +235,13 @@ class PlayerShortcuts extends ConsumerWidget {
   /// G key: open or close the settings panel.
   final VoidCallback? onTogglePanel;
 
-<<<<<<< HEAD
   /// Whether the mini-player is on: Esc then goes back to the full window.
   final bool isMiniPlayer;
 
   /// Mini-player on/off (P, and Esc while it is on).
   final VoidCallback? onToggleMiniPlayer;
-=======
   /// S key: save a screenshot.
   final VoidCallback? onScreenshot;
->>>>>>> origin/p8/03-video-extras
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -399,19 +393,8 @@ class PlayerShortcuts extends ConsumerWidget {
           }
         }),
       ),
-<<<<<<< HEAD
-      // Not wired yet: the key is claimed so it doesn't reach anything
-      // else, and does nothing until its phase. Like the others it stands
-      // aside while a text box has focus, so S can be typed.
-      ScreenshotIntent: on<ScreenshotIntent>((_) {}),
-      MiniPlayerIntent: on<MiniPlayerIntent>((_) => onToggleMiniPlayer?.call()),
-=======
       ScreenshotIntent: on<ScreenshotIntent>((_) => onScreenshot?.call()),
-      // Not wired yet: the key is claimed so it doesn't reach anything
-      // else, and does nothing until its phase. Like the others it stands
-      // aside while a text box has focus, so P can be typed.
-      MiniPlayerIntent: on<MiniPlayerIntent>((_) {}),
->>>>>>> origin/p8/03-video-extras
+      MiniPlayerIntent: on<MiniPlayerIntent>((_) => onToggleMiniPlayer?.call()),
       SettingsPanelIntent: on<SettingsPanelIntent>(
         (_) => onTogglePanel?.call(),
       ),

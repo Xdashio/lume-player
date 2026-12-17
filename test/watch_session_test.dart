@@ -121,6 +121,20 @@ void main() {
       expect(calls().where((c) => c.startsWith('seek')), isEmpty);
     });
 
+    test('a file that fails to open is kept off Recent (P8-06)', () async {
+      await start();
+      final bad = video('bad.mkv');
+      await container.read(playerControllerProvider.notifier).open([bad]);
+      await emit(EngineEvent.playlist(Playlist([Media(bad)])));
+      await emit(const EngineEvent.error('Failed to recognize file format.'));
+      await Future<void>.delayed(
+        openFailGrace + const Duration(milliseconds: 150),
+      );
+
+      expect(container.read(playerControllerProvider).openFailed, isTrue);
+      expect((await row(bad))?.lastPlayedAt, isNull);
+    });
+
     test('ask: a file stopped partway offers to resume', () async {
       await start();
       final a = video('a.mkv');

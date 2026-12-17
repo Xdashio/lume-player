@@ -20,6 +20,7 @@ class RecentVideo {
     required this.duration,
     required this.completed,
     this.thumbnail,
+    this.missing = false,
   });
 
   /// The media key (docs/03).
@@ -43,6 +44,10 @@ class RecentVideo {
   /// The thumbnail taken at 10%, when there is one.
   final File? thumbnail;
 
+  /// Whether the file is no longer where it was opened from (moved or
+  /// deleted, P8-06). Streams and URLs are never missing.
+  final bool missing;
+
   /// Watched share 0.0–1.0 for the progress bar.
   double get progress {
     if (completed) return 1;
@@ -52,6 +57,19 @@ class RecentVideo {
 
   /// Where it would resume, or null when it would start at the beginning.
   Duration? get resumeAt => resumePoint(position, duration);
+}
+
+/// Whether [path] is a local file that no longer exists. A URL such as
+/// `https://` is never missing: Lume can't tell without opening it.
+bool isMissingFile(String path) {
+  final scheme = RegExp('^([a-zA-Z][a-zA-Z0-9+.-]+)://').firstMatch(path);
+  if (scheme != null && scheme.group(1)!.toLowerCase() != 'file') return false;
+  final local = scheme != null ? Uri.parse(path).toFilePath() : path;
+  try {
+    return !File(local).existsSync();
+  } on Object {
+    return false;
+  }
 }
 
 /// Shows the system file manager; tests override it.
@@ -81,6 +99,7 @@ class RecentController extends _$RecentController {
             duration: Duration(milliseconds: row.durationMs ?? 0),
             completed: row.completed,
             thumbnail: _thumbnail(thumbnails, row.mediaKey),
+            missing: isMissingFile(row.path),
           ),
       ],
     );
