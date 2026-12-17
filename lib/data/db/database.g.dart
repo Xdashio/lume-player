@@ -1814,6 +1814,998 @@ class LibraryFoldersCompanion extends UpdateCompanion<LibraryFolder> {
   }
 }
 
+class $VideoFoldersTable extends VideoFolders
+    with TableInfo<$VideoFoldersTable, VideoFolder> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $VideoFoldersTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _pathMeta = const VerificationMeta('path');
+  @override
+  late final GeneratedColumn<String> path = GeneratedColumn<String>(
+    'path',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'),
+  );
+  static const VerificationMeta _addedAtMeta = const VerificationMeta(
+    'addedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> addedAt = GeneratedColumn<DateTime>(
+    'added_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _lastScanAtMeta = const VerificationMeta(
+    'lastScanAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> lastScanAt = GeneratedColumn<DateTime>(
+    'last_scan_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, path, addedAt, lastScanAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'video_folders';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<VideoFolder> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('path')) {
+      context.handle(
+        _pathMeta,
+        path.isAcceptableOrUnknown(data['path']!, _pathMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_pathMeta);
+    }
+    if (data.containsKey('added_at')) {
+      context.handle(
+        _addedAtMeta,
+        addedAt.isAcceptableOrUnknown(data['added_at']!, _addedAtMeta),
+      );
+    }
+    if (data.containsKey('last_scan_at')) {
+      context.handle(
+        _lastScanAtMeta,
+        lastScanAt.isAcceptableOrUnknown(
+          data['last_scan_at']!,
+          _lastScanAtMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  VideoFolder map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return VideoFolder(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      path: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}path'],
+      )!,
+      addedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}added_at'],
+      )!,
+      lastScanAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}last_scan_at'],
+      ),
+    );
+  }
+
+  @override
+  $VideoFoldersTable createAlias(String alias) {
+    return $VideoFoldersTable(attachedDatabase, alias);
+  }
+}
+
+class VideoFolder extends DataClass implements Insertable<VideoFolder> {
+  final int id;
+  final String path;
+  final DateTime addedAt;
+  final DateTime? lastScanAt;
+  const VideoFolder({
+    required this.id,
+    required this.path,
+    required this.addedAt,
+    this.lastScanAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['path'] = Variable<String>(path);
+    map['added_at'] = Variable<DateTime>(addedAt);
+    if (!nullToAbsent || lastScanAt != null) {
+      map['last_scan_at'] = Variable<DateTime>(lastScanAt);
+    }
+    return map;
+  }
+
+  VideoFoldersCompanion toCompanion(bool nullToAbsent) {
+    return VideoFoldersCompanion(
+      id: Value(id),
+      path: Value(path),
+      addedAt: Value(addedAt),
+      lastScanAt: lastScanAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastScanAt),
+    );
+  }
+
+  factory VideoFolder.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return VideoFolder(
+      id: serializer.fromJson<int>(json['id']),
+      path: serializer.fromJson<String>(json['path']),
+      addedAt: serializer.fromJson<DateTime>(json['addedAt']),
+      lastScanAt: serializer.fromJson<DateTime?>(json['lastScanAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'path': serializer.toJson<String>(path),
+      'addedAt': serializer.toJson<DateTime>(addedAt),
+      'lastScanAt': serializer.toJson<DateTime?>(lastScanAt),
+    };
+  }
+
+  VideoFolder copyWith({
+    int? id,
+    String? path,
+    DateTime? addedAt,
+    Value<DateTime?> lastScanAt = const Value.absent(),
+  }) => VideoFolder(
+    id: id ?? this.id,
+    path: path ?? this.path,
+    addedAt: addedAt ?? this.addedAt,
+    lastScanAt: lastScanAt.present ? lastScanAt.value : this.lastScanAt,
+  );
+  VideoFolder copyWithCompanion(VideoFoldersCompanion data) {
+    return VideoFolder(
+      id: data.id.present ? data.id.value : this.id,
+      path: data.path.present ? data.path.value : this.path,
+      addedAt: data.addedAt.present ? data.addedAt.value : this.addedAt,
+      lastScanAt: data.lastScanAt.present
+          ? data.lastScanAt.value
+          : this.lastScanAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('VideoFolder(')
+          ..write('id: $id, ')
+          ..write('path: $path, ')
+          ..write('addedAt: $addedAt, ')
+          ..write('lastScanAt: $lastScanAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, path, addedAt, lastScanAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is VideoFolder &&
+          other.id == this.id &&
+          other.path == this.path &&
+          other.addedAt == this.addedAt &&
+          other.lastScanAt == this.lastScanAt);
+}
+
+class VideoFoldersCompanion extends UpdateCompanion<VideoFolder> {
+  final Value<int> id;
+  final Value<String> path;
+  final Value<DateTime> addedAt;
+  final Value<DateTime?> lastScanAt;
+  const VideoFoldersCompanion({
+    this.id = const Value.absent(),
+    this.path = const Value.absent(),
+    this.addedAt = const Value.absent(),
+    this.lastScanAt = const Value.absent(),
+  });
+  VideoFoldersCompanion.insert({
+    this.id = const Value.absent(),
+    required String path,
+    this.addedAt = const Value.absent(),
+    this.lastScanAt = const Value.absent(),
+  }) : path = Value(path);
+  static Insertable<VideoFolder> custom({
+    Expression<int>? id,
+    Expression<String>? path,
+    Expression<DateTime>? addedAt,
+    Expression<DateTime>? lastScanAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (path != null) 'path': path,
+      if (addedAt != null) 'added_at': addedAt,
+      if (lastScanAt != null) 'last_scan_at': lastScanAt,
+    });
+  }
+
+  VideoFoldersCompanion copyWith({
+    Value<int>? id,
+    Value<String>? path,
+    Value<DateTime>? addedAt,
+    Value<DateTime?>? lastScanAt,
+  }) {
+    return VideoFoldersCompanion(
+      id: id ?? this.id,
+      path: path ?? this.path,
+      addedAt: addedAt ?? this.addedAt,
+      lastScanAt: lastScanAt ?? this.lastScanAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (path.present) {
+      map['path'] = Variable<String>(path.value);
+    }
+    if (addedAt.present) {
+      map['added_at'] = Variable<DateTime>(addedAt.value);
+    }
+    if (lastScanAt.present) {
+      map['last_scan_at'] = Variable<DateTime>(lastScanAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('VideoFoldersCompanion(')
+          ..write('id: $id, ')
+          ..write('path: $path, ')
+          ..write('addedAt: $addedAt, ')
+          ..write('lastScanAt: $lastScanAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $VideoItemsTable extends VideoItems
+    with TableInfo<$VideoItemsTable, VideoItem> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $VideoItemsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _pathMeta = const VerificationMeta('path');
+  @override
+  late final GeneratedColumn<String> path = GeneratedColumn<String>(
+    'path',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'),
+  );
+  static const VerificationMeta _folderIdMeta = const VerificationMeta(
+    'folderId',
+  );
+  @override
+  late final GeneratedColumn<int> folderId = GeneratedColumn<int>(
+    'folder_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES video_folders (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _mediaKeyMeta = const VerificationMeta(
+    'mediaKey',
+  );
+  @override
+  late final GeneratedColumn<String> mediaKey = GeneratedColumn<String>(
+    'media_key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sizeMeta = const VerificationMeta('size');
+  @override
+  late final GeneratedColumn<int> size = GeneratedColumn<int>(
+    'size',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _mtimeMeta = const VerificationMeta('mtime');
+  @override
+  late final GeneratedColumn<int> mtime = GeneratedColumn<int>(
+    'mtime',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _kindMeta = const VerificationMeta('kind');
+  @override
+  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
+    'kind',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  @override
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+    'title',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _yearMeta = const VerificationMeta('year');
+  @override
+  late final GeneratedColumn<int> year = GeneratedColumn<int>(
+    'year',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _seasonMeta = const VerificationMeta('season');
+  @override
+  late final GeneratedColumn<int> season = GeneratedColumn<int>(
+    'season',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _episodeMeta = const VerificationMeta(
+    'episode',
+  );
+  @override
+  late final GeneratedColumn<int> episode = GeneratedColumn<int>(
+    'episode',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _addedAtMeta = const VerificationMeta(
+    'addedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> addedAt = GeneratedColumn<DateTime>(
+    'added_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    path,
+    folderId,
+    mediaKey,
+    size,
+    mtime,
+    kind,
+    title,
+    year,
+    season,
+    episode,
+    addedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'video_items';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<VideoItem> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('path')) {
+      context.handle(
+        _pathMeta,
+        path.isAcceptableOrUnknown(data['path']!, _pathMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_pathMeta);
+    }
+    if (data.containsKey('folder_id')) {
+      context.handle(
+        _folderIdMeta,
+        folderId.isAcceptableOrUnknown(data['folder_id']!, _folderIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_folderIdMeta);
+    }
+    if (data.containsKey('media_key')) {
+      context.handle(
+        _mediaKeyMeta,
+        mediaKey.isAcceptableOrUnknown(data['media_key']!, _mediaKeyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_mediaKeyMeta);
+    }
+    if (data.containsKey('size')) {
+      context.handle(
+        _sizeMeta,
+        size.isAcceptableOrUnknown(data['size']!, _sizeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sizeMeta);
+    }
+    if (data.containsKey('mtime')) {
+      context.handle(
+        _mtimeMeta,
+        mtime.isAcceptableOrUnknown(data['mtime']!, _mtimeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_mtimeMeta);
+    }
+    if (data.containsKey('kind')) {
+      context.handle(
+        _kindMeta,
+        kind.isAcceptableOrUnknown(data['kind']!, _kindMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_kindMeta);
+    }
+    if (data.containsKey('title')) {
+      context.handle(
+        _titleMeta,
+        title.isAcceptableOrUnknown(data['title']!, _titleMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_titleMeta);
+    }
+    if (data.containsKey('year')) {
+      context.handle(
+        _yearMeta,
+        year.isAcceptableOrUnknown(data['year']!, _yearMeta),
+      );
+    }
+    if (data.containsKey('season')) {
+      context.handle(
+        _seasonMeta,
+        season.isAcceptableOrUnknown(data['season']!, _seasonMeta),
+      );
+    }
+    if (data.containsKey('episode')) {
+      context.handle(
+        _episodeMeta,
+        episode.isAcceptableOrUnknown(data['episode']!, _episodeMeta),
+      );
+    }
+    if (data.containsKey('added_at')) {
+      context.handle(
+        _addedAtMeta,
+        addedAt.isAcceptableOrUnknown(data['added_at']!, _addedAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  VideoItem map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return VideoItem(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      path: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}path'],
+      )!,
+      folderId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}folder_id'],
+      )!,
+      mediaKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}media_key'],
+      )!,
+      size: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}size'],
+      )!,
+      mtime: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}mtime'],
+      )!,
+      kind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kind'],
+      )!,
+      title: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title'],
+      )!,
+      year: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}year'],
+      ),
+      season: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}season'],
+      ),
+      episode: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}episode'],
+      ),
+      addedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}added_at'],
+      )!,
+    );
+  }
+
+  @override
+  $VideoItemsTable createAlias(String alias) {
+    return $VideoItemsTable(attachedDatabase, alias);
+  }
+}
+
+class VideoItem extends DataClass implements Insertable<VideoItem> {
+  final int id;
+  final String path;
+  final int folderId;
+  final String mediaKey;
+  final int size;
+  final int mtime;
+
+  /// `movie`, `episode` or `other`, from the file name.
+  final String kind;
+
+  /// The clean title: the film, or the show for an episode.
+  final String title;
+  final int? year;
+  final int? season;
+  final int? episode;
+
+  /// When the scan first found it (Added lately).
+  final DateTime addedAt;
+  const VideoItem({
+    required this.id,
+    required this.path,
+    required this.folderId,
+    required this.mediaKey,
+    required this.size,
+    required this.mtime,
+    required this.kind,
+    required this.title,
+    this.year,
+    this.season,
+    this.episode,
+    required this.addedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['path'] = Variable<String>(path);
+    map['folder_id'] = Variable<int>(folderId);
+    map['media_key'] = Variable<String>(mediaKey);
+    map['size'] = Variable<int>(size);
+    map['mtime'] = Variable<int>(mtime);
+    map['kind'] = Variable<String>(kind);
+    map['title'] = Variable<String>(title);
+    if (!nullToAbsent || year != null) {
+      map['year'] = Variable<int>(year);
+    }
+    if (!nullToAbsent || season != null) {
+      map['season'] = Variable<int>(season);
+    }
+    if (!nullToAbsent || episode != null) {
+      map['episode'] = Variable<int>(episode);
+    }
+    map['added_at'] = Variable<DateTime>(addedAt);
+    return map;
+  }
+
+  VideoItemsCompanion toCompanion(bool nullToAbsent) {
+    return VideoItemsCompanion(
+      id: Value(id),
+      path: Value(path),
+      folderId: Value(folderId),
+      mediaKey: Value(mediaKey),
+      size: Value(size),
+      mtime: Value(mtime),
+      kind: Value(kind),
+      title: Value(title),
+      year: year == null && nullToAbsent ? const Value.absent() : Value(year),
+      season: season == null && nullToAbsent
+          ? const Value.absent()
+          : Value(season),
+      episode: episode == null && nullToAbsent
+          ? const Value.absent()
+          : Value(episode),
+      addedAt: Value(addedAt),
+    );
+  }
+
+  factory VideoItem.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return VideoItem(
+      id: serializer.fromJson<int>(json['id']),
+      path: serializer.fromJson<String>(json['path']),
+      folderId: serializer.fromJson<int>(json['folderId']),
+      mediaKey: serializer.fromJson<String>(json['mediaKey']),
+      size: serializer.fromJson<int>(json['size']),
+      mtime: serializer.fromJson<int>(json['mtime']),
+      kind: serializer.fromJson<String>(json['kind']),
+      title: serializer.fromJson<String>(json['title']),
+      year: serializer.fromJson<int?>(json['year']),
+      season: serializer.fromJson<int?>(json['season']),
+      episode: serializer.fromJson<int?>(json['episode']),
+      addedAt: serializer.fromJson<DateTime>(json['addedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'path': serializer.toJson<String>(path),
+      'folderId': serializer.toJson<int>(folderId),
+      'mediaKey': serializer.toJson<String>(mediaKey),
+      'size': serializer.toJson<int>(size),
+      'mtime': serializer.toJson<int>(mtime),
+      'kind': serializer.toJson<String>(kind),
+      'title': serializer.toJson<String>(title),
+      'year': serializer.toJson<int?>(year),
+      'season': serializer.toJson<int?>(season),
+      'episode': serializer.toJson<int?>(episode),
+      'addedAt': serializer.toJson<DateTime>(addedAt),
+    };
+  }
+
+  VideoItem copyWith({
+    int? id,
+    String? path,
+    int? folderId,
+    String? mediaKey,
+    int? size,
+    int? mtime,
+    String? kind,
+    String? title,
+    Value<int?> year = const Value.absent(),
+    Value<int?> season = const Value.absent(),
+    Value<int?> episode = const Value.absent(),
+    DateTime? addedAt,
+  }) => VideoItem(
+    id: id ?? this.id,
+    path: path ?? this.path,
+    folderId: folderId ?? this.folderId,
+    mediaKey: mediaKey ?? this.mediaKey,
+    size: size ?? this.size,
+    mtime: mtime ?? this.mtime,
+    kind: kind ?? this.kind,
+    title: title ?? this.title,
+    year: year.present ? year.value : this.year,
+    season: season.present ? season.value : this.season,
+    episode: episode.present ? episode.value : this.episode,
+    addedAt: addedAt ?? this.addedAt,
+  );
+  VideoItem copyWithCompanion(VideoItemsCompanion data) {
+    return VideoItem(
+      id: data.id.present ? data.id.value : this.id,
+      path: data.path.present ? data.path.value : this.path,
+      folderId: data.folderId.present ? data.folderId.value : this.folderId,
+      mediaKey: data.mediaKey.present ? data.mediaKey.value : this.mediaKey,
+      size: data.size.present ? data.size.value : this.size,
+      mtime: data.mtime.present ? data.mtime.value : this.mtime,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      title: data.title.present ? data.title.value : this.title,
+      year: data.year.present ? data.year.value : this.year,
+      season: data.season.present ? data.season.value : this.season,
+      episode: data.episode.present ? data.episode.value : this.episode,
+      addedAt: data.addedAt.present ? data.addedAt.value : this.addedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('VideoItem(')
+          ..write('id: $id, ')
+          ..write('path: $path, ')
+          ..write('folderId: $folderId, ')
+          ..write('mediaKey: $mediaKey, ')
+          ..write('size: $size, ')
+          ..write('mtime: $mtime, ')
+          ..write('kind: $kind, ')
+          ..write('title: $title, ')
+          ..write('year: $year, ')
+          ..write('season: $season, ')
+          ..write('episode: $episode, ')
+          ..write('addedAt: $addedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    path,
+    folderId,
+    mediaKey,
+    size,
+    mtime,
+    kind,
+    title,
+    year,
+    season,
+    episode,
+    addedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is VideoItem &&
+          other.id == this.id &&
+          other.path == this.path &&
+          other.folderId == this.folderId &&
+          other.mediaKey == this.mediaKey &&
+          other.size == this.size &&
+          other.mtime == this.mtime &&
+          other.kind == this.kind &&
+          other.title == this.title &&
+          other.year == this.year &&
+          other.season == this.season &&
+          other.episode == this.episode &&
+          other.addedAt == this.addedAt);
+}
+
+class VideoItemsCompanion extends UpdateCompanion<VideoItem> {
+  final Value<int> id;
+  final Value<String> path;
+  final Value<int> folderId;
+  final Value<String> mediaKey;
+  final Value<int> size;
+  final Value<int> mtime;
+  final Value<String> kind;
+  final Value<String> title;
+  final Value<int?> year;
+  final Value<int?> season;
+  final Value<int?> episode;
+  final Value<DateTime> addedAt;
+  const VideoItemsCompanion({
+    this.id = const Value.absent(),
+    this.path = const Value.absent(),
+    this.folderId = const Value.absent(),
+    this.mediaKey = const Value.absent(),
+    this.size = const Value.absent(),
+    this.mtime = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.title = const Value.absent(),
+    this.year = const Value.absent(),
+    this.season = const Value.absent(),
+    this.episode = const Value.absent(),
+    this.addedAt = const Value.absent(),
+  });
+  VideoItemsCompanion.insert({
+    this.id = const Value.absent(),
+    required String path,
+    required int folderId,
+    required String mediaKey,
+    required int size,
+    required int mtime,
+    required String kind,
+    required String title,
+    this.year = const Value.absent(),
+    this.season = const Value.absent(),
+    this.episode = const Value.absent(),
+    this.addedAt = const Value.absent(),
+  }) : path = Value(path),
+       folderId = Value(folderId),
+       mediaKey = Value(mediaKey),
+       size = Value(size),
+       mtime = Value(mtime),
+       kind = Value(kind),
+       title = Value(title);
+  static Insertable<VideoItem> custom({
+    Expression<int>? id,
+    Expression<String>? path,
+    Expression<int>? folderId,
+    Expression<String>? mediaKey,
+    Expression<int>? size,
+    Expression<int>? mtime,
+    Expression<String>? kind,
+    Expression<String>? title,
+    Expression<int>? year,
+    Expression<int>? season,
+    Expression<int>? episode,
+    Expression<DateTime>? addedAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (path != null) 'path': path,
+      if (folderId != null) 'folder_id': folderId,
+      if (mediaKey != null) 'media_key': mediaKey,
+      if (size != null) 'size': size,
+      if (mtime != null) 'mtime': mtime,
+      if (kind != null) 'kind': kind,
+      if (title != null) 'title': title,
+      if (year != null) 'year': year,
+      if (season != null) 'season': season,
+      if (episode != null) 'episode': episode,
+      if (addedAt != null) 'added_at': addedAt,
+    });
+  }
+
+  VideoItemsCompanion copyWith({
+    Value<int>? id,
+    Value<String>? path,
+    Value<int>? folderId,
+    Value<String>? mediaKey,
+    Value<int>? size,
+    Value<int>? mtime,
+    Value<String>? kind,
+    Value<String>? title,
+    Value<int?>? year,
+    Value<int?>? season,
+    Value<int?>? episode,
+    Value<DateTime>? addedAt,
+  }) {
+    return VideoItemsCompanion(
+      id: id ?? this.id,
+      path: path ?? this.path,
+      folderId: folderId ?? this.folderId,
+      mediaKey: mediaKey ?? this.mediaKey,
+      size: size ?? this.size,
+      mtime: mtime ?? this.mtime,
+      kind: kind ?? this.kind,
+      title: title ?? this.title,
+      year: year ?? this.year,
+      season: season ?? this.season,
+      episode: episode ?? this.episode,
+      addedAt: addedAt ?? this.addedAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (path.present) {
+      map['path'] = Variable<String>(path.value);
+    }
+    if (folderId.present) {
+      map['folder_id'] = Variable<int>(folderId.value);
+    }
+    if (mediaKey.present) {
+      map['media_key'] = Variable<String>(mediaKey.value);
+    }
+    if (size.present) {
+      map['size'] = Variable<int>(size.value);
+    }
+    if (mtime.present) {
+      map['mtime'] = Variable<int>(mtime.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<String>(kind.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (year.present) {
+      map['year'] = Variable<int>(year.value);
+    }
+    if (season.present) {
+      map['season'] = Variable<int>(season.value);
+    }
+    if (episode.present) {
+      map['episode'] = Variable<int>(episode.value);
+    }
+    if (addedAt.present) {
+      map['added_at'] = Variable<DateTime>(addedAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('VideoItemsCompanion(')
+          ..write('id: $id, ')
+          ..write('path: $path, ')
+          ..write('folderId: $folderId, ')
+          ..write('mediaKey: $mediaKey, ')
+          ..write('size: $size, ')
+          ..write('mtime: $mtime, ')
+          ..write('kind: $kind, ')
+          ..write('title: $title, ')
+          ..write('year: $year, ')
+          ..write('season: $season, ')
+          ..write('episode: $episode, ')
+          ..write('addedAt: $addedAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $AlbumsTable extends Albums with TableInfo<$AlbumsTable, Album> {
   @override
   final GeneratedDatabase attachedDatabase;
@@ -5272,6 +6264,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $ExternalSubtitlesTable externalSubtitles =
       $ExternalSubtitlesTable(this);
   late final $LibraryFoldersTable libraryFolders = $LibraryFoldersTable(this);
+  late final $VideoFoldersTable videoFolders = $VideoFoldersTable(this);
+  late final $VideoItemsTable videoItems = $VideoItemsTable(this);
   late final $AlbumsTable albums = $AlbumsTable(this);
   late final $ArtistsTable artists = $ArtistsTable(this);
   late final $TracksTable tracks = $TracksTable(this);
@@ -5285,6 +6279,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final PlaylistDao playlistDao = PlaylistDao(this as AppDatabase);
   late final LyricsDao lyricsDao = LyricsDao(this as AppDatabase);
   late final SettingsDao settingsDao = SettingsDao(this as AppDatabase);
+  late final VideoDao videoDao = VideoDao(this as AppDatabase);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -5294,6 +6289,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     mediaPrefs,
     externalSubtitles,
     libraryFolders,
+    videoFolders,
+    videoItems,
     albums,
     artists,
     tracks,
@@ -5318,6 +6315,13 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('external_subtitles', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'video_folders',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('video_items', kind: UpdateKind.delete)],
     ),
     WritePropagation(
       on: TableUpdateQuery.onTableName(
@@ -6839,6 +7843,725 @@ typedef $$LibraryFoldersTableProcessedTableManager =
       (LibraryFolder, $$LibraryFoldersTableReferences),
       LibraryFolder,
       PrefetchHooks Function({bool tracksRefs})
+    >;
+typedef $$VideoFoldersTableCreateCompanionBuilder =
+    VideoFoldersCompanion Function({
+      Value<int> id,
+      required String path,
+      Value<DateTime> addedAt,
+      Value<DateTime?> lastScanAt,
+    });
+typedef $$VideoFoldersTableUpdateCompanionBuilder =
+    VideoFoldersCompanion Function({
+      Value<int> id,
+      Value<String> path,
+      Value<DateTime> addedAt,
+      Value<DateTime?> lastScanAt,
+    });
+
+final class $$VideoFoldersTableReferences
+    extends BaseReferences<_$AppDatabase, $VideoFoldersTable, VideoFolder> {
+  $$VideoFoldersTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static MultiTypedResultKey<$VideoItemsTable, List<VideoItem>>
+  _videoItemsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.videoItems,
+    aliasName: 'video_folders__id__video_items__folder_id',
+  );
+
+  $$VideoItemsTableProcessedTableManager get videoItemsRefs {
+    final manager = $$VideoItemsTableTableManager(
+      $_db,
+      $_db.videoItems,
+    ).filter((f) => f.folderId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_videoItemsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$VideoFoldersTableFilterComposer
+    extends Composer<_$AppDatabase, $VideoFoldersTable> {
+  $$VideoFoldersTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get path => $composableBuilder(
+    column: $table.path,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get addedAt => $composableBuilder(
+    column: $table.addedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get lastScanAt => $composableBuilder(
+    column: $table.lastScanAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  Expression<bool> videoItemsRefs(
+    Expression<bool> Function($$VideoItemsTableFilterComposer f) f,
+  ) {
+    final $$VideoItemsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.videoItems,
+      getReferencedColumn: (t) => t.folderId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$VideoItemsTableFilterComposer(
+            $db: $db,
+            $table: $db.videoItems,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$VideoFoldersTableOrderingComposer
+    extends Composer<_$AppDatabase, $VideoFoldersTable> {
+  $$VideoFoldersTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get path => $composableBuilder(
+    column: $table.path,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get addedAt => $composableBuilder(
+    column: $table.addedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get lastScanAt => $composableBuilder(
+    column: $table.lastScanAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$VideoFoldersTableAnnotationComposer
+    extends Composer<_$AppDatabase, $VideoFoldersTable> {
+  $$VideoFoldersTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get path =>
+      $composableBuilder(column: $table.path, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get addedAt =>
+      $composableBuilder(column: $table.addedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get lastScanAt => $composableBuilder(
+    column: $table.lastScanAt,
+    builder: (column) => column,
+  );
+
+  Expression<T> videoItemsRefs<T extends Object>(
+    Expression<T> Function($$VideoItemsTableAnnotationComposer a) f,
+  ) {
+    final $$VideoItemsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.videoItems,
+      getReferencedColumn: (t) => t.folderId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$VideoItemsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.videoItems,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$VideoFoldersTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $VideoFoldersTable,
+          VideoFolder,
+          $$VideoFoldersTableFilterComposer,
+          $$VideoFoldersTableOrderingComposer,
+          $$VideoFoldersTableAnnotationComposer,
+          $$VideoFoldersTableCreateCompanionBuilder,
+          $$VideoFoldersTableUpdateCompanionBuilder,
+          (VideoFolder, $$VideoFoldersTableReferences),
+          VideoFolder,
+          PrefetchHooks Function({bool videoItemsRefs})
+        > {
+  $$VideoFoldersTableTableManager(_$AppDatabase db, $VideoFoldersTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$VideoFoldersTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$VideoFoldersTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$VideoFoldersTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> path = const Value.absent(),
+                Value<DateTime> addedAt = const Value.absent(),
+                Value<DateTime?> lastScanAt = const Value.absent(),
+              }) => VideoFoldersCompanion(
+                id: id,
+                path: path,
+                addedAt: addedAt,
+                lastScanAt: lastScanAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String path,
+                Value<DateTime> addedAt = const Value.absent(),
+                Value<DateTime?> lastScanAt = const Value.absent(),
+              }) => VideoFoldersCompanion.insert(
+                id: id,
+                path: path,
+                addedAt: addedAt,
+                lastScanAt: lastScanAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$VideoFoldersTable, VideoFolder>(table),
+                  $$VideoFoldersTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({videoItemsRefs = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [if (videoItemsRefs) db.videoItems],
+              addJoins: null,
+              getPrefetchedDataCallback: (items) async {
+                return [
+                  if (videoItemsRefs)
+                    await $_getPrefetchedDataByColumns<
+                      VideoFolder,
+                      $VideoFoldersTable,
+                      VideoItem,
+                      $VideoItemsTable
+                    >(
+                      currentTable: table,
+                      referencedTable: $$VideoFoldersTableReferences
+                          ._videoItemsRefsTable(db),
+                      managerFromTypedResult: (p0) =>
+                          $$VideoFoldersTableReferences(
+                            db,
+                            table,
+                            p0,
+                          ).videoItemsRefs,
+                      currentColumn: 'id',
+                      referencedColumn: 'folder_id',
+                      typedResults: items,
+                    ),
+                ];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$VideoFoldersTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $VideoFoldersTable,
+      VideoFolder,
+      $$VideoFoldersTableFilterComposer,
+      $$VideoFoldersTableOrderingComposer,
+      $$VideoFoldersTableAnnotationComposer,
+      $$VideoFoldersTableCreateCompanionBuilder,
+      $$VideoFoldersTableUpdateCompanionBuilder,
+      (VideoFolder, $$VideoFoldersTableReferences),
+      VideoFolder,
+      PrefetchHooks Function({bool videoItemsRefs})
+    >;
+typedef $$VideoItemsTableCreateCompanionBuilder = VideoItemsCompanion Function({
+  Value<int> id,
+  required String path,
+  required int folderId,
+  required String mediaKey,
+  required int size,
+  required int mtime,
+  required String kind,
+  required String title,
+  Value<int?> year,
+  Value<int?> season,
+  Value<int?> episode,
+  Value<DateTime> addedAt,
+});
+typedef $$VideoItemsTableUpdateCompanionBuilder = VideoItemsCompanion Function({
+  Value<int> id,
+  Value<String> path,
+  Value<int> folderId,
+  Value<String> mediaKey,
+  Value<int> size,
+  Value<int> mtime,
+  Value<String> kind,
+  Value<String> title,
+  Value<int?> year,
+  Value<int?> season,
+  Value<int?> episode,
+  Value<DateTime> addedAt,
+});
+
+final class $$VideoItemsTableReferences
+    extends BaseReferences<_$AppDatabase, $VideoItemsTable, VideoItem> {
+  $$VideoItemsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $VideoFoldersTable _folderIdTable(_$AppDatabase db) =>
+      db.videoFolders.createAlias('video_items__folder_id__video_folders__id');
+
+  $$VideoFoldersTableProcessedTableManager get folderId {
+    final $_column = $_itemColumn<int>('folder_id')!;
+
+    final manager = $$VideoFoldersTableTableManager(
+      $_db,
+      $_db.videoFolders,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_folderIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$VideoItemsTableFilterComposer
+    extends Composer<_$AppDatabase, $VideoItemsTable> {
+  $$VideoItemsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get path => $composableBuilder(
+    column: $table.path,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get mediaKey => $composableBuilder(
+    column: $table.mediaKey,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get size => $composableBuilder(
+    column: $table.size,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get mtime => $composableBuilder(
+    column: $table.mtime,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get year => $composableBuilder(
+    column: $table.year,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get season => $composableBuilder(
+    column: $table.season,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get episode => $composableBuilder(
+    column: $table.episode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get addedAt => $composableBuilder(
+    column: $table.addedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$VideoFoldersTableFilterComposer get folderId {
+    final $$VideoFoldersTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.folderId,
+      referencedTable: $db.videoFolders,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$VideoFoldersTableFilterComposer(
+            $db: $db,
+            $table: $db.videoFolders,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$VideoItemsTableOrderingComposer
+    extends Composer<_$AppDatabase, $VideoItemsTable> {
+  $$VideoItemsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get path => $composableBuilder(
+    column: $table.path,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get mediaKey => $composableBuilder(
+    column: $table.mediaKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get size => $composableBuilder(
+    column: $table.size,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get mtime => $composableBuilder(
+    column: $table.mtime,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get year => $composableBuilder(
+    column: $table.year,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get season => $composableBuilder(
+    column: $table.season,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get episode => $composableBuilder(
+    column: $table.episode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get addedAt => $composableBuilder(
+    column: $table.addedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$VideoFoldersTableOrderingComposer get folderId {
+    final $$VideoFoldersTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.folderId,
+      referencedTable: $db.videoFolders,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$VideoFoldersTableOrderingComposer(
+            $db: $db,
+            $table: $db.videoFolders,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$VideoItemsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $VideoItemsTable> {
+  $$VideoItemsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get path =>
+      $composableBuilder(column: $table.path, builder: (column) => column);
+
+  GeneratedColumn<String> get mediaKey =>
+      $composableBuilder(column: $table.mediaKey, builder: (column) => column);
+
+  GeneratedColumn<int> get size =>
+      $composableBuilder(column: $table.size, builder: (column) => column);
+
+  GeneratedColumn<int> get mtime =>
+      $composableBuilder(column: $table.mtime, builder: (column) => column);
+
+  GeneratedColumn<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumn<int> get year =>
+      $composableBuilder(column: $table.year, builder: (column) => column);
+
+  GeneratedColumn<int> get season =>
+      $composableBuilder(column: $table.season, builder: (column) => column);
+
+  GeneratedColumn<int> get episode =>
+      $composableBuilder(column: $table.episode, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get addedAt =>
+      $composableBuilder(column: $table.addedAt, builder: (column) => column);
+
+  $$VideoFoldersTableAnnotationComposer get folderId {
+    final $$VideoFoldersTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.folderId,
+      referencedTable: $db.videoFolders,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$VideoFoldersTableAnnotationComposer(
+            $db: $db,
+            $table: $db.videoFolders,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$VideoItemsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $VideoItemsTable,
+          VideoItem,
+          $$VideoItemsTableFilterComposer,
+          $$VideoItemsTableOrderingComposer,
+          $$VideoItemsTableAnnotationComposer,
+          $$VideoItemsTableCreateCompanionBuilder,
+          $$VideoItemsTableUpdateCompanionBuilder,
+          (VideoItem, $$VideoItemsTableReferences),
+          VideoItem,
+          PrefetchHooks Function({bool folderId})
+        > {
+  $$VideoItemsTableTableManager(_$AppDatabase db, $VideoItemsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$VideoItemsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$VideoItemsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$VideoItemsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> path = const Value.absent(),
+                Value<int> folderId = const Value.absent(),
+                Value<String> mediaKey = const Value.absent(),
+                Value<int> size = const Value.absent(),
+                Value<int> mtime = const Value.absent(),
+                Value<String> kind = const Value.absent(),
+                Value<String> title = const Value.absent(),
+                Value<int?> year = const Value.absent(),
+                Value<int?> season = const Value.absent(),
+                Value<int?> episode = const Value.absent(),
+                Value<DateTime> addedAt = const Value.absent(),
+              }) => VideoItemsCompanion(
+                id: id,
+                path: path,
+                folderId: folderId,
+                mediaKey: mediaKey,
+                size: size,
+                mtime: mtime,
+                kind: kind,
+                title: title,
+                year: year,
+                season: season,
+                episode: episode,
+                addedAt: addedAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String path,
+                required int folderId,
+                required String mediaKey,
+                required int size,
+                required int mtime,
+                required String kind,
+                required String title,
+                Value<int?> year = const Value.absent(),
+                Value<int?> season = const Value.absent(),
+                Value<int?> episode = const Value.absent(),
+                Value<DateTime> addedAt = const Value.absent(),
+              }) => VideoItemsCompanion.insert(
+                id: id,
+                path: path,
+                folderId: folderId,
+                mediaKey: mediaKey,
+                size: size,
+                mtime: mtime,
+                kind: kind,
+                title: title,
+                year: year,
+                season: season,
+                episode: episode,
+                addedAt: addedAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$VideoItemsTable, VideoItem>(table),
+                  $$VideoItemsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({folderId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (folderId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.folderId,
+                        referencedTable: $$VideoItemsTableReferences
+                            ._folderIdTable(db),
+                        referencedColumn: $$VideoItemsTableReferences
+                            ._folderIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$VideoItemsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $VideoItemsTable,
+      VideoItem,
+      $$VideoItemsTableFilterComposer,
+      $$VideoItemsTableOrderingComposer,
+      $$VideoItemsTableAnnotationComposer,
+      $$VideoItemsTableCreateCompanionBuilder,
+      $$VideoItemsTableUpdateCompanionBuilder,
+      (VideoItem, $$VideoItemsTableReferences),
+      VideoItem,
+      PrefetchHooks Function({bool folderId})
     >;
 typedef $$AlbumsTableCreateCompanionBuilder = AlbumsCompanion Function({
   Value<int> id,
@@ -9756,6 +11479,10 @@ class $AppDatabaseManager {
       $$ExternalSubtitlesTableTableManager(_db, _db.externalSubtitles);
   $$LibraryFoldersTableTableManager get libraryFolders =>
       $$LibraryFoldersTableTableManager(_db, _db.libraryFolders);
+  $$VideoFoldersTableTableManager get videoFolders =>
+      $$VideoFoldersTableTableManager(_db, _db.videoFolders);
+  $$VideoItemsTableTableManager get videoItems =>
+      $$VideoItemsTableTableManager(_db, _db.videoItems);
   $$AlbumsTableTableManager get albums =>
       $$AlbumsTableTableManager(_db, _db.albums);
   $$ArtistsTableTableManager get artists =>

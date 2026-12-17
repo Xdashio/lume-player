@@ -1709,4 +1709,32 @@ class AppLocalizationsEn extends AppLocalizations {
   String videoSizeGigabytes(String size) {
     return '$size GB';
   }
+
+  @override
+  String get settingsMusicFolders => 'Music';
+
+  @override
+  String get settingsVideoFolders => 'Videos';
+
+  @override
+  String get settingsNoVideoFolders =>
+      'No video folders yet. Add one and Lume sorts it into movies, shows and other videos.';
+
+  @override
+  String get settingsRemoveVideoFolderBody =>
+      'Its videos leave your library. The files and what you watched stay.';
+
+  @override
+  String settingsVideoCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count videos',
+      one: '1 video',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsVideoScanning => 'Scanning…';
 }

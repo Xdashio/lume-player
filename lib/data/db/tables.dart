@@ -55,6 +55,38 @@ class LibraryFolders extends Table {
   DateTimeColumn get lastScanAt => dateTime().nullable()();
 }
 
+/// Watched video folders (schema 3, V-06).
+class VideoFolders extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get path => text().unique()();
+  DateTimeColumn get addedAt => dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get lastScanAt => dateTime().nullable()();
+}
+
+/// Every video found in the video folders (schema 3, V-06). What was
+/// watched lives in [MediaFiles], joined by [mediaKey].
+class VideoItems extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get path => text().unique()();
+  IntColumn get folderId =>
+      integer().references(VideoFolders, #id, onDelete: KeyAction.cascade)();
+  TextColumn get mediaKey => text()();
+  IntColumn get size => integer()();
+  IntColumn get mtime => integer()();
+
+  /// `movie`, `episode` or `other`, from the file name.
+  TextColumn get kind => text()();
+
+  /// The clean title: the film, or the show for an episode.
+  TextColumn get title => text()();
+  IntColumn get year => integer().nullable()();
+  IntColumn get season => integer().nullable()();
+  IntColumn get episode => integer().nullable()();
+
+  /// When the scan first found it (Added lately).
+  DateTimeColumn get addedAt => dateTime().withDefault(currentDateAndTime)();
+}
+
 /// Music albums grouped by title + album artist.
 class Albums extends Table {
   IntColumn get id => integer().autoIncrement()();

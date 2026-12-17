@@ -3012,6 +3012,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{size} GB'**
   String videoSizeGigabytes(String size);
+
+  /// Heading over the music folders in Settings → Library.
+  ///
+  /// In en, this message translates to:
+  /// **'Music'**
+  String get settingsMusicFolders;
+
+  /// Heading over the video folders in Settings → Library (V-06).
+  ///
+  /// In en, this message translates to:
+  /// **'Videos'**
+  String get settingsVideoFolders;
+
+  /// Settings → Library with no video folder.
+  ///
+  /// In en, this message translates to:
+  /// **'No video folders yet. Add one and Lume sorts it into movies, shows and other videos.'**
+  String get settingsNoVideoFolders;
+
+  /// Body of the dialog that asks before a video folder is removed.
+  ///
+  /// In en, this message translates to:
+  /// **'Its videos leave your library. The files and what you watched stay.'**
+  String get settingsRemoveVideoFolderBody;
+
+  /// How many videos the library holds, beside the video folders.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 video} other{{count} videos}}'**
+  String settingsVideoCount(int count);
+
+  /// Shown while the video folders are scanned.
+  ///
+  /// In en, this message translates to:
+  /// **'Scanning…'**
+  String get settingsVideoScanning;
 }
 
 class _AppLocalizationsDelegate

@@ -11,13 +11,15 @@ import 'package:lume/features/music_library/presentation/music_screen.dart'
 import 'package:lume/features/settings/application/settings_actions.dart';
 import 'package:lume/features/settings/presentation/confirm_dialog.dart';
 import 'package:lume/features/settings/presentation/settings_tiles.dart';
+import 'package:lume/features/settings/presentation/video_folders_block.dart';
 import 'package:lume/l10n/generated/app_localizations.dart';
 import 'package:lume/services/library_service.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 
-/// Settings → Library (docs/07): the watched music folders, with Add
-/// folder, Remove (asked first) and Rescan.
+/// Settings → Library (docs/07): the watched music folders, then the
+/// video folders (V-06), each with Add folder, Remove (asked first) and
+/// Rescan.
 class LibrarySettingsSection extends ConsumerWidget {
   const LibrarySettingsSection({super.key});
 
@@ -30,40 +32,52 @@ class LibrarySettingsSection extends ConsumerWidget {
     return SettingsSection(
       title: l10n.settingsLibrary,
       children: [
-        if (folders.isEmpty)
-          Text(
-            l10n.settingsNoFolders,
-            style: LumeType.body.copyWith(color: context.lume.textSecondary),
-          )
-        else
-          Column(
-            children: [
-              for (final folder in folders) _FolderRow(folder: folder),
-            ],
-          ),
-        Row(
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            OutlinedButton.icon(
-              key: const Key('settings-add-folder'),
-              onPressed: () => unawaited(addFolder(context, ref)),
-              icon: const Icon(LumeIcons.folderPlus, size: 16),
-              label: Text(l10n.musicAddFolder),
+            Text(
+              l10n.settingsMusicFolders,
+              style: LumeType.bodyStrong.copyWith(
+                color: context.lume.textPrimary,
+              ),
             ),
-            const SizedBox(width: LumeSpacing.sm),
-            OutlinedButton.icon(
-              key: const Key('settings-rescan'),
-              onPressed: folders.isEmpty || scanning
-                  ? null
-                  : () => unawaited(
-                      ref.read(libraryActionsProvider.notifier).rescan(),
-                    ),
-              icon: const Icon(LumeIcons.refreshCw, size: 16),
-              label: Text(l10n.settingsRescan),
+            const SizedBox(height: LumeSpacing.sm),
+            if (folders.isEmpty)
+              Text(
+                l10n.settingsNoFolders,
+                style: LumeType.body.copyWith(
+                  color: context.lume.textSecondary,
+                ),
+              )
+            else
+              for (final folder in folders) _FolderRow(folder: folder),
+            const SizedBox(height: LumeSpacing.md),
+            Row(
+              children: [
+                OutlinedButton.icon(
+                  key: const Key('settings-add-folder'),
+                  onPressed: () => unawaited(addFolder(context, ref)),
+                  icon: const Icon(LumeIcons.folderPlus, size: 16),
+                  label: Text(l10n.musicAddFolder),
+                ),
+                const SizedBox(width: LumeSpacing.sm),
+                OutlinedButton.icon(
+                  key: const Key('settings-rescan'),
+                  onPressed: folders.isEmpty || scanning
+                      ? null
+                      : () => unawaited(
+                          ref.read(libraryActionsProvider.notifier).rescan(),
+                        ),
+                  icon: const Icon(LumeIcons.refreshCw, size: 16),
+                  label: Text(l10n.settingsRescan),
+                ),
+                const Spacer(),
+                const ScanStatus(),
+              ],
             ),
-            const Spacer(),
-            const ScanStatus(),
           ],
         ),
+        const VideoFoldersBlock(),
       ],
     );
   }

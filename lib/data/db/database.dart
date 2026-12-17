@@ -7,6 +7,7 @@ import 'package:lume/data/db/daos/lyrics_dao.dart';
 import 'package:lume/data/db/daos/media_dao.dart';
 import 'package:lume/data/db/daos/playlist_dao.dart';
 import 'package:lume/data/db/daos/settings_dao.dart';
+import 'package:lume/data/db/daos/video_dao.dart';
 import 'package:lume/data/db/tables.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
@@ -20,6 +21,8 @@ part 'database.g.dart';
     MediaPrefs,
     ExternalSubtitles,
     LibraryFolders,
+    VideoFolders,
+    VideoItems,
     Albums,
     Artists,
     Tracks,
@@ -29,7 +32,7 @@ part 'database.g.dart';
     Lyrics,
     Settings,
   ],
-  daos: [MediaDao, LibraryDao, PlaylistDao, LyricsDao, SettingsDao],
+  daos: [MediaDao, LibraryDao, PlaylistDao, LyricsDao, SettingsDao, VideoDao],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.e);
@@ -42,7 +45,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting() : super(NativeDatabase.memory());
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -50,6 +53,11 @@ class AppDatabase extends _$AppDatabase {
     onUpgrade: (m, from, to) async {
       // 2: a video can be taken off Continue watching (V-05).
       if (from < 2) await m.addColumn(mediaFiles, mediaFiles.continueHidden);
+      // 3: video folders and the videos found in them (V-06).
+      if (from < 3) {
+        await m.createTable(videoFolders);
+        await m.createTable(videoItems);
+      }
     },
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');
