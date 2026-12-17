@@ -163,6 +163,15 @@ Extra colors: `controlHover` `#FFFFFF14`, `knob` `#FFFFFF`.
 - Section: its name in `titleL`, then rows 16 above and below with a `divider` hairline under each.
   No card, no capitals. Content 680 wide at most, left-aligned.
 
+## Songs table (`LumeSongsTable`, D-09)
+
+- Columns: # · Title · Artist · Album · Length. Title takes what is left; Artist 180 and Album 220 by
+  default, 120 to 360 by dragging the handle on a column's left edge (saved in `ui.songsTable`).
+- On a narrow window Artist and Album shrink together, never under 64, so Title keeps at least 160.
+- Rows 44 high (comfortable) or 32 (compact), picked at the foot of the Sort menu.
+- Artist is body weight in `textSecondary`, one line, in its own column. The header stays put while the
+  list scrolls.
+
 ## Right panel (`LumeRightPanel`, D-07)
 - Shows on windows 1200 wide and up, between the page and the window's right edge, full height above
   the mini bar. 340 wide by default, 280 to 480 by dragging its left edge (`ui.rightPanelWidth`).

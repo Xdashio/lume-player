@@ -482,6 +482,29 @@ abstract final class LumeCommandPalette {
   static const buttonWidth = 240.0;
 }
 
+/// The Songs table (D-09).
+abstract final class LumeSongsTable {
+  /// Artist and Album column widths by default.
+  static const artistWidth = 180.0;
+  static const albumWidth = 220.0;
+
+  /// Narrowest and widest a column's edge allows.
+  static const minColumn = 120.0;
+  static const maxColumn = 360.0;
+
+  /// Row heights: comfortable (the track row) and compact.
+  static const rowComfortable = LumeSizes.trackRow;
+  static const rowCompact = 32.0;
+
+  /// The grab area on a column's edge.
+  static const resizeHandle = 8.0;
+
+  /// Title keeps at least this much on a narrow window; Artist and Album
+  /// shrink for it, to no less than [minFitted].
+  static const minTitle = 160.0;
+  static const minFitted = 64.0;
+}
+
 /// Settings in two panes (D-08).
 abstract final class LumeSettings {
   /// The section list on the left.

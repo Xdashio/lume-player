@@ -2695,6 +2695,24 @@ abstract class AppLocalizations {
   /// **'Drag to resize the panel'**
   String get rightPanelResize;
 
+  /// Screen reader label on a Songs table column edge (D-09).
+  ///
+  /// In en, this message translates to:
+  /// **'Drag to resize the column'**
+  String get songsResizeColumn;
+
+  /// Songs table density choice in the sort menu (D-09).
+  ///
+  /// In en, this message translates to:
+  /// **'Comfortable rows'**
+  String get songsComfortable;
+
+  /// Songs table density choice in the sort menu (D-09).
+  ///
+  /// In en, this message translates to:
+  /// **'Compact rows'**
+  String get songsCompact;
+
   /// Tooltip and label of the sidebar's resize edge.
   ///
   /// In en, this message translates to:

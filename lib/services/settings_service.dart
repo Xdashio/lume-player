@@ -38,6 +38,7 @@ abstract final class SettingKeys {
   static const uiSidebarWidth = 'ui.sidebarWidth';
   static const uiSidebarCollapsed = 'ui.sidebarCollapsed';
   static const uiRightPanelWidth = 'ui.rightPanelWidth';
+  static const uiSongsTable = 'ui.songsTable';
   static const uiRecentSearches = 'ui.recentSearches';
   static const openSubtitlesUsername = 'opensubtitles.username';
 

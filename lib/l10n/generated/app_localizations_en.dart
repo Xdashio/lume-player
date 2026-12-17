@@ -1519,5 +1519,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rightPanelResize => 'Drag to resize the panel';
 
   @override
+  String get songsResizeColumn => 'Drag to resize the column';
+
+  @override
+  String get songsComfortable => 'Comfortable rows';
+
+  @override
+  String get songsCompact => 'Compact rows';
+
+  @override
   String get sidebarResize => 'Drag to resize the sidebar';
 }

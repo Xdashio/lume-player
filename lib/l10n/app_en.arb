@@ -2054,6 +2054,18 @@
   "@rightPanelResize": {
     "description": "Screen reader label on the right panel's resize edge (D-07)."
   },
+  "songsResizeColumn": "Drag to resize the column",
+  "@songsResizeColumn": {
+    "description": "Screen reader label on a Songs table column edge (D-09)."
+  },
+  "songsComfortable": "Comfortable rows",
+  "@songsComfortable": {
+    "description": "Songs table density choice in the sort menu (D-09)."
+  },
+  "songsCompact": "Compact rows",
+  "@songsCompact": {
+    "description": "Songs table density choice in the sort menu (D-09)."
+  },
   "sidebarResize": "Drag to resize the sidebar",
   "@sidebarResize": {
     "description": "Tooltip and label of the sidebar's resize edge."

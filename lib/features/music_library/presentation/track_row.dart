@@ -14,6 +14,7 @@ import 'package:lume/data/db/daos/playlist_dao.dart';
 import 'package:lume/data/db/database.dart';
 import 'package:lume/features/music_library/application/library_views.dart';
 import 'package:lume/features/music_library/application/music_playback.dart';
+import 'package:lume/features/music_library/application/songs_table.dart';
 import 'package:lume/features/playlists/application/playlists.dart';
 import 'package:lume/features/playlists/presentation/playlists_tab.dart';
 import 'package:lume/features/video_player/presentation/time_format.dart';
@@ -25,7 +26,8 @@ String trackLength(int durationMs) =>
     formatPlaybackTime(Duration(milliseconds: durationMs));
 
 /// One song in a list (docs/06 — Track row): number (a play button on
-/// hover), title over artist, album, and length. Right-click opens the
+/// hover), title over artist (or Title, Artist and Album columns on the
+/// Songs table), album, and length. Right-click opens the
 /// song menu. The song playing now shows a sound icon and its title in
 /// accent; its button pauses and plays it.
 ///
@@ -36,9 +38,15 @@ class TrackRow extends ConsumerStatefulWidget {
     required this.track,
     required this.number,
     this.showAlbum = true,
+    this.table,
     this.onPlay,
     super.key,
   });
+
+  /// On the Songs table (D-09): one line with Title, Artist and Album
+  /// columns at these widths and this density. Null keeps title over
+  /// artist, as album and playlist pages show it.
+  final SongsTableLayout? table;
 
   final Track track;
 
@@ -118,7 +126,11 @@ class _TrackRowState extends ConsumerState<TrackRow> {
                     _menu.open(position: details.localPosition),
                 child: Container(
                   key: _rowKey,
-                  height: LumeSizes.trackRow,
+                  height: switch (widget.table) {
+                    (compact: true, artist: _, album: _) =>
+                      LumeSongsTable.rowCompact,
+                    _ => LumeSizes.trackRow,
+                  },
                   padding: const EdgeInsets.symmetric(
                     horizontal: LumeSpacing.sm,
                   ),
@@ -164,40 +176,37 @@ class _TrackRowState extends ConsumerState<TrackRow> {
                               ),
                       ),
                       const SizedBox(width: LumeSpacing.md),
-                      Expanded(
-                        flex: 5,
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              track.title,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: LumeType.body.copyWith(
-                                color: isCurrent
-                                    ? context.lume.accent
-                                    : context.lume.textPrimary,
-                              ),
-                            ),
-                            Text(
-                              track.artist,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: LumeType.caption.copyWith(
-                                color: tagColor(
-                                  track.artist,
-                                  context.lume.textSecondary,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      if (widget.showAlbum) ...[
-                        const SizedBox(width: LumeSpacing.md),
+                      if (widget.table case final table?) ...[
                         Expanded(
-                          flex: 3,
+                          child: Text(
+                            track.title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: LumeType.body.copyWith(
+                              color: isCurrent
+                                  ? context.lume.accent
+                                  : context.lume.textPrimary,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: LumeSpacing.md),
+                        SizedBox(
+                          width: table.artist,
+                          child: Text(
+                            track.artist,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: secondary.copyWith(
+                              color: tagColor(
+                                track.artist,
+                                context.lume.textSecondary,
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: LumeSpacing.md),
+                        SizedBox(
+                          width: table.album,
                           child: Text(
                             track.album,
                             maxLines: 1,
@@ -210,6 +219,54 @@ class _TrackRowState extends ConsumerState<TrackRow> {
                             ),
                           ),
                         ),
+                      ] else ...[
+                        Expanded(
+                          flex: 5,
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                track.title,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: LumeType.body.copyWith(
+                                  color: isCurrent
+                                      ? context.lume.accent
+                                      : context.lume.textPrimary,
+                                ),
+                              ),
+                              Text(
+                                track.artist,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: LumeType.caption.copyWith(
+                                  color: tagColor(
+                                    track.artist,
+                                    context.lume.textSecondary,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        if (widget.showAlbum) ...[
+                          const SizedBox(width: LumeSpacing.md),
+                          Expanded(
+                            flex: 3,
+                            child: Text(
+                              track.album,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: secondary.copyWith(
+                                color: tagColor(
+                                  track.album,
+                                  context.lume.textSecondary,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
                       ],
                       SizedBox(
                         width: LumeSizes.trackDuration,

@@ -105,7 +105,9 @@ screen, the video shows "This is how subtitles will look".
 ## Music
 - **First run:** "Add your music folder" CTA → folder picker → scan progress bar in
   header (`Scanning 1,240 / 5,800`) — library is usable while scanning.
-- **Songs:** virtualized table; sort by title/artist/album/date added/duration.
+- **Songs:** virtualized table with a sticky header: # · Title · Artist · Album · Length. Click a heading to
+  sort, again to flip it. Drag a column's left edge to resize Artist or Album. Comfortable or compact rows
+  from the Sort menu. Size and density are kept (D-09).
 - **Albums/Artists:** grids; detail pages with header art, Play, Shuffle.
 - **Playlists:** list + "New playlist"; detail with drag reorder; import/export .m3u.
   Import reads UTF-8 (BOM or not), UTF-16 with a BOM, else Latin-1; takes

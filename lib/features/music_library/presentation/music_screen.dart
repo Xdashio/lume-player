@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
@@ -14,8 +13,10 @@ import 'package:lume/core/widgets/toast.dart';
 import 'package:lume/data/db/database.dart';
 import 'package:lume/features/music_library/application/library_views.dart';
 import 'package:lume/features/music_library/application/music_playback.dart';
+import 'package:lume/features/music_library/application/songs_table.dart';
 import 'package:lume/features/music_library/presentation/library_cards.dart';
 import 'package:lume/features/music_library/presentation/track_row.dart';
+import 'package:lume/features/now_playing/application/right_panel.dart';
 import 'package:lume/features/playlists/presentation/playlists_tab.dart';
 import 'package:lume/l10n/generated/app_localizations.dart';
 import 'package:lume/services/library_service.dart';
@@ -100,7 +101,7 @@ class _Header extends ConsumerWidget {
           tooltip: l10n.queueOpen,
           color: context.lume.textSecondary,
           icon: const Icon(LucideIcons.listMusic, size: 20),
-          onPressed: () => unawaited(context.push('/music/queue')),
+          onPressed: () => openQueue(context, ref),
         ),
         if (showAdd) ...[
           const SizedBox(width: LumeSpacing.sm),
@@ -222,37 +223,52 @@ class _SongsTab extends ConsumerWidget {
     final songs = ref.watch(librarySongsProvider).value;
     if (songs == null) return const SizedBox.shrink();
     if (songs.isEmpty) return const _NothingYet();
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        const SongsHeader(),
-        Divider(height: 1, color: context.lume.divider),
-        Expanded(child: _SongList(songs: songs)),
-      ],
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final layout = fitSongsTable(
+          ref.watch(songsTableProvider),
+          constraints.maxWidth,
+        );
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SongsHeader(layout: layout),
+            Divider(height: 1, color: context.lume.divider),
+            Expanded(
+              child: _SongList(songs: songs, layout: layout),
+            ),
+          ],
+        );
+      },
     );
   }
 }
 
 class _SongList extends ConsumerWidget {
-  const _SongList({required this.songs});
+  const _SongList({required this.songs, required this.layout});
 
   final List<Track> songs;
+  final SongsTableLayout layout;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final table = layout;
     // A fixed row height keeps long libraries cheap to scroll.
     return ListView.builder(
       key: const PageStorageKey('songs'),
       padding: const EdgeInsets.only(
-        top: LumeSpacing.lg,
+        top: LumeSpacing.sm,
         bottom: LumeSpacing.xxl,
       ),
-      itemExtent: LumeSizes.trackRow,
+      itemExtent: table.compact
+          ? LumeSongsTable.rowCompact
+          : LumeSongsTable.rowComfortable,
       itemCount: songs.length,
       itemBuilder: (context, index) => TrackRow(
         key: ValueKey(songs[index].id),
         track: songs[index],
         number: index + 1,
+        table: table,
         onPlay: () => unawaited(
           ref.read(musicPlaybackProvider.notifier).play(songs, index: index),
         ),
@@ -261,16 +277,29 @@ class _SongList extends ConsumerWidget {
   }
 }
 
-/// Column headings over the Songs list. Title, Album and the length
-/// column sort when clicked; the menu at the right has every order.
-class SongsHeader extends ConsumerWidget {
-  const SongsHeader({super.key});
+/// Column headings over the Songs table (D-09): # · Title · Artist ·
+/// Album · length. A heading sorts when clicked (again flips it); the
+/// edge left of Artist and of Album drags to resize that column. The menu
+/// at the right has every order and the row density.
+class SongsHeader extends ConsumerStatefulWidget {
+  const SongsHeader({required this.layout, super.key});
+
+  /// The widths to draw, fitted to the window (see [fitSongsTable]).
+  final SongsTableLayout layout;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<SongsHeader> createState() => _SongsHeaderState();
+}
+
+class _SongsHeaderState extends ConsumerState<SongsHeader> {
+  @override
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final order = ref.watch(songOrderControllerProvider);
     final sorter = ref.read(songOrderControllerProvider.notifier);
+    final table = widget.layout;
+    final saved = ref.watch(songsTableProvider);
+    final layout = ref.read(songsTableProvider.notifier);
     final names = {
       SongSort.title: l10n.musicSortTitle,
       SongSort.artist: l10n.musicSortArtist,
@@ -292,6 +321,7 @@ class SongsHeader extends ConsumerWidget {
         child: FocusRing(
           borderRadius: BorderRadius.circular(LumeRadius.sm),
           child: InkWell(
+            key: Key('songs-sort-${sort.name}'),
             onTap: () => sorter.sortBy(sort),
             borderRadius: BorderRadius.circular(LumeRadius.sm),
             child: Row(
@@ -321,6 +351,49 @@ class SongsHeader extends ConsumerWidget {
       );
     }
 
+    // A column with a drag edge on its left: dragging left widens it.
+    Widget resizable({
+      required String id,
+      required double width,
+      required ValueChanged<double> onResize,
+      required Widget child,
+    }) => SizedBox(
+      width: width + LumeSpacing.md,
+      child: Stack(
+        children: [
+          Positioned.fill(
+            left: LumeSpacing.md,
+            child: Align(alignment: Alignment.centerLeft, child: child),
+          ),
+          Positioned(
+            top: 0,
+            bottom: 0,
+            left: (LumeSpacing.md - LumeSongsTable.resizeHandle) / 2,
+            width: LumeSongsTable.resizeHandle,
+            child: Semantics(
+              label: l10n.songsResizeColumn,
+              child: MouseRegion(
+                cursor: SystemMouseCursors.resizeColumn,
+                child: GestureDetector(
+                  key: Key('songs-resize-$id'),
+                  behavior: HitTestBehavior.opaque,
+                  onHorizontalDragUpdate: (d) => onResize(-d.delta.dx),
+                  onHorizontalDragEnd: (_) => unawaited(layout.save()),
+                  child: Center(
+                    child: Container(
+                      width: 1,
+                      height: 14,
+                      color: context.lume.divider,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+
     return SizedBox(
       height: LumeSizes.minHit,
       child: Padding(
@@ -338,9 +411,19 @@ class SongsHeader extends ConsumerWidget {
               ),
             ),
             const SizedBox(width: LumeSpacing.md),
-            Expanded(flex: 5, child: heading(SongSort.title)),
-            const SizedBox(width: LumeSpacing.md),
-            Expanded(flex: 3, child: heading(SongSort.album)),
+            Expanded(child: heading(SongSort.title)),
+            resizable(
+              id: 'artist',
+              width: table.artist,
+              onResize: (dx) => layout.resize(artist: saved.artist + dx),
+              child: heading(SongSort.artist),
+            ),
+            resizable(
+              id: 'album',
+              width: table.album,
+              onResize: (dx) => layout.resize(album: saved.album + dx),
+              child: heading(SongSort.album),
+            ),
             SizedBox(
               width: LumeSizes.trackDuration,
               child: heading(SongSort.duration, end: true),
@@ -368,6 +451,19 @@ class SongsHeader extends ConsumerWidget {
                           : null,
                       onSelected: () => sorter.sortBy(sort),
                     ),
+                  const LumeMenuDivider(),
+                  LumeMenuItem(
+                    id: 'songs-comfortable',
+                    label: l10n.songsComfortable,
+                    selected: !table.compact,
+                    onSelected: () => layout.setCompact(compact: false),
+                  ),
+                  LumeMenuItem(
+                    id: 'songs-compact',
+                    label: l10n.songsCompact,
+                    selected: table.compact,
+                    onSelected: () => layout.setCompact(compact: true),
+                  ),
                 ],
               ),
             ),
