@@ -10,6 +10,7 @@ import 'package:lume/core/router.dart';
 import 'package:lume/core/third_party_licenses.dart';
 import 'package:lume/data/db/database.dart';
 import 'package:lume/features/equalizer/application/eq_controller.dart';
+import 'package:lume/features/media_session/application/media_session_controller.dart';
 import 'package:lume/features/music_library/application/music_playback.dart';
 import 'package:lume/features/open_files/application/open_files_controller.dart';
 import 'package:lume/features/open_files/data/single_instance.dart';
@@ -92,6 +93,8 @@ Future<void> main(List<String> args) async {
     unawaited(container.read(eqControllerProvider.notifier).restore());
     // How each video is decoded goes to lume.log (scratches on screen).
     container.read(decoderLogProvider);
+    // Media keys and the OS now-playing controls (P6-06).
+    unawaited(container.read(mediaSessionControllerProvider.notifier).start());
     forwarded.stream.listen((paths) async {
       await _bringToFront();
       final forwardedFiles = filesFromArgs(paths);
