@@ -9,6 +9,7 @@ import 'package:lume/core/theme/lume_icons.dart';
 import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/features/command_palette/application/palette_search.dart';
+import 'package:lume/features/equalizer/presentation/equalizer_dialog.dart';
 import 'package:lume/features/home/application/recent_controller.dart';
 import 'package:lume/features/home/presentation/recent_videos.dart';
 import 'package:lume/features/music_library/application/library_views.dart';
@@ -16,7 +17,9 @@ import 'package:lume/features/music_library/application/music_playback.dart';
 import 'package:lume/features/music_library/presentation/music_screen.dart';
 import 'package:lume/features/now_playing/application/right_panel.dart';
 import 'package:lume/features/open_files/presentation/open_files_scope.dart';
+import 'package:lume/features/settings/presentation/settings_index.dart';
 import 'package:lume/features/settings/presentation/settings_screen.dart';
+import 'package:lume/features/video_player/application/sleep_timer.dart';
 import 'package:lume/features/videos/presentation/watch_home.dart'
     show historyPath;
 import 'package:lume/l10n/generated/app_localizations.dart';
@@ -59,6 +62,7 @@ class PaletteItem {
     required this.run,
     this.subtitle,
     this.shortcut,
+    this.keywords,
     this.keepOpen = false,
   });
 
@@ -69,6 +73,12 @@ class PaletteItem {
 
   /// Shown on the right, like "Ctrl 3".
   final String? shortcut;
+
+  /// More words a search matches besides [title], not shown (UX-13).
+  final String? keywords;
+
+  /// What a search looks in.
+  String get searchText => [title, ?subtitle, ?keywords].join(' ');
 
   /// Runs with the app's context once the palette has closed.
   final void Function(BuildContext context, WidgetRef ref) run;
@@ -206,7 +216,68 @@ List<PaletteItem> _actions(AppLocalizations l10n) => [
     ),
 ];
 
-List<PaletteItem> _settings(AppLocalizations l10n) => [
+/// Shuffle, repeat, sleep timer and equalizer (UX-13). Only searched,
+/// not listed while the box is empty. Shuffle and repeat offer the change
+/// from where they are now.
+List<PaletteItem> paletteListening(
+  AppLocalizations l10n, {
+  required bool shuffle,
+  required QueueRepeat repeat,
+  required bool sleeping,
+}) => [
+  PaletteItem(
+    kind: PaletteKind.action,
+    title: shuffle ? l10n.paletteShuffleOff : l10n.paletteShuffleOn,
+    icon: LumeIcons.shuffle,
+    run: (context, ref) =>
+        unawaited(ref.read(musicPlaybackProvider.notifier).toggleShuffle()),
+  ),
+  for (final (mode, title, icon) in [
+    (QueueRepeat.all, l10n.paletteRepeatAll, LumeIcons.repeat),
+    (QueueRepeat.one, l10n.paletteRepeatOne, LumeIcons.repeat1),
+    (QueueRepeat.off, l10n.paletteRepeatOff, LumeIcons.repeat),
+  ])
+    if (mode != repeat)
+      PaletteItem(
+        kind: PaletteKind.action,
+        title: title,
+        icon: icon,
+        run: (context, ref) =>
+            unawaited(ref.read(musicPlaybackProvider.notifier).setRepeat(mode)),
+      ),
+  if (sleeping)
+    PaletteItem(
+      kind: PaletteKind.action,
+      title: l10n.paletteSleepOff,
+      icon: LumeIcons.moon,
+      run: (context, ref) =>
+          unawaited(ref.read(sleepTimerProvider.notifier).cancel()),
+    ),
+  for (final minutes in sleepTimerMinutes)
+    PaletteItem(
+      kind: PaletteKind.action,
+      title: l10n.paletteSleepIn(minutes),
+      icon: LumeIcons.moon,
+      run: (context, ref) =>
+          unawaited(ref.read(sleepTimerProvider.notifier).start(minutes)),
+    ),
+  PaletteItem(
+    kind: PaletteKind.action,
+    title: l10n.paletteSleepEndOfFile,
+    icon: LumeIcons.moon,
+    run: (context, ref) =>
+        unawaited(ref.read(sleepTimerProvider.notifier).startEndOfFile()),
+  ),
+  PaletteItem(
+    kind: PaletteKind.action,
+    title: l10n.settingsOpenEqualizer,
+    icon: LumeIcons.slidersHorizontal,
+    run: (context, ref) => unawaited(showEqualizerDialog(context)),
+  ),
+];
+
+/// Settings pages, then every setting on them by name (UX-13).
+List<PaletteItem> paletteSettings(AppLocalizations l10n) => [
   for (final page in SettingsPage.values)
     PaletteItem(
       kind: PaletteKind.setting,
@@ -214,6 +285,15 @@ List<PaletteItem> _settings(AppLocalizations l10n) => [
       subtitle: l10n.navSettings,
       icon: page.icon,
       run: (context, ref) => context.go(page.path),
+    ),
+  for (final entry in settingsIndex(l10n))
+    PaletteItem(
+      kind: PaletteKind.setting,
+      title: entry.label,
+      subtitle: l10n.paletteSettingWhere(entry.page.label(l10n)),
+      keywords: entry.hint,
+      icon: entry.page.icon,
+      run: (context, ref) => context.go(entry.page.path),
     ),
 ];
 
@@ -280,7 +360,7 @@ class _CommandPaletteState extends ConsumerState<CommandPalette> {
     List<PaletteItem> fixed(List<PaletteItem> all) {
       final found = [
         for (final item in all)
-          if (paletteMatches(query, item.title)) item,
+          if (paletteMatches(query, item.searchText)) item,
       ];
       return found..sort(
         (a, b) => paletteRank(query, a.title) - paletteRank(query, b.title),
@@ -289,10 +369,19 @@ class _CommandPaletteState extends ConsumerState<CommandPalette> {
 
     final data =
         ref.watch(paletteDataProvider(query)).value ?? PaletteData.empty;
+    final music = ref.watch(musicPlaybackProvider);
     return [
       ...fixed(palettePages(l10n)),
-      ...fixed(_actions(l10n)),
-      ...fixed(_settings(l10n)).take(paletteGroupLimit),
+      ...fixed([
+        ..._actions(l10n),
+        ...paletteListening(
+          l10n,
+          shuffle: music.shuffle,
+          repeat: music.repeat,
+          sleeping: ref.watch(sleepTimerProvider).active,
+        ),
+      ]).take(paletteGroupLimit * 2),
+      ...fixed(paletteSettings(l10n)).take(paletteGroupLimit),
       for (final video in data.videos)
         PaletteItem(
           kind: PaletteKind.video,

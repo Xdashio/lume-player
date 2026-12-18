@@ -2009,6 +2009,40 @@ class AppLocalizationsEn extends AppLocalizations {
   String get paletteThemeSystem => 'Theme: Follow system';
 
   @override
+  String get paletteShuffleOn => 'Turn shuffle on';
+
+  @override
+  String get paletteShuffleOff => 'Turn shuffle off';
+
+  @override
+  String get paletteRepeatAll => 'Repeat all songs';
+
+  @override
+  String get paletteRepeatOne => 'Repeat this song';
+
+  @override
+  String get paletteRepeatOff => 'Turn repeat off';
+
+  @override
+  String paletteSleepIn(int minutes) {
+    return 'Sleep timer: $minutes min';
+  }
+
+  @override
+  String get paletteSleepEndOfFile => 'Sleep timer: end of this video or song';
+
+  @override
+  String get paletteSleepOff => 'Turn off sleep timer';
+
+  @override
+  String paletteSettingWhere(String page) {
+    return 'Settings · $page';
+  }
+
+  @override
+  String get settingsLibraryFolders => 'Library folders';
+
+  @override
   String get paletteMove => 'to move';
 
   @override

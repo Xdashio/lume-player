@@ -2786,6 +2786,56 @@
   "@paletteThemeSystem": {
     "description": "Command palette action that follows the system theme."
   },
+  "paletteShuffleOn": "Turn shuffle on",
+  "@paletteShuffleOn": {
+    "description": "Command palette action: plays the songs after this one in a random order."
+  },
+  "paletteShuffleOff": "Turn shuffle off",
+  "@paletteShuffleOff": {
+    "description": "Command palette action: puts the queue back in its own order."
+  },
+  "paletteRepeatAll": "Repeat all songs",
+  "@paletteRepeatAll": {
+    "description": "Command palette action: plays the whole queue again when it ends."
+  },
+  "paletteRepeatOne": "Repeat this song",
+  "@paletteRepeatOne": {
+    "description": "Command palette action: plays the same song again."
+  },
+  "paletteRepeatOff": "Turn repeat off",
+  "@paletteRepeatOff": {
+    "description": "Command palette action: stops repeating."
+  },
+  "paletteSleepIn": "Sleep timer: {minutes} min",
+  "@paletteSleepIn": {
+    "description": "Command palette action: pauses after this many minutes.",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "paletteSleepEndOfFile": "Sleep timer: end of this video or song",
+  "@paletteSleepEndOfFile": {
+    "description": "Command palette action: pauses when the current file ends."
+  },
+  "paletteSleepOff": "Turn off sleep timer",
+  "@paletteSleepOff": {
+    "description": "Command palette action shown while a sleep timer runs."
+  },
+  "paletteSettingWhere": "Settings · {page}",
+  "@paletteSettingWhere": {
+    "description": "Second line of a single setting in the command palette: the settings page it is on.",
+    "placeholders": {
+      "page": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsLibraryFolders": "Library folders",
+  "@settingsLibraryFolders": {
+    "description": "Command palette name for the music and video folder lists on the Library settings page."
+  },
   "paletteMove": "to move",
   "@paletteMove": {
     "description": "Command palette footer, after the up and down key caps."

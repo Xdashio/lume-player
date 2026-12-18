@@ -9,6 +9,7 @@ import 'package:lume/data/secure_store.dart';
 import 'package:lume/features/command_palette/application/palette_search.dart';
 import 'package:lume/features/command_palette/presentation/command_palette.dart';
 import 'package:lume/features/music_library/application/library_views.dart';
+import 'package:lume/features/music_library/application/music_playback.dart';
 import 'package:lume/features/now_playing/application/now_playing.dart';
 import 'package:lume/features/now_playing/application/right_panel.dart';
 import 'package:lume/services/fake_engine.dart';
@@ -170,6 +171,60 @@ void main() {
       await tester.tap(inPalette('night'));
       await settle(tester);
       expect(inPalette('Night Lines'), findsOneWidget, reason: 'filled in');
+      await close(tester);
+    });
+
+    testWidgets('finds single settings by their words (UX-13)', (tester) async {
+      await pumpApp(tester);
+      await press(tester, LogicalKeyboardKey.keyK);
+      await type(tester, 'subtitle size');
+      expect(inPalette('Size'), findsOneWidget);
+      expect(inPalette('Settings · Subtitles'), findsWidgets);
+      await tester.tap(inPalette('Size'));
+      await settle(tester);
+      expect(location(), '/settings/subtitles');
+
+      // A hint's words find the row too.
+      await press(tester, LogicalKeyboardKey.keyK);
+      await type(tester, 'flicker');
+      expect(inPalette('Hardware decoding'), findsOneWidget);
+      await close(tester);
+    });
+
+    testWidgets('shuffle, repeat, sleep timer and equalizer (UX-13)', (
+      tester,
+    ) async {
+      final container = await pumpApp(tester);
+      await press(tester, LogicalKeyboardKey.keyK);
+      await type(tester, 'shuffle');
+      await tester.tap(inPalette('Turn shuffle on'));
+      await settle(tester);
+      expect(container.read(musicPlaybackProvider).shuffle, isTrue);
+
+      await press(tester, LogicalKeyboardKey.keyK);
+      await type(tester, 'shuffle');
+      expect(inPalette('Turn shuffle off'), findsOneWidget);
+      expect(inPalette('Turn shuffle on'), findsNothing);
+
+      await type(tester, 'repeat');
+      expect(inPalette('Repeat all songs'), findsOneWidget);
+      expect(inPalette('Repeat this song'), findsOneWidget);
+      expect(inPalette('Turn repeat off'), findsNothing, reason: 'off now');
+      await tester.tap(inPalette('Repeat this song'));
+      await settle(tester);
+      expect(container.read(musicPlaybackProvider).repeat, QueueRepeat.one);
+
+      await press(tester, LogicalKeyboardKey.keyK);
+      await type(tester, 'sleep');
+      expect(inPalette('Sleep timer: 30 min'), findsOneWidget);
+      expect(
+        inPalette('Sleep timer: end of this video or song'),
+        findsOneWidget,
+      );
+      expect(inPalette('Turn off sleep timer'), findsNothing);
+
+      await type(tester, 'equalizer');
+      expect(inPalette('Open equalizer'), findsOneWidget);
       await close(tester);
     });
 
