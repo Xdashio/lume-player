@@ -81,11 +81,14 @@ class EqController extends Notifier<EqState> {
       _change(state.copyWith(enabled: enabled));
 
   /// Switches to the preset called [name], taking its bands and preamp.
+  /// Picking a preset turns the equalizer on (UX-10), since that is why
+  /// anyone picks one.
   Future<Result<void, LumeError>> setPreset(String name) {
     final preset = eqPresetByName(name);
     if (preset == null) return Future.value(const Result.success(null));
     return _change(
       state.copyWith(
+        enabled: true,
         preset: preset.name,
         bands: preset.bands,
         preamp: preset.preamp,
@@ -94,16 +97,22 @@ class EqController extends Notifier<EqState> {
   }
 
   /// Sets band [index] to [value] dB (kept within ±12); the preset becomes
-  /// [eqCustomPreset].
+  /// [eqCustomPreset]. Moving a band turns the equalizer on (UX-10).
   Future<Result<void, LumeError>> setBand(int index, double value) {
     final bands = [...state.bands]..[index] = clampBand(value);
-    return _change(state.copyWith(preset: eqCustomPreset, bands: bands));
+    return _change(
+      state.copyWith(enabled: true, preset: eqCustomPreset, bands: bands),
+    );
   }
 
   /// Sets the preamp to [value] dB (kept within ±12); the preset becomes
-  /// [eqCustomPreset].
+  /// [eqCustomPreset]. Moving it turns the equalizer on (UX-10).
   Future<Result<void, LumeError>> setPreamp(double value) => _change(
-    state.copyWith(preset: eqCustomPreset, preamp: clampPreamp(value)),
+    state.copyWith(
+      enabled: true,
+      preset: eqCustomPreset,
+      preamp: clampPreamp(value),
+    ),
   );
 
   /// Back to Flat. Leaves the on/off switch as it is.

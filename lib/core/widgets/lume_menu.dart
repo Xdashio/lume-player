@@ -77,10 +77,15 @@ class LumeMenu extends StatefulWidget {
     this.child,
     this.onOpen,
     this.onClose,
+    this.minWidth,
     super.key,
   });
 
   final List<LumeMenuEntry> entries;
+
+  /// Makes the menu at least this wide, as wide as the field it opens
+  /// from (`LumeSelect`).
+  final double? minWidth;
 
   /// Opens and closes the menu, as for a [MenuAnchor].
   final MenuController? controller;
@@ -113,7 +118,13 @@ class _LumeMenuState extends State<LumeMenu> {
       _panel.reset();
       widget.onClose?.call();
     },
-    menuChildren: buildLumeMenuEntries(widget.entries, _panel),
+    menuChildren: [
+      ...buildLumeMenuEntries(widget.entries, _panel),
+      // The panel sizes to its widest child (a MenuStyle minimumSize only
+      // grows the box around it), so a zero-height strut sets the width.
+      if (widget.minWidth case final width?)
+        SizedBox(width: width - 2 * LumeSpacing.xs, height: 0),
+    ],
     builder: widget.builder,
     child: widget.child,
   );

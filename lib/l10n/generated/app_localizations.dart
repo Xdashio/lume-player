@@ -2155,6 +2155,12 @@ abstract class AppLocalizations {
   /// **'Reset'**
   String get equalizerReset;
 
+  /// Closes the equalizer dialog; changes are already applied.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get equalizerDone;
+
   /// Label of one equalizer band slider, e.g. 'Band 31'.
   ///
   /// In en, this message translates to:

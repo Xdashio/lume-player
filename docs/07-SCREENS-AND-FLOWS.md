@@ -179,10 +179,12 @@ motion it only fades.
 ### Equalizer dialog
 Opened with Ctrl+E (music keys), the mini bar's equalizer button, or the video
 panel's Equalizer row.
-On/off toggle · preset dropdown · preamp · 10 vertical sliders ±12dB · Reset.
+Lume panel with the title and on/off switch on top · preset menu (`LumeSelect`)
+· preamp · 10 vertical sliders ±12dB · Reset and Done (UX-10).
 Changes show at once and apply/save 150ms after the last one; a failed save shows
-a toast. Moving a slider shows "Custom" in the dropdown. Reset goes back to Flat
-and leaves the on/off switch alone. On Windows the preamp is applied through
+a toast, so there is no Cancel. While the equalizer is off the controls dim;
+moving a slider or picking a preset turns it on. Moving a slider shows "Custom"
+in the preset field. Reset goes back to Flat and leaves the on/off switch alone. On Windows the preamp is applied through
 the volume (docs/04).
 
 ## Settings

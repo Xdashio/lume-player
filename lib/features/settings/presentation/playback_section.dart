@@ -86,6 +86,7 @@ class PlaybackSettingsSection extends ConsumerWidget {
             values: speedSteps,
             label: (speed) => '${formatSpeed(speed)}×',
             selected: settings.defaultSpeed,
+            semanticLabel: l10n.settingsDefaultSpeed,
             onChanged: (speed) => unawaited(controller.setDefaultSpeed(speed)),
           ),
         ),

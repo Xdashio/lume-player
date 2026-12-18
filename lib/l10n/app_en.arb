@@ -1715,6 +1715,10 @@
   "@equalizerReset": {
     "description": "Equalizer dialog button that resets all bands and preamp."
   },
+  "equalizerDone": "Done",
+  "@equalizerDone": {
+    "description": "Closes the equalizer dialog; changes are already applied."
+  },
   "equalizerBand": "Band {band}",
   "@equalizerBand": {
     "description": "Label of one equalizer band slider, e.g. 'Band 31'.",

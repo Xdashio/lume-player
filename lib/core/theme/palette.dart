@@ -29,6 +29,7 @@ class LumePalette extends ThemeExtension<LumePalette> {
     required this.warning,
     required this.danger,
     required this.segmentSelected,
+    required this.onSegmentSelected,
     required this.controlHover,
     required this.knob,
     required this.knobBorder,
@@ -57,6 +58,7 @@ class LumePalette extends ThemeExtension<LumePalette> {
     warning: LumeColors.warning,
     danger: LumeColors.danger,
     segmentSelected: LumeColors.segmentSelected,
+    onSegmentSelected: LumeColors.textPrimary,
     controlHover: LumeColors.controlHover,
     knob: LumeColors.knob,
     knobBorder: Color(0x00000000),
@@ -85,7 +87,9 @@ class LumePalette extends ThemeExtension<LumePalette> {
     success: Color(0xFF18704A),
     warning: Color(0xFF735C00),
     danger: Color(0xFFB3261E),
-    segmentSelected: Color(0xFFFFFFFF),
+    // Ink fill, so the pick reads at a glance (UX-10).
+    segmentSelected: Color(0xFF161616),
+    onSegmentSelected: Color(0xFFFFFFFF),
     controlHover: Color(0x0F161616),
     knob: Color(0xFFFFFFFF),
     knobBorder: Color(0x1F161616),
@@ -154,6 +158,9 @@ class LumePalette extends ThemeExtension<LumePalette> {
   /// Selected segment in a segmented control.
   final Color segmentSelected;
 
+  /// Text on [segmentSelected].
+  final Color onSegmentSelected;
+
   /// Hover circle behind icon buttons.
   final Color controlHover;
 
@@ -195,6 +202,7 @@ class LumePalette extends ThemeExtension<LumePalette> {
       warning: c(warning, other.warning),
       danger: c(danger, other.danger),
       segmentSelected: c(segmentSelected, other.segmentSelected),
+      onSegmentSelected: c(onSegmentSelected, other.onSegmentSelected),
       controlHover: c(controlHover, other.controlHover),
       knob: c(knob, other.knob),
       knobBorder: c(knobBorder, other.knobBorder),

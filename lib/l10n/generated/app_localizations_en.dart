@@ -1251,6 +1251,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get equalizerReset => 'Reset';
 
   @override
+  String get equalizerDone => 'Done';
+
+  @override
   String equalizerBand(String band) {
     return 'Band $band';
   }

@@ -180,7 +180,7 @@ ThemeData lumeTheme([LumePalette palette = LumePalette.dark]) {
         ),
         foregroundColor: WidgetStateProperty.resolveWith(
           (states) => states.contains(WidgetState.selected)
-              ? palette.textPrimary
+              ? palette.onSegmentSelected
               : palette.textSecondary,
         ),
         side: WidgetStateProperty.resolveWith(

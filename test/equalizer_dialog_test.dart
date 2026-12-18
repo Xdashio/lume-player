@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lume/core/theme/theme.dart';
+import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/data/db/database.dart';
 import 'package:lume/features/equalizer/application/eq_controller.dart';
 import 'package:lume/features/equalizer/presentation/eq_slider.dart';
@@ -140,5 +141,52 @@ void main() {
     );
     expect(afCalls, isNotEmpty);
     expect(afCalls.last.args.last, equals(''));
+  });
+
+  testWidgets('the controls dim while it is off and light up when on', (
+    tester,
+  ) async {
+    await pumpDialog(tester);
+    double opacity() => tester
+        .widget<AnimatedOpacity>(find.byKey(const Key('eq-controls')))
+        .opacity;
+
+    expect(opacity(), LumeOpacity.off);
+    final l10n = AppLocalizations.of(tester.element(find.byType(Scaffold)));
+    await tester.tap(find.text(l10n.equalizerEnable));
+    await tester.pumpAndSettle();
+    expect(opacity(), 1);
+    await tester.pump(EqController.debounceDelay);
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('a preset is picked from the Lume menu and turns it on', (
+    tester,
+  ) async {
+    await pumpDialog(tester);
+    expect(find.byType(DropdownButton<String>), findsNothing);
+
+    await tester.tap(find.byKey(const Key('eq-preset')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Rock').last);
+    await tester.pumpAndSettle();
+    await tester.pump(EqController.debounceDelay);
+    await tester.pumpAndSettle();
+
+    final element = tester.element(find.byType(EqualizerDialog));
+    final eq = ProviderScope.containerOf(element).read(eqControllerProvider);
+    expect(eq.preset, 'Rock');
+    expect(eq.enabled, isTrue);
+    expect(find.text('Rock'), findsOneWidget);
+  });
+
+  testWidgets('Done closes the dialog; there is no Cancel', (tester) async {
+    await pumpDialog(tester);
+    final l10n = AppLocalizations.of(tester.element(find.byType(Scaffold)));
+    expect(find.text(l10n.actionCancel), findsNothing);
+
+    await tester.tap(find.byKey(const Key('eq-done')));
+    await tester.pumpAndSettle();
+    expect(find.byType(EqualizerDialog), findsNothing);
   });
 }
