@@ -381,6 +381,21 @@ void main() {
     ) async {
       await pump(tester, const LibrarySettingsSection());
       expect(find.text('No music folders yet.'), findsOneWidget);
+      expect(
+        find.text(
+          'No video folders yet. Add one and Lume sorts it into movies, '
+          'shows and other videos.',
+        ),
+        findsOneWidget,
+      );
+      expect(
+        tester
+            .widget<ButtonStyleButton>(
+              find.byKey(const Key('settings-rescan-videos')),
+            )
+            .onPressed,
+        isNull,
+      );
       final rescan = tester.widget<ButtonStyleButton>(
         find.byKey(const Key('settings-rescan')),
       );

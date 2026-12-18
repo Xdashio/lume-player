@@ -24,6 +24,27 @@ first and last 64KB checksums, hex). Survives rename/move. Fallback if file < 12
 | completed | BOOL | ≥95% watched |
 | continue_hidden | BOOL | taken off Continue watching by hand; the next play clears it (schema 2) |
 
+### video_folders — watched video folders (schema 3, V-06)
+| Column | Type | Notes |
+|--------|------|-------|
+| id | INT PK | |
+| path | TEXT UNIQUE | |
+| added_at | DATETIME | |
+| last_scan_at | DATETIME? | |
+
+### video_items — videos found in the video folders (schema 3, V-06)
+| Column | Type | Notes |
+|--------|------|-------|
+| id | INT PK | |
+| path | TEXT UNIQUE | |
+| folder_id | INT → video_folders | cascade |
+| media_key | TEXT | joins `media_files` for progress |
+| size, mtime | INT | rescans skip unchanged files |
+| kind | TEXT | `movie` (has a year), `episode` (has season and episode), `other` |
+| title | TEXT | clean title; the show for an episode |
+| year, season, episode | INT? | from the file name or its folders |
+| added_at | DATETIME | first found (Added lately) |
+
 ### media_prefs — per-file playback choices
 | Column | Type | Notes |
 |--------|------|-------|

@@ -22,6 +22,7 @@ import 'package:lume/services/media_kit_engine.dart';
 import 'package:lume/services/player_service.dart';
 import 'package:lume/services/settings_service.dart';
 import 'package:lume/services/tool_locator.dart';
+import 'package:lume/services/video_library.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:path/path.dart' as p;
 import 'package:window_manager/window_manager.dart';
@@ -97,6 +98,7 @@ Future<void> main(List<String> args) async {
     _logTools(container);
     if (files.isNotEmpty) unawaited(openFiles.openPaths(files));
     _rescanLibrary(container);
+    _rescanVideos(container);
     // The queue from last time waits, paused (P6-02).
     unawaited(container.read(musicPlaybackProvider.notifier).restore());
     // The saved equalizer goes back on (P6-05).
@@ -164,6 +166,19 @@ void _rescanLibrary(ProviderContainer container) {
           (_) {},
           onError: (Object e) => log.warning('library', 'scan failed: $e'),
         ),
+  );
+}
+
+/// Rescans the video folders in the background on launch (V-06).
+void _rescanVideos(ProviderContainer container) {
+  final log = container.read(loggingServiceProvider);
+  final service = container.read(videoLibraryServiceProvider)
+    ..log ??= (line) => unawaited(log.info('videos', line));
+  unawaited(
+    service.scanAll().then<void>(
+      (_) {},
+      onError: (Object e) => log.warning('videos', 'scan failed: $e'),
+    ),
   );
 }
 
