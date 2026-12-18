@@ -19,7 +19,7 @@ it (Flutter needs Xcode 15, so macOS 13.5 or later); see docs/13-MACOS-SETUP.md.
 ### Video
 | ID | Feature | Acceptance |
 |----|---------|-----------|
-| V1 | Open local files | File picker, drag-and-drop, "Open with Lume", CLI arg |
+| V1 | Open local files | File picker, drag-and-drop, "Open with Lume", CLI arg; music files play in the mini bar (docs/07 — Opening music files) |
 | V2 | Playback controls | Play/pause, ±10s, seek bar with buffered/hover time, volume, fullscreen |
 | V3 | Resume | Reopening a file offers resume from last position (if >30s and <95%) |
 | V4 | Subtitle tracks | List embedded + external tracks; on/off; auto-load same-name `.srt/.ass/.vtt` |

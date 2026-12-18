@@ -18,6 +18,7 @@ import 'package:lume/features/music_library/application/music_playback.dart';
 import 'package:lume/features/music_library/application/songs_table.dart';
 import 'package:lume/features/music_library/application/track_selection.dart';
 import 'package:lume/features/music_library/presentation/song_actions.dart';
+import 'package:lume/features/open_files/application/loose_tracks.dart';
 import 'package:lume/features/playlists/application/playlists.dart';
 import 'package:lume/features/video_player/presentation/time_format.dart';
 import 'package:lume/l10n/generated/app_localizations.dart';
@@ -519,40 +520,44 @@ class _TrackRowState extends ConsumerState<TrackRow> {
         label: l10n.musicAddToQueue,
         onSelected: () => unawaited(_addToQueue(targets)),
       ),
-      LumeSubmenu(
-        id: 'track-menu-playlist',
-        label: l10n.musicAddToPlaylist,
-        children: [
-          LumeMenuItem(
-            id: 'track-menu-new-playlist',
-            label: '${l10n.musicNewPlaylist}…',
-            onSelected: () => unawaited(_addToNewPlaylist(targets)),
-          ),
-          if (playlists.isNotEmpty) const LumeMenuDivider(),
-          for (final playlist in playlists)
+      // Songs opened from outside the library (docs/07) can't go in a
+      // playlist and have no album or artist page.
+      if (!targets.any((t) => t.isLoose))
+        LumeSubmenu(
+          id: 'track-menu-playlist',
+          label: l10n.musicAddToPlaylist,
+          children: [
             LumeMenuItem(
-              id: 'track-menu-playlist-${playlist.id}',
-              label: playlist.name,
-              onSelected: () => unawaited(
-                _addToPlaylist(targets, playlist.id, playlist.name),
-              ),
+              id: 'track-menu-new-playlist',
+              label: '${l10n.musicNewPlaylist}…',
+              onSelected: () => unawaited(_addToNewPlaylist(targets)),
             ),
-        ],
-      ),
+            if (playlists.isNotEmpty) const LumeMenuDivider(),
+            for (final playlist in playlists)
+              LumeMenuItem(
+                id: 'track-menu-playlist-${playlist.id}',
+                label: playlist.name,
+                onSelected: () => unawaited(
+                  _addToPlaylist(targets, playlist.id, playlist.name),
+                ),
+              ),
+          ],
+        ),
       if (!many) ...[
         const LumeMenuDivider(),
         // Not on the album's own page.
-        if (widget.showAlbum)
+        if (widget.showAlbum && !track.isLoose)
           LumeMenuItem(
             label: l10n.musicGoToAlbum,
             onSelected: () =>
                 unawaited(context.push('/music/album/${track.albumId}')),
           ),
-        LumeMenuItem(
-          label: l10n.musicGoToArtist,
-          onSelected: () =>
-              unawaited(context.push('/music/artist/${track.artistId}')),
-        ),
+        if (!track.isLoose)
+          LumeMenuItem(
+            label: l10n.musicGoToArtist,
+            onSelected: () =>
+                unawaited(context.push('/music/artist/${track.artistId}')),
+          ),
         LumeMenuItem(
           label: l10n.musicShowInFolder,
           onSelected: () => unawaited(_showInFolder()),

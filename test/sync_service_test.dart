@@ -169,7 +169,8 @@ void main() {
       expect(args, isNot(contains('-ac')));
       expect(
         args[args.indexOf('-af') + 1],
-        'atrim=start=0.000000,pan=mono|c0=FC,highpass=f=250,lowpass=f=3400',
+        'atrim=start=0.000000,pan=mono|c0=FC,highpass=f=250,lowpass=f=3400,'
+        'aresample=8000,asetnsamples=n=16000:p=0',
       );
     });
 

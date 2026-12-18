@@ -193,10 +193,15 @@ class _AutoSync extends ConsumerWidget {
           children: [
             SizedBox.square(
               dimension: LumeSizes.panelRowIcon,
-              // A faint full ring under the moving arc, so the spinner
-              // reads as a circle centred on the text whatever the arc's
-              // angle (a short arc alone looks like a mark above the line).
+              // A faint full ring under the arc, so it reads as a circle
+              // centred on the text whatever the arc's angle (a short arc
+              // alone looks like a mark above the line). During a Quick
+              // sync the ring fills with the read progress and then stays
+              // full instead of spinning: a spinner redraws the window over
+              // the video every frame, and on a 2-core laptop that slowed
+              // the read of a 45 min film from ~50 s to 4-8 min.
               child: CircularProgressIndicator(
+                value: syncRingValue(running, progress),
                 strokeWidth: 2,
                 color: context.lume.accentHover,
                 backgroundColor: context.lume.divider,
@@ -307,3 +312,17 @@ class _AutoSync extends ConsumerWidget {
     ),
   );
 }
+
+/// The sync ring's value during a Quick sync: how much of the sound it has
+/// read while it reads, full while it matches, so neither step redraws the
+/// window every frame. Null, a spinner, for the short steps before them and
+/// for Deep sync (docs/07 — Sync to audio).
+double? syncRingValue(SyncMode? running, SyncProgress? progress) => switch ((
+  running,
+  progress,
+)) {
+  (SyncMode.quick, SyncProgress(stage: SyncStage.reading, :final fraction?)) =>
+    fraction,
+  (SyncMode.quick, SyncProgress(stage: SyncStage.matching)) => 1,
+  _ => null,
+};

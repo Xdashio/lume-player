@@ -129,7 +129,7 @@ void main() {
     });
 
     test('only unsupported files fail with unsupportedFormat', () async {
-      final result = await opener().openPaths([file('song.mp3')]);
+      final result = await opener().openPaths([file('notes.txt')]);
 
       expect(result.errorOrNull?.code, LumeErrorCode.unsupportedFormat);
       expect(calls(), isEmpty);

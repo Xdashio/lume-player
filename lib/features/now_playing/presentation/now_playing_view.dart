@@ -22,6 +22,7 @@ import 'package:lume/features/music_library/presentation/song_actions.dart';
 import 'package:lume/features/now_playing/application/now_playing.dart';
 import 'package:lume/features/now_playing/presentation/cover_flight.dart';
 import 'package:lume/features/now_playing/presentation/now_playing_panel.dart';
+import 'package:lume/features/open_files/application/loose_tracks.dart';
 import 'package:lume/features/playlists/application/playlists.dart';
 import 'package:lume/features/video_player/presentation/time_format.dart';
 import 'package:lume/features/video_player/presentation/widgets/seek_bar.dart';
@@ -599,7 +600,8 @@ String _mod(BuildContext context) =>
     Theme.of(context).platform == TargetPlatform.macOS ? '⌘' : 'Ctrl';
 
 /// "…" beside the song's name (UX-07): add it to a playlist, go to its
-/// album or artist (closing Now Playing), or show its file.
+/// album or artist (closing Now Playing), or show its file. A song opened
+/// from outside the library only shows its file.
 class _SongMenu extends ConsumerWidget {
   const _SongMenu({required this.track});
 
@@ -631,44 +633,48 @@ class _SongMenu extends ConsumerWidget {
       tooltip: l10n.nowPlayingMore,
       icon: Icon(LumeIcons.ellipsis, size: 22, color: context.lume.textPrimary),
       entries: [
-        LumeSubmenu(
-          id: 'now-playing-playlist',
-          label: l10n.musicAddToPlaylist,
-          children: [
-            LumeMenuItem(
-              id: 'now-playing-new-playlist',
-              label: '${l10n.musicNewPlaylist}…',
-              onSelected: () =>
-                  unawaited(addSongsToNewPlaylist(context, ref, songs)),
-            ),
-            if (playlists.isNotEmpty) const LumeMenuDivider(),
-            for (final playlist in playlists)
+        // A song opened from outside the library has no playlist entry,
+        // album or artist page to go to (docs/07).
+        if (!track.isLoose) ...[
+          LumeSubmenu(
+            id: 'now-playing-playlist',
+            label: l10n.musicAddToPlaylist,
+            children: [
               LumeMenuItem(
-                id: 'now-playing-playlist-${playlist.id}',
-                label: playlist.name,
-                onSelected: () => unawaited(
-                  addSongsToPlaylist(
-                    context,
-                    ref,
-                    songs,
-                    playlist.id,
-                    playlist.name,
+                id: 'now-playing-new-playlist',
+                label: '${l10n.musicNewPlaylist}…',
+                onSelected: () =>
+                    unawaited(addSongsToNewPlaylist(context, ref, songs)),
+              ),
+              if (playlists.isNotEmpty) const LumeMenuDivider(),
+              for (final playlist in playlists)
+                LumeMenuItem(
+                  id: 'now-playing-playlist-${playlist.id}',
+                  label: playlist.name,
+                  onSelected: () => unawaited(
+                    addSongsToPlaylist(
+                      context,
+                      ref,
+                      songs,
+                      playlist.id,
+                      playlist.name,
+                    ),
                   ),
                 ),
-              ),
-          ],
-        ),
-        const LumeMenuDivider(),
-        LumeMenuItem(
-          id: 'now-playing-album',
-          label: l10n.musicGoToAlbum,
-          onSelected: () => goTo('/music/album/${track.albumId}'),
-        ),
-        LumeMenuItem(
-          id: 'now-playing-artist',
-          label: l10n.musicGoToArtist,
-          onSelected: () => goTo('/music/artist/${track.artistId}'),
-        ),
+            ],
+          ),
+          const LumeMenuDivider(),
+          LumeMenuItem(
+            id: 'now-playing-album',
+            label: l10n.musicGoToAlbum,
+            onSelected: () => goTo('/music/album/${track.albumId}'),
+          ),
+          LumeMenuItem(
+            id: 'now-playing-artist',
+            label: l10n.musicGoToArtist,
+            onSelected: () => goTo('/music/artist/${track.artistId}'),
+          ),
+        ],
         LumeMenuItem(
           label: l10n.musicShowInFolder,
           onSelected: () => unawaited(showInFolder()),
