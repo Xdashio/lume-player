@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:lume/core/theme/lume_icons.dart';
+import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/core/widgets/toast.dart';
 import 'package:lume/data/db/database.dart';
@@ -106,4 +108,58 @@ Future<void> addSongsToNewPlaylist(
   final created = await createPlaylistFlow(context, ref);
   if (created == null || !context.mounted) return;
   await addSongsToPlaylist(context, ref, tracks, created.id, created.name);
+}
+
+/// Songs dragged out of a song list (UX-09b). The row fills [tracks]
+/// when the drag starts, so a drag from a picked row carries them all.
+class SongDrag {
+  SongDrag();
+
+  List<Track> tracks = const [];
+}
+
+/// What follows the pointer while songs are dragged: the title, or how
+/// many songs.
+class SongDragChip extends StatelessWidget {
+  const SongDragChip({required this.drag, super.key});
+
+  final SongDrag drag;
+
+  @override
+  Widget build(BuildContext context) {
+    final tracks = drag.tracks;
+    final label = tracks.length == 1
+        ? tracks.single.title
+        : AppLocalizations.of(context).musicSongCount(tracks.length);
+    return Material(
+      color: Colors.transparent,
+      child: Container(
+        constraints: const BoxConstraints(maxWidth: LumeSizes.dragChipWidth),
+        padding: const EdgeInsets.symmetric(
+          horizontal: LumeSpacing.md,
+          vertical: LumeSpacing.sm,
+        ),
+        decoration: BoxDecoration(
+          color: context.lume.tile,
+          borderRadius: BorderRadius.circular(LumeRadius.sm),
+          border: Border.all(color: context.lume.panelBorder),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(LumeIcons.music, size: 16, color: context.lume.textSecondary),
+            const SizedBox(width: LumeSpacing.sm),
+            Flexible(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: LumeType.body.copyWith(color: context.lume.textPrimary),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
