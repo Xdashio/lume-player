@@ -23,6 +23,7 @@ class RecentVideo {
     required this.completed,
     this.thumbnail,
     this.missing = false,
+    this.lastPlayed,
   });
 
   /// The media key (docs/03).
@@ -45,6 +46,9 @@ class RecentVideo {
 
   /// The thumbnail taken once playback ran steadily past 10% (V-02).
   final File? thumbnail;
+
+  /// When it was last played (V-03), shown as "Today, 00:12".
+  final DateTime? lastPlayed;
 
   /// Whether the file is no longer where it was opened from (moved or
   /// deleted, P8-06). Streams and URLs are never missing.
@@ -109,6 +113,7 @@ class RecentController extends _$RecentController {
             completed: row.completed,
             thumbnail: _thumbnail(thumbnails, row.mediaKey),
             missing: isMissingFile(row.path),
+            lastPlayed: row.lastPlayedAt,
           ),
       ],
     );

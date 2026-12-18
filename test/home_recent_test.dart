@@ -11,6 +11,7 @@ import 'package:lume/features/home/application/recent_controller.dart';
 import 'package:lume/features/home/data/file_manager.dart';
 import 'package:lume/features/home/presentation/home_screen.dart';
 import 'package:lume/features/home/presentation/recent_videos.dart';
+import 'package:lume/l10n/generated/app_localizations.dart';
 import 'package:lume/services/fake_engine.dart';
 import 'package:lume/services/player_service.dart';
 import 'package:material_ui/material_ui.dart';
@@ -165,11 +166,8 @@ void main() {
     // Arrival is unfinished: it leads Continue watching.
     expect(find.text('Continue watching'), findsOneWidget);
     expect(
-      find.descendant(
-        of: find.byKey(const Key('recent-lead')),
-        matching: find.text('Arrival'),
-      ),
-      findsOneWidget,
+      tester.getTopLeft(find.text('Arrival')).dy,
+      lessThan(tester.getTopLeft(find.text('Earlier')).dy),
     );
     expect(find.text('58 min left'), findsOneWidget);
     expect(find.text('Earlier'), findsOneWidget);
@@ -192,10 +190,72 @@ void main() {
       videoAt('Harbor.Lights.S01E04.720p.WEB-DL'),
     ]);
     expect(find.text('Captain America Civil War'), findsOneWidget);
-    expect(find.text('2016 · 1 h 47 min left'), findsOneWidget);
+    expect(find.text('2016'), findsOneWidget);
+    expect(find.text('1 h 47 min left'), findsOneWidget);
     expect(find.text(raw), findsNothing);
     expect(find.text('Harbor Lights'), findsOneWidget);
     expect(find.text('S1 E4'), findsOneWidget);
+  });
+
+  testWidgets('Continue watching is one row of even cards (V-03)', (
+    tester,
+  ) async {
+    await pumpHome(tester, [
+      for (var i = 0; i < 8; i++)
+        videoAt(
+          'Film $i',
+          position: const Duration(minutes: 10),
+          duration: const Duration(minutes: 90),
+        ),
+    ]);
+    final cards = find.byType(RecentVideoCard);
+    final sizes = {
+      for (final e in cards.evaluate()) tester.getSize(find.byWidget(e.widget)),
+    };
+    final tops = {
+      for (final e in cards.evaluate())
+        tester.getTopLeft(find.byWidget(e.widget)).dy,
+    };
+    expect(sizes, hasLength(1));
+    expect(tops, hasLength(1));
+    expect(sizes.single.width, greaterThanOrEqualTo(200));
+    expect(find.text('80 min left'), findsNothing);
+    expect(find.text('1 h 20 min left'), findsWidgets);
+  });
+
+  testWidgets('last watched reads Today, Yesterday, then the weekday', (
+    tester,
+  ) async {
+    late BuildContext context;
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        home: Builder(
+          builder: (c) {
+            context = c;
+            return const SizedBox();
+          },
+        ),
+      ),
+    );
+    final now = DateTime(2026, 12, 18, 0, 40);
+    expect(
+      lastWatchedLabel(context, DateTime(2026, 12, 18, 0, 12), now: now),
+      'Today, 12:12 AM',
+    );
+    expect(
+      lastWatchedLabel(context, DateTime(2026, 12, 17, 21), now: now),
+      'Yesterday',
+    );
+    expect(
+      lastWatchedLabel(context, DateTime(2026, 12, 14, 22), now: now),
+      'Mon',
+    );
+    expect(lastWatchedLabel(context, DateTime(2026, 11, 2), now: now), 'Nov 2');
+    expect(
+      lastWatchedLabel(context, DateTime(2025, 11, 2), now: now),
+      'Nov 2, 2025',
+    );
   });
 
   testWidgets('clicking a card opens the video in the player', (tester) async {

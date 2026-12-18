@@ -27,9 +27,9 @@ void main() {
     expect(seriesName('S01E01'), isNull);
   });
 
-  test('unfinished videos continue, at most five; the rest stack', () {
+  test('unfinished videos continue, at most twelve; the rest stack', () {
     final groups = groupRecent([
-      for (var i = 0; i < 6; i++) _v('Film $i', position: 10, duration: 90),
+      for (var i = 0; i < 13; i++) _v('Film $i', position: 10, duration: 90),
       _v('Show.S01E01', completed: true),
       _v('Heat'),
       _v('Show.S01E02'),
@@ -38,7 +38,7 @@ void main() {
     expect(groups.continueWatching.first.title, 'Film 0');
     final rest = groups.rest;
     expect(rest, hasLength(3));
-    expect((rest[0] as RecentSingle).video.title, 'Film 5');
+    expect((rest[0] as RecentSingle).video.title, 'Film 12');
     final show = rest[1] as RecentSeries;
     expect(show.name, 'Show');
     expect(show.episodes, hasLength(2));

@@ -1,8 +1,6 @@
 import 'dart:async';
-import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:lume/core/filename_parser.dart';
 import 'package:lume/core/theme/lume_icons.dart';
 import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
@@ -12,15 +10,18 @@ import 'package:lume/core/widgets/page_frame.dart';
 import 'package:lume/core/widgets/toast.dart';
 import 'package:lume/features/home/application/recent_controller.dart';
 import 'package:lume/features/home/application/recent_groups.dart';
+import 'package:lume/features/home/presentation/video_labels.dart';
 import 'package:lume/features/open_files/presentation/open_files_scope.dart';
 import 'package:lume/features/video_player/presentation/time_format.dart';
 import 'package:lume/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Recent on Home (docs/07 — Home, D-11): the unfinished videos first,
-/// the newest large with the rest beside it, then everything else in a
-/// grid that adds columns as the window widens, with a show's episodes
-/// stacked into one card.
+export 'video_labels.dart';
+
+/// Recent on Home (docs/07 — Home, D-11, V-03): the unfinished videos
+/// first in one row of even cards, then everything else in a grid that
+/// adds columns as the window widens, with a show's episodes stacked into
+/// one card.
 class RecentVideos extends ConsumerWidget {
   /// Creates the Recent page for [videos], newest first.
   const RecentVideos({required this.videos, super.key});
@@ -98,8 +99,8 @@ class _Heading extends StatelessWidget {
   );
 }
 
-/// The newest unfinished video large, the next ones beside it (or under
-/// it on a narrow window) as rows with a small thumbnail.
+/// Unfinished videos in one row of even cards (V-03): as many as fit
+/// at [LumeRecent.continueMinCard] or wider, newest first.
 class _ContinueWatching extends StatelessWidget {
   const _ContinueWatching({required this.videos, required this.width});
 
@@ -108,42 +109,21 @@ class _ContinueWatching extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final lead = RecentVideoCard(
-      key: const Key('recent-lead'),
-      video: videos.first,
-      layout: RecentCardLayout.lead,
-    );
-    final rows = [
-      for (final v in videos.skip(1))
-        Padding(
-          padding: const EdgeInsets.only(bottom: LumeSpacing.md),
-          child: RecentVideoCard(video: v, layout: RecentCardLayout.row),
-        ),
-    ];
-    final leadWidth = math.min(
-      LumeRecent.leadMaxWidth,
-      width < LumeRecent.stripBeside ? width : (width - LumeSpacing.xl) * 0.6,
-    );
-    final sizedLead = SizedBox(width: leadWidth, child: lead);
-    if (rows.isEmpty) {
-      return Align(alignment: Alignment.centerLeft, child: sizedLead);
-    }
-    if (width < LumeRecent.stripBeside) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Align(alignment: Alignment.centerLeft, child: sizedLead),
-          const SizedBox(height: LumeSpacing.lg),
-          ...rows,
-        ],
-      );
-    }
+    const gap = LumeRecent.continueGap;
+    final fit = ((width + gap) / (LumeRecent.continueMinCard + gap))
+        .floor()
+        .clamp(1, continueWatchingMax);
+    final cardWidth = (width - gap * (fit - 1)) / fit;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        sizedLead,
-        const SizedBox(width: LumeSpacing.xl),
-        Expanded(child: Column(children: rows)),
+        for (final (i, v) in videos.take(fit).indexed) ...[
+          if (i > 0) const SizedBox(width: gap),
+          SizedBox(
+            width: cardWidth,
+            child: RecentVideoCard(key: ValueKey(v.mediaKey), video: v),
+          ),
+        ],
       ],
     );
   }
@@ -187,75 +167,36 @@ class _Grid extends StatelessWidget {
   }
 }
 
-/// How much of [video] is left, like "42 min left" (D-11: state, not a
-/// label). Null when Lume doesn't know its length.
-String? timeLeft(AppLocalizations l10n, RecentVideo video) {
-  if (video.duration <= Duration.zero) return null;
-  final left = video.duration - video.position;
-  if (left <= Duration.zero) return null;
-  final minutes = (left.inSeconds / 60).ceil();
-  if (minutes < 60) return l10n.recentMinutesLeft(minutes);
-  return l10n.recentHoursLeft(minutes ~/ 60, minutes % 60);
-}
-
-/// What the file name says beside the title (V-01): "S1 E4" for an
-/// episode, the year for a film, or null when it says neither.
-String? videoDetail(AppLocalizations l10n, ParsedName name) {
-  final episode = name.episode;
-  if (episode != null) {
-    final season = name.season;
-    return season == null
-        ? l10n.videoEpisodeOnly(episode)
-        : l10n.videoEpisode(season, episode);
-  }
-  return name.year?.toString();
-}
-
-/// What a Recent card says under its title: the year or episode, then
-/// how much is left of an unfinished video, or that the file is gone.
-/// A new or watched video says only its year or episode; its bar shows
-/// the rest.
-String recentCaption(AppLocalizations l10n, RecentVideo video) {
-  final state = _recentState(l10n, video);
+/// What a Recent card says under its title (V-03): the year or episode,
+/// then when it was last watched, or that the file is gone. How much is
+/// left sits on the thumbnail.
+String recentCaption(
+  AppLocalizations l10n,
+  RecentVideo video, {
+  String? lastWatched,
+}) {
   final detail = videoDetail(l10n, video.name);
-  return [?detail, if (state.isNotEmpty) state].join(' · ');
+  final when = video.missing ? l10n.recentMissing : lastWatched;
+  return [?detail, ?when].join(' · ');
 }
 
-String _recentState(AppLocalizations l10n, RecentVideo video) {
-  if (video.missing) return l10n.recentMissing;
-  if (video.completed) return '';
+/// What the chip on a thumbnail says: how much is left of an unfinished
+/// video, or where it stopped when its length is unknown.
+String? recentChip(AppLocalizations l10n, RecentVideo video) {
+  if (video.missing || video.completed) return null;
   final at = video.resumeAt;
-  if (at == null) return '';
+  if (at == null) return null;
   return timeLeft(l10n, video) ?? l10n.recentResume(formatPlaybackTime(at));
-}
-
-/// Where a Recent card sits.
-enum RecentCardLayout {
-  /// In the grid: thumbnail over title.
-  grid,
-
-  /// The large unfinished video at the top.
-  lead,
-
-  /// Beside the large one: small thumbnail, title to its right.
-  row,
 }
 
 /// One video on Recent. Click plays; right-click: Remove from recent,
 /// Show in folder.
 class RecentVideoCard extends ConsumerStatefulWidget {
   /// Creates the card for [video].
-  const RecentVideoCard({
-    required this.video,
-    this.layout = RecentCardLayout.grid,
-    super.key,
-  });
+  const RecentVideoCard({required this.video, super.key});
 
   /// The video shown.
   final RecentVideo video;
-
-  /// Where the card sits.
-  final RecentCardLayout layout;
 
   @override
   ConsumerState<RecentVideoCard> createState() => _RecentVideoCardState();
@@ -264,71 +205,43 @@ class RecentVideoCard extends ConsumerStatefulWidget {
 class _RecentVideoCardState extends ConsumerState<RecentVideoCard> {
   final _menu = MenuController();
 
+  bool _hover = false;
+
   RecentVideo get video => widget.video;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final caption = recentCaption(l10n, video);
-    final thumb = _Frame(video: video);
-    final title = Text(
-      video.displayTitle,
-      maxLines: widget.layout == RecentCardLayout.row ? 2 : 1,
-      overflow: TextOverflow.ellipsis,
-      style:
-          (widget.layout == RecentCardLayout.lead
-                  ? LumeType.title
-                  : LumeType.bodyStrong)
-              .copyWith(color: context.lume.textPrimary),
+    final when = video.lastPlayed;
+    final caption = recentCaption(
+      l10n,
+      video,
+      lastWatched: when == null ? null : lastWatchedLabel(context, when),
     );
-    final captionText = Text(
-      caption,
-      maxLines: 1,
-      style:
-          (widget.layout == RecentCardLayout.lead
-                  ? LumeType.body
-                  : LumeType.caption)
-              .copyWith(color: context.lume.textSecondary),
+    final chip = recentChip(l10n, video);
+    final body = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _Frame(video: video, chip: chip, hover: _hover),
+        const SizedBox(height: LumeSpacing.sm),
+        Text(
+          video.displayTitle,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: LumeType.bodyStrong.copyWith(color: context.lume.textPrimary),
+        ),
+        Text(
+          caption,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: LumeType.caption.copyWith(color: context.lume.textSecondary),
+        ),
+      ],
     );
-    final body = switch (widget.layout) {
-      RecentCardLayout.row => Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(width: LumeRecent.stripThumb, child: thumb),
-          const SizedBox(width: LumeSpacing.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [title, captionText],
-            ),
-          ),
-        ],
-      ),
-      RecentCardLayout.lead => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          thumb,
-          const SizedBox(height: LumeSpacing.md),
-          title,
-          captionText,
-        ],
-      ),
-      RecentCardLayout.grid => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          const SizedBox(height: LumeRecent.stack),
-          thumb,
-          const SizedBox(height: LumeSpacing.sm),
-          title,
-          captionText,
-        ],
-      ),
-    };
+    final label = [video.displayTitle, ?chip, if (caption.isNotEmpty) caption];
     return Semantics(
       button: true,
-      label: caption.isEmpty
-          ? video.displayTitle
-          : '${video.displayTitle}, $caption',
+      label: label.join(', '),
       excludeSemantics: true,
       child: LumeContextMenu(
         controller: _menu,
@@ -346,15 +259,19 @@ class _RecentVideoCardState extends ConsumerState<RecentVideoCard> {
             onSelected: () => unawaited(_showInFolder()),
           ),
         ],
-        child: FocusRing(
-          borderRadius: BorderRadius.circular(LumeRadius.md),
-          child: InkWell(
+        child: MouseRegion(
+          onEnter: (_) => setState(() => _hover = true),
+          onExit: (_) => setState(() => _hover = false),
+          child: FocusRing(
             borderRadius: BorderRadius.circular(LumeRadius.md),
-            hoverColor: context.lume.controlHover,
-            onTap: video.missing
-                ? () => _explainMissing(context, ref)
-                : () => openDroppedFiles(context, ref, [video.path]),
-            child: body,
+            child: InkWell(
+              borderRadius: BorderRadius.circular(LumeRadius.md),
+              hoverColor: Colors.transparent,
+              onTap: video.missing
+                  ? () => _explainMissing(context, ref)
+                  : () => openDroppedFiles(context, ref, [video.path]),
+              child: body,
+            ),
           ),
         ),
       ),
@@ -391,13 +308,18 @@ class _RecentVideoCardState extends ConsumerState<RecentVideoCard> {
 }
 
 /// A 16:9 thumbnail with its progress bar, dimmed when the file is gone.
+/// An unfinished video says how much is left in a [chip]; on [hover] a
+/// play button shows what a click does.
 class _Frame extends StatelessWidget {
-  const _Frame({required this.video});
+  const _Frame({required this.video, this.chip, this.hover = false});
 
   final RecentVideo video;
+  final String? chip;
+  final bool hover;
 
   @override
   Widget build(BuildContext context) {
+    final chip = this.chip;
     return AspectRatio(
       aspectRatio: 16 / 9,
       child: ClipRRect(
@@ -417,7 +339,29 @@ class _Frame extends StatelessWidget {
                   color: context.lume.textSecondary,
                 ),
               )
-            else
+            else ...[
+              if (hover)
+                Center(
+                  child: Container(
+                    width: LumeRecent.hoverPlay,
+                    height: LumeRecent.hoverPlay,
+                    decoration: BoxDecoration(
+                      color: context.lume.accent,
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      LumeIcons.play,
+                      size: 20,
+                      color: context.lume.onAccent,
+                    ),
+                  ),
+                ),
+              if (chip != null)
+                Positioned(
+                  right: LumeSpacing.sm,
+                  bottom: LumeSpacing.sm + LumeSizes.recentProgress,
+                  child: _Chip(chip),
+                ),
               Align(
                 alignment: Alignment.bottomCenter,
                 child: _Progress(
@@ -425,11 +369,37 @@ class _Frame extends StatelessWidget {
                   watched: video.completed,
                 ),
               ),
+            ],
           ],
         ),
       ),
     );
   }
+}
+
+/// Time left, in small white text on a dark pill over the frame.
+class _Chip extends StatelessWidget {
+  const _Chip(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: BoxDecoration(
+      color: LumeRecent.chipScrim,
+      borderRadius: BorderRadius.circular(LumeRadius.sm),
+    ),
+    child: Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: LumeSpacing.xs + 2,
+        vertical: 1,
+      ),
+      child: Text(
+        text,
+        style: LumeType.caption.copyWith(color: LumeRecent.chipText),
+      ),
+    ),
+  );
 }
 
 /// A show's played episodes as one card, its edges stacked over the

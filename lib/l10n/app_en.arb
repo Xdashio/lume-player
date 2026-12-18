@@ -235,6 +235,15 @@
       "episode": {"type": "int"}
     }
   },
+  "videoToday": "Today, {time}",
+  "@videoToday": {
+    "description": "When a video was last watched, earlier today (V-03).",
+    "placeholders": {"time": {"type": "String", "example": "00:12"}}
+  },
+  "videoYesterday": "Yesterday",
+  "@videoYesterday": {
+    "description": "When a video was last watched: yesterday (V-03)."
+  },
   "recentContinue": "Continue watching",
   "@recentContinue": {
     "description": "Heading over unfinished videos on Recent (D-11)."
