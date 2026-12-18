@@ -15,8 +15,10 @@ import 'package:lume/services/player_controller.dart';
 import 'package:lume/services/player_service.dart' show ZoomMode;
 import 'package:material_ui/material_ui.dart';
 
-/// Speeds on the Speed control (docs/07 — Playback).
-const panelSpeeds = [0.25, 0.5, 1.0, 1.5, 2.0];
+/// Speeds on the Speed control (docs/07 — Playback). Includes the ] and [
+/// steps either side of 1x, so those land on a segment (UX-04); 0.25x and
+/// the rest are typed in the box or stepped to with the keys.
+const panelSpeeds = [0.5, 0.75, 1.0, 1.25, 1.5, 2.0];
 
 /// The Playback page (docs/07): Speed, Zoom, Volume boost, Modify colors.
 PanelPage playbackPage(AppLocalizations l10n) => PanelPage(
@@ -51,7 +53,9 @@ class PlaybackPage extends ConsumerWidget {
         ),
         PanelSegmented<double>(
           segments: [
-            for (final s in panelSpeeds) Segment(s, '${formatSpeed(s)}x'),
+            // Six fit only without the x; the value above keeps it.
+            for (final s in panelSpeeds)
+              Segment(s, formatSpeed(s), semanticLabel: '${formatSpeed(s)}x'),
           ],
           selected: player.speed,
           onChanged: controller.setRate,

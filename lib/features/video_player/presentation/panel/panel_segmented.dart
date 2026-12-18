@@ -6,10 +6,13 @@ import 'package:material_ui/material_ui.dart';
 /// One choice of a [PanelSegmented].
 @immutable
 class Segment<T> {
-  const Segment(this.value, this.label);
+  const Segment(this.value, this.label, {this.semanticLabel});
 
   final T value;
   final String label;
+
+  /// Read out instead of [label] (speeds show `1.25`, read `1.25x`).
+  final String? semanticLabel;
 }
 
 /// Segmented control (docs/06): `tile` container, radius sm, padding 3;
@@ -46,6 +49,8 @@ class PanelSegmented<T> extends StatelessWidget {
               child: Semantics(
                 button: true,
                 selected: segment.value == selected,
+                label: segment.semanticLabel,
+                excludeSemantics: segment.semanticLabel != null,
                 child: FocusRing(
                   borderRadius: inner,
                   child: InkWell(

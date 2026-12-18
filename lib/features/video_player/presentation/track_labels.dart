@@ -61,18 +61,21 @@ String? languageFromFileName(String? name) {
 }
 
 /// Short audio label for a panel tile: `English 7.1`, without the title.
+/// Without a language the layout is set apart (`Track 1 · 1.0`), so it
+/// doesn't run into the number (UX-04).
 String audioTrackShortLabel(AudioTrack track) {
-  final name =
-      languageName(track.language) ??
-      _shorten(_clean(track.title)) ??
-      'Track ${track.id}';
+  final language = languageName(track.language);
+  final name = language ?? _shorten(_clean(track.title)) ?? 'Track ${track.id}';
   final layout = channelLayout(track.channels, track.channelscount);
-  return [name, ?layout].join(' ');
+  return [name, ?layout].join(language == null ? ' · ' : ' ');
 }
 
 /// Short subtitle label for a panel tile: just the language (`English`).
+/// A file with no language in its name reads `From file`, not a cut-off
+/// file name (UX-04).
 String subtitleTrackShortLabel(SubtitleTrack track) =>
     _subtitleLanguage(track) ??
+    (isSubtitleFileName(track.title) ? 'From file' : null) ??
     _shorten(_clean(track.title)) ??
     'Track ${track.id}';
 

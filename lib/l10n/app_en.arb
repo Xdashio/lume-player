@@ -607,14 +607,9 @@
     "description": "Panel home row that opens the playback page.",
     "type": "text"
   },
-  "panelSubtitleSettings": "Subtitle settings",
+  "panelSubtitleSettings": "Subtitle style",
   "@panelSubtitleSettings": {
     "description": "Panel home row that opens the subtitle style page.",
-    "type": "text"
-  },
-  "panelComingSoon": "This page arrives in a later update.",
-  "@panelComingSoon": {
-    "description": "Body of panel pages not built yet.",
     "type": "text"
   },
   "panelSubtitles": "Subtitles",
@@ -975,9 +970,9 @@
   "@panelNoSubtitleTracks": {
     "description": "Subtitles page note when the file has no subtitle tracks."
   },
-  "panelSearchSubtitles": "Search subtitles",
+  "panelSearchSubtitles": "Find a language",
   "@panelSearchSubtitles": {
-    "description": "Hint in the Subtitles page search box, which filters the list."
+    "description": "Hint in the Subtitles page search box, which filters the tracks and the online languages by name."
   },
   "onlineHeader": "Online",
   "@onlineHeader": {
@@ -1018,6 +1013,14 @@
   "onlineRetry": "Retry",
   "@onlineRetry": {
     "description": "Button that runs the online search again."
+  },
+  "panelAddKey": "Add key",
+  "@panelAddKey": {
+    "description": "Button beside 'Online search needs an OpenSubtitles API key' in the player panel; opens a page to paste one."
+  },
+  "panelAddKeyTitle": "OpenSubtitles API key",
+  "@panelAddKeyTitle": {
+    "description": "Title of the player panel page for pasting an OpenSubtitles API key."
   },
   "onlineQuota": "Download limit reached. Resets at {time}. Sign in for more.",
   "@onlineQuota": {

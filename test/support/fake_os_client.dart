@@ -161,8 +161,11 @@ OsSubtitle sub(
 );
 
 /// Overrides that keep the online subtitle search inside the test: a fake
-/// client, a fixed media key and downloads saved under [dir].
+/// client (for the account too), a fixed media key and downloads saved
+/// under [dir].
 List<Override> onlineOverrides(FakeOsClient client, Directory dir) => [
+  // The panel's Add key saves through the account (UX-04).
+  openSubtitlesClientProvider.overrideWithValue(client),
   subtitleServiceProvider.overrideWithValue(
     SubtitleService(client: client, subtitlesDir: () async => dir),
   ),

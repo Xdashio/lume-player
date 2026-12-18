@@ -137,7 +137,19 @@ void main() {
       subtitleTrackShortLabel(
         const SubtitleTrack('3', 'A very long file name.srt', null, uri: true),
       ),
-      'A very long f…',
+      'From file',
+      reason: 'a file name says nothing on a tile (UX-04)',
+    );
+    expect(
+      subtitleTrackShortLabel(
+        const SubtitleTrack('4', 'A very long title', null),
+      ),
+      'A very long t…',
+    );
+    expect(
+      audioTrackShortLabel(const AudioTrack('1', null, null, channelscount: 1)),
+      'Track 1 · 1.0',
+      reason: 'the layout no longer runs into the number (UX-04)',
     );
   });
 

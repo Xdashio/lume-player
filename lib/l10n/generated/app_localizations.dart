@@ -682,14 +682,8 @@ abstract class AppLocalizations {
   /// Panel home row that opens the subtitle style page.
   ///
   /// In en, this message translates to:
-  /// **'Subtitle settings'**
+  /// **'Subtitle style'**
   String get panelSubtitleSettings;
-
-  /// Body of panel pages not built yet.
-  ///
-  /// In en, this message translates to:
-  /// **'This page arrives in a later update.'**
-  String get panelComingSoon;
 
   /// Panel home tile and page title for subtitle tracks.
   ///
@@ -1153,10 +1147,10 @@ abstract class AppLocalizations {
   /// **'This video has no subtitles'**
   String get panelNoSubtitleTracks;
 
-  /// Hint in the Subtitles page search box, which filters the list.
+  /// Hint in the Subtitles page search box, which filters the tracks and the online languages by name.
   ///
   /// In en, this message translates to:
-  /// **'Search subtitles'**
+  /// **'Find a language'**
   String get panelSearchSubtitles;
 
   /// Caption above online subtitle languages.
@@ -1218,6 +1212,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Retry'**
   String get onlineRetry;
+
+  /// Button beside 'Online search needs an OpenSubtitles API key' in the player panel; opens a page to paste one.
+  ///
+  /// In en, this message translates to:
+  /// **'Add key'**
+  String get panelAddKey;
+
+  /// Title of the player panel page for pasting an OpenSubtitles API key.
+  ///
+  /// In en, this message translates to:
+  /// **'OpenSubtitles API key'**
+  String get panelAddKeyTitle;
 
   /// Toast when the daily download quota is used.
   ///
