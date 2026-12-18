@@ -1408,6 +1408,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get miniBarCloseQueue => 'Close queue';
 
   @override
+  String get miniBarCloseMusic => 'Close';
+
+  @override
+  String get miniBarMusicClosed => 'Music closed';
+
+  @override
   String get actionCancel => 'Cancel';
 
   @override

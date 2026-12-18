@@ -100,7 +100,10 @@ first and last 64KB checksums, hex). Survives rename/move. Fallback if file < 12
 | playlist_items: id, playlist_id → playlists (cascade), track_id → tracks (cascade), position INT |
 
 ### queue_state — restore queue on launch
-| id=1 | track_ids TEXT (JSON array) | index INT | position_ms INT | shuffle BOOL | repeat TEXT |
+| id=1 | track_ids TEXT (JSON array) | index INT | position_ms INT | shuffle BOOL | repeat TEXT | played_at DATETIME? |
+
+`played_at` (schema 4, UX-15): when music last played; a queue older than 24 hours comes back
+hidden at launch.
 
 ### lyrics — cache
 | Column | Type | Notes |

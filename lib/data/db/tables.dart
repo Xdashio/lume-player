@@ -166,6 +166,9 @@ class QueueState extends Table {
   BoolColumn get shuffle => boolean().withDefault(const Constant(false))();
   TextColumn get repeat => text().withDefault(const Constant('off'))();
 
+  /// When music last played, so a stale queue comes back hidden (UX-15).
+  DateTimeColumn get playedAt => dateTime().nullable()();
+
   @override
   String get tableName => 'queue_state';
 

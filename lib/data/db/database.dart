@@ -45,7 +45,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting() : super(NativeDatabase.memory());
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -58,6 +58,8 @@ class AppDatabase extends _$AppDatabase {
         await m.createTable(videoFolders);
         await m.createTable(videoItems);
       }
+      // 4: when the saved queue last played (UX-15).
+      if (from < 4) await m.addColumn(queueState, queueState.playedAt);
     },
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');

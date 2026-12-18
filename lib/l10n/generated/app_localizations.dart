@@ -2401,6 +2401,18 @@ abstract class AppLocalizations {
   /// **'Close queue'**
   String get miniBarCloseQueue;
 
+  /// Mini bar close button tooltip, shown while the music is paused: takes the song and its queue away.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get miniBarCloseMusic;
+
+  /// Toast after the mini bar close button, with an Undo action.
+  ///
+  /// In en, this message translates to:
+  /// **'Music closed'**
+  String get miniBarMusicClosed;
+
   /// Button that closes a dialog without doing anything.
   ///
   /// In en, this message translates to:

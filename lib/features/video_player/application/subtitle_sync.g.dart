@@ -105,7 +105,7 @@ final class SubtitleSyncProvider
   }
 }
 
-String _$subtitleSyncHash() => r'4596a3596e99479114f26c272ea9f00356762048';
+String _$subtitleSyncHash() => r'e0f61bf0c308fdf168d056a51da91dd07e5297a6';
 
 /// Automatic subtitle sync for the video playing now (P4-06, docs/05 —
 /// SyncService flow): Start sync (quick) and Deep sync on the Sync page.

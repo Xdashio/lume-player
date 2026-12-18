@@ -70,6 +70,18 @@ class RecordingMusic extends MusicPlaybackController {
 
   @override
   Future<void> cycleRepeat() async => asked.add('repeat');
+
+  @override
+  Future<void> close() async {
+    asked.add('close');
+    state = const MusicPlayback();
+  }
+
+  @override
+  Future<void> undoClose() async {
+    asked.add('undo');
+    state = initial;
+  }
 }
 
 void main() {
@@ -176,6 +188,41 @@ void main() {
     );
     expect(lyrics.onPressed, isNotNull);
     expect(find.byTooltip('Lyrics (Ctrl+L)'), findsOneWidget);
+  });
+
+  testWidgets('a queue hidden at launch shows no bar', (tester) async {
+    await pump(tester, MusicPlayback(tracks: songs, index: 0, hidden: true));
+    expect(find.byType(SeekBar), findsNothing);
+    expect(find.text('Blue Hour'), findsNothing);
+  });
+
+  testWidgets('close shows only while paused', (tester) async {
+    await pump(
+      tester,
+      MusicPlayback(tracks: songs, index: 0, loaded: true, playing: true),
+    );
+    expect(find.byTooltip('Close'), findsNothing);
+
+    await tester.pumpWidget(const SizedBox());
+    await pump(tester, waiting());
+    expect(find.byTooltip('Close'), findsOneWidget);
+  });
+
+  testWidgets('close takes the music away, and Undo brings it back', (
+    tester,
+  ) async {
+    final (music, _) = await pump(tester, waiting());
+
+    await tester.tap(find.byTooltip('Close'));
+    await tester.pumpAndSettle();
+    expect(music.asked, ['close']);
+    expect(find.text('Blue Hour'), findsNothing);
+    expect(find.text('Music closed'), findsOneWidget);
+
+    await tester.tap(find.text('Undo'));
+    await tester.pumpAndSettle();
+    expect(music.asked, ['close', 'undo']);
+    expect(find.text('Blue Hour'), findsOneWidget);
   });
 
   testWidgets('previous, play and next reach the music', (tester) async {

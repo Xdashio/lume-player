@@ -36,6 +36,7 @@ class MusicPlayback {
     this.resumeAt,
     this.shuffle = false,
     this.repeat = QueueRepeat.off,
+    this.hidden = false,
   });
 
   /// The queue, in play order. The same song can be in it twice.
@@ -65,6 +66,12 @@ class MusicPlayback {
   final bool shuffle;
   final QueueRepeat repeat;
 
+  /// Whether the queue was put away at launch because it last played long
+  /// ago ([MusicPlaybackController.staleAfter]). It stays in the Queue
+  /// page, but the mini bar and the OS controls leave it out until music
+  /// plays or the queue changes.
+  final bool hidden;
+
   /// The song playing now (or waiting), if any.
   Track? get current =>
       index >= 0 && index < tracks.length ? tracks[index] : null;
@@ -86,6 +93,7 @@ class MusicPlayback {
     Duration? Function()? resumeAt,
     bool? shuffle,
     QueueRepeat? repeat,
+    bool? hidden,
   }) => MusicPlayback(
     tracks: tracks ?? this.tracks,
     entryKeys: keys ?? entryKeys,
@@ -95,6 +103,7 @@ class MusicPlayback {
     resumeAt: resumeAt == null ? this.resumeAt : resumeAt(),
     shuffle: shuffle ?? this.shuffle,
     repeat: repeat ?? this.repeat,
+    hidden: hidden ?? this.hidden,
   );
 }
 
@@ -115,6 +124,16 @@ class MusicPlaybackController extends Notifier<MusicPlayback> {
 
   /// While a song plays its place is saved this often.
   static const savePositionEvery = Duration(seconds: 10);
+
+  /// A saved queue that last played longer ago than this comes back
+  /// hidden at launch ([MusicPlayback.hidden]).
+  static const staleAfter = Duration(hours: 24);
+
+  /// When music last played, saved with the queue.
+  DateTime? _playedAt;
+
+  /// What [close] took away, for [undoClose].
+  ({MusicPlayback music, List<int>? unshuffled})? _closed;
 
   /// Whether the song at the current index has been counted this play.
   bool _counted = false;
@@ -293,6 +312,7 @@ class MusicPlaybackController extends Notifier<MusicPlayback> {
 
   Future<void> _insert(List<Track> tracks, int at) async {
     if (tracks.isEmpty) return;
+    _wake();
     final keys = _newKeys(tracks.length);
     final end = state.tracks.length;
     state = state.copyWith(
@@ -487,11 +507,43 @@ class MusicPlaybackController extends Notifier<MusicPlayback> {
     _scheduleSave();
   }
 
+  // ------------------------------------------------------------ closing
+
+  /// Takes the paused song and its queue away, so the mini bar and the OS
+  /// controls go (the mini bar's close button). Nothing happens while it
+  /// plays. [undoClose] brings it back.
+  Future<void> close() async {
+    final music = state;
+    if (music.current == null || music.playing) return;
+    final at = music.resumeAt ?? (music.loaded ? _position : Duration.zero);
+    _closed = (
+      music: music.copyWith(loaded: false, playing: false, resumeAt: () => at),
+      unshuffled: _unshuffled,
+    );
+    _unshuffled = null;
+    _seekOnLoad = null;
+    state = MusicPlayback(repeat: music.repeat);
+    if (music.loaded) await _service.stop();
+    await save();
+  }
+
+  /// Brings back what [close] took away, waiting where it was, unless
+  /// other music started since.
+  Future<void> undoClose() async {
+    final closed = _closed;
+    _closed = null;
+    if (closed == null || state.current != null) return;
+    _unshuffled = closed.unshuffled;
+    state = closed.music.copyWith(hidden: false);
+    await save();
+  }
+
   // ---------------------------------------------------------- launching
 
   /// Brings back the queue saved last time, waiting (paused) on the song
-  /// it was at, unless music started since.
-  Future<void> restore() async {
+  /// it was at, unless music started since. A queue that last played
+  /// more than [staleAfter] before [now] comes back hidden.
+  Future<void> restore({DateTime? now}) async {
     final QueueSnapshot? saved;
     final ({List<Track> tracks, List<int> from}) found;
     try {
@@ -511,7 +563,13 @@ class MusicPlaybackController extends Notifier<MusicPlayback> {
     if (index == -1) index = found.tracks.length - 1;
     final keys = _newKeys(found.tracks.length);
     _unshuffled = saved.shuffle ? keys : null;
+    _playedAt = saved.playedAt;
+    final playedAt = saved.playedAt;
     state = MusicPlayback(
+      // A queue saved before the time was kept counts as old.
+      hidden:
+          playedAt == null ||
+          (now ?? DateTime.now()).difference(playedAt) > staleAfter,
       tracks: List.unmodifiable(found.tracks),
       entryKeys: List.unmodifiable(keys),
       index: index,
@@ -542,6 +600,7 @@ class MusicPlaybackController extends Notifier<MusicPlayback> {
           position: position,
           shuffle: music.shuffle,
           repeat: music.repeat,
+          playedAt: _playedAt,
         ),
       );
     } on Object {
@@ -556,12 +615,19 @@ class MusicPlaybackController extends Notifier<MusicPlayback> {
     if (settings != null) await _applyOptions(settings);
     await _service.setRepeat(state.repeat);
     if (!ref.mounted) return;
+    _wake();
     // Loaded only now: until openMusic switches the player to music, its
     // updates are still the video's.
     state = state.copyWith(loaded: true, playing: false);
     await _player.openMusic([
       for (final track in state.tracks) track.path,
     ], index: index);
+  }
+
+  /// Shows a hidden queue again: music plays or the queue changes.
+  void _wake() {
+    _closed = null;
+    if (state.hidden) state = state.copyWith(hidden: false);
   }
 
   Future<AppSettings?> _settings() async {
@@ -605,6 +671,7 @@ class MusicPlaybackController extends Notifier<MusicPlayback> {
       state = state.copyWith(index: at, resumeAt: () => null);
       _scheduleSave();
     }
+    if (next.playing) _playedAt = DateTime.now();
     if (next.playing != state.playing) {
       state = state.copyWith(playing: next.playing);
       if (!next.playing) _scheduleSave();

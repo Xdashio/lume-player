@@ -28,6 +28,7 @@ void main() {
             ..execute('ALTER TABLE media_files DROP COLUMN continue_hidden')
             ..execute('DROP TABLE video_items')
             ..execute('DROP TABLE video_folders')
+            ..execute('ALTER TABLE queue_state DROP COLUMN played_at')
             ..execute(
               'INSERT INTO media_files (media_key, path, size, kind, title) '
               "VALUES ('k', '/a.mkv', 10, 'video', 'a')",
@@ -40,14 +41,39 @@ void main() {
 
       expect(row?.path, '/a.mkv');
       expect(row?.continueHidden, isFalse);
-      expect(db.schemaVersion, 3);
+      expect(db.schemaVersion, 4);
       expect(await db.videoDao.listFolders(), isEmpty);
       expect(await db.select(db.videoItems).get(), isEmpty);
       final version = await db
           .customSelect('PRAGMA user_version')
           .map((r) => r.read<int>('user_version'))
           .getSingle();
-      expect(version, 3);
+      expect(version, 4);
     },
   );
+
+  test('a schema 3 database gains queue_state.played_at', () async {
+    final file = File(p.join(dir.path, 'lume.db'));
+    final current = AppDatabase.forFile(file);
+    await current.customStatement('SELECT 1');
+    await current.close();
+    final db = AppDatabase(
+      NativeDatabase(
+        file,
+        setup: (raw) => raw
+          ..execute('ALTER TABLE queue_state DROP COLUMN played_at')
+          ..execute(
+            'INSERT INTO queue_state (id, track_ids) '
+            "VALUES (1, '[3, 4]')",
+          )
+          ..execute('PRAGMA user_version = 3'),
+      ),
+    );
+    addTearDown(db.close);
+
+    final row = await db.select(db.queueState).getSingle();
+
+    expect(row.trackIds, '[3, 4]');
+    expect(row.playedAt, isNull);
+  });
 }

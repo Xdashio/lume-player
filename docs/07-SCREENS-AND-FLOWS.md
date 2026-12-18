@@ -14,7 +14,13 @@ App shell (sidebar: Watch · Listen · Playlists · Settings, D-04)
 ├── Settings ........ Playback · Subtitles · Audio & music · Library · Accounts · Appearance & about
 └── Mini-player ..... separate small window mode
 ```
-Music **mini bar** stays at the bottom of every screen except the video player.
+Music **mini bar** stays at the bottom of every screen except the video player, while there is a
+song in the queue (UX-15):
+- Its × (shown only while paused) closes the music: the song and its queue go, the player stops,
+  and a toast offers Undo.
+- At launch a saved queue that last played more than 24 hours ago comes back hidden: it is in the
+  Queue page, but the bar and the OS media controls leave it out until music plays or the queue
+  changes. A queue saved before the time was kept counts as old.
 
 ### History (D-05)
 - Every shell page visited (with the Music section it showed) is a history entry, 100 at most.
