@@ -337,6 +337,18 @@ abstract class AppLocalizations {
   /// **'Add music folder'**
   String get homeAddMusicFolder;
 
+  /// Season and episode read from a video's file name (V-01), like S1 E4.
+  ///
+  /// In en, this message translates to:
+  /// **'S{season} E{episode}'**
+  String videoEpisode(int season, int episode);
+
+  /// Episode number read from a video's file name when it names no season.
+  ///
+  /// In en, this message translates to:
+  /// **'Episode {episode}'**
+  String videoEpisodeOnly(int episode);
+
   /// Heading over unfinished videos on Recent (D-11).
   ///
   /// In en, this message translates to:

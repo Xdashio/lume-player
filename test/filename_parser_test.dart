@@ -60,6 +60,25 @@ void main() {
     'Dune Part Two 2160p WEB-DL.mkv': ParsedName(title: 'Dune Part Two'),
     'my holiday video.mp4': ParsedName(title: 'my holiday video'),
     '1917.mkv': ParsedName(title: '1917'),
+    // The names on a real Recent page (V-01).
+    'Captain.America.The.First.Avenger.2011.PROPER.REMASTERED.'
+        '1080p.BluRay.x265.mkv': ParsedName(
+      title: 'Captain America The First Avenger',
+      year: 2011,
+    ),
+    'Spider-Man.Homecoming.2017.WEBRip.1080p.x264.EAC3.ITA.ENG.SUB.'
+        'ITA.ENG-Lula.mkv': ParsedName(
+      title: 'Spider-Man Homecoming',
+      year: 2017,
+    ),
+    'The Odyssey (2026) IMAX 1080p BluRay 10bit HEVC [Hindi-Tamil-Telugu '
+        'AMZN DDP 5.1 + English AAC 5.1] x265 (PSA-4kHdHub).mkv': ParsedName(
+      title: 'The Odyssey',
+      year: 2026,
+    ),
+    'Captain.America.Civil.War.2016.PROPER.REMASTERED.1080p.BluRay.x265.mkv':
+        ParsedName(title: 'Captain America Civil War', year: 2016),
+    'Movie.Name.REMASTERED.IMAX.mkv': ParsedName(title: 'Movie Name'),
     'Severance.S02.E04.mkv': ParsedName(
       title: 'Severance',
       season: 2,

@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:lume/core/errors.dart';
+import 'package:lume/core/filename_parser.dart';
 import 'package:lume/core/result.dart';
 import 'package:lume/features/home/data/file_manager.dart';
 import 'package:lume/services/media_history_service.dart';
@@ -47,6 +48,13 @@ class RecentVideo {
   /// Whether the file is no longer where it was opened from (moved or
   /// deleted, P8-06). Streams and URLs are never missing.
   final bool missing;
+
+  /// What the file name says: the clean title, year, season and episode
+  /// (V-01), so cards never show release tags like "1080p.BluRay.x265".
+  ParsedName get name => parseFileName(title);
+
+  /// The title to show: the file name without its release tags.
+  String get displayTitle => name.title;
 
   /// Watched share 0.0–1.0 for the progress bar.
   double get progress {

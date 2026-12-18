@@ -140,6 +140,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeAddMusicFolder => 'Add music folder';
 
   @override
+  String videoEpisode(int season, int episode) {
+    return 'S$season E$episode';
+  }
+
+  @override
+  String videoEpisodeOnly(int episode) {
+    return 'Episode $episode';
+  }
+
+  @override
   String get recentContinue => 'Continue watching';
 
   @override
