@@ -60,13 +60,53 @@ final class SyncEmbedded extends SyncInput {
 /// A finished sync: the new file and how far its first line moved.
 @immutable
 class SyncOutcome {
-  const SyncOutcome({required this.path, required this.shift});
+  const SyncOutcome({required this.path, required this.shift, this.ratio = 1});
 
   final String path;
 
   /// New first cue start minus the old one (positive: later). Null when
   /// either file has no cue to compare.
   final Duration? shift;
+
+  /// Frame rate fix Quick sync applied (1 when none): the lines were
+  /// stretched or squeezed by this much as well as moved.
+  final double ratio;
+
+  /// Whether the lines were stretched or squeezed, not only moved.
+  bool get stretched => (ratio - 1).abs() > 1e-6;
+}
+
+/// What a running sync is doing, for the Sync page.
+enum SyncStage {
+  /// Finding the tools and the subtitles, asking ffprobe about the sound.
+  preparing,
+
+  /// Reading the film's sound to find the speech (most of the time).
+  reading,
+
+  /// Sliding the lines onto the speech.
+  matching,
+}
+
+/// Where a running sync is.
+@immutable
+class SyncProgress {
+  const SyncProgress(this.stage, {this.fraction});
+
+  final SyncStage stage;
+
+  /// Share of the sound read so far (0 to 1) while [stage] is
+  /// [SyncStage.reading] and the length of the film is known.
+  final double? fraction;
+
+  @override
+  bool operator ==(Object other) =>
+      other is SyncProgress &&
+      other.stage == stage &&
+      other.fraction == fraction;
+
+  @override
+  int get hashCode => Object.hash(stage, fraction);
 }
 
 /// A sync under way. [cancel] stops it and its result becomes a
@@ -121,10 +161,35 @@ class SyncService {
     required SyncMode mode,
     required Directory outDir,
     int? audioTrack,
+    void Function(SyncProgress progress)? onProgress,
   }) {
-    final run = _Run();
-    final result = _sync(run, video, input, mode, outDir, audioTrack);
+    final run = _Run(onProgress);
+    final result = _logged(
+      mode,
+      _sync(run, video, input, mode, outDir, audioTrack),
+    );
     return SyncJob._(result, run.cancel);
+  }
+
+  /// [result], with how it ended in the log.
+  Future<Result<SyncOutcome, LumeError>> _logged(
+    SyncMode mode,
+    Future<Result<SyncOutcome, LumeError>> result,
+  ) async {
+    final watch = Stopwatch()..start();
+    final done = await result;
+    final took = '${(watch.elapsedMilliseconds / 1000).toStringAsFixed(1)} s';
+    switch (done) {
+      case Success(:final value):
+        _log(
+          '${mode.name} sync done in $took: wrote ${value.path} '
+          '(first line moved ${value.shift?.inMilliseconds ?? '?'} ms, '
+          'ratio ${value.ratio.toStringAsFixed(5)})',
+        );
+      case Failure(:final error):
+        _log('${mode.name} sync failed after $took: ${error.message}');
+    }
+    return done;
   }
 
   Future<Result<SyncOutcome, LumeError>> _sync(
@@ -143,6 +208,15 @@ class SyncService {
     if (ffmpeg == null) return _missing('ffmpeg');
     final ffprobe = _tools.locate(BundledTool.ffprobe);
     if (mode == SyncMode.deep && ffprobe == null) return _missing('ffprobe');
+    _log(
+      'start ${mode.name} sync: video ${p.basename(video)}, subtitles '
+      '${switch (input) {
+        SyncFile(:final path) => p.basename(path),
+        SyncEmbedded(:final ffIndex) => 'stream $ffIndex in the video',
+      }}, audio track ${audioTrack ?? 0}; ffmpeg ${ffmpeg.path}, '
+      'ffprobe ${ffprobe?.path ?? 'not found'}',
+    );
+    run.report(const SyncProgress(SyncStage.preparing));
 
     final deadline = DateTime.now().add(_timeout);
     final temps = <File>[];
@@ -197,8 +271,9 @@ class SyncService {
       final written = File(p.join(outDir.path, '.lume-sync-out$ext'));
       temps.add(written);
 
+      var ratio = 1.0;
       if (mode == SyncMode.quick) {
-        final failure = await _quickSync(
+        final (failure, fit) = await _quickSync(
           run,
           ffmpeg: ffmpeg.path,
           ffprobe: ffprobe?.path,
@@ -209,6 +284,7 @@ class SyncService {
           deadline: deadline,
         );
         if (failure != null) return Result.failure(failure);
+        ratio = fit ?? 1;
       } else {
         final failure = await _runTool(
           run,
@@ -236,6 +312,7 @@ class SyncService {
         SyncOutcome(
           path: target.path,
           shift: before == null || after == null ? null : after - before,
+          ratio: ratio,
         ),
       );
     } on FileSystemException catch (e) {
@@ -254,9 +331,9 @@ class SyncService {
   }
 
   /// Quick sync: finds where the speech is in [video]'s sound, slides
-  /// [source]'s lines onto it and writes the result to [written]. Null
-  /// when it worked.
-  Future<LumeError?> _quickSync(
+  /// [source]'s lines onto it and writes the result to [written]. The
+  /// error is null when it worked; the ratio is the frame rate fix used.
+  Future<(LumeError?, double?)> _quickSync(
     _Run run, {
     required String ffmpeg,
     required String? ffprobe,
@@ -271,11 +348,18 @@ class SyncService {
     final file = SubtitleText.decode(raw);
     final cues = parseCues(file.text);
     if (cues.isEmpty) {
-      return const LumeError(
-        code: LumeErrorCode.syncFailed,
-        message: 'The subtitle file has no timed lines.',
+      return (
+        const LumeError(
+          code: LumeErrorCode.syncFailed,
+          message: 'The subtitle file has no timed lines.',
+        ),
+        null,
       );
     }
+    _log(
+      'quick sync: ${cues.length} lines in ${p.basename(source.path)}, '
+      'last ends at ${cues.last.end.inSeconds} s',
+    );
 
     // Films mix their dialogue into the centre channel: listen to it
     // alone when there is one, away from the music and effects.
@@ -287,54 +371,132 @@ class SyncService {
     // the whole match by the gap.
     final from = math.max(probe.fileStart ?? 0, 0).toDouble();
     final gap = math.max((probe.audioStart ?? from) - from, 0).toDouble();
-    final detector = SpeechDetector();
-    final failure = await _runTool(
-      run,
-      ffmpeg,
-      speechAudioArgs(
-        video,
-        audioIndex: audioTrack,
-        centreOnly: (probe.channels ?? 0) >= 6,
-        from: from,
-      ),
-      deadline: deadline,
-      onStdout: detector.addBytes,
+    final length = probe.duration == null ? null : probe.duration! - from;
+    final surround = (probe.channels ?? 0) >= 6;
+    _log(
+      'quick sync: sound has ${probe.channels ?? '?'} channels, film '
+      '${probe.duration?.round() ?? '?'} s, file starts at '
+      '${probe.fileStart ?? '?'} s, sound at ${probe.audioStart ?? '?'} s; '
+      'reading ${surround ? 'the centre channel' : 'all channels'}',
     );
-    if (failure != null) return failure;
-    if (detector.windows == 0) {
-      return const LumeError(
-        code: LumeErrorCode.syncFailed,
-        message: 'The video has no sound to sync to.',
+
+    // Time spent reading sound, apart from matching.
+    var readIn = Duration.zero;
+
+    // One read of the sound, as speech flags (null after a failure).
+    Future<(LumeError?, Uint8List?)> listen(SpeechChannels channels) async {
+      final detector = SpeechDetector();
+      final started = watch.elapsed;
+      run.report(const SyncProgress(SyncStage.reading));
+      var lastPercent = -1;
+      var lastLogged = 0;
+      void heard(List<int> bytes) {
+        detector.addBytes(bytes);
+        if (length == null || length <= 0) return;
+        final fraction = math
+            .min(detector.windows / 100 / length, 1)
+            .toDouble();
+        final percent = (fraction * 100).floor();
+        if (percent == lastPercent) return;
+        lastPercent = percent;
+        run.report(SyncProgress(SyncStage.reading, fraction: fraction));
+        if (percent >= lastLogged + 25 && percent < 100) {
+          lastLogged = percent - percent % 25;
+          _log(
+            'quick sync: read $lastLogged% of the sound in '
+            '${(watch.elapsed - started).inSeconds} s',
+          );
+        }
+      }
+
+      final failure = await _runTool(
+        run,
+        ffmpeg,
+        speechAudioArgs(
+          video,
+          audioIndex: audioTrack,
+          channels: channels,
+          from: from,
+        ),
+        deadline: deadline,
+        onStdout: heard,
       );
+      if (failure != null) return (failure, null);
+      if (detector.windows == 0) {
+        return (
+          const LumeError(
+            code: LumeErrorCode.syncFailed,
+            message: 'The video has no sound to sync to.',
+          ),
+          null,
+        );
+      }
+      final speech = detector.speech();
+      readIn += watch.elapsed - started;
+      final spoken = speech.where((v) => v == 1).length;
+      _log(
+        'quick sync: read ${speech.length ~/ 100} s of sound in '
+        '${(watch.elapsed - started).inSeconds} s, speech in '
+        '${(spoken * 100 / speech.length).round()}% of it; matching',
+      );
+      run.report(const SyncProgress(SyncStage.matching));
+      return (null, speech);
     }
-    final speech = detector.speech();
-    final heard = watch.elapsed;
+
+    final (failure, speech) = await listen(
+      surround ? SpeechChannels.centre : SpeechChannels.all,
+    );
+    if (failure != null) return (failure, null);
 
     // The search takes a second or so on a long film: off the UI thread.
-    final found = await Isolate.run(() => alignCues(speech, cues));
+    var found = await _align(speech!, cues);
+    if (!found.confident && surround && !run.cancelled) {
+      // Some 5.1 files keep the dialogue off the centre channel: read
+      // the front channels too before giving up.
+      _log(
+        'quick sync: no clear match on the centre channel ($found); '
+        'reading the front channels',
+      );
+      final (mixFailure, mixed) = await listen(SpeechChannels.frontMix);
+      if (mixFailure != null) return (mixFailure, null);
+      final onMix = await _align(mixed!, cues);
+      if (onMix.confident || onMix.confidence > found.confidence) {
+        found = onMix;
+      }
+    }
     final alignment = gap == 0
         ? found
         : found.shiftedBy(Duration(microseconds: (gap * 1e6).round()));
-    if (run.cancelled) return _cancelled;
+    if (run.cancelled) return (_cancelled, null);
     _log(
       'quick sync: ${cues.length} lines, ${speech.length ~/ 100} s of sound '
       '(${probe.channels ?? '?'} channels, sound from ${from}s, gap ${gap}s, '
-      'read in ${heard.inSeconds} s, '
-      'matched in ${(watch.elapsed - heard).inMilliseconds} ms): $alignment',
+      'read in ${readIn.inSeconds} s, '
+      'matched in ${(watch.elapsed - readIn).inMilliseconds} ms): $alignment'
+      '${alignment.confident ? '' : ' (not trusted: ${alignment.doubt})'}',
     );
     if (!alignment.confident) {
-      return LumeError(
-        code: LumeErrorCode.syncFailed,
-        message: "The subtitles don't match the speech in this video.",
-        cause: SyncNoMatch(alignment),
+      return (
+        LumeError(
+          code: LumeErrorCode.syncFailed,
+          message: "The subtitles don't match the speech in this video.",
+          cause: SyncNoMatch(alignment),
+        ),
+        null,
       );
     }
     await written.writeAsBytes(
       file.encode(retimeSubtitles(file.text, alignment.apply)),
       flush: true,
     );
-    return null;
+    return (null, alignment.ratio);
   }
+
+  /// [alignCues] on another isolate. Kept apart from [_quickSync] so the
+  /// closure sent there holds only [speech] and [cues], nothing that
+  /// talks to the app.
+  static Future<Alignment> _align(Uint8List speech, List<Cue> cues) =>
+      Isolate.run(() => alignCues(speech, cues));
 
   /// The channel count and start of [video]'s audio stream, and the
   /// file's start time; each null when unknown.
@@ -355,7 +517,7 @@ class SyncService {
         '-select_streams',
         'a:${audioTrack ?? 0}',
         '-show_entries',
-        'stream=channels,start_time:format=start_time',
+        'stream=channels,start_time:format=start_time,duration',
         '-of',
         'json',
         video,
@@ -418,6 +580,7 @@ class SyncService {
 
     if (run.cancelled) return _cancelled;
     if (timedOut) {
+      _log('${p.basename(executable)} stopped: past the time limit');
       return LumeError(
         code: LumeErrorCode.syncFailed,
         message: 'Sync took longer than ${_timeout.inMinutes} minutes.',
@@ -468,7 +631,12 @@ class SyncService {
 /// What ffprobe said about the sound.
 @immutable
 class _AudioProbe {
-  const _AudioProbe({this.channels, this.audioStart, this.fileStart});
+  const _AudioProbe({
+    this.channels,
+    this.audioStart,
+    this.fileStart,
+    this.duration,
+  });
 
   factory _AudioProbe.parse(String json) {
     try {
@@ -484,6 +652,7 @@ class _AudioProbe {
         channels: stream is Map ? int.tryParse('${stream['channels']}') : null,
         audioStart: stream is Map ? seconds(stream['start_time']) : null,
         fileStart: format is Map ? seconds(format['start_time']) : null,
+        duration: format is Map ? seconds(format['duration']) : null,
       );
     } on FormatException {
       return const _AudioProbe();
@@ -493,11 +662,21 @@ class _AudioProbe {
   final int? channels;
   final double? audioStart;
   final double? fileStart;
+
+  /// Length of the file in seconds.
+  final double? duration;
 }
 
 class _Run {
+  _Run(this._onProgress);
+
+  final void Function(SyncProgress progress)? _onProgress;
   bool cancelled = false;
   Process? process;
+
+  void report(SyncProgress progress) {
+    if (!cancelled) _onProgress?.call(progress);
+  }
 
   void cancel() {
     cancelled = true;

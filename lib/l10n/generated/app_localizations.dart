@@ -1063,6 +1063,24 @@ abstract class AppLocalizations {
   /// **'Lining up subtitles…'**
   String get panelSyncing;
 
+  /// Shown with a spinner on the Sync page while a quick sync reads the video's sound. percent is 0 to 100.
+  ///
+  /// In en, this message translates to:
+  /// **'Listening to the film… {percent}%'**
+  String panelSyncReading(int percent);
+
+  /// Shown with a spinner on the Sync page once the sound is read and the lines are being matched.
+  ///
+  /// In en, this message translates to:
+  /// **'Matching lines to speech…'**
+  String get panelSyncMatching;
+
+  /// Toast and Sync page line after a quick sync that also fixed the subtitles' frame rate (for example lines made for a 25 fps release on a 23.976 fps video).
+  ///
+  /// In en, this message translates to:
+  /// **'Subtitles synced. They were timed for another frame rate, so Lume stretched them to fit.'**
+  String get syncStretched;
+
   /// Shown with a spinner on the Sync page while a deep sync runs.
   ///
   /// In en, this message translates to:
