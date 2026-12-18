@@ -291,16 +291,79 @@ void main() {
     expect(songTitles(tester).last, 'Coastline');
   });
 
-  musicTest('the sort menu offers every order', (tester) async {
+  musicTest('View options sorts by date added', (tester) async {
     await seedLibrary(db);
     await pump(tester);
 
-    await tester.tap(find.byTooltip('Sort by'));
+    await tester.tap(find.byTooltip('View options'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Date added').last);
     await tester.pumpAndSettle();
 
     expect(songTitles(tester).first, 'echo', reason: 'newest first');
+  });
+
+  musicTest('Songs has Play and Shuffle, the count and the length, and no '
+      'Add folder (UX-06)', (tester) async {
+    await seedLibrary(db);
+    await pump(tester);
+
+    expect(find.text('Add folder'), findsNothing);
+    expect(find.text('5 songs · 13 min'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('songs-play-all')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('songs-shuffle')));
+    await tester.pumpAndSettle();
+
+    expect(music.played, hasLength(2));
+    expect(music.played.first.titles, songTitles(tester));
+    expect(music.played.first.shuffle, isFalse);
+    expect(music.played.last.shuffle, isTrue);
+  });
+
+  musicTest('Albums shows the count and sorts by the picked order', (
+    tester,
+  ) async {
+    await seedLibrary(db);
+    await pump(tester);
+    await openSection(tester, 1);
+
+    List<String> albums() => [
+      for (final card in tester.widgetList<AlbumCard>(find.byType(AlbumCard)))
+        card.album.title,
+    ];
+    expect(find.text('3 albums'), findsOneWidget);
+    expect(albums(), ['Night Lines', 'Second Light', 'Tides']);
+
+    await tester.tap(find.byKey(const Key('albums-sort')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Recently added').last);
+    await tester.pumpAndSettle();
+
+    expect(albums().first, 'Tides', reason: 'newest songs first');
+  });
+
+  musicTest('an album card plays the album from its hover button', (
+    tester,
+  ) async {
+    await seedLibrary(db);
+    await pump(tester);
+    await openSection(tester, 1);
+    expect(find.byKey(const Key('album-card-play')), findsNothing);
+
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    addTearDown(mouse.removePointer);
+    await mouse.addPointer(location: Offset.zero);
+    await mouse.moveTo(tester.getCenter(find.text('Night Lines')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('album-card-play')));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 50)),
+    );
+    await tester.pumpAndSettle();
+
+    expect(music.played.single.titles, ['Blue Hour', 'Amber']);
   });
 
   musicTest('Albums opens an album page with its songs in order', (

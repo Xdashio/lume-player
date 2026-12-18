@@ -279,7 +279,8 @@ class LibraryDao extends DatabaseAccessor<AppDatabase> with _$LibraryDaoMixin {
   static const _albumSummary =
       'SELECT a.id, a.title, a.album_artist, a.year, a.art_hash, '
       'COUNT(t.id) AS track_count, '
-      'COALESCE(SUM(t.duration_ms), 0) AS duration_ms '
+      'COALESCE(SUM(t.duration_ms), 0) AS duration_ms, '
+      'MAX(t.id) AS newest_track '
       'FROM albums a JOIN tracks t ON t.album_id = a.id';
 
   static const _artistSummary =
@@ -297,6 +298,7 @@ class LibraryDao extends DatabaseAccessor<AppDatabase> with _$LibraryDaoMixin {
     artHash: row.readNullable<String>('art_hash'),
     trackCount: row.read<int>('track_count'),
     durationMs: row.read<int>('duration_ms'),
+    newestTrack: row.read<int>('newest_track'),
   );
 
   ArtistSummary _artistRow(QueryRow row) => ArtistSummary(
@@ -319,6 +321,7 @@ class AlbumSummary {
     required this.artHash,
     required this.trackCount,
     required this.durationMs,
+    this.newestTrack = 0,
   });
 
   final int id;
@@ -328,6 +331,10 @@ class AlbumSummary {
   final String? artHash;
   final int trackCount;
   final int durationMs;
+
+  /// The id of its newest track: track ids grow as songs are added, so
+  /// this orders albums by when they came in (Recently added, UX-06).
+  final int newestTrack;
 }
 
 /// An artist as the library views show it.

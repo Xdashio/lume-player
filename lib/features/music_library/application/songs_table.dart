@@ -22,8 +22,10 @@ double clampColumn(double width) =>
 
 /// [layout] fitted into a table [width] wide: when Title would get less
 /// than [LumeSongsTable.minTitle], Artist and Album give up room in step,
-/// down to [LumeSongsTable.minFitted] each. Every other column is fixed:
-/// row padding, number, three gaps, length and the menu button.
+/// down to [LumeSongsTable.minFitted] each. When Title would get more than
+/// [LumeSongsTable.titleComfort], Artist and Album each take
+/// [LumeSongsTable.extraShare] of the rest (UX-06). Every other column is
+/// fixed: row padding, number, three gaps, length and the menu button.
 SongsTableLayout fitSongsTable(SongsTableLayout layout, double width) {
   const fixed =
       LumeSpacing.sm * 2 +
@@ -33,6 +35,14 @@ SongsTableLayout fitSongsTable(SongsTableLayout layout, double width) {
       LumeSizes.minHit;
   final room = width - fixed - LumeSongsTable.minTitle;
   final columns = layout.artist + layout.album;
+  final extra = width - fixed - columns - LumeSongsTable.titleComfort;
+  if (extra > 0) {
+    return (
+      artist: layout.artist + extra * LumeSongsTable.extraShare,
+      album: layout.album + extra * LumeSongsTable.extraShare,
+      compact: layout.compact,
+    );
+  }
   if (room >= columns) return layout;
   final scale = (room / columns).clamp(0.0, 1.0);
   return (

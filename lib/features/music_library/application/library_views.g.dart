@@ -136,12 +136,12 @@ abstract class _$MusicTab extends $Notifier<int> {
   }
 }
 
-/// Every album with its song count and length.
+/// Every album with its song count and length, in the chosen order.
 
 @ProviderFor(libraryAlbums)
 final libraryAlbumsProvider = LibraryAlbumsProvider._();
 
-/// Every album with its song count and length.
+/// Every album with its song count and length, in the chosen order.
 
 final class LibraryAlbumsProvider
     extends
@@ -153,7 +153,7 @@ final class LibraryAlbumsProvider
     with
         $FutureModifier<List<AlbumSummary>>,
         $StreamProvider<List<AlbumSummary>> {
-  /// Every album with its song count and length.
+  /// Every album with its song count and length, in the chosen order.
   LibraryAlbumsProvider._()
     : super(
         from: null,
@@ -180,7 +180,7 @@ final class LibraryAlbumsProvider
   }
 }
 
-String _$libraryAlbumsHash() => r'aa9353624896f5f83e048b9a1efe277cddce7ba2';
+String _$libraryAlbumsHash() => r'8f8b82d035df8d9429d96cd92c3badd558772c30';
 
 /// Every artist with song and album counts.
 

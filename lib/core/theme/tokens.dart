@@ -290,6 +290,9 @@ abstract final class LumeSizes {
   /// Width of the 0 dB mark across an equalizer band slider.
   static const eqZeroTick = 14.0;
 
+  /// Width of the Albums order menu (UX-06).
+  static const albumSortSelect = 160.0;
+
   /// Width of a `LumeSelect` in a settings row.
   static const settingsSelect = 120.0;
 
@@ -758,6 +761,12 @@ abstract final class LumeSongsTable {
   /// shrink for it, to no less than [minFitted].
   static const minTitle = 160.0;
   static const minFitted = 64.0;
+
+  /// On a wide window Title takes the room up to this; past it Artist and
+  /// Album share the rest with Title, [extraShare] each (UX-06), so they
+  /// stop cutting off at 1920.
+  static const titleComfort = 640.0;
+  static const extraShare = 0.3;
 }
 
 /// Settings in two panes (D-08).

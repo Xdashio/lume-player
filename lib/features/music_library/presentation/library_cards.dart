@@ -1,29 +1,53 @@
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:lume/core/theme/lume_icons.dart';
 import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/core/widgets/album_art.dart';
 import 'package:lume/core/widgets/focus_ring.dart';
 import 'package:lume/core/widgets/tag_style.dart';
 import 'package:lume/data/db/daos/library_dao.dart';
+import 'package:lume/features/music_library/application/music_playback.dart';
 import 'package:lume/l10n/generated/app_localizations.dart';
+import 'package:lume/services/settings_service.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// An album in a grid (docs/06 — Album card): square art, title, and
-/// album artist. Click opens the album.
-class AlbumCard extends StatelessWidget {
+/// "album artist · year". Click opens the album; the round Play button
+/// that shows on hover plays it (UX-06).
+class AlbumCard extends ConsumerWidget {
   const AlbumCard({required this.album, this.subtitle, super.key});
 
   final AlbumSummary album;
 
-  /// The line under the title; the album artist when null. An artist's
-  /// own page shows the year instead (D-10).
+  /// The line under the title; "album artist · year" when null. An
+  /// artist's own page shows the year alone (D-10).
   final String? subtitle;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final line =
+        subtitle ??
+        [
+          album.albumArtist,
+          if (album.year != null) '${album.year}',
+        ].join(' · ');
     return _Card(
-      label: '${album.title}, ${album.albumArtist}',
+      label: '${album.title}, $line',
       onTap: () => context.push('/music/album/${album.id}'),
+      playLabel: l10n.musicPlayAlbum(album.title),
+      onPlay: () async {
+        final tracks = await ref
+            .read(appDatabaseProvider)
+            .libraryDao
+            .watchAlbumTracks(album.id)
+            .first;
+        if (tracks.isEmpty) return;
+        await ref.read(musicPlaybackProvider.notifier).play(tracks);
+      },
       art: (size) => AlbumArt(
         artHash: album.artHash,
         seed: albumArtSeed(album.title, album.albumArtist),
@@ -31,7 +55,7 @@ class AlbumCard extends StatelessWidget {
         radius: LumeRadius.md,
       ),
       title: album.title,
-      subtitle: subtitle ?? album.albumArtist,
+      subtitle: line,
     );
   }
 }
@@ -65,7 +89,7 @@ class ArtistCard extends StatelessWidget {
   }
 }
 
-class _Card extends StatelessWidget {
+class _Card extends StatefulWidget {
   const _Card({
     required this.label,
     required this.onTap,
@@ -73,6 +97,8 @@ class _Card extends StatelessWidget {
     required this.title,
     required this.subtitle,
     this.centered = false,
+    this.onPlay,
+    this.playLabel,
   });
 
   final String label;
@@ -82,50 +108,111 @@ class _Card extends StatelessWidget {
   final String subtitle;
   final bool centered;
 
+  /// Plays the card's songs from the round button shown on hover.
+  final Future<void> Function()? onPlay;
+  final String? playLabel;
+
+  @override
+  State<_Card> createState() => _CardState();
+}
+
+class _CardState extends State<_Card> {
+  bool _hover = false;
+
   @override
   Widget build(BuildContext context) {
-    final align = centered ? TextAlign.center : TextAlign.start;
-    return Semantics(
-      button: true,
-      label: label,
-      excludeSemantics: true,
-      child: FocusRing(
-        borderRadius: BorderRadius.circular(LumeRadius.md),
-        child: InkWell(
+    final align = widget.centered ? TextAlign.center : TextAlign.start;
+    final onPlay = widget.onPlay;
+    return MouseRegion(
+      onEnter: (_) => setState(() => _hover = true),
+      onExit: (_) => setState(() => _hover = false),
+      child: Semantics(
+        button: true,
+        label: widget.label,
+        excludeSemantics: true,
+        child: FocusRing(
           borderRadius: BorderRadius.circular(LumeRadius.md),
-          hoverColor: context.lume.controlHover,
-          onTap: onTap,
-          child: LayoutBuilder(
-            builder: (context, constraints) => Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                art(constraints.maxWidth),
-                const SizedBox(height: LumeSpacing.sm),
-                Text(
-                  title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: align,
-                  style: LumeType.bodyStrong.copyWith(
-                    color: tagColor(title, context.lume.textPrimary),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(LumeRadius.md),
+            hoverColor: context.lume.controlHover,
+            onTap: widget.onTap,
+            onFocusChange: (focused) => setState(() => _hover = focused),
+            child: LayoutBuilder(
+              builder: (context, constraints) => Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Stack(
+                    children: [
+                      widget.art(constraints.maxWidth),
+                      if (onPlay != null && _hover)
+                        Positioned(
+                          right: LumeSpacing.sm,
+                          bottom: LumeSpacing.sm,
+                          child: _HoverPlay(
+                            label: widget.playLabel ?? '',
+                            onPlay: onPlay,
+                          ),
+                        ),
+                    ],
                   ),
-                ),
-                Text(
-                  subtitle,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: align,
-                  style: LumeType.caption.copyWith(
-                    color: tagColor(subtitle, context.lume.textSecondary),
+                  const SizedBox(height: LumeSpacing.sm),
+                  Text(
+                    widget.title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: align,
+                    style: LumeType.bodyStrong.copyWith(
+                      color: tagColor(widget.title, context.lume.textPrimary),
+                    ),
                   ),
-                ),
-              ],
+                  Text(
+                    widget.subtitle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: align,
+                    style: LumeType.caption.copyWith(
+                      color: tagColor(
+                        widget.subtitle,
+                        context.lume.textSecondary,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
       ),
     );
   }
+}
+
+/// The round amber Play over a hovered album cover (D-02: Play is amber).
+class _HoverPlay extends StatelessWidget {
+  const _HoverPlay({required this.label, required this.onPlay});
+
+  final String label;
+  final Future<void> Function() onPlay;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    label: label,
+    child: Material(
+      color: context.lume.accent,
+      shape: const CircleBorder(),
+      elevation: 2,
+      child: InkWell(
+        key: const Key('album-card-play'),
+        customBorder: const CircleBorder(),
+        onTap: () => unawaited(onPlay()),
+        child: SizedBox.square(
+          dimension: LumeRecent.hoverPlay,
+          child: Icon(LumeIcons.play, size: 20, color: context.lume.onAccent),
+        ),
+      ),
+    ),
+  );
 }
 
 /// Columns of at least [LumeSizes.albumCardMin] that fill [width].

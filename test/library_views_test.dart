@@ -104,6 +104,22 @@ void main() {
     expect(night.durationMs, 275000);
   });
 
+  test('albums sort by name, artist, year or recently added (UX-06)', () async {
+    final albums = await db.libraryDao.watchAlbumSummaries().first;
+    List<String> by(AlbumSort sort) => [
+      for (final album in sortAlbums(albums, sort)) album.title,
+    ];
+
+    expect(by(AlbumSort.title), ['Night Lines', 'Second Light', 'Tides']);
+    expect(by(AlbumSort.artist), ['Night Lines', 'Second Light', 'Tides']);
+    expect(by(AlbumSort.year).first, 'Night Lines', reason: 'undated last');
+    expect(by(AlbumSort.recentlyAdded), [
+      'Tides',
+      'Second Light',
+      'Night Lines',
+    ]);
+  });
+
   test('artist summaries count songs and albums', () async {
     final artists = await db.libraryDao.watchArtistSummaries().first;
     final ada = artists.firstWhere((a) => a.name == 'Ada North');

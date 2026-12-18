@@ -8,6 +8,7 @@ import 'package:lume/core/widgets/empty_state.dart';
 import 'package:lume/core/widgets/focus_ring.dart';
 import 'package:lume/core/widgets/lume_mark.dart';
 import 'package:lume/core/widgets/lume_menu.dart';
+import 'package:lume/core/widgets/lume_select.dart';
 import 'package:lume/core/widgets/page_frame.dart';
 import 'package:lume/core/widgets/toast.dart';
 import 'package:lume/data/db/database.dart';
@@ -23,7 +24,8 @@ import 'package:lume/services/library_service.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Music (docs/07 — Music): Songs, Albums, Artists and Playlists tabs
-/// under a header with scan progress and Add folder. With no folders
+/// under a header with scan progress. Add folder lives in Settings >
+/// Library and on the first-run screen (UX-06). With no folders
 /// yet it is the "Add your music folder" first-run screen. The tabs fill
 /// in while a scan runs.
 class MusicScreen extends ConsumerStatefulWidget {
@@ -103,18 +105,6 @@ class _Header extends ConsumerWidget {
           icon: const Icon(LumeIcons.listMusic, size: 20),
           onPressed: () => openQueue(context, ref),
         ),
-        if (showAdd) ...[
-          const SizedBox(width: LumeSpacing.sm),
-          TextButton.icon(
-            onPressed: () => addFolder(context, ref),
-            icon: const Icon(LumeIcons.folderPlus, size: 18),
-            label: Text(l10n.musicAddFolder),
-            style: TextButton.styleFrom(
-              foregroundColor: context.lume.textPrimary,
-              textStyle: LumeType.bodyStrong,
-            ),
-          ),
-        ],
       ],
     );
   }
@@ -231,6 +221,8 @@ class _SongsTab extends ConsumerWidget {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            _SongsBar(songs: songs, compact: layout.compact),
+            const SizedBox(height: LumeSpacing.md),
             SongsHeader(layout: layout),
             Divider(height: 1, color: context.lume.divider),
             Expanded(
@@ -279,8 +271,8 @@ class _SongList extends ConsumerWidget {
 
 /// Column headings over the Songs table (D-09): # · Title · Artist ·
 /// Album · length. A heading sorts when clicked (again flips it); the
-/// edge left of Artist and of Album drags to resize that column. The menu
-/// at the right has every order and the row density.
+/// edge left of Artist and of Album drags to resize that column. Date
+/// added and the row density are in the bar's View options (UX-06).
 class SongsHeader extends ConsumerStatefulWidget {
   const SongsHeader({required this.layout, super.key});
 
@@ -428,48 +420,100 @@ class _SongsHeaderState extends ConsumerState<SongsHeader> {
               width: LumeSizes.trackDuration,
               child: heading(SongSort.duration, end: true),
             ),
-            SizedBox(
-              width: LumeSizes.minHit,
-              child: LumeMenuButton(
-                tooltip: l10n.musicSortBy,
-                icon: Icon(
-                  LumeIcons.arrowUpDown,
-                  size: 16,
-                  color: context.lume.textSecondary,
-                ),
-                entries: [
-                  for (final MapEntry(key: sort, value: name) in names.entries)
-                    LumeMenuItem(
-                      label: name,
-                      selected: sort == order.by,
-                      trailing: sort == order.by
-                          ? Icon(
-                              arrow,
-                              size: 14,
-                              color: context.lume.textSecondary,
-                            )
-                          : null,
-                      onSelected: () => sorter.sortBy(sort),
-                    ),
-                  const LumeMenuDivider(),
-                  LumeMenuItem(
-                    id: 'songs-comfortable',
-                    label: l10n.songsComfortable,
-                    selected: !table.compact,
-                    onSelected: () => layout.setCompact(compact: false),
-                  ),
-                  LumeMenuItem(
-                    id: 'songs-compact',
-                    label: l10n.songsCompact,
-                    selected: table.compact,
-                    onSelected: () => layout.setCompact(compact: true),
-                  ),
-                ],
-              ),
-            ),
+            // Lines up with the rows' menu button.
+            const SizedBox(width: LumeSizes.minHit),
           ],
         ),
       ),
+    );
+  }
+}
+
+/// "1 h 12 min" or "41 min": how long a list of songs runs.
+String listLength(AppLocalizations l10n, int durationMs) {
+  final minutes = (durationMs / Duration.millisecondsPerMinute).round();
+  return minutes >= 60
+      ? l10n.musicLengthHours(minutes ~/ 60, minutes % 60)
+      : l10n.musicLengthMinutes(minutes);
+}
+
+/// Over the Songs table (UX-06): Play (amber, D-02) and Shuffle for the
+/// whole list, "142 songs · 9 h 12 min", and View options on the right
+/// with Date added order and the row density.
+class _SongsBar extends ConsumerWidget {
+  const _SongsBar({required this.songs, required this.compact});
+
+  final List<Track> songs;
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final music = ref.read(musicPlaybackProvider.notifier);
+    final order = ref.watch(songOrderControllerProvider);
+    final sorter = ref.read(songOrderControllerProvider.notifier);
+    final layout = ref.read(songsTableProvider.notifier);
+    final total = songs.fold<int>(0, (sum, t) => sum + t.durationMs);
+    return Row(
+      children: [
+        FilledButton.icon(
+          key: const Key('songs-play-all'),
+          onPressed: () => unawaited(music.play(songs)),
+          icon: const Icon(LumeIcons.play, size: 18),
+          label: Text(l10n.musicPlay),
+          style: FilledButton.styleFrom(
+            backgroundColor: context.lume.accent,
+            foregroundColor: context.lume.onAccent,
+          ),
+        ),
+        const SizedBox(width: LumeSpacing.md),
+        OutlinedButton.icon(
+          key: const Key('songs-shuffle'),
+          onPressed: () => unawaited(music.play(songs, shuffle: true)),
+          icon: const Icon(LumeIcons.shuffle, size: 18),
+          label: Text(l10n.musicShuffle),
+        ),
+        const SizedBox(width: LumeSpacing.lg),
+        Expanded(
+          child: Text(
+            '${l10n.musicSongCount(songs.length)} · '
+            '${listLength(l10n, total)}',
+            key: const Key('songs-facts'),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: LumeType.body.copyWith(color: context.lume.textSecondary),
+          ),
+        ),
+        LumeMenuButton(
+          tooltip: l10n.musicViewOptions,
+          icon: Icon(
+            LumeIcons.slidersHorizontal,
+            size: 18,
+            color: context.lume.textSecondary,
+          ),
+          entries: [
+            LumeMenuItem(
+              id: 'songs-date-added',
+              label: l10n.musicSortDateAdded,
+              selected: order.by == SongSort.dateAdded,
+              onSelected: () => sorter.sortBy(SongSort.dateAdded),
+            ),
+            const LumeMenuDivider(),
+            LumeMenuItem(
+              id: 'songs-comfortable',
+              label: l10n.songsComfortable,
+              selected: !compact,
+              onSelected: () => layout.setCompact(compact: false),
+            ),
+            LumeMenuItem(
+              id: 'songs-compact',
+              label: l10n.songsCompact,
+              selected: compact,
+              onSelected: () => layout.setCompact(compact: true),
+            ),
+          ],
+        ),
+      ],
     );
   }
 }
@@ -482,14 +526,54 @@ class _AlbumsTab extends ConsumerWidget {
     final albums = ref.watch(libraryAlbumsProvider).value;
     if (albums == null) return const SizedBox.shrink();
     if (albums.isEmpty) return const _NothingYet();
-    return CardGrid(
-      storageKey: 'albums',
-      padding: const EdgeInsets.only(
-        top: LumeSpacing.lg,
-        bottom: LumeSpacing.xxl,
-      ),
-      count: albums.length,
-      item: (context, index) => AlbumCard(album: albums[index]),
+    final l10n = AppLocalizations.of(context);
+    final sort = ref.watch(albumSortProvider);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                l10n.musicAlbumCount(albums.length),
+                style: LumeType.body.copyWith(
+                  color: context.lume.textSecondary,
+                ),
+              ),
+            ),
+            Text(
+              l10n.musicSortLabel,
+              style: LumeType.body.copyWith(color: context.lume.textSecondary),
+            ),
+            const SizedBox(width: LumeSpacing.sm),
+            LumeSelect<AlbumSort>(
+              key: const Key('albums-sort'),
+              values: AlbumSort.values,
+              label: (sort) => switch (sort) {
+                AlbumSort.title => l10n.musicSortName,
+                AlbumSort.artist => l10n.musicSortArtist,
+                AlbumSort.year => l10n.musicSortYear,
+                AlbumSort.recentlyAdded => l10n.musicSortRecentlyAdded,
+              },
+              selected: sort,
+              semanticLabel: l10n.musicSortLabel,
+              width: LumeSizes.albumSortSelect,
+              onChanged: ref.read(albumSortProvider.notifier).sortBy,
+            ),
+          ],
+        ),
+        Expanded(
+          child: CardGrid(
+            storageKey: 'albums',
+            padding: const EdgeInsets.only(
+              top: LumeSpacing.lg,
+              bottom: LumeSpacing.xxl,
+            ),
+            count: albums.length,
+            item: (context, index) => AlbumCard(album: albums[index]),
+          ),
+        ),
+      ],
     );
   }
 }
