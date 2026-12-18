@@ -1195,7 +1195,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get queueOpen => 'Queue';
 
   @override
-  String get queueNowPlaying => 'Now playing';
+  String get queueNowPlaying => 'Playing';
 
   @override
   String get queueUpNext => 'Up next';
@@ -1215,6 +1215,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get queueCleared => 'Queue cleared';
+
+  @override
+  String get queueSaveAsPlaylist => 'Save as playlist';
 
   @override
   String get toastUndo => 'Undo';
@@ -1577,10 +1580,25 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get lyricsOffline =>
-      'Couldn\'t reach LRCLIB. Check your connection, then try again.';
+      'Check your connection and try again, or add a lyrics file.';
 
   @override
   String get lyricsRetry => 'Retry';
+
+  @override
+  String get lyricsOfflineTitle => 'Couldn\'t reach the lyrics service';
+
+  @override
+  String get lyricsAddFile => 'Add lyrics file';
+
+  @override
+  String get lyricsFileFilter => 'Lyrics';
+
+  @override
+  String get lyricsAddFailed => 'Couldn\'t read that lyrics file';
+
+  @override
+  String get nowPlayingMore => 'More for this song';
 
   @override
   String get lyricsInstrumental => 'Instrumental';

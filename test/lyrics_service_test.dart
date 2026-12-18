@@ -244,6 +244,34 @@ void main() {
     });
   });
 
+  group('Add lyrics file (UX-07)', () {
+    test("a picked file is kept as the song's lyrics", () async {
+      final picked = File(p.join(dir.path, 'elsewhere', 'words.lrc'))
+        ..createSync(recursive: true)
+        ..writeAsStringSync('[00:02.00]Picked');
+      final result = await service.importFile(song, picked.path);
+      expect(result!.lines.single.text, 'Picked');
+      expect(result.source, LyricsSource.lrcFile);
+      expect((await cached())!.source, 'lrc_file');
+      // Asked again later, the kept lyrics come back without LRCLIB.
+      expect((await service.lyricsFor(song)).lines.single.text, 'Picked');
+      expect(server.requests, isEmpty);
+      // Nothing is written beside the song.
+      expect(File(p.setExtension(song.path, '.lrc')).existsSync(), isFalse);
+    });
+
+    test('an empty or missing file gives null and keeps nothing', () async {
+      final empty = File(p.join(dir.path, 'empty.txt'))
+        ..writeAsStringSync('  ');
+      expect(await service.importFile(song, empty.path), isNull);
+      expect(
+        await service.importFile(song, p.join(dir.path, 'gone.lrc')),
+        isNull,
+      );
+      expect(await cached(), isNull);
+    });
+  });
+
   test('readEmbeddedLyrics reads a real FLAC LYRICS tag', () async {
     final flac = p.join(dir.path, 'tagged.flac');
     final run = await Process.run('ffmpeg', [

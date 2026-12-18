@@ -688,6 +688,10 @@ abstract final class LumeNowPlaying {
   static const songMin = 260.0;
   static const songMax = 420.0;
 
+  /// Widest the lyrics and queue stage grows (UX-07): about 720 px of
+  /// rows plus the inset, so a 1920 window doesn't stretch them.
+  static const stageMax = 760.0;
+
   /// How far lines fade as they scroll up under the tabs.
   static const fade = 32.0;
 

@@ -1695,7 +1695,7 @@
   "settingsHwdecOff": "Off",
   "queueTitle": "Queue",
   "queueOpen": "Queue",
-  "queueNowPlaying": "Now playing",
+  "queueNowPlaying": "Playing",
   "queueUpNext": "Up next",
   "queueEmpty": "Nothing in the queue",
   "queueEmptyHint": "Play a song, or pick Add to queue in a song's menu.",
@@ -1704,6 +1704,10 @@
   "queueCleared": "Queue cleared",
   "@queueCleared": {
     "description": "Toast after Clear empties the queue (the playing song stays); it has an Undo button."
+  },
+  "queueSaveAsPlaylist": "Save as playlist",
+  "@queueSaveAsPlaylist": {
+    "description": "Button on the queue: makes a new playlist of the song playing and every song up next."
   },
   "toastUndo": "Undo",
   "@toastUndo": {
@@ -2212,13 +2216,33 @@
   "@lyricsNoneHint": {
     "description": "Under 'No lyrics found'."
   },
-  "lyricsOffline": "Couldn't reach LRCLIB. Check your connection, then try again.",
+  "lyricsOffline": "Check your connection and try again, or add a lyrics file.",
   "@lyricsOffline": {
     "description": "Under 'No lyrics found' when LRCLIB couldn't be reached."
   },
   "lyricsRetry": "Retry",
   "@lyricsRetry": {
     "description": "Button that looks for lyrics again, LRCLIB included."
+  },
+  "lyricsOfflineTitle": "Couldn't reach the lyrics service",
+  "@lyricsOfflineTitle": {
+    "description": "Heading on the Lyrics tab when the online lyrics service didn't answer."
+  },
+  "lyricsAddFile": "Add lyrics file",
+  "@lyricsAddFile": {
+    "description": "Button on the Lyrics tab: pick a .lrc or .txt file with the song's words."
+  },
+  "lyricsFileFilter": "Lyrics",
+  "@lyricsFileFilter": {
+    "description": "Name of the file type filter in the open dialog for lyrics files."
+  },
+  "lyricsAddFailed": "Couldn't read that lyrics file",
+  "@lyricsAddFailed": {
+    "description": "Toast when a picked lyrics file is empty or can't be read."
+  },
+  "nowPlayingMore": "More for this song",
+  "@nowPlayingMore": {
+    "description": "Tooltip on the … button beside the song's name in Now Playing."
   },
   "lyricsInstrumental": "Instrumental",
   "@lyricsInstrumental": {

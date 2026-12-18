@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/core/widgets/empty_state.dart';
+import 'package:lume/core/widgets/toast.dart';
 import 'package:lume/data/db/database.dart' show Track;
 import 'package:lume/features/music_library/application/music_playback.dart';
 import 'package:lume/features/now_playing/application/lyrics.dart';
@@ -15,7 +16,8 @@ import 'package:lume/services/player_controller.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The Lyrics tab of Now Playing (docs/07): synced lines that follow the
-/// song, plain text, "Instrumental", or "No lyrics found" with Retry.
+/// song, plain text, "Instrumental", or "No lyrics found" (or "Couldn't
+/// reach the lyrics service") with Retry and Add lyrics file.
 class LyricsTab extends ConsumerWidget {
   const LyricsTab({required this.track, this.stage = false, super.key});
 
@@ -31,6 +33,7 @@ class LyricsTab extends ConsumerWidget {
     final lyrics = ref.watch(songLyricsProvider(track));
     void retry() =>
         unawaited(ref.read(songLyricsProvider(track).notifier).retry());
+    void addFile() => unawaited(_addFile(context, ref));
 
     return switch (lyrics) {
       AsyncData(:final value) => switch (value.kind) {
@@ -50,21 +53,39 @@ class LyricsTab extends ConsumerWidget {
           body: l10n.lyricsInstrumentalHint,
           stage: stage,
         ),
+        // One message: offline isn't "no lyrics" (UX-07).
         LyricsKind.none => _Message(
-          title: l10n.lyricsNone,
+          title: value.offline ? l10n.lyricsOfflineTitle : l10n.lyricsNone,
           body: value.offline ? l10n.lyricsOffline : l10n.lyricsNoneHint,
           onRetry: retry,
+          onAddFile: addFile,
           stage: stage,
         ),
       },
       AsyncError() => _Message(
-        title: l10n.lyricsNone,
+        title: l10n.lyricsOfflineTitle,
         body: l10n.lyricsOffline,
         onRetry: retry,
+        onAddFile: addFile,
         stage: stage,
       ),
       _ => _Loading(label: l10n.lyricsLoading),
     };
+  }
+
+  /// Asks for a .lrc or .txt file and shows its words as the lyrics.
+  Future<void> _addFile(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context);
+    final path = await ref.read(lyricsFilePickerProvider)(
+      label: l10n.lyricsFileFilter,
+    );
+    if (path == null) return;
+    final added = await ref
+        .read(songLyricsProvider(track).notifier)
+        .addFile(path);
+    if (!added && context.mounted) {
+      unawaited(showToast(context, l10n.lyricsAddFailed));
+    }
   }
 }
 
@@ -125,7 +146,9 @@ class _SyncedLyricsState extends ConsumerState<SyncedLyrics> {
   late List<GlobalKey> _keys = _keysFor(widget.lines);
   int _shown = -2;
   bool _autoScrolling = false;
+  bool _hover = false;
   Timer? _pause;
+  final _listKey = GlobalKey();
 
   static List<GlobalKey> _keysFor(List<LyricLine> lines) =>
       List.generate(lines.length, (_) => GlobalKey());
@@ -216,33 +239,55 @@ class _SyncedLyricsState extends ConsumerState<SyncedLyrics> {
         // the reading spot.
         final top = box.maxHeight * SyncedLyrics.lineAlignment;
         final bottom = box.maxHeight * (1 - SyncedLyrics.lineAlignment);
-        return NotificationListener<UserScrollNotification>(
-          onNotification: _onScroll,
-          child: SingleChildScrollView(
-            controller: _scroll,
-            padding: EdgeInsets.fromLTRB(
-              _lyricsInset(stage: widget.stage),
-              top,
-              LumeSpacing.xl,
-              bottom,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                for (var i = 0; i < lines.length; i++)
-                  _LyricLineView(
-                    key: _keys[i],
-                    line: lines[i],
-                    current: i == index,
-                    stage: widget.stage,
-                    onTap: () => unawaited(seek(lines[i].time)),
-                  ),
-                if (credit != null) ...[
-                  const SizedBox(height: LumeSpacing.xl),
-                  _Credit(credit),
+        final list = KeyedSubtree(
+          key: _listKey,
+          child: NotificationListener<UserScrollNotification>(
+            onNotification: _onScroll,
+            child: SingleChildScrollView(
+              controller: _scroll,
+              padding: EdgeInsets.fromLTRB(
+                _lyricsInset(stage: widget.stage),
+                top,
+                LumeSpacing.xl,
+                bottom,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (var i = 0; i < lines.length; i++)
+                    _LyricLineView(
+                      key: _keys[i],
+                      line: lines[i],
+                      current: i == index,
+                      past: i < index,
+                      stage: widget.stage,
+                      onTap: () => unawaited(seek(lines[i].time)),
+                    ),
+                  if (credit != null) ...[
+                    const SizedBox(height: LumeSpacing.xl),
+                    _Credit(credit),
+                  ],
                 ],
-              ],
+              ),
             ),
+          ),
+        );
+        // The scrollbar shows only under the pointer, not each time the
+        // lyrics move on by themselves (UX-07). The key keeps the list, and
+        // where it is scrolled to, when the scrollbar comes and goes.
+        return MouseRegion(
+          onEnter: (_) => setState(() => _hover = true),
+          onExit: (_) => setState(() => _hover = false),
+          child: ScrollConfiguration(
+            behavior: ScrollConfiguration.of(context)
+                .copyWith(scrollbars: false),
+            child: _hover
+                ? Scrollbar(
+                    controller: _scroll,
+                    thumbVisibility: true,
+                    child: list,
+                  )
+                : list,
           ),
         );
       },
@@ -255,12 +300,16 @@ class _LyricLineView extends StatelessWidget {
     required this.line,
     required this.current,
     required this.onTap,
+    this.past = false,
     this.stage = false,
     super.key,
   });
 
   final LyricLine line;
   final bool current;
+
+  /// Already sung: dimmer than the lines still to come (UX-07).
+  final bool past;
   final VoidCallback onTap;
   final bool stage;
 
@@ -295,6 +344,8 @@ class _LyricLineView extends StatelessWidget {
                 style: (stage ? LumeType.lyric : LumeType.titleL).copyWith(
                   color: current
                       ? context.lume.textPrimary
+                      : past
+                      ? context.lume.textTertiary
                       : context.lume.textSecondary,
                   fontWeight: stage && current ? FontWeight.w800 : null,
                   height: 1.3,
@@ -395,17 +446,20 @@ class _Message extends StatelessWidget {
     required this.body,
     required this.stage,
     this.onRetry,
+    this.onAddFile,
   });
 
   final String title;
   final String body;
   final bool stage;
   final VoidCallback? onRetry;
+  final VoidCallback? onAddFile;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final retry = onRetry;
+    final addFile = onAddFile;
     return Padding(
       padding: EdgeInsetsDirectional.only(
         start: _lyricsInset(stage: stage),
@@ -417,6 +471,8 @@ class _Message extends StatelessWidget {
         actions: [
           if (retry != null)
             TextButton(onPressed: retry, child: Text(l10n.lyricsRetry)),
+          if (addFile != null)
+            TextButton(onPressed: addFile, child: Text(l10n.lyricsAddFile)),
         ],
       ),
     );

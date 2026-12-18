@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lume/app.dart';
@@ -118,6 +119,7 @@ void main() {
     Duration at = Duration.zero,
     Size size = const Size(1280, 720),
     bool open = true,
+    List<Override> extra = const [],
   }) async {
     tester.view
       ..physicalSize = size
@@ -148,6 +150,7 @@ void main() {
           playerEngineProvider.overrideWithValue(engine),
           musicPlaybackProvider.overrideWith(() => recording),
           lyricsLookupProvider.overrideWithValue(lookup.call),
+          ...extra,
         ],
         child: MaterialApp.router(
           routerConfig: router,
@@ -208,14 +211,14 @@ void main() {
       // 0:09 is in "Line 2" (0:08 to 0:12).
       expect(colorOf(tester, 'Line 2'), LumeColors.textPrimary);
       expect(scaleOf(tester, 'Line 2'), 1.05);
-      expect(colorOf(tester, 'Line 1'), LumeColors.textSecondary);
+      expect(colorOf(tester, 'Line 1'), LumeColors.textTertiary);
       expect(scaleOf(tester, 'Line 1'), 1);
       expect(find.text('Lyrics from LRCLIB'), findsOneWidget);
 
       music.at(const Duration(seconds: 13));
       await tester.pumpAndSettle();
       expect(colorOf(tester, 'Line 3'), LumeColors.textPrimary);
-      expect(colorOf(tester, 'Line 2'), LumeColors.textSecondary);
+      expect(colorOf(tester, 'Line 2'), LumeColors.textTertiary);
     });
 
     testWidgets('on the stage the lines are large and the sung one bolder', (
@@ -363,18 +366,103 @@ void main() {
     expect(find.text('Line 0'), findsOneWidget);
   });
 
-  testWidgets('offline, it says LRCLIB could not be reached', (tester) async {
+  testWidgets('offline, it says the lyrics service could not be reached', (
+    tester,
+  ) async {
     await pump(
       tester,
       FakeLookup((_, _) => const LyricsResult.none(offline: true)),
     );
+    expect(find.text("Couldn't reach the lyrics service"), findsOneWidget);
     expect(
-      find.text(
-        "Couldn't reach LRCLIB. Check your connection, then try again.",
-      ),
+      find.text('Check your connection and try again, or add a lyrics file.'),
       findsOneWidget,
     );
     expect(find.text('Retry'), findsOneWidget);
+    expect(find.text('Add lyrics file'), findsOneWidget);
+  });
+
+  group('Add lyrics file', () {
+    final none = FakeLookup((_, _) => const LyricsResult.none(offline: true));
+
+    testWidgets('a picked file shows its words', (tester) async {
+      final imported = <String>[];
+      await pump(
+        tester,
+        none,
+        extra: [
+          lyricsFilePickerProvider.overrideWithValue(
+            ({required label}) async => '/music/Blue Hour.lrc',
+          ),
+          lyricsImportProvider.overrideWithValue((track, path) async {
+            imported.add('${track.title} $path');
+            return synced(3);
+          }),
+        ],
+      );
+      await tester.tap(find.text('Add lyrics file'));
+      await tester.pumpAndSettle();
+      expect(imported, ['Blue Hour /music/Blue Hour.lrc']);
+      expect(find.text('Line 0'), findsOneWidget);
+      expect(find.text('Add lyrics file'), findsNothing);
+    });
+
+    testWidgets('a file it cannot read says so and changes nothing', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        none,
+        extra: [
+          lyricsFilePickerProvider.overrideWithValue(
+            ({required label}) async => '/music/empty.txt',
+          ),
+          lyricsImportProvider.overrideWithValue((_, _) async => null),
+        ],
+      );
+      await tester.tap(find.text('Add lyrics file'));
+      await tester.pumpAndSettle();
+      expect(find.text("Couldn't read that lyrics file"), findsOneWidget);
+      expect(find.text("Couldn't reach the lyrics service"), findsOneWidget);
+    });
+
+    testWidgets('cancelling the picker changes nothing', (tester) async {
+      var imports = 0;
+      await pump(
+        tester,
+        none,
+        extra: [
+          lyricsFilePickerProvider.overrideWithValue(
+            ({required label}) async => null,
+          ),
+          lyricsImportProvider.overrideWithValue((_, _) async {
+            imports++;
+            return synced(3);
+          }),
+        ],
+      );
+      await tester.tap(find.text('Add lyrics file'));
+      await tester.pumpAndSettle();
+      expect(imports, 0);
+      expect(find.text("Couldn't read that lyrics file"), findsNothing);
+    });
+  });
+
+  testWidgets('the scrollbar shows only under the pointer', (tester) async {
+    await pump(tester, FakeLookup((_, _) => synced(60)));
+    final lyrics = find.byType(SyncedLyrics);
+    expect(
+      find.descendant(of: lyrics, matching: find.byType(Scrollbar)),
+      findsNothing,
+    );
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    addTearDown(mouse.removePointer);
+    await mouse.addPointer(location: tester.getCenter(lyrics));
+    await tester.pumpAndSettle();
+    expect(
+      find.descendant(of: lyrics, matching: find.byType(Scrollbar)),
+      findsOneWidget,
+    );
   });
 
   testWidgets('a new song brings its own lyrics', (tester) async {
@@ -455,7 +543,7 @@ void main() {
       await pump(tester, FakeLookup((_, _) => synced(3)));
       await tester.tap(find.text('Queue'));
       await tester.pumpAndSettle();
-      expect(inPanel(find.text('Now playing')), findsOneWidget);
+      expect(inPanel(find.text('Playing')), findsOneWidget);
       expect(inPanel(find.text('Up next')), findsOneWidget);
       expect(inPanel(find.text('Amber')), findsOneWidget);
       expect(inPanel(find.text('Coastline')), findsOneWidget);

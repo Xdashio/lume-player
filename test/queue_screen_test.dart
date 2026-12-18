@@ -3,12 +3,18 @@ import 'dart:math' as math;
 import 'package:flutter/gestures.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lume/core/errors.dart';
+import 'package:lume/core/result.dart';
 import 'package:lume/core/theme/lume_icons.dart';
 import 'package:lume/core/theme/theme.dart';
+import 'package:lume/core/widgets/album_art.dart';
 import 'package:lume/data/db/database.dart';
 import 'package:lume/features/music_library/application/music_playback.dart';
+import 'package:lume/features/playlists/application/playlists.dart';
 import 'package:lume/features/queue/presentation/queue_screen.dart';
 import 'package:lume/l10n/generated/app_localizations.dart';
+import 'package:lume/services/player_controller.dart';
+import 'package:lume/services/player_state.dart';
 import 'package:material_ui/material_ui.dart';
 
 Track song(int id, String title, String artist, String album) => Track(
@@ -75,6 +81,35 @@ class RecordingQueue extends MusicPlaybackController {
   Future<void> toggle() async => asked.add('toggle');
 }
 
+/// The player a minute into the song, for the time left.
+class MinuteIn extends PlayerController {
+  @override
+  PlayerState build() => const PlayerState(position: Duration(minutes: 1));
+}
+
+/// Makes playlists in memory and records what it was asked.
+class RecordingPlaylists extends PlaylistActions {
+  final asked = <String>[];
+
+  @override
+  void build() {}
+
+  @override
+  Future<Result<int, LumeError>> create(String name) async {
+    asked.add('create $name');
+    return const Result.success(7);
+  }
+
+  @override
+  Future<Result<List<int>, LumeError>> addTracks(
+    int id,
+    List<int> trackIds,
+  ) async {
+    asked.add('add $id $trackIds');
+    return Result.success([for (final t in trackIds) t * 10]);
+  }
+}
+
 void main() {
   final songs = [
     song(1, 'Blue Hour', 'Ada North', 'Night Lines'),
@@ -84,7 +119,10 @@ void main() {
     song(5, 'echo', 'Bo Lake', 'Tides'),
   ];
 
+  late RecordingPlaylists playlists;
+
   Future<RecordingQueue> pump(WidgetTester tester, MusicPlayback music) async {
+    playlists = RecordingPlaylists();
     tester.view
       ..physicalSize = const Size(1280, 800)
       ..devicePixelRatio = 1;
@@ -92,7 +130,11 @@ void main() {
     final queue = RecordingQueue(music);
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [musicPlaybackProvider.overrideWith(() => queue)],
+        overrides: [
+          musicPlaybackProvider.overrideWith(() => queue),
+          playerControllerProvider.overrideWith(MinuteIn.new),
+          playlistActionsProvider.overrideWith(() => playlists),
+        ],
         child: MaterialApp(
           theme: lumeTheme(),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -125,8 +167,10 @@ void main() {
       MusicPlayback(tracks: songs, index: 1, loaded: true, playing: true),
     );
 
-    expect(find.text('Now playing'), findsOneWidget);
+    expect(find.text('Playing'), findsOneWidget);
     expect(find.text('Up next'), findsOneWidget);
+    // Two minutes of Amber and three songs of three minutes (UX-07).
+    expect(find.text('3 songs · 11 min left'), findsOneWidget);
     // Amber plays; Blue Hour has played and isn't listed.
     expect(find.text('Amber'), findsOneWidget);
     expect(find.text('Blue Hour'), findsNothing);
@@ -220,5 +264,50 @@ void main() {
       MusicPlayback(tracks: songs.take(1).toList(), index: 0, loaded: true),
     );
     expect(find.text('Nothing after this song.'), findsOneWidget);
+  });
+
+  test('time left counts the rest of this song and every song up next', () {
+    final music = MusicPlayback(tracks: songs, index: 2, loaded: true);
+    // 2 of 3 minutes left of Coastline, then Driftwood and echo.
+    expect(
+      queueTimeLeft(music, const Duration(minutes: 1)),
+      const Duration(minutes: 8),
+    );
+    expect(queueTimeLeft(const MusicPlayback(), Duration.zero), Duration.zero);
+  });
+
+  testWidgets('each queued song shows its cover', (tester) async {
+    await pump(tester, MusicPlayback(tracks: songs, index: 1, loaded: true));
+    // Amber playing and three up next.
+    expect(find.byType(AlbumArt), findsNWidgets(4));
+  });
+
+  testWidgets('Save as playlist keeps this song and the ones up next', (
+    tester,
+  ) async {
+    await pump(tester, MusicPlayback(tracks: songs, index: 2, loaded: true));
+    await tester.tap(find.text('Save as playlist'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.byType(TextField),
+      ),
+      'Evening',
+    );
+    await tester.pump();
+    await tester.tap(find.text('Create'));
+    await tester.pumpAndSettle();
+    expect(playlists.asked, ['create Evening', 'add 7 [3, 4, 5]']);
+    expect(find.text('Added 3 songs to Evening'), findsOneWidget);
+  });
+
+  testWidgets('Save as playlist waits for a song', (tester) async {
+    await pump(tester, const MusicPlayback());
+    final save = find.ancestor(
+      of: find.text('Save as playlist'),
+      matching: find.byWidgetPredicate((w) => w is ButtonStyleButton),
+    );
+    expect(tester.widget<ButtonStyleButton>(save.first).onPressed, isNull);
   });
 }

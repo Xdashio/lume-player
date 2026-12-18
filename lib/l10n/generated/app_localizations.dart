@@ -2062,7 +2062,7 @@ abstract class AppLocalizations {
   /// No description provided for @queueNowPlaying.
   ///
   /// In en, this message translates to:
-  /// **'Now playing'**
+  /// **'Playing'**
   String get queueNowPlaying;
 
   /// No description provided for @queueUpNext.
@@ -2100,6 +2100,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Queue cleared'**
   String get queueCleared;
+
+  /// Button on the queue: makes a new playlist of the song playing and every song up next.
+  ///
+  /// In en, this message translates to:
+  /// **'Save as playlist'**
+  String get queueSaveAsPlaylist;
 
   /// Toast button that takes back what was just done.
   ///
@@ -2710,7 +2716,7 @@ abstract class AppLocalizations {
   /// Under 'No lyrics found' when LRCLIB couldn't be reached.
   ///
   /// In en, this message translates to:
-  /// **'Couldn\'t reach LRCLIB. Check your connection, then try again.'**
+  /// **'Check your connection and try again, or add a lyrics file.'**
   String get lyricsOffline;
 
   /// Button that looks for lyrics again, LRCLIB included.
@@ -2718,6 +2724,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Retry'**
   String get lyricsRetry;
+
+  /// Heading on the Lyrics tab when the online lyrics service didn't answer.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t reach the lyrics service'**
+  String get lyricsOfflineTitle;
+
+  /// Button on the Lyrics tab: pick a .lrc or .txt file with the song's words.
+  ///
+  /// In en, this message translates to:
+  /// **'Add lyrics file'**
+  String get lyricsAddFile;
+
+  /// Name of the file type filter in the open dialog for lyrics files.
+  ///
+  /// In en, this message translates to:
+  /// **'Lyrics'**
+  String get lyricsFileFilter;
+
+  /// Toast when a picked lyrics file is empty or can't be read.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t read that lyrics file'**
+  String get lyricsAddFailed;
+
+  /// Tooltip on the … button beside the song's name in Now Playing.
+  ///
+  /// In en, this message translates to:
+  /// **'More for this song'**
+  String get nowPlayingMore;
 
   /// Lyrics tab for a song without words.
   ///

@@ -294,18 +294,43 @@ class CardWrap extends StatelessWidget {
 
 /// A heading over a group on a music page ("Albums", "Songs").
 class SectionTitle extends StatelessWidget {
-  const SectionTitle(this.text, {super.key});
+  const SectionTitle(this.text, {this.detail, super.key});
 
   final String text;
 
+  /// A quiet note after the heading on its baseline, like "12 songs ·
+  /// 41 min left" (UX-07).
+  final Widget? detail;
+
   @override
   Widget build(BuildContext context) {
+    final title = Text(
+      text,
+      style: LumeType.title.copyWith(color: context.lume.textPrimary),
+    );
+    final detail = this.detail;
     return Padding(
       padding: const EdgeInsets.only(bottom: LumeSpacing.md),
-      child: Text(
-        text,
-        style: LumeType.title.copyWith(color: context.lume.textPrimary),
-      ),
+      child: detail == null
+          ? title
+          : Row(
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
+              children: [
+                title,
+                const SizedBox(width: LumeSpacing.md),
+                Flexible(
+                  child: DefaultTextStyle.merge(
+                    style: LumeType.caption.copyWith(
+                      color: context.lume.textSecondary,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    child: detail,
+                  ),
+                ),
+              ],
+            ),
     );
   }
 }

@@ -3,19 +3,26 @@ import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lume/core/theme/lume_icons.dart';
 import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/core/widgets/album_art.dart';
 import 'package:lume/core/widgets/art_colour.dart';
+import 'package:lume/core/widgets/lume_menu.dart';
 import 'package:lume/core/widgets/lume_slider.dart';
+import 'package:lume/core/widgets/toast.dart';
+import 'package:lume/data/db/daos/playlist_dao.dart';
 import 'package:lume/data/db/database.dart' show Track;
+import 'package:lume/features/music_library/application/library_views.dart';
 import 'package:lume/features/music_library/application/music_playback.dart';
 import 'package:lume/features/music_library/presentation/mini_bar.dart'
     show musicProgress;
+import 'package:lume/features/music_library/presentation/song_actions.dart';
 import 'package:lume/features/now_playing/application/now_playing.dart';
 import 'package:lume/features/now_playing/presentation/cover_flight.dart';
 import 'package:lume/features/now_playing/presentation/now_playing_panel.dart';
+import 'package:lume/features/playlists/application/playlists.dart';
 import 'package:lume/features/video_player/presentation/time_format.dart';
 import 'package:lume/features/video_player/presentation/widgets/seek_bar.dart';
 import 'package:lume/l10n/generated/app_localizations.dart';
@@ -231,20 +238,36 @@ class _NowPlayingViewState extends ConsumerState<NowPlayingView> {
                                 crossAxisAlignment: CrossAxisAlignment.stretch,
                                 children: [
                                   topBar,
+                                  // Centred in the height left, so a tall
+                                  // window has no empty space under it
+                                  // (UX-07); scrolls when it doesn't fit.
                                   Expanded(
-                                    child: SingleChildScrollView(
-                                      padding: const EdgeInsets.only(
-                                        top: LumeSpacing.lg,
-                                        bottom: LumeSpacing.xxl,
-                                      ),
-                                      child: Align(
-                                        alignment: Alignment.topLeft,
-                                        child: _Song(
-                                          track: track,
-                                          music: music,
-                                          artSize: artSize,
-                                        ),
-                                      ),
+                                    child: LayoutBuilder(
+                                      builder: (context, column) =>
+                                          SingleChildScrollView(
+                                            padding: const EdgeInsets.only(
+                                              top: LumeSpacing.lg,
+                                              bottom: LumeSpacing.xxl,
+                                            ),
+                                            child: ConstrainedBox(
+                                              constraints: BoxConstraints(
+                                                minHeight: math.max(
+                                                  0,
+                                                  column.maxHeight -
+                                                      LumeSpacing.lg -
+                                                      LumeSpacing.xxl,
+                                                ),
+                                              ),
+                                              child: Align(
+                                                alignment: Alignment.centerLeft,
+                                                child: _Song(
+                                                  track: track,
+                                                  music: music,
+                                                  artSize: artSize,
+                                                ),
+                                              ),
+                                            ),
+                                          ),
                                     ),
                                   ),
                                 ],
@@ -385,9 +408,17 @@ class _Song extends ConsumerWidget {
       ),
     );
     final details = [
-      _Line(
-        track.title,
-        LumeType.displayS.copyWith(color: context.lume.textPrimary),
+      Row(
+        children: [
+          Expanded(
+            child: _Line(
+              track.title,
+              LumeType.displayS.copyWith(color: context.lume.textPrimary),
+            ),
+          ),
+          const SizedBox(width: LumeSpacing.sm),
+          _SongMenu(track: track),
+        ],
       ),
       const SizedBox(height: LumeSpacing.xs),
       _Line(
@@ -566,6 +597,86 @@ class _Transport extends ConsumerWidget {
 
 String _mod(BuildContext context) =>
     Theme.of(context).platform == TargetPlatform.macOS ? '⌘' : 'Ctrl';
+
+/// "…" beside the song's name (UX-07): add it to a playlist, go to its
+/// album or artist (closing Now Playing), or show its file.
+class _SongMenu extends ConsumerWidget {
+  const _SongMenu({required this.track});
+
+  final Track track;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final playlists =
+        ref.watch(playlistListProvider).value ?? const <PlaylistSummary>[];
+    final songs = [track];
+    void goTo(String path) {
+      final router = GoRouter.of(context);
+      ref.read(nowPlayingProvider.notifier).close();
+      unawaited(router.push(path));
+    }
+
+    Future<void> showInFolder() async {
+      final shown = await ref
+          .read(libraryActionsProvider.notifier)
+          .showInFolder(track.path);
+      if (!shown && context.mounted) {
+        unawaited(showToast(context, l10n.recentRevealFailed));
+      }
+    }
+
+    return LumeMenuButton(
+      buttonKey: const ValueKey('now-playing-more'),
+      tooltip: l10n.nowPlayingMore,
+      icon: Icon(LumeIcons.ellipsis, size: 22, color: context.lume.textPrimary),
+      entries: [
+        LumeSubmenu(
+          id: 'now-playing-playlist',
+          label: l10n.musicAddToPlaylist,
+          children: [
+            LumeMenuItem(
+              id: 'now-playing-new-playlist',
+              label: '${l10n.musicNewPlaylist}…',
+              onSelected: () =>
+                  unawaited(addSongsToNewPlaylist(context, ref, songs)),
+            ),
+            if (playlists.isNotEmpty) const LumeMenuDivider(),
+            for (final playlist in playlists)
+              LumeMenuItem(
+                id: 'now-playing-playlist-${playlist.id}',
+                label: playlist.name,
+                onSelected: () => unawaited(
+                  addSongsToPlaylist(
+                    context,
+                    ref,
+                    songs,
+                    playlist.id,
+                    playlist.name,
+                  ),
+                ),
+              ),
+          ],
+        ),
+        const LumeMenuDivider(),
+        LumeMenuItem(
+          id: 'now-playing-album',
+          label: l10n.musicGoToAlbum,
+          onSelected: () => goTo('/music/album/${track.albumId}'),
+        ),
+        LumeMenuItem(
+          id: 'now-playing-artist',
+          label: l10n.musicGoToArtist,
+          onSelected: () => goTo('/music/artist/${track.artistId}'),
+        ),
+        LumeMenuItem(
+          label: l10n.musicShowInFolder,
+          onSelected: () => unawaited(showInFolder()),
+        ),
+      ],
+    );
+  }
+}
 
 class _Line extends StatelessWidget {
   const _Line(this.text, this.style);
