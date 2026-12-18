@@ -6,6 +6,7 @@ import 'package:lume/services/media_history_service.dart';
 import 'package:lume/services/player_controller.dart';
 import 'package:lume/services/player_state.dart';
 import 'package:lume/services/settings_service.dart';
+import 'package:lume/services/video_thumbnails.dart';
 import 'package:path/path.dart' as p;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -14,7 +15,8 @@ part 'watch_session.g.dart';
 /// Played time between two position saves (docs/04 — Resume logic).
 const positionSaveInterval = Duration(seconds: 5);
 
-/// Share of the duration at which Home's thumbnail is taken (docs/07).
+/// Share of the duration from which Home's thumbnail is taken (docs/07),
+/// once playback has run steadily for [thumbnailSteady] (V-02).
 const thumbnailRatio = 0.10;
 
 /// The saved subtitle choice for "off" (`media_prefs.sub_track`).
@@ -32,7 +34,8 @@ typedef ResumeOffer = ({String path, Duration position});
 /// For each opened video: registers it by media key, offers or applies the
 /// saved position per `player.resume`, saves the position every 5s of
 /// playback, on pause, on a new file and on close, and takes Home's
-/// thumbnail at 10%. The state is the pending resume offer, if any.
+/// thumbnail past 10%, 3s after playback last jumped, retaking a dark or
+/// flat frame (V-02). The state is the pending resume offer, if any.
 @Riverpod(keepAlive: true)
 class WatchSession extends _$WatchSession {
   _Session? _session;
@@ -434,21 +437,61 @@ class WatchSession extends _$WatchSession {
 
   Future<void> _thumbnail(_Session session) async {
     final key = session.key;
-    if (key == null || session.thumbnailTried || !session.settled) return;
+    if (key == null || session.thumbnailDone || !session.settled) return;
+    if (session.thumbnailBusy) return;
     final duration = session.duration.inMilliseconds;
     if (duration <= 0) return;
-    final ratio = session.position.inMilliseconds / duration;
-    if (ratio < thumbnailRatio || ratio >= completedRatio) return;
-    session.thumbnailTried = true;
+    final at = session.position;
+    final last = session.thumbnailTick;
+    session.thumbnailTick = at;
+    final ratio = at.inMilliseconds / duration;
+    final retryAt = session.thumbnailRetryAt;
+    if (ratio < thumbnailRatio ||
+        ratio >= completedRatio ||
+        !session.playing ||
+        (retryAt != null && at < retryAt)) {
+      session.steadyFrom = null;
+      return;
+    }
+    // A seek (or the resume jump) starts the wait again: the frame on
+    // screen may still be from before the jump.
+    final jumped =
+        last != null && (at < last || at - last > positionSaveInterval ~/ 2);
+    final from = session.steadyFrom;
+    if (from == null || jumped) {
+      session.steadyFrom = at;
+      return;
+    }
+    if (at - from < thumbnailSteady) return;
+
+    session.thumbnailBusy = true;
     try {
       final dir = await ref.read(thumbnailsDirProvider.future);
-      final file = File(p.join(dir.path, '$key.jpg'));
-      if (file.existsSync()) return;
+      final file = thumbnailFile(dir, key);
+      if (file.existsSync()) {
+        session.thumbnailDone = true;
+        return;
+      }
       await dir.create(recursive: true);
       if (!ref.mounted || _session != session) return;
       await ref.read(playerControllerProvider.notifier).saveFrame(file.path);
+      session.thumbnailTries++;
+      final good = await ref.read(frameJudgeProvider)(file);
+      if (good || session.thumbnailTries >= thumbnailTries) {
+        session.thumbnailDone = true;
+        final legacy = legacyThumbnailFile(dir, key);
+        if (file.existsSync() && legacy.existsSync()) legacy.deleteSync();
+      } else {
+        if (file.existsSync()) file.deleteSync();
+        session
+          ..steadyFrom = null
+          ..thumbnailRetryAt = at + thumbnailRetryAfter;
+      }
     } on Object {
       // A missing thumbnail only shows the placeholder.
+      session.thumbnailDone = true;
+    } finally {
+      session.thumbnailBusy = false;
     }
   }
 }
@@ -472,7 +515,18 @@ class _Session {
   /// Whether the resume choice is done (or wasn't needed): only then is
   /// the position saved.
   bool settled = false;
-  bool thumbnailTried = false;
+
+  /// Home's thumbnail (V-02): whether it is saved (or given up on), being
+  /// saved now, how many frames were tried, where steady playback began
+  /// and the position last seen.
+  bool thumbnailDone = false;
+  bool thumbnailBusy = false;
+  int thumbnailTries = 0;
+  Duration? steadyFrom;
+  Duration? thumbnailTick;
+
+  /// After a dark or flat frame: no new try before this position.
+  Duration? thumbnailRetryAt;
 
   /// Whether `media_prefs` was read for this file.
   bool prefsLoaded = false;
