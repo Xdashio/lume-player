@@ -114,7 +114,7 @@ Tiles (UX-04): a track with no language reads `Track 1 · 1.0`, a subtitle file 
 - Buttons: −1.0s · −0.1s · +0.1s · +1.0s (manual, the same units as the offset above them), then **Line heard now**: press as a line is spoken, and the line on screen (or, with none, the next line) starts at that moment (mpv `sub-start`, else `sub-step 1`; UX-12).
 - Primary: **Start sync** (Quick) · link: Deep sync, with its hint under it: "Slower. Also handles ad breaks and cut scenes."
 - States: idle → running (spinner, Cancel) → done (toast + new offset) / failed.
-- Automatic part (P4-06): **Start sync** matches the lines to the speech in Lume (one shift plus a frame rate fix), **Deep sync** runs alass with splits (docs/05 — SyncService flow). While it runs the two buttons become a spinner, "Lining up subtitles…" (or "Deep sync running…") and **Cancel**; the offset buttons stay usable. Done → the synced file is loaded and selected, the offset goes to 0 and the toast says "Subtitles shifted by −2.0s". Subtitles that fit nowhere → "These subtitles don't match the speech. They may be for another version of the video." Other failures → "Couldn't sync these subtitles." Both with **Try Deep sync** (after a Quick sync) and **Adjust manually** (keeps the page open for the offset buttons). Image subtitles, no subtitle selected and missing tools each get their own toast. Cancel leaves no toast.
+- Automatic part (P4-06): **Start sync** matches the lines to the speech in Lume (one shift plus a frame rate fix), **Deep sync** runs alass with splits (docs/05 — SyncService flow). While it runs the two buttons become a spinner, "Lining up subtitles…" (or "Deep sync running…") and **Cancel**; while Quick sync reads the sound the spinner is a ring that fills with the read progress instead, and it stays full while the lines are matched (a spinner over the video starves the sync on slow machines); the offset buttons stay usable. Done → the synced file is loaded and selected, the offset goes to 0 and the toast says "Subtitles shifted by −2.0s". Subtitles that fit nowhere → "These subtitles don't match the speech. They may be for another version of the video." Other failures → "Couldn't sync these subtitles." Both with **Try Deep sync** (after a Quick sync) and **Adjust manually** (keeps the page open for the offset buttons). Image subtitles, no subtitle selected and missing tools each get their own toast. Cancel leaves no toast.
 - Manual part (P3-03): the steps set mpv `sub-delay` (positive shows subtitles later) and match Shift+Z, Z, X and Shift+X; header **Reset** puts it back to 0; the Subtitles page's Sync row shows the offset when it isn't 0. The figure follows mpv's observed `sub-delay`, so the page, the keys and a restored offset always agree. Each change is saved per file in `media_prefs.sub_delay_ms` and put back on reopen; any other file starts at 0.
 
 **Audio** — list of tracks (label rules in 04), ✓ selected. Audio delay row ›.
@@ -339,6 +339,14 @@ From fullscreen it leaves fullscreen and goes back to fullscreen on restore.
 
 ### Open & resume
 Open file → hash (isolate) → known? → position in range? → toast "Resume from 1:02:13?" [Resume] [Start over] (auto-dismiss = resume per setting) → apply saved sub/audio track + sub delay.
+
+### Opening music files
+Music files opened by drop, "Open with Lume", the command line or a second launch replace the queue
+and play in the mini bar (a video among them wins; `.mp4` counts as video). A song in the music
+library plays as its library row. A song from outside the library plays from its own tags (read in
+an isolate, titled by its file name when they can't be read) but isn't added to the library: it
+gets no play count, can't go in a playlist, has no Go to album / Go to artist, and is left out of
+the queue saved for the next launch.
 
 ### Find online subtitles
 Panel → Subtitles → languages load (spinner) → pick English (125) → pick result → downloading → loaded + selected → toast "Loaded · 18 downloads left today".

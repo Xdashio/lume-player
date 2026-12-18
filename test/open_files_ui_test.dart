@@ -190,7 +190,7 @@ void main() {
   ) async {
     await pumpApp(tester);
 
-    await drop(tester, [file('song.mp3')]);
+    await drop(tester, [file('notes.txt')]);
     await tester.pumpAndSettle();
 
     expect(engine.calls, isEmpty);

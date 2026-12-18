@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lume/data/db/database.dart';
+import 'package:lume/features/open_files/application/loose_tracks.dart';
 import 'package:lume/features/queue/application/queue_store.dart';
 import 'package:lume/services/player_controller.dart';
 import 'package:lume/services/player_engine.dart';
@@ -592,12 +593,22 @@ class MusicPlaybackController extends Notifier<MusicPlayback> {
     final position =
         music.resumeAt ?? (music.loaded ? _position : Duration.zero);
     _savedPosition = position;
+    // Songs opened from outside the library aren't in the database, so
+    // only the library's songs are kept for the next launch.
+    final kept = [
+      for (final t in music.tracks)
+        if (!t.isLoose) t.id,
+    ];
+    final before = music.index < 0
+        ? 0
+        : music.tracks.take(music.index).where((t) => !t.isLoose).length;
+    final currentKept = music.current != null && !music.current!.isLoose;
     try {
       await _store.save(
         QueueSnapshot(
-          trackIds: [for (final t in music.tracks) t.id],
-          index: music.index < 0 ? 0 : music.index,
-          position: position,
+          trackIds: kept,
+          index: kept.isEmpty ? 0 : before.clamp(0, kept.length - 1),
+          position: currentKept ? position : Duration.zero,
           shuffle: music.shuffle,
           repeat: music.repeat,
           playedAt: _playedAt,
@@ -701,7 +712,9 @@ class MusicPlaybackController extends Notifier<MusicPlayback> {
 
   void _maybeCount(PlayerState player) {
     final track = state.current;
-    if (_counted || track == null || !player.isLoaded) return;
+    if (_counted || track == null || track.isLoose || !player.isLoaded) {
+      return;
+    }
     if (player.position < playCountsAfter(player.duration)) return;
     _counted = true;
     unawaited(

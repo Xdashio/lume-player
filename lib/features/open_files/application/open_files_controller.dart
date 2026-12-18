@@ -3,9 +3,13 @@ import 'dart:io';
 import 'package:lume/core/errors.dart';
 import 'package:lume/core/media_files.dart';
 import 'package:lume/core/result.dart';
+import 'package:lume/features/music_library/application/music_playback.dart';
+import 'package:lume/features/open_files/application/loose_tracks.dart';
 import 'package:lume/features/open_files/data/file_picker.dart';
 import 'package:lume/features/video_player/application/watch_session.dart';
+import 'package:lume/services/library_scanner.dart';
 import 'package:lume/services/player_controller.dart';
+import 'package:lume/services/settings_service.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'open_files_controller.g.dart';
@@ -17,6 +21,9 @@ enum OpenOutcome {
 
   /// Subtitles were added to the playing video.
   subtitle,
+
+  /// Music files replaced the queue and play in the mini bar.
+  music,
 }
 
 /// The system file dialog. Override with a fake in tests.
@@ -34,7 +41,8 @@ class OpenFilesController extends _$OpenFilesController {
   int build() => 0;
 
   /// Opens [paths]: videos replace the playlist; with no video among
-  /// them, subtitles load onto the playing video.
+  /// them, music files replace the queue (docs/07 — Opening music files),
+  /// and with neither, subtitles load onto the playing video.
   ///
   /// Missing files and other file types are skipped. Fails with
   /// [LumeErrorCode.fileNotFound] when nothing exists, and with
@@ -62,6 +70,16 @@ class OpenFilesController extends _$OpenFilesController {
         await player.open(videos);
         if (ref.mounted) state++;
         return const Result.success(OpenOutcome.video);
+      }
+      final songs = [
+        for (final file in files)
+          if (mediaKindOf(file) == MediaKind.other && isMusicFile(file)) file,
+      ];
+      if (songs.isNotEmpty) {
+        final dao = ref.read(appDatabaseProvider).libraryDao;
+        final tracks = await tracksForFiles(dao, songs);
+        await ref.read(musicPlaybackProvider.notifier).play(tracks);
+        return const Result.success(OpenOutcome.music);
       }
       if (subtitles.isNotEmpty && ref.read(playerControllerProvider).isLoaded) {
         final session = ref.read(watchSessionProvider.notifier);

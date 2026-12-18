@@ -23,6 +23,9 @@ import 'package:meta/meta.dart';
 /// Samples per second ffmpeg hands over.
 const speechSampleRate = 8000;
 
+/// Samples ffmpeg writes at a time: two seconds of sound.
+const speechBlock = speechSampleRate * 2;
+
 /// Length of one speech window.
 const speechWindow = Duration(milliseconds: 10);
 
@@ -78,6 +81,11 @@ List<String> speechAudioArgs(
     },
     'highpass=f=250',
     'lowpass=f=3400',
+    // Hand the sound over in blocks of [speechBlock] samples rather than
+    // one small frame at a time (~340 bytes, ~125k reads for a 45 min
+    // film): each piece costs a turn of the UI isolate's event loop.
+    'aresample=$speechSampleRate',
+    'asetnsamples=n=$speechBlock:p=0',
   ].join(','),
   '-ar',
   '$speechSampleRate',

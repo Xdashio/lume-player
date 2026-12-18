@@ -132,8 +132,15 @@ alass needs ffmpeg/ffprobe; pass their paths via env `ALASS_FFMPEG_PATH`,
      channel count and start times; ffmpeg writes the playing audio track as 8 kHz
      mono to a pipe:
      `ffmpeg -nostdin -copyts -i <video> -map 0:a:<n>? -vn -sn -dn -ac 1
-     -af atrim=start=<file start>,highpass=f=250,lowpass=f=3400 -ar 8000 -f s16le pipe:1`
-     (5.1 sound: `pan=mono|c0=FC` instead of `-ac 1`, the dialogue channel). Speech
+     -af atrim=start=<file start>,highpass=f=250,lowpass=f=3400,aresample=8000,asetnsamples=n=16000:p=0
+     -ar 8000 -f s16le pipe:1`
+     (5.1 sound: `pan=mono|c0=FC` instead of `-ac 1`, the dialogue channel). The
+     sound comes in 2 s blocks (`asetnsamples`) rather than one ~340-byte write per
+     audio frame (~125k pipe reads for a 45 min film, each a turn of the UI
+     isolate). While it reads, the panel's ring fills with the progress, then stays
+     full while matching, instead of spinning: a 60 fps spinner over the video
+     starved ffmpeg on a 2-core laptop (45 min film: 4–8 min to read instead of
+     ~50 s). Speech
      is found per 10 ms; every shift over ±10 min and the usual frame rate ratios
      (25/23.976, 24/23.976, 29.97/25 and back) are scored; the best is refused
      unless it clearly stands out, so subtitles for another cut fail with "These
