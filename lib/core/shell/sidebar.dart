@@ -102,10 +102,15 @@ class _SidebarState extends ConsumerState<Sidebar> {
       child: Stack(
         children: [
           Positioned.fill(
-            child: _SidebarContent(
-              currentPath: widget.currentPath,
-              collapsed: collapsed,
-              onToggle: () => toggleSidebar(ref, windowWidth),
+            // Rows' hover ink paints on the nearest Material: without this
+            // one it lands under the sidebar's own colour and never shows.
+            child: Material(
+              type: MaterialType.transparency,
+              child: _SidebarContent(
+                currentPath: widget.currentPath,
+                collapsed: collapsed,
+                onToggle: () => toggleSidebar(ref, windowWidth),
+              ),
             ),
           ),
           if (!collapsed)
