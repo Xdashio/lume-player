@@ -27,9 +27,10 @@ String hwdecChoice(String saved) => switch (saved) {
 /// Seek steps Settings offers, in seconds (`player.seekStepS`).
 const seekSteps = [5, 10, 15, 30];
 
-/// Settings → Playback (docs/07): hardware decoding, seek step, resume and
-/// default speed. Hardware decoding reaches the video playing at once; the
-/// rest apply to the next key press or the next video.
+/// Settings → Playback (docs/07): hardware decoding, seek step, resume,
+/// default speed, and how to open files with Lume. Hardware decoding
+/// reaches the video playing at once; the rest apply to the next key
+/// press or the next video.
 class PlaybackSettingsSection extends ConsumerWidget {
   const PlaybackSettingsSection({super.key});
 
@@ -89,6 +90,11 @@ class PlaybackSettingsSection extends ConsumerWidget {
             semanticLabel: l10n.settingsDefaultSpeed,
             onChanged: (speed) => unawaited(controller.setDefaultSpeed(speed)),
           ),
+        ),
+        // General had only this line; it lives here now (UX-11).
+        SettingsLabel(
+          title: l10n.settingsOpenWith,
+          hint: l10n.settingsOpenWithHint,
         ),
       ],
     );

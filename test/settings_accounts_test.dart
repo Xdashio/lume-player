@@ -166,7 +166,7 @@ void main() {
     expect(field.controller!.text, 'sam');
   });
 
-  testWidgets('no key opens Advanced; own key can be saved and removed', (
+  testWidgets('no key puts the key first; own key can be saved and removed', (
     tester,
   ) async {
     client
@@ -177,10 +177,26 @@ void main() {
       );
     await _open(tester, client);
     expect(find.text('Use my own API key'), findsOneWidget);
+    // UX-11: the note is on top, the key comes before the sign-in, and
+    // Save key is the one filled button.
+    final note = tester.getRect(find.byKey(const ValueKey('os-key-missing')));
+    final key = tester.getRect(find.byKey(const ValueKey('os-key')));
+    final signIn = tester.getRect(find.byKey(const ValueKey('os-sign-in')));
+    expect(note.top, lessThan(key.top));
+    expect(key.top, lessThan(signIn.top));
+    expect(find.byType(FilledButton), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('os-save-key')),
+        matching: find.text('Save key'),
+      ),
+      findsOneWidget,
+    );
+    expect(find.byKey(const ValueKey('os-advanced')), findsNothing);
     await _signIn(tester);
-    const needsKey = 'Add an API key under Advanced before you sign in.';
+    const needsKey = 'Add an API key above before you sign in.';
     expect(find.text(needsKey), findsOneWidget);
-    expect(find.textContaining("There's no API key"), findsOneWidget);
+    expect(find.byKey(const ValueKey('os-key-missing')), findsOneWidget);
 
     await tester.enterText(
       find.byKey(const ValueKey('os-key')),
@@ -191,11 +207,16 @@ void main() {
     expect(client.ownKey, 'abcdEFGH1234');
     expect(find.text('Using your own key ending in 1234.'), findsOneWidget);
     expect(find.text(needsKey), findsNothing);
+    // With a key, Sign in is the filled one and the key waits under
+    // Advanced, left open.
+    expect(find.byKey(const ValueKey('os-key-missing')), findsNothing);
+    expect(find.byKey(const ValueKey('os-advanced')), findsOneWidget);
+    expect(find.byType(FilledButton), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('os-remove-key')));
     await tester.pumpAndSettle();
     expect(client.ownKey, isNull);
-    expect(find.textContaining("There's no API key"), findsOneWidget);
+    expect(find.byKey(const ValueKey('os-key-missing')), findsOneWidget);
   });
 
   testWidgets('Advanced opens on tap and shows a bad key error', (

@@ -4,11 +4,14 @@ import 'package:lume/core/widgets/lume_select.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// One Settings section (D-08): its name as the page title, then plain
-/// rows with a hairline under each. No card.
+/// rows with a hairline under each. No card. A [group] is a part of a page
+/// under the page's own title (UX-11: Music under Audio & music), so its
+/// name is a smaller heading.
 class SettingsSection extends StatelessWidget {
   const SettingsSection({
     required this.title,
     required this.children,
+    this.group = false,
     super.key,
   });
 
@@ -17,26 +20,33 @@ class SettingsSection extends StatelessWidget {
   /// The rows; a divider goes under each.
   final List<Widget> children;
 
+  /// Whether this is a part of a page rather than the page itself.
+  final bool group;
+
   @override
   Widget build(BuildContext context) {
+    final heading = Semantics(
+      header: true,
+      child: Text(
+        title,
+        style: (group ? LumeType.title : LumeType.titleL).copyWith(
+          color: context.lume.textPrimary,
+        ),
+      ),
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SizedBox(
-          height: LumeLayout.headerHeight,
-          child: Align(
-            alignment: Alignment.centerLeft,
-            child: Semantics(
-              header: true,
-              child: Text(
-                title,
-                style: LumeType.titleL.copyWith(
-                  color: context.lume.textPrimary,
-                ),
-              ),
-            ),
+        if (group)
+          Padding(
+            padding: const EdgeInsets.only(top: LumeSpacing.xl),
+            child: heading,
+          )
+        else
+          SizedBox(
+            height: LumeLayout.headerHeight,
+            child: Align(alignment: Alignment.centerLeft, child: heading),
           ),
-        ),
         const SizedBox(height: LumeSpacing.sm),
         for (final child in children) ...[
           Padding(

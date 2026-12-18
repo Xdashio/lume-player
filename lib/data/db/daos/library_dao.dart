@@ -161,6 +161,17 @@ class LibraryDao extends DatabaseAccessor<AppDatabase> with _$LibraryDaoMixin {
 
   Stream<List<LibraryFolder>> watchFolders() => select(libraryFolders).watch();
 
+  /// How many songs and albums the library holds (Settings → Library).
+  Stream<({int songs, int albums})> watchCounts() =>
+      customSelect(
+        'SELECT (SELECT COUNT(*) FROM tracks) AS songs, '
+        '(SELECT COUNT(*) FROM albums) AS albums',
+        readsFrom: {tracks, albums},
+      ).watchSingle().map(
+        (row) =>
+            (songs: row.read<int>('songs'), albums: row.read<int>('albums')),
+      );
+
   /// Every track; callers sort.
   Stream<List<Track>> watchTracks() => select(tracks).watch();
 

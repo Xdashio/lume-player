@@ -11,7 +11,7 @@ App shell (sidebar: Watch · Listen · Playlists · Settings, D-04)
 │     ├── Album detail · Artist detail · Playlist detail
 │     ├── Now Playing (overlay, art + lyrics + queue)
 │     └── Equalizer (dialog)
-├── Settings ........ General · Playback · Subtitles · Music · Library · Accounts · About
+├── Settings ........ Playback · Subtitles · Audio & music · Library · Accounts · Appearance & about
 └── Mini-player ..... separate small window mode
 ```
 Music **mini bar** stays at the bottom of every screen except the video player.
@@ -239,23 +239,40 @@ the volume (docs/04).
 ## Settings
 | Section | Items |
 |---------|-------|
-| General | Theme (System/Dark/Light, P8-07), start page, remember window size, single instance, open-with association help |
-| Playback | Hardware decoding (auto/off), seek step, resume (ask/always/never), default speed |
-| Subtitles | Preferred languages, auto-load sidecar, style defaults |
-| Audio | Preferred audio languages |
-| Music | Gapless, ReplayGain (off/track/album), crossfade (v1.1) |
-| Library | Folders list (add/remove/rescan) |
-| Accounts | OpenSubtitles sign-in, own API key (advanced), remaining downloads |
-| About | Version, licenses (`showLicensePage` + bundled tools), GitHub link |
+| Playback | Hardware decoding (Fast/Compatible/Off), seek step, resume (ask/always/never), default speed, open-with help |
+| Subtitles | Show on open, sidecar files, preferred languages; **Look**: preview, size, outline, position, colour, background and its opacity, override ASS styles, Reset look |
+| Audio & music | Output device, preferred audio languages, Open equalizer; **Music**: ReplayGain (off/track/album), gapless |
+| Library | Songs and albums count, last scan, music folders (add/remove/rescan), video folders |
+| Accounts | OpenSubtitles sign-in, own API key, remaining downloads |
+| Appearance & about | Theme (System/Dark/Light); **About**: version, source code, Check for updates, Keyboard shortcuts, licenses, log folder, Reset all settings |
 
-**Two panes (D-08):** the section list on the left (General, Playback, Subtitles, Audio, Music,
-Library, Appearance, Accounts, About), the open section on the right, left-aligned and 680 wide at
-most. Each section has its own address, `/settings/<name>` (`/settings` opens General), so the
-command palette and Back/Forward reach it; the toolbar trail reads Settings › section. Rows are
-plain, with a hairline under each and no cards. Wide controls (segments) sit beside the setting's
-name when there is room. Reset to defaults sits at the foot of General.
+**Two panes (D-08):** the section list on the left, the open section on the right,
+left-aligned and 680 wide at most. Each section has its own address, `/settings/<name>`
+(`/settings` opens Playback), so the command palette and Back/Forward reach it; the toolbar
+trail reads Settings › section. Rows are plain, with a hairline under each and no cards. Wide
+controls (segments) sit beside the setting's name when there is room. A part of a page (Music,
+Look, About) has a smaller heading under the page title.
 
-**As built (P8-02):** every section is on one page in that order, then **Reset to
+**As built (UX-11):** nine thin sections became six. General's one line (open with Lume)
+moved to the foot of Playback, Music became a part of Audio & music, About a part of
+Appearance & about; the old addresses `/settings/general`, `/settings/music` and
+`/settings/about` open the section that holds them now.
+- **Subtitles → Look:** the player's Subtitle style controls on the page, over a dark
+  preview drawn by the player's own subtitle overlay ("This is how subtitles will look").
+  They change the same style the player uses, so a video playing follows at once, and are
+  saved half a second after the last change.
+- **Output device** (`audio.device`, mpv `audio-device`): System default, then each output
+  mpv lists (`audio-device-list`, read when the page opens). A saved output that isn't
+  connected stays in the list as "<name> (not connected)". A pick moves what plays at once.
+- **Library:** "1,240 songs in 98 albums" and "Last scanned Today, 02:14" (or "Not scanned
+  yet") above the folders.
+- **Check for updates** opens the releases page on GitHub. **Keyboard shortcuts → Show**
+  opens a list of the main shortcuts from docs/08 in three groups (Anywhere, Video player,
+  Music), keys on the left.
+- **Reset all settings** is the last row, saying what stays (library, playlists, the
+  OpenSubtitles sign-in), with a Reset button that asks first.
+
+**As built (P8-02, before UX-11):** every section is on one page in that order, then **Reset to
 defaults** (asked first; clears every docs/03 key but the OpenSubtitles account and the
 per-speaker audio delays, then mpv and the equalizer follow). General has only the
 open-with help for now: start page, remember window size and single instance have no
@@ -272,11 +289,15 @@ OFL added through `LicenseRegistry`), Open log folder. Volume and volume boost s
 the player.
 
 ### Accounts (P4-04)
-Only this section exists until P8-02. One OpenSubtitles card:
+Only this section exists until P8-02. One OpenSubtitles card (UX-11: no card any more, plain
+rows like the other pages; with no API key at all, "Online subtitles need an API key. Add one
+below to search and download." comes first, then the key with **Save key** as the one filled
+button, then the sign-in with an outlined **Sign in**; once there is a key, Sign in is the
+filled button and the key waits under Advanced):
 - **Signed out:** "Sign in to download more subtitles: 20 a day with a free account,
   5 without one.", Username and Password fields (eye button shows the password),
   **Sign in**. Errors under the fields: empty field, wrong username or password,
-  no API key ("Add an API key under Advanced before you sign in."), offline, busy,
+  no API key ("Add an API key above before you sign in."), offline, busy,
   no keychain. When the server refused the stored sign-in: "Your sign-in expired…",
   username filled in.
 - **Signed in:** "Signed in as <name>", level, VIP badge, "18 of 20 downloads left

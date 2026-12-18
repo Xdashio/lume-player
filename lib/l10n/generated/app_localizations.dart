@@ -1396,7 +1396,7 @@ abstract class AppLocalizations {
   /// Sign-in needs an API key and there is none.
   ///
   /// In en, this message translates to:
-  /// **'Add an API key under Advanced before you sign in.'**
+  /// **'Add an API key above before you sign in.'**
   String get osNeedsKeyToSignIn;
 
   /// Any other sign-in failure.
@@ -1434,12 +1434,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Using your own key ending in {ending}.'**
   String osKeyOwn(String ending);
-
-  /// Key status: no key at all.
-  ///
-  /// In en, this message translates to:
-  /// **'There\'s no API key, so online subtitles won\'t work until you add one.'**
-  String get osKeyNone;
 
   /// Hint in the API key field.
   ///
@@ -2395,6 +2389,12 @@ abstract class AppLocalizations {
   /// **'Save'**
   String get actionSave;
 
+  /// Button that closes a dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get actionClose;
+
   /// Settings section for app-wide choices.
   ///
   /// In en, this message translates to:
@@ -3012,6 +3012,336 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Appearance'**
   String get settingsAppearance;
+
+  /// Settings section: audio output, languages, equalizer, and music playback (UX-11).
+  ///
+  /// In en, this message translates to:
+  /// **'Audio & music'**
+  String get settingsAudioMusic;
+
+  /// Settings section: theme, version, links and Reset all settings (UX-11).
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance & about'**
+  String get settingsAppearanceAbout;
+
+  /// Settings button that puts every setting back to its default.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset all settings'**
+  String get settingsResetAll;
+
+  /// Button beside Reset all settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get settingsResetShort;
+
+  /// Under Reset all settings: what it keeps.
+  ///
+  /// In en, this message translates to:
+  /// **'Your library, playlists and OpenSubtitles sign-in stay.'**
+  String get settingsResetAllHint;
+
+  /// Settings → Audio & music: where sound plays.
+  ///
+  /// In en, this message translates to:
+  /// **'Output device'**
+  String get settingsOutput;
+
+  /// Under Output device.
+  ///
+  /// In en, this message translates to:
+  /// **'System default follows the device your computer uses.'**
+  String get settingsOutputHint;
+
+  /// Output device choice that follows the system (mpv auto).
+  ///
+  /// In en, this message translates to:
+  /// **'System default'**
+  String get settingsOutputDefault;
+
+  /// A saved output device that isn't there now.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} (not connected)'**
+  String settingsOutputGone(String name);
+
+  /// Settings → Library: how much music is in the library.
+  ///
+  /// In en, this message translates to:
+  /// **'{songs, plural, =1{1 song} other{{songs} songs}} in {albums, plural, =1{1 album} other{{albums} albums}}'**
+  String settingsLibrarySummary(int songs, int albums);
+
+  /// Settings → Library: when the folders were last read, like 'Today, 02:14'.
+  ///
+  /// In en, this message translates to:
+  /// **'Last scanned {when}'**
+  String settingsLastScan(String when);
+
+  /// Settings → Library: the folders were never read.
+  ///
+  /// In en, this message translates to:
+  /// **'Not scanned yet'**
+  String get settingsNeverScanned;
+
+  /// Settings → Subtitles: the part with size, colour, outline, background and position.
+  ///
+  /// In en, this message translates to:
+  /// **'Look'**
+  String get settingsSubtitleLook;
+
+  /// Sample line in the subtitle look preview.
+  ///
+  /// In en, this message translates to:
+  /// **'This is how subtitles will look'**
+  String get settingsSubtitlePreview;
+
+  /// Settings → About row that opens the list of keyboard shortcuts.
+  ///
+  /// In en, this message translates to:
+  /// **'Keyboard shortcuts'**
+  String get settingsShortcuts;
+
+  /// Button that opens the keyboard shortcuts list.
+  ///
+  /// In en, this message translates to:
+  /// **'Show'**
+  String get settingsShortcutsShow;
+
+  /// Settings → About row title for new versions.
+  ///
+  /// In en, this message translates to:
+  /// **'Updates'**
+  String get settingsUpdates;
+
+  /// Under Updates.
+  ///
+  /// In en, this message translates to:
+  /// **'New versions are on the releases page.'**
+  String get settingsUpdatesHint;
+
+  /// Button that opens Lume's releases page in the browser.
+  ///
+  /// In en, this message translates to:
+  /// **'Check for updates'**
+  String get settingsCheckUpdates;
+
+  /// Settings → Accounts: note at the top when no OpenSubtitles API key is set.
+  ///
+  /// In en, this message translates to:
+  /// **'Online subtitles need an API key. Add one below to search and download.'**
+  String get osKeyMissingNote;
+
+  /// Title of the keyboard shortcuts list.
+  ///
+  /// In en, this message translates to:
+  /// **'Keyboard shortcuts'**
+  String get shortcutsTitle;
+
+  /// Group in the shortcuts list.
+  ///
+  /// In en, this message translates to:
+  /// **'Anywhere'**
+  String get shortcutsGlobal;
+
+  /// Group in the shortcuts list.
+  ///
+  /// In en, this message translates to:
+  /// **'Video player'**
+  String get shortcutsVideo;
+
+  /// Group in the shortcuts list.
+  ///
+  /// In en, this message translates to:
+  /// **'Music'**
+  String get shortcutsMusic;
+
+  /// Shortcut action.
+  ///
+  /// In en, this message translates to:
+  /// **'Open a file'**
+  String get shortcutOpen;
+
+  /// Shortcut action.
+  ///
+  /// In en, this message translates to:
+  /// **'Search everything'**
+  String get shortcutSearch;
+
+  /// Shortcut action: Ctrl+1 to 4.
+  ///
+  /// In en, this message translates to:
+  /// **'Home, Songs, Albums, Artists'**
+  String get shortcutPages;
+
+  /// Shortcut action.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get shortcutSettings;
+
+  /// Shortcut action.
+  ///
+  /// In en, this message translates to:
+  /// **'Queue'**
+  String get shortcutQueue;
+
+  /// Shortcut action.
+  ///
+  /// In en, this message translates to:
+  /// **'Show or hide the sidebar'**
+  String get shortcutSidebar;
+
+  /// Shortcut action.
+  ///
+  /// In en, this message translates to:
+  /// **'Back, forward'**
+  String get shortcutBackForward;
+
+  /// Shortcut action.
+  ///
+  /// In en, this message translates to:
+  /// **'Quit'**
+  String get shortcutQuit;
+
+  /// Shortcut action.
+  ///
+  /// In en, this message translates to:
+  /// **'Play or pause'**
+  String get shortcutPlayPause;
+
+  /// Shortcut action.
+  ///
+  /// In en, this message translates to:
+  /// **'Back or ahead one seek step'**
+  String get shortcutSeek;
+
+  /// Shortcut action.
+  ///
+  /// In en, this message translates to:
+  /// **'Back or ahead 60 seconds'**
+  String get shortcutSeekLong;
+
+  /// Shortcut action.
+  ///
+  /// In en, this message translates to:
+  /// **'Jump to 0% to 90%'**
+  String get shortcutJump;
+
+  /// Shortcut action.
+  ///
+  /// In en, this message translates to:
+  /// **'One frame back or ahead (paused)'**
+  String get shortcutFrame;
+
+  /// Shortcut action.
+  ///
+  /// In en, this message translates to:
+  /// **'Volume up or down'**
+  String get shortcutVolume;
+
+  /// Shortcut action.
+  ///
+  /// In en, this message translates to:
+  /// **'Mute'**
+  String get shortcutMute;
+
+  /// Shortcut action.
+  ///
+  /// In en, this message translates to:
+  /// **'Full screen'**
+  String get shortcutFullscreen;
+
+  /// Shortcut action.
+  ///
+  /// In en, this message translates to:
+  /// **'Subtitles on or off'**
+  String get shortcutSubtitles;
+
+  /// Shortcut action.
+  ///
+  /// In en, this message translates to:
+  /// **'Next subtitle track'**
+  String get shortcutSubtitleTrack;
+
+  /// Shortcut action.
+  ///
+  /// In en, this message translates to:
+  /// **'Next audio track'**
+  String get shortcutAudioTrack;
+
+  /// Shortcut action.
+  ///
+  /// In en, this message translates to:
+  /// **'Subtitles 0.1 s earlier or later'**
+  String get shortcutSubtitleOffset;
+
+  /// Shortcut action.
+  ///
+  /// In en, this message translates to:
+  /// **'Slower, faster, normal speed'**
+  String get shortcutSpeed;
+
+  /// Shortcut action.
+  ///
+  /// In en, this message translates to:
+  /// **'Screenshot'**
+  String get shortcutScreenshot;
+
+  /// Shortcut action.
+  ///
+  /// In en, this message translates to:
+  /// **'Mini player'**
+  String get shortcutMiniPlayer;
+
+  /// Shortcut action.
+  ///
+  /// In en, this message translates to:
+  /// **'Next or previous video'**
+  String get shortcutNextFile;
+
+  /// Shortcut action.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings panel'**
+  String get shortcutPanel;
+
+  /// Shortcut action.
+  ///
+  /// In en, this message translates to:
+  /// **'Next or previous song'**
+  String get shortcutTrack;
+
+  /// Shortcut action.
+  ///
+  /// In en, this message translates to:
+  /// **'Shuffle'**
+  String get shortcutShuffle;
+
+  /// Shortcut action.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat'**
+  String get shortcutRepeat;
+
+  /// Shortcut action.
+  ///
+  /// In en, this message translates to:
+  /// **'Lyrics'**
+  String get shortcutLyrics;
+
+  /// Shortcut action.
+  ///
+  /// In en, this message translates to:
+  /// **'Equalizer'**
+  String get shortcutEqualizer;
+
+  /// Shortcut action.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick every song in the list'**
+  String get shortcutPickAll;
 
   /// Settings → Appearance (P8-07).
   ///

@@ -777,8 +777,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get osFillBoth => 'Enter your username and password.';
 
   @override
-  String get osNeedsKeyToSignIn =>
-      'Add an API key under Advanced before you sign in.';
+  String get osNeedsKeyToSignIn => 'Add an API key above before you sign in.';
 
   @override
   String get osSignInFailed => 'Couldn\'t sign in. Try again in a moment.';
@@ -800,10 +799,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String osKeyOwn(String ending) {
     return 'Using your own key ending in $ending.';
   }
-
-  @override
-  String get osKeyNone =>
-      'There\'s no API key, so online subtitles won\'t work until you add one.';
 
   @override
   String get osKeyHint => 'API key';
@@ -1403,6 +1398,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get actionSave => 'Save';
 
   @override
+  String get actionClose => 'Close';
+
+  @override
   String get settingsGeneral => 'General';
 
   @override
@@ -1737,6 +1735,199 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsAppearance => 'Appearance';
+
+  @override
+  String get settingsAudioMusic => 'Audio & music';
+
+  @override
+  String get settingsAppearanceAbout => 'Appearance & about';
+
+  @override
+  String get settingsResetAll => 'Reset all settings';
+
+  @override
+  String get settingsResetShort => 'Reset';
+
+  @override
+  String get settingsResetAllHint =>
+      'Your library, playlists and OpenSubtitles sign-in stay.';
+
+  @override
+  String get settingsOutput => 'Output device';
+
+  @override
+  String get settingsOutputHint =>
+      'System default follows the device your computer uses.';
+
+  @override
+  String get settingsOutputDefault => 'System default';
+
+  @override
+  String settingsOutputGone(String name) {
+    return '$name (not connected)';
+  }
+
+  @override
+  String settingsLibrarySummary(int songs, int albums) {
+    final intl.NumberFormat songsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String songsString = songsNumberFormat.format(songs);
+    final intl.NumberFormat albumsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String albumsString = albumsNumberFormat.format(albums);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      songs,
+      locale: localeName,
+      other: '$songsString songs',
+      one: '1 song',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      albums,
+      locale: localeName,
+      other: '$albumsString albums',
+      one: '1 album',
+    );
+    return '$_temp0 in $_temp1';
+  }
+
+  @override
+  String settingsLastScan(String when) {
+    return 'Last scanned $when';
+  }
+
+  @override
+  String get settingsNeverScanned => 'Not scanned yet';
+
+  @override
+  String get settingsSubtitleLook => 'Look';
+
+  @override
+  String get settingsSubtitlePreview => 'This is how subtitles will look';
+
+  @override
+  String get settingsShortcuts => 'Keyboard shortcuts';
+
+  @override
+  String get settingsShortcutsShow => 'Show';
+
+  @override
+  String get settingsUpdates => 'Updates';
+
+  @override
+  String get settingsUpdatesHint => 'New versions are on the releases page.';
+
+  @override
+  String get settingsCheckUpdates => 'Check for updates';
+
+  @override
+  String get osKeyMissingNote =>
+      'Online subtitles need an API key. Add one below to search and download.';
+
+  @override
+  String get shortcutsTitle => 'Keyboard shortcuts';
+
+  @override
+  String get shortcutsGlobal => 'Anywhere';
+
+  @override
+  String get shortcutsVideo => 'Video player';
+
+  @override
+  String get shortcutsMusic => 'Music';
+
+  @override
+  String get shortcutOpen => 'Open a file';
+
+  @override
+  String get shortcutSearch => 'Search everything';
+
+  @override
+  String get shortcutPages => 'Home, Songs, Albums, Artists';
+
+  @override
+  String get shortcutSettings => 'Settings';
+
+  @override
+  String get shortcutQueue => 'Queue';
+
+  @override
+  String get shortcutSidebar => 'Show or hide the sidebar';
+
+  @override
+  String get shortcutBackForward => 'Back, forward';
+
+  @override
+  String get shortcutQuit => 'Quit';
+
+  @override
+  String get shortcutPlayPause => 'Play or pause';
+
+  @override
+  String get shortcutSeek => 'Back or ahead one seek step';
+
+  @override
+  String get shortcutSeekLong => 'Back or ahead 60 seconds';
+
+  @override
+  String get shortcutJump => 'Jump to 0% to 90%';
+
+  @override
+  String get shortcutFrame => 'One frame back or ahead (paused)';
+
+  @override
+  String get shortcutVolume => 'Volume up or down';
+
+  @override
+  String get shortcutMute => 'Mute';
+
+  @override
+  String get shortcutFullscreen => 'Full screen';
+
+  @override
+  String get shortcutSubtitles => 'Subtitles on or off';
+
+  @override
+  String get shortcutSubtitleTrack => 'Next subtitle track';
+
+  @override
+  String get shortcutAudioTrack => 'Next audio track';
+
+  @override
+  String get shortcutSubtitleOffset => 'Subtitles 0.1 s earlier or later';
+
+  @override
+  String get shortcutSpeed => 'Slower, faster, normal speed';
+
+  @override
+  String get shortcutScreenshot => 'Screenshot';
+
+  @override
+  String get shortcutMiniPlayer => 'Mini player';
+
+  @override
+  String get shortcutNextFile => 'Next or previous video';
+
+  @override
+  String get shortcutPanel => 'Settings panel';
+
+  @override
+  String get shortcutTrack => 'Next or previous song';
+
+  @override
+  String get shortcutShuffle => 'Shuffle';
+
+  @override
+  String get shortcutRepeat => 'Repeat';
+
+  @override
+  String get shortcutLyrics => 'Lyrics';
+
+  @override
+  String get shortcutEqualizer => 'Equalizer';
+
+  @override
+  String get shortcutPickAll => 'Pick every song in the list';
 
   @override
   String get settingsTheme => 'Theme';

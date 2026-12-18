@@ -118,64 +118,95 @@ class _CardState extends ConsumerState<OpenSubtitlesAccountCard> {
       _advancedOpen ??= state.keySource == OsKeySource.none;
     }
     final advancedOpen = _advancedOpen ?? false;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: context.lume.panel,
-        borderRadius: BorderRadius.circular(LumeRadius.md),
-        border: Border.all(color: context.lume.panelBorder),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(LumeSpacing.xl),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _Header(
-              vip: (state?.signedIn ?? false) && (state?.info?.vip ?? false),
-            ),
-            const SizedBox(height: LumeSpacing.md),
-            if (state == null)
-              const _Spinner()
-            else if (state.signedIn)
-              _SignedIn(
-                state: state,
-                onRetry: _controller.refresh,
-                onSignOut: _controller.signOut,
-              )
-            else
-              _SignInForm(
-                expired: state.expired,
-                username: _username,
-                password: _password,
-                busy: _signingIn,
-                error: _signInError,
-                showPassword: _showPassword,
-                onTogglePassword: () =>
-                    setState(() => _showPassword = !_showPassword),
-                onSubmit: _signIn,
-              ),
-            const SizedBox(height: LumeSpacing.lg),
-            const Divider(height: 1),
-            _AdvancedHeader(
-              open: advancedOpen,
-              onTap: () => setState(() => _advancedOpen = !advancedOpen),
-            ),
-            if (advancedOpen && state != null)
-              _KeySection(
-                state: state,
-                field: _key,
-                busy: _savingKey,
-                error: _keyError,
-                showKey: _showKey,
-                onToggleKey: () => setState(() => _showKey = !_showKey),
-                onSave: _saveKey,
-                onRemove: () {
-                  setState(() => _keyError = null);
-                  _controller.removeKey();
-                },
-              ),
-          ],
+    final noKey = state?.keySource == OsKeySource.none;
+    final keySection = state == null
+        ? null
+        : _KeySection(
+            state: state,
+            field: _key,
+            busy: _savingKey,
+            error: _keyError,
+            showKey: _showKey,
+            primary: noKey,
+            onToggleKey: () => setState(() => _showKey = !_showKey),
+            onSave: _saveKey,
+            onRemove: () {
+              setState(() => _keyError = null);
+              _controller.removeKey();
+            },
+          );
+    // Flat, like every other Settings page (UX-11). With no key nothing
+    // online works, so the key comes first, with its note, and is the one
+    // filled button; otherwise it waits under Advanced.
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (noKey && keySection != null) ...[
+          const _KeyMissingNote(),
+          const SizedBox(height: LumeSpacing.lg),
+          keySection,
+          const SizedBox(height: LumeSpacing.lg),
+          Divider(height: 1, color: context.lume.divider),
+          const SizedBox(height: LumeSpacing.lg),
+        ],
+        _Header(vip: (state?.signedIn ?? false) && (state?.info?.vip ?? false)),
+        const SizedBox(height: LumeSpacing.md),
+        if (state == null)
+          const _Spinner()
+        else if (state.signedIn)
+          _SignedIn(
+            state: state,
+            onRetry: _controller.refresh,
+            onSignOut: _controller.signOut,
+          )
+        else
+          _SignInForm(
+            expired: state.expired,
+            username: _username,
+            password: _password,
+            busy: _signingIn,
+            error: _signInError,
+            showPassword: _showPassword,
+            primary: !noKey,
+            onTogglePassword: () =>
+                setState(() => _showPassword = !_showPassword),
+            onSubmit: _signIn,
+          ),
+        if (!noKey) ...[
+          const SizedBox(height: LumeSpacing.lg),
+          Divider(height: 1, color: context.lume.divider),
+          _AdvancedHeader(
+            open: advancedOpen,
+            onTap: () => setState(() => _advancedOpen = !advancedOpen),
+          ),
+          if (advancedOpen && keySection != null) keySection,
+        ],
+      ],
+    );
+  }
+}
+
+/// "Online subtitles need an API key" at the top of Accounts when there
+/// is none (UX-11); it was under Advanced.
+class _KeyMissingNote extends StatelessWidget {
+  const _KeyMissingNote();
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.lume;
+    return Row(
+      key: const ValueKey('os-key-missing'),
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(LumeIcons.circleAlert, size: 18, color: palette.warning),
+        const SizedBox(width: LumeSpacing.sm),
+        Expanded(
+          child: Text(
+            AppLocalizations.of(context).osKeyMissingNote,
+            style: LumeType.bodyStrong.copyWith(color: palette.textPrimary),
+          ),
         ),
-      ),
+      ],
     );
   }
 }
@@ -336,8 +367,10 @@ class _SignInForm extends StatelessWidget {
     required this.showPassword,
     required this.onTogglePassword,
     required this.onSubmit,
+    this.primary = true,
   });
 
+  final bool primary;
   final bool expired;
   final TextEditingController username;
   final TextEditingController password;
@@ -393,6 +426,7 @@ class _SignInForm extends StatelessWidget {
             key: const ValueKey('os-sign-in'),
             label: l10n.osSignIn,
             busy: busy,
+            filled: primary,
             onPressed: onSubmit,
           ),
           const SizedBox(height: LumeSpacing.md),
@@ -459,8 +493,10 @@ class _KeySection extends StatelessWidget {
     required this.onToggleKey,
     required this.onSave,
     required this.onRemove,
+    this.primary = false,
   });
 
+  final bool primary;
   final OsAccountState state;
   final TextEditingController field;
   final bool busy;
@@ -476,7 +512,7 @@ class _KeySection extends StatelessWidget {
     final status = switch (state.keySource) {
       OsKeySource.own => l10n.osKeyOwn(state.ownKeyEnding ?? ''),
       OsKeySource.builtIn => l10n.osKeyBuiltIn,
-      OsKeySource.none => l10n.osKeyNone,
+      OsKeySource.none => '',
     };
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -485,16 +521,15 @@ class _KeySection extends StatelessWidget {
           l10n.osOwnKeyTitle,
           style: LumeType.body.copyWith(color: context.lume.textPrimary),
         ),
-        const SizedBox(height: LumeSpacing.xs),
-        Text(
-          status,
-          key: const ValueKey('os-key-status'),
-          style: LumeType.body.copyWith(
-            color: state.keySource == OsKeySource.none
-                ? context.lume.warning
-                : context.lume.textSecondary,
+        // With no key the note above the key already says so.
+        if (state.keySource != OsKeySource.none) ...[
+          const SizedBox(height: LumeSpacing.xs),
+          Text(
+            status,
+            key: const ValueKey('os-key-status'),
+            style: LumeType.body.copyWith(color: context.lume.textSecondary),
           ),
-        ),
+        ],
         const SizedBox(height: LumeSpacing.md),
         Row(
           children: [
@@ -515,6 +550,7 @@ class _KeySection extends StatelessWidget {
               key: const ValueKey('os-save-key'),
               label: l10n.osSaveKey,
               busy: busy,
+              filled: primary,
               onPressed: onSave,
             ),
           ],
@@ -634,43 +670,67 @@ class _EyeButton extends StatelessWidget {
   }
 }
 
+/// The account's main button. Only one is [filled] at a time (UX-11):
+/// Save key while there's no key, else Sign in; the other is outlined.
 class _PrimaryButton extends StatelessWidget {
   const _PrimaryButton({
     required this.label,
     required this.busy,
     required this.onPressed,
+    this.filled = true,
     super.key,
   });
 
   final String label;
   final bool busy;
   final VoidCallback onPressed;
+  final bool filled;
 
   @override
-  Widget build(BuildContext context) => FilledButton(
-    onPressed: busy ? null : onPressed,
-    style: FilledButton.styleFrom(
-      backgroundColor: context.lume.textPrimary,
-      foregroundColor: context.lume.surface,
-      disabledBackgroundColor: context.lume.accentMuted,
-      disabledForegroundColor: context.lume.textSecondary,
-      minimumSize: const Size(96, 48),
-      padding: const EdgeInsets.symmetric(horizontal: LumeSpacing.lg),
-      textStyle: LumeType.body,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(LumeRadius.sm),
-      ),
-    ),
-    child: busy
+  Widget build(BuildContext context) {
+    final palette = context.lume;
+    final shape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(LumeRadius.sm),
+    );
+    const minimumSize = Size(96, 48);
+    const padding = EdgeInsets.symmetric(horizontal: LumeSpacing.lg);
+    final child = busy
         ? SizedBox.square(
             dimension: LumeSizes.panelRowIcon,
             child: CircularProgressIndicator(
               strokeWidth: 2,
-              color: context.lume.textPrimary,
+              color: palette.textPrimary,
             ),
           )
-        : Text(label),
-  );
+        : Text(label);
+    if (!filled) {
+      return OutlinedButton(
+        onPressed: busy ? null : onPressed,
+        style: OutlinedButton.styleFrom(
+          foregroundColor: palette.textPrimary,
+          minimumSize: minimumSize,
+          padding: padding,
+          textStyle: LumeType.body,
+          shape: shape,
+        ),
+        child: child,
+      );
+    }
+    return FilledButton(
+      onPressed: busy ? null : onPressed,
+      style: FilledButton.styleFrom(
+        backgroundColor: palette.textPrimary,
+        foregroundColor: palette.surface,
+        disabledBackgroundColor: palette.accentMuted,
+        disabledForegroundColor: palette.textSecondary,
+        minimumSize: minimumSize,
+        padding: padding,
+        textStyle: LumeType.body,
+        shape: shape,
+      ),
+      child: child,
+    );
+  }
 }
 
 class _QuietButton extends StatelessWidget {

@@ -11,6 +11,7 @@ mpv property reference: https://mpv.io/manual/stable/#properties
 | mpv option | Value | Why |
 |-----------|-------|-----|
 | `hwdec` | `auto-safe` (setting) | GPU decoding (**Windows: works** — `hwdec-current` = `d3d11va-copy`, `vo=libmpv`; **[verify macOS]**) |
+| `audio-device` | `auto` (setting `audio.device`, UX-11) | The output picked in Settings → Audio & music; `auto` follows the system default. Changed live with `setProperty`; the list comes from `audio-device-list` |
 | `keep-open` | `yes` | stay on last frame at EOF |
 | `volume-max` | `600` | volume boost (**Linux: works** — no fallback; `setProperty('volume-max', '600')` enables `volume` up to 600; **Windows: works** — `getProperty('volume-max')` → `600.000000`, `volume` readback 100/300/600; objective WAV capture confirms +28.6 dB at 300% and +46.7 dB at 600% (mpv softvol is cubic); **[verify macOS]**) |
 | `gapless-audio` | `weak` | gapless music |

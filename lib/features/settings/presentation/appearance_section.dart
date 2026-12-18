@@ -6,7 +6,7 @@ import 'package:lume/l10n/generated/app_localizations.dart';
 import 'package:lume/services/settings_service.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Settings → Appearance (docs/03 `ui.themeMode`, P8-07): System, Dark or
+/// Settings → Appearance & about (docs/03 `ui.themeMode`, P8-07, UX-11): System, Dark or
 /// Light. The video player stays dark in every mode.
 class AppearanceSettingsSection extends ConsumerWidget {
   const AppearanceSettingsSection({super.key});
@@ -18,7 +18,7 @@ class AppearanceSettingsSection extends ConsumerWidget {
     if (settings == null) return const SizedBox.shrink();
     final controller = ref.read(appSettingsControllerProvider.notifier);
     return SettingsSection(
-      title: l10n.settingsAppearance,
+      title: l10n.settingsAppearanceAbout,
       children: [
         SettingsBlock(
           title: l10n.settingsTheme,
