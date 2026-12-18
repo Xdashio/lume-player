@@ -113,6 +113,14 @@ class NavToolbar extends ConsumerWidget {
         (label: page.label(l10n), onTap: null),
       ];
     }
+    if (segments.length == 3 &&
+        segments.first == 'videos' &&
+        segments[1] == 'shows') {
+      return [
+        (label: l10n.navShows, onTap: () => context.go('/videos/shows')),
+        (label: segments[2], onTap: null),
+      ];
+    }
     if (segments.length < 2 || segments.first != 'music') return const [];
     void section(int tab) {
       ref.read(musicTabProvider.notifier).select(tab);

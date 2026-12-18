@@ -10,6 +10,8 @@ import 'package:lume/features/queue/presentation/queue_screen.dart';
 import 'package:lume/features/settings/presentation/settings_screen.dart';
 import 'package:lume/features/video_player/presentation/player_screen.dart';
 import 'package:lume/features/video_player/presentation/spike_screen.dart';
+import 'package:lume/features/videos/presentation/show_page.dart';
+import 'package:lume/features/videos/presentation/shows_page.dart';
 import 'package:lume/features/videos/presentation/video_shelf_page.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -38,6 +40,18 @@ GoRouter createRouter() {
               path: shelf.path,
               builder: (context, state) => VideoShelfPage(shelf: shelf),
             ),
+          // Shows and each show's page (V-08).
+          GoRoute(
+            path: '/videos/shows',
+            builder: (context, state) => const ShowsPage(),
+            routes: [
+              GoRoute(
+                path: ':title',
+                builder: (context, state) =>
+                    ShowPage(title: state.pathParameters['title']!),
+              ),
+            ],
+          ),
           GoRoute(
             path: '/music',
             builder: (context, state) => const MusicScreen(),

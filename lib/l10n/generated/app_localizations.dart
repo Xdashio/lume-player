@@ -3192,6 +3192,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Nothing here with this filter.'**
   String get libraryNoMatch;
+
+  /// Sidebar: the shows in the video folders (V-08).
+  ///
+  /// In en, this message translates to:
+  /// **'Shows'**
+  String get navShows;
+
+  /// How many shows the Shows page has.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 show} other{{count} shows}}'**
+  String libraryShowCount(int count);
+
+  /// How many seasons a show has.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 season} other{{count} seasons}}'**
+  String librarySeasonCount(int count);
+
+  /// How many episodes a show has.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 episode} other{{count} episodes}}'**
+  String libraryEpisodeCount(int count);
+
+  /// How many of a show's episodes were watched.
+  ///
+  /// In en, this message translates to:
+  /// **'{watched} of {total} watched'**
+  String libraryWatchedOf(int watched, int total);
+
+  /// A show whose every episode was watched.
+  ///
+  /// In en, this message translates to:
+  /// **'All watched'**
+  String get libraryAllWatched;
+
+  /// Shows empty state.
+  ///
+  /// In en, this message translates to:
+  /// **'No shows in your video folders'**
+  String get libraryNoShows;
+
+  /// Under libraryNoShows.
+  ///
+  /// In en, this message translates to:
+  /// **'An episode needs its season and number in the file name, like Harbor Lights S01E04.mkv.'**
+  String get libraryNoShowsBody;
+
+  /// On a show card: the episode to watch next, like "Next: S1 E4".
+  ///
+  /// In en, this message translates to:
+  /// **'Next: {episode}'**
+  String showNextChip(String episode);
+
+  /// A show page whose show was removed.
+  ///
+  /// In en, this message translates to:
+  /// **'This show is no longer in your video folders'**
+  String get showGone;
+
+  /// Heading over a season's episodes.
+  ///
+  /// In en, this message translates to:
+  /// **'Season {season}'**
+  String showSeason(int season);
+
+  /// Small label over a show's title.
+  ///
+  /// In en, this message translates to:
+  /// **'Show'**
+  String get showLabel;
+
+  /// Show page button for an unfinished episode, like "Resume S1 E3".
+  ///
+  /// In en, this message translates to:
+  /// **'Resume {episode}'**
+  String showResume(String episode);
+
+  /// Show page button, like "Play S1 E4".
+  ///
+  /// In en, this message translates to:
+  /// **'Play {episode}'**
+  String showPlay(String episode);
+
+  /// Beside the episode to watch next.
+  ///
+  /// In en, this message translates to:
+  /// **'Up next'**
+  String get showUpNext;
+
+  /// An episode's name on a show page.
+  ///
+  /// In en, this message translates to:
+  /// **'Episode {number}'**
+  String showEpisode(int number);
 }
 
 class _AppLocalizationsDelegate
