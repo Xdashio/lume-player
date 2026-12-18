@@ -16,7 +16,10 @@ import 'package:lume/features/settings/application/settings_actions.dart';
 import 'package:lume/features/settings/presentation/about_section.dart';
 import 'package:lume/features/settings/presentation/audio_section.dart';
 import 'package:lume/features/settings/presentation/library_section.dart';
+import 'package:lume/features/settings/presentation/subtitle_look_block.dart';
 import 'package:lume/features/settings/presentation/subtitles_section.dart';
+import 'package:lume/features/video_player/application/subtitle_style.dart'
+    show subtitleStyleSaveDelay;
 import 'package:lume/l10n/generated/app_localizations.dart';
 import 'package:lume/services/fake_engine.dart';
 import 'package:lume/services/library_service.dart';
@@ -314,13 +317,15 @@ void main() {
             SettingsService(db)
                 .setSubsStyle(const SubtitleStyleSetting(size: 60)),
       );
-      await pump(tester, const SubtitleSettingsSection());
+      await pump(tester, const SubtitleLookBlock());
       OutlinedButton button() => tester.widget<OutlinedButton>(
         find.byKey(const Key('settings-reset-style')),
       );
       expect(button().onPressed, isNotNull);
 
       await tester.tap(find.byKey(const Key('settings-reset-style')));
+      // The look is saved once changes stop (the player's own delay).
+      await tester.pump(subtitleStyleSaveDelay);
       await settle(tester);
       expect((await saved(tester)).subsStyle, const SubtitleStyleSetting());
       expect(button().onPressed, isNull);
@@ -329,7 +334,7 @@ void main() {
 
     testWidgets('Audio: languages go to alang', (tester) async {
       await pump(tester, const AudioSettingsSection());
-      expect(find.text('Audio'), findsOneWidget);
+      expect(find.text('Audio & music'), findsOneWidget);
       expect(find.text('Open equalizer'), findsOneWidget);
 
       await tester.tap(find.byKey(const Key('lang-add')));
@@ -452,7 +457,138 @@ void main() {
       expect(calls(), contains('setProperty([sub-auto, fuzzy])'));
       expect(calls(), contains('setProperty([slang, en,eng])'));
       expect(find.text('Settings are back to their defaults.'), findsOneWidget);
+      expect(calls(), contains('setProperty([audio-device, auto])'));
       await close(tester);
+    });
+
+    testWidgets('Audio & music: the output list comes from mpv, and a pick '
+        'is saved and sent (UX-11)', (tester) async {
+      engine.properties['audio-device-list'] =
+          '[{"name":"auto","description":"Autoselect device"}, '
+          '{"name":"pulse/hdmi","description":"HDMI Output"}, '
+          '{"name":"pulse/speakers","description":"Built-in Speakers"}]';
+      await pump(tester, const AudioSettingsSection());
+      expect(find.text('Output device'), findsOneWidget);
+      expect(find.text('System default'), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('settings-output')));
+      await tester.pumpAndSettle();
+      expect(find.text('Built-in Speakers'), findsOneWidget);
+      await tester.tap(find.text('HDMI Output'));
+      await settle(tester);
+
+      expect((await saved(tester)).audioDevice, 'pulse/hdmi');
+      expect(calls(), contains('setProperty([audio-device, pulse/hdmi])'));
+      expect(find.text('HDMI Output'), findsOneWidget);
+      await close(tester);
+    });
+
+    testWidgets('Audio & music: a saved output that is gone stays, marked', (
+      tester,
+    ) async {
+      await tester.runAsync(
+        () => SettingsService(db).setAudioDevice('alsa/usb'),
+      );
+      await pump(tester, const AudioSettingsSection());
+      expect(find.text('alsa/usb (not connected)'), findsOneWidget);
+      await close(tester);
+    });
+
+    testWidgets('Subtitles look: the preview follows the size, and the '
+        'look is saved (UX-11)', (tester) async {
+      await pump(tester, const SubtitleLookBlock());
+      expect(find.text('This is how subtitles will look'), findsOneWidget);
+      double fontSize() => tester
+          .widget<Text>(find.text('This is how subtitles will look'))
+          .style!
+          .fontSize!;
+      final before = fontSize();
+
+      await tester.tap(find.byKey(const Key('look-color-#FFE14D')));
+      await tester.pump();
+      await tester.drag(
+        find.descendant(
+          of: find.byKey(const Key('look-size')),
+          matching: find.byType(Slider),
+        ),
+        const Offset(120, 0),
+      );
+      await tester.pump(subtitleStyleSaveDelay);
+      await settle(tester);
+
+      expect(fontSize(), greaterThan(before));
+      final style = (await saved(tester)).subsStyle;
+      expect(style.color, '#FFE14D');
+      expect(style.size, greaterThan(const SubtitleStyleSetting().size));
+      await close(tester);
+    });
+
+    testWidgets('Library says how much music there is and when it was '
+        'last read (UX-11)', (tester) async {
+      await pump(tester, const LibrarySettingsSection());
+      expect(find.text('0 songs in 0 albums'), findsOneWidget);
+      expect(find.text('Not scanned yet'), findsOneWidget);
+      await close(tester);
+
+      db = AppDatabase.forTesting();
+      await tester.runAsync(() async {
+        final id = await db.libraryDao.addFolder(temp.path);
+        await db.libraryDao.markScanned(id, DateTime.now());
+      });
+      await pump(tester, const LibrarySettingsSection());
+      expect(find.textContaining('Last scanned Today'), findsOneWidget);
+      await close(tester);
+    });
+
+    testWidgets('About opens the releases page and the shortcuts list, and '
+        'Reset says all (UX-11)', (tester) async {
+      await pump(tester, const AboutSettingsSection());
+      expect(find.text('Reset all settings'), findsOneWidget);
+      expect(
+        find.text('Your library, playlists and OpenSubtitles sign-in stay.'),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.byKey(const Key('settings-updates')));
+      await settle(tester);
+      expect(links.opened, [lumeReleasesUrl]);
+
+      await tester.tap(find.byKey(const Key('settings-shortcuts')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('shortcuts-dialog')), findsOneWidget);
+      expect(find.text('Ctrl+K'), findsOneWidget);
+      expect(find.text('Search everything'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('shortcuts-close')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('shortcuts-dialog')), findsNothing);
+      await close(tester);
+    });
+  });
+
+  group('audio devices', () {
+    test("mpv's list reads with auto first and each name once", () {
+      expect(
+        parseAudioDevices(
+          '[{"name":"pulse","description":"Default (pulse)"}, '
+          '{"name":"auto","description":"Autoselect device"}, '
+          '{"name":"pulse","description":"again"},'
+          '{"name":"alsa/x","description":""},{"oops":1}]',
+        ),
+        [
+          (name: 'auto', description: 'Autoselect device'),
+          (name: 'pulse', description: 'Default (pulse)'),
+          (name: 'alsa/x', description: 'alsa/x'),
+        ],
+      );
+      expect(parseAudioDevices(''), isEmpty);
+      expect(parseAudioDevices('{"name":"x"}'), isEmpty);
+    });
+
+    test('the output field offers auto, the list and a missing saved one', () {
+      const listed = [(name: 'pulse', description: 'Pulse')];
+      expect(outputChoices(listed, 'auto'), ['auto', 'pulse']);
+      expect(outputChoices(listed, 'pulse'), ['auto', 'pulse']);
+      expect(outputChoices(listed, 'usb'), ['auto', 'pulse', 'usb']);
     });
   });
 

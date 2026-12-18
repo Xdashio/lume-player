@@ -8,9 +8,8 @@ import 'package:lume/l10n/generated/app_localizations.dart';
 import 'package:lume/services/settings_service.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Settings → Subtitles (docs/07): show on open, sidecar files, preferred
-/// languages and the subtitle look (changed in the player's panel; here
-/// it can go back to the default).
+/// Settings → Subtitles (docs/07): show on open, sidecar files and
+/// preferred languages. The look follows under it (UX-11).
 class SubtitleSettingsSection extends ConsumerWidget {
   const SubtitleSettingsSection({super.key});
 
@@ -19,7 +18,6 @@ class SubtitleSettingsSection extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final settings = ref.watch(appSettingsControllerProvider).value;
     if (settings == null) return const SizedBox.shrink();
-    final controller = ref.read(appSettingsControllerProvider.notifier);
     final actions = ref.read(settingsActionsProvider);
     return SettingsSection(
       title: l10n.settingsSubtitles,
@@ -51,19 +49,6 @@ class SubtitleSettingsSection extends ConsumerWidget {
             codes: settings.subsPreferredLangs,
             onChanged: (codes) =>
                 unawaited(actions.setSubtitleLanguages(codes)),
-          ),
-        ),
-        SettingsRow(
-          title: l10n.settingsSubtitleStyle,
-          hint: l10n.settingsSubtitleStyleHint,
-          trailing: OutlinedButton(
-            key: const Key('settings-reset-style'),
-            onPressed: settings.subsStyle == const SubtitleStyleSetting()
-                ? null
-                : () => unawaited(
-                    controller.setSubsStyle(const SubtitleStyleSetting()),
-                  ),
-            child: Text(l10n.settingsResetStyle),
           ),
         ),
       ],

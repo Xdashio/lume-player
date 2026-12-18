@@ -5,6 +5,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// Lume's page on GitHub (Settings → About).
 const lumeSourceUrl = 'https://github.com/Xdashio/lume-player';
 
+/// Where new versions are published.
+const lumeReleasesUrl = '$lumeSourceUrl/releases';
+
 /// Opens a web page in the default browser.
 // ignore: one_member_abstracts
 abstract interface class LinkOpener {

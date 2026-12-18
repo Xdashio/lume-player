@@ -5,6 +5,8 @@ import 'package:lume/core/theme/lume_icons.dart';
 import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/data/db/database.dart';
+import 'package:lume/features/home/presentation/video_labels.dart'
+    show lastWatchedLabel;
 import 'package:lume/features/music_library/application/library_views.dart';
 import 'package:lume/features/music_library/presentation/music_screen.dart'
     show ScanStatus, addFolder;
@@ -32,6 +34,7 @@ class LibrarySettingsSection extends ConsumerWidget {
     return SettingsSection(
       title: l10n.settingsLibrary,
       children: [
+        _Summary(folders: folders),
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -79,6 +82,37 @@ class LibrarySettingsSection extends ConsumerWidget {
         ),
         const VideoFoldersBlock(),
       ],
+    );
+  }
+}
+
+/// "1,240 songs in 98 albums" and when the folders were last read
+/// (UX-11), so the page says what the library holds, not only where.
+class _Summary extends ConsumerWidget {
+  const _Summary({required this.folders});
+
+  final List<LibraryFolder> folders;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final counts = ref.watch(libraryCountsProvider).value;
+    final scans = [
+      for (final f in folders)
+        if (f.lastScanAt != null) f.lastScanAt!,
+    ];
+    final last = scans.isEmpty
+        ? null
+        : scans.reduce((a, b) => a.isAfter(b) ? a : b).toLocal();
+    return SettingsLabel(
+      key: const Key('library-summary'),
+      title: l10n.settingsLibrarySummary(
+        counts?.songs ?? 0,
+        counts?.albums ?? 0,
+      ),
+      hint: last == null
+          ? l10n.settingsNeverScanned
+          : l10n.settingsLastScan(lastWatchedLabel(context, last)),
     );
   }
 }

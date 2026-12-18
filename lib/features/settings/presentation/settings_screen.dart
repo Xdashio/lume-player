@@ -9,58 +9,61 @@ import 'package:lume/features/settings/presentation/about_section.dart';
 import 'package:lume/features/settings/presentation/accounts_section.dart';
 import 'package:lume/features/settings/presentation/appearance_section.dart';
 import 'package:lume/features/settings/presentation/audio_section.dart';
-import 'package:lume/features/settings/presentation/general_section.dart';
 import 'package:lume/features/settings/presentation/library_section.dart';
 import 'package:lume/features/settings/presentation/music_section.dart';
 import 'package:lume/features/settings/presentation/playback_section.dart';
 import 'package:lume/features/settings/presentation/settings_tiles.dart';
+import 'package:lume/features/settings/presentation/subtitle_look_block.dart';
 import 'package:lume/features/settings/presentation/subtitles_section.dart';
 import 'package:lume/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The Settings sections, in list order (D-08). Each has its own address,
-/// `/settings/<name>`, so search and links can open it.
+/// `/settings/<name>`, so search and links can open it. UX-11 merged nine
+/// thin sections into six: General went into Playback, Music into Audio &
+/// music, About into Appearance & about.
 enum SettingsPage {
-  general,
   playback,
   subtitles,
   audio,
-  music,
   library,
-  appearance,
   accounts,
-  about;
+  appearance;
 
   /// The section's address.
   String get path => '/settings/$name';
 
-  /// The section named [name], or General for anything unknown.
+  /// Old section names and where their settings live now.
+  static const _moved = {
+    'general': playback,
+    'music': audio,
+    'about': appearance,
+  };
+
+  /// The section named [name] (old names lead to where their settings
+  /// went), or Playback for anything unknown.
   static SettingsPage from(String? name) =>
-      values.where((p) => p.name == name).firstOrNull ?? general;
+      values.where((p) => p.name == name).firstOrNull ??
+      _moved[name] ??
+      playback;
 
   /// The section's name as the list shows it.
   String label(AppLocalizations l10n) => switch (this) {
-    general => l10n.settingsGeneral,
     playback => l10n.settingsPlayback,
     subtitles => l10n.settingsSubtitles,
-    audio => l10n.settingsAudio,
-    music => l10n.settingsMusic,
+    audio => l10n.settingsAudioMusic,
     library => l10n.settingsLibrary,
-    appearance => l10n.settingsAppearance,
     accounts => l10n.settingsAccounts,
-    about => l10n.settingsAbout,
+    appearance => l10n.settingsAppearanceAbout,
   };
 
   IconData get icon => switch (this) {
-    general => LumeIcons.slidersHorizontal,
     playback => LumeIcons.circlePlay,
     subtitles => LumeIcons.captions,
     audio => LumeIcons.volume2,
-    music => LumeIcons.music,
     library => LumeIcons.libraryBig,
-    appearance => LumeIcons.palette,
     accounts => LumeIcons.keyRound,
-    about => LumeIcons.info,
+    appearance => LumeIcons.palette,
   };
 }
 
@@ -69,7 +72,7 @@ enum SettingsPage {
 /// [LumeSettings.contentMaxWidth] wide.
 class SettingsScreen extends StatelessWidget {
   /// Creates the Settings screen showing [page].
-  const SettingsScreen({this.page = SettingsPage.general, super.key});
+  const SettingsScreen({this.page = SettingsPage.playback, super.key});
 
   /// The open section.
   final SettingsPage page;
@@ -129,18 +132,21 @@ class SettingsScreen extends StatelessWidget {
   }
 
   static Widget _content(SettingsPage page) => switch (page) {
-    SettingsPage.general => const Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [GeneralSettingsSection(), ResetSettingsButton()],
-    ),
     SettingsPage.playback => const PlaybackSettingsSection(),
-    SettingsPage.subtitles => const SubtitleSettingsSection(),
-    SettingsPage.audio => const AudioSettingsSection(),
-    SettingsPage.music => const MusicSettingsSection(),
+    SettingsPage.subtitles => const Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [SubtitleSettingsSection(), SubtitleLookBlock()],
+    ),
+    SettingsPage.audio => const Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [AudioSettingsSection(), MusicSettingsSection()],
+    ),
     SettingsPage.library => const LibrarySettingsSection(),
-    SettingsPage.appearance => const AppearanceSettingsSection(),
     SettingsPage.accounts => const AccountsSettingsSection(),
-    SettingsPage.about => const AboutSettingsSection(),
+    SettingsPage.appearance => const Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [AppearanceSettingsSection(), AboutSettingsSection()],
+    ),
   };
 }
 

@@ -1185,7 +1185,7 @@
   "@osFillBoth": {
     "description": "Sign in pressed with an empty field."
   },
-  "osNeedsKeyToSignIn": "Add an API key under Advanced before you sign in.",
+  "osNeedsKeyToSignIn": "Add an API key above before you sign in.",
   "@osNeedsKeyToSignIn": {
     "description": "Sign-in needs an API key and there is none."
   },
@@ -1217,10 +1217,6 @@
         "type": "String"
       }
     }
-  },
-  "osKeyNone": "There's no API key, so online subtitles won't work until you add one.",
-  "@osKeyNone": {
-    "description": "Key status: no key at all."
   },
   "osKeyHint": "API key",
   "@osKeyHint": {
@@ -1989,6 +1985,10 @@
   "@actionSave": {
     "description": "Button that confirms a dialog's change."
   },
+  "actionClose": "Close",
+  "@actionClose": {
+    "description": "Button that closes a dialog."
+  },
   "settingsGeneral": "General",
   "@settingsGeneral": {
     "description": "Settings section for app-wide choices."
@@ -2457,6 +2457,246 @@
   "settingsAppearance": "Appearance",
   "@settingsAppearance": {
     "description": "Settings → Appearance (P8-07)."
+  },
+  "settingsAudioMusic": "Audio & music",
+  "@settingsAudioMusic": {
+    "description": "Settings section: audio output, languages, equalizer, and music playback (UX-11)."
+  },
+  "settingsAppearanceAbout": "Appearance & about",
+  "@settingsAppearanceAbout": {
+    "description": "Settings section: theme, version, links and Reset all settings (UX-11)."
+  },
+  "settingsResetAll": "Reset all settings",
+  "@settingsResetAll": {
+    "description": "Settings button that puts every setting back to its default."
+  },
+  "settingsResetShort": "Reset",
+  "@settingsResetShort": {
+    "description": "Button beside Reset all settings."
+  },
+  "settingsResetAllHint": "Your library, playlists and OpenSubtitles sign-in stay.",
+  "@settingsResetAllHint": {
+    "description": "Under Reset all settings: what it keeps."
+  },
+  "settingsOutput": "Output device",
+  "@settingsOutput": {
+    "description": "Settings → Audio & music: where sound plays."
+  },
+  "settingsOutputHint": "System default follows the device your computer uses.",
+  "@settingsOutputHint": {
+    "description": "Under Output device."
+  },
+  "settingsOutputDefault": "System default",
+  "@settingsOutputDefault": {
+    "description": "Output device choice that follows the system (mpv auto)."
+  },
+  "settingsOutputGone": "{name} (not connected)",
+  "@settingsOutputGone": {
+    "description": "A saved output device that isn't there now.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsLibrarySummary": "{songs, plural, =1{1 song} other{{songs} songs}} in {albums, plural, =1{1 album} other{{albums} albums}}",
+  "@settingsLibrarySummary": {
+    "description": "Settings → Library: how much music is in the library.",
+    "placeholders": {
+      "songs": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "albums": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "settingsLastScan": "Last scanned {when}",
+  "@settingsLastScan": {
+    "description": "Settings → Library: when the folders were last read, like 'Today, 02:14'.",
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsNeverScanned": "Not scanned yet",
+  "@settingsNeverScanned": {
+    "description": "Settings → Library: the folders were never read."
+  },
+  "settingsSubtitleLook": "Look",
+  "@settingsSubtitleLook": {
+    "description": "Settings → Subtitles: the part with size, colour, outline, background and position."
+  },
+  "settingsSubtitlePreview": "This is how subtitles will look",
+  "@settingsSubtitlePreview": {
+    "description": "Sample line in the subtitle look preview."
+  },
+  "settingsShortcuts": "Keyboard shortcuts",
+  "@settingsShortcuts": {
+    "description": "Settings → About row that opens the list of keyboard shortcuts."
+  },
+  "settingsShortcutsShow": "Show",
+  "@settingsShortcutsShow": {
+    "description": "Button that opens the keyboard shortcuts list."
+  },
+  "settingsUpdates": "Updates",
+  "@settingsUpdates": {
+    "description": "Settings → About row title for new versions."
+  },
+  "settingsUpdatesHint": "New versions are on the releases page.",
+  "@settingsUpdatesHint": {
+    "description": "Under Updates."
+  },
+  "settingsCheckUpdates": "Check for updates",
+  "@settingsCheckUpdates": {
+    "description": "Button that opens Lume's releases page in the browser."
+  },
+  "osKeyMissingNote": "Online subtitles need an API key. Add one below to search and download.",
+  "@osKeyMissingNote": {
+    "description": "Settings → Accounts: note at the top when no OpenSubtitles API key is set."
+  },
+  "shortcutsTitle": "Keyboard shortcuts",
+  "@shortcutsTitle": {
+    "description": "Title of the keyboard shortcuts list."
+  },
+  "shortcutsGlobal": "Anywhere",
+  "@shortcutsGlobal": {
+    "description": "Group in the shortcuts list."
+  },
+  "shortcutsVideo": "Video player",
+  "@shortcutsVideo": {
+    "description": "Group in the shortcuts list."
+  },
+  "shortcutsMusic": "Music",
+  "@shortcutsMusic": {
+    "description": "Group in the shortcuts list."
+  },
+  "shortcutOpen": "Open a file",
+  "@shortcutOpen": {
+    "description": "Shortcut action."
+  },
+  "shortcutSearch": "Search everything",
+  "@shortcutSearch": {
+    "description": "Shortcut action."
+  },
+  "shortcutPages": "Home, Songs, Albums, Artists",
+  "@shortcutPages": {
+    "description": "Shortcut action: Ctrl+1 to 4."
+  },
+  "shortcutSettings": "Settings",
+  "@shortcutSettings": {
+    "description": "Shortcut action."
+  },
+  "shortcutQueue": "Queue",
+  "@shortcutQueue": {
+    "description": "Shortcut action."
+  },
+  "shortcutSidebar": "Show or hide the sidebar",
+  "@shortcutSidebar": {
+    "description": "Shortcut action."
+  },
+  "shortcutBackForward": "Back, forward",
+  "@shortcutBackForward": {
+    "description": "Shortcut action."
+  },
+  "shortcutQuit": "Quit",
+  "@shortcutQuit": {
+    "description": "Shortcut action."
+  },
+  "shortcutPlayPause": "Play or pause",
+  "@shortcutPlayPause": {
+    "description": "Shortcut action."
+  },
+  "shortcutSeek": "Back or ahead one seek step",
+  "@shortcutSeek": {
+    "description": "Shortcut action."
+  },
+  "shortcutSeekLong": "Back or ahead 60 seconds",
+  "@shortcutSeekLong": {
+    "description": "Shortcut action."
+  },
+  "shortcutJump": "Jump to 0% to 90%",
+  "@shortcutJump": {
+    "description": "Shortcut action."
+  },
+  "shortcutFrame": "One frame back or ahead (paused)",
+  "@shortcutFrame": {
+    "description": "Shortcut action."
+  },
+  "shortcutVolume": "Volume up or down",
+  "@shortcutVolume": {
+    "description": "Shortcut action."
+  },
+  "shortcutMute": "Mute",
+  "@shortcutMute": {
+    "description": "Shortcut action."
+  },
+  "shortcutFullscreen": "Full screen",
+  "@shortcutFullscreen": {
+    "description": "Shortcut action."
+  },
+  "shortcutSubtitles": "Subtitles on or off",
+  "@shortcutSubtitles": {
+    "description": "Shortcut action."
+  },
+  "shortcutSubtitleTrack": "Next subtitle track",
+  "@shortcutSubtitleTrack": {
+    "description": "Shortcut action."
+  },
+  "shortcutAudioTrack": "Next audio track",
+  "@shortcutAudioTrack": {
+    "description": "Shortcut action."
+  },
+  "shortcutSubtitleOffset": "Subtitles 0.1 s earlier or later",
+  "@shortcutSubtitleOffset": {
+    "description": "Shortcut action."
+  },
+  "shortcutSpeed": "Slower, faster, normal speed",
+  "@shortcutSpeed": {
+    "description": "Shortcut action."
+  },
+  "shortcutScreenshot": "Screenshot",
+  "@shortcutScreenshot": {
+    "description": "Shortcut action."
+  },
+  "shortcutMiniPlayer": "Mini player",
+  "@shortcutMiniPlayer": {
+    "description": "Shortcut action."
+  },
+  "shortcutNextFile": "Next or previous video",
+  "@shortcutNextFile": {
+    "description": "Shortcut action."
+  },
+  "shortcutPanel": "Settings panel",
+  "@shortcutPanel": {
+    "description": "Shortcut action."
+  },
+  "shortcutTrack": "Next or previous song",
+  "@shortcutTrack": {
+    "description": "Shortcut action."
+  },
+  "shortcutShuffle": "Shuffle",
+  "@shortcutShuffle": {
+    "description": "Shortcut action."
+  },
+  "shortcutRepeat": "Repeat",
+  "@shortcutRepeat": {
+    "description": "Shortcut action."
+  },
+  "shortcutLyrics": "Lyrics",
+  "@shortcutLyrics": {
+    "description": "Shortcut action."
+  },
+  "shortcutEqualizer": "Equalizer",
+  "@shortcutEqualizer": {
+    "description": "Shortcut action."
+  },
+  "shortcutPickAll": "Pick every song in the list",
+  "@shortcutPickAll": {
+    "description": "Shortcut action."
   },
   "settingsTheme": "Theme",
   "@settingsTheme": {

@@ -6,7 +6,7 @@ import 'package:lume/l10n/generated/app_localizations.dart';
 import 'package:lume/services/settings_service.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Settings → Music (docs/03 `music.*`): ReplayGain loudness and gapless
+/// Settings → Audio & music → Music (docs/03 `music.*`): ReplayGain loudness and gapless
 /// playback. Changes reach the player at once. Shows nothing until the
 /// settings have loaded.
 class MusicSettingsSection extends ConsumerWidget {
@@ -20,6 +20,7 @@ class MusicSettingsSection extends ConsumerWidget {
     final controller = ref.read(appSettingsControllerProvider.notifier);
     return SettingsSection(
       title: l10n.settingsMusic,
+      group: true,
       children: [
         SettingsBlock(
           title: l10n.settingsReplayGain,

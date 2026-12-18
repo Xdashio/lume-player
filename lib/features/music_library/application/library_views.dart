@@ -90,6 +90,12 @@ final libraryFolderListProvider =
       (ref) => _dao(ref).watchFolders(),
     );
 
+/// How many songs and albums there are (Settings → Library, UX-11).
+final libraryCountsProvider =
+    StreamProvider.autoDispose<({int songs, int albums})>(
+      (ref) => _dao(ref).watchCounts(),
+    );
+
 /// Every song, in the chosen order.
 final librarySongsProvider = StreamProvider.autoDispose<List<Track>>((ref) {
   final order = ref.watch(songOrderControllerProvider);

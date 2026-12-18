@@ -16,6 +16,7 @@ void main() {
     test('init options match docs/04 spec', () {
       expect(initOptions(const AppSettings()), {
         'hwdec': 'auto-safe',
+        'audio-device': 'auto',
         'keep-open': 'yes',
         'volume-max': '600',
         'gapless-audio': 'weak',

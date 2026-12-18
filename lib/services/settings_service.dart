@@ -24,6 +24,7 @@ abstract final class SettingKeys {
   static const subsAutoLoadSidecar = 'subs.autoLoadSidecar';
 
   static const audioPreferredLangs = 'audio.preferredLangs';
+  static const audioDevice = 'audio.device';
 
   static const musicGapless = 'music.gapless';
   static const musicReplayGain = 'music.replaygain';
@@ -56,6 +57,7 @@ abstract final class SettingKeys {
     subsStyle,
     subsAutoLoadSidecar,
     audioPreferredLangs,
+    audioDevice,
     musicGapless,
     musicReplayGain,
     eqEnabled,
@@ -141,7 +143,7 @@ abstract class MiniPlayerBounds with _$MiniPlayerBounds {
   };
 }
 
-/// Immutable snapshot of all 19 settings with defaults from `docs/03`.
+/// Immutable snapshot of all 20 settings with defaults from `docs/03`.
 @freezed
 abstract class AppSettings with _$AppSettings {
   const factory AppSettings({
@@ -156,6 +158,7 @@ abstract class AppSettings with _$AppSettings {
     @Default(SubtitleStyleSetting()) SubtitleStyleSetting subsStyle,
     @Default(true) bool subsAutoLoadSidecar,
     @Default(['en']) List<String> audioPreferredLangs,
+    @Default('auto') String audioDevice,
     @Default(true) bool musicGapless,
     @Default('album') String musicReplayGain,
     @Default(false) bool eqEnabled,
@@ -202,6 +205,9 @@ class AppSettingsController extends _$AppSettingsController {
 
   Future<Result<void, LumeError>> setHwdec(String value) =>
       _update(() => ref.read(settingsServiceProvider).setHwdec(value));
+
+  Future<Result<void, LumeError>> setAudioDevice(String value) =>
+      _update(() => ref.read(settingsServiceProvider).setAudioDevice(value));
 
   Future<Result<void, LumeError>> setVolume(int value) =>
       _update(() => ref.read(settingsServiceProvider).setVolume(value));
@@ -318,6 +324,9 @@ class SettingsService {
   Future<Result<String, LumeError>> getHwdec() =>
       _readString(SettingKeys.playerHwdec, _defaults.hwdec);
 
+  Future<Result<String, LumeError>> getAudioDevice() =>
+      _readString(SettingKeys.audioDevice, _defaults.audioDevice);
+
   Future<Result<int, LumeError>> getVolume() =>
       _readInt(SettingKeys.playerVolume, _defaults.volume);
 
@@ -398,6 +407,9 @@ class SettingsService {
 
   Future<Result<void, LumeError>> setHwdec(String value) =>
       _write(SettingKeys.playerHwdec, value);
+
+  Future<Result<void, LumeError>> setAudioDevice(String value) =>
+      _write(SettingKeys.audioDevice, value);
 
   Future<Result<void, LumeError>> setVolume(int value) =>
       _write(SettingKeys.playerVolume, value);
@@ -592,6 +604,11 @@ class SettingsService {
             SettingKeys.audioPreferredLangs,
             _defaults.audioPreferredLangs,
             (v) => List<String>.from(v! as List<dynamic>),
+          ),
+          audioDevice: decodeKey(
+            SettingKeys.audioDevice,
+            _defaults.audioDevice,
+            (v) => v! as String,
           ),
           musicGapless: decodeKey(
             SettingKeys.musicGapless,

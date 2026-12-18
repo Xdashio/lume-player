@@ -17,8 +17,12 @@ import 'package:material_ui/material_ui.dart';
 void main() {
   test('a section comes from its address, General for anything else', () {
     expect(SettingsPage.from('playback'), SettingsPage.playback);
-    expect(SettingsPage.from('nope'), SettingsPage.general);
-    expect(SettingsPage.from(null), SettingsPage.general);
+    expect(SettingsPage.from('nope'), SettingsPage.playback);
+    expect(SettingsPage.from(null), SettingsPage.playback);
+    // UX-11: the old sections lead to where their settings went.
+    expect(SettingsPage.from('general'), SettingsPage.playback);
+    expect(SettingsPage.from('music'), SettingsPage.audio);
+    expect(SettingsPage.from('about'), SettingsPage.appearance);
     expect(SettingsPage.audio.path, '/settings/audio');
   });
 
@@ -68,11 +72,13 @@ void main() {
       matching: find.text(text),
     );
 
-    testWidgets('Settings opens on General, beside the section list', (
+    testWidgets('Settings opens on Playback, beside the section list', (
       tester,
     ) async {
       await pumpApp(tester, '/settings');
-      expect(title('General'), findsOneWidget);
+      expect(title('Playback'), findsOneWidget);
+      // UX-11: six sections, not nine.
+      expect(SettingsPage.values, hasLength(6));
       for (final page in SettingsPage.values) {
         expect(
           find.byKey(Key('settings-section-${page.name}')),
@@ -81,7 +87,7 @@ void main() {
       }
       // The section sits right of the list, no wider than its cap.
       final list = tester.getRect(
-        find.byKey(const Key('settings-section-general')),
+        find.byKey(const Key('settings-section-playback')),
       );
       final section = tester.getRect(find.byType(SettingsSection));
       expect(section.left, greaterThan(list.right));
@@ -93,28 +99,28 @@ void main() {
       tester,
     ) async {
       await pumpApp(tester, '/settings');
-      await tester.tap(find.byKey(const Key('settings-section-playback')));
+      await tester.tap(find.byKey(const Key('settings-section-subtitles')));
       await settle(tester);
-      expect(router.state.uri.path, '/settings/playback');
-      expect(title('Playback'), findsOneWidget);
+      expect(router.state.uri.path, '/settings/subtitles');
+      expect(title('Subtitles'), findsOneWidget);
       // The toolbar trail names where it is.
       expect(find.text('Settings'), findsWidgets);
 
-      await tester.tap(find.byKey(const Key('settings-section-about')));
+      await tester.tap(find.byKey(const Key('settings-section-appearance')));
       await settle(tester);
-      expect(router.state.uri.path, '/settings/about');
+      expect(router.state.uri.path, '/settings/appearance');
 
       await tester.sendKeyDownEvent(LogicalKeyboardKey.altLeft);
       await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
       await tester.sendKeyUpEvent(LogicalKeyboardKey.altLeft);
       await settle(tester);
-      expect(router.state.uri.path, '/settings/playback');
+      expect(router.state.uri.path, '/settings/subtitles');
       await close(tester);
     });
 
     testWidgets('a deep link opens its section', (tester) async {
       await pumpApp(tester, '/settings/appearance');
-      expect(title('Appearance'), findsOneWidget);
+      expect(title('Appearance & about'), findsOneWidget);
       expect(find.byKey(const ValueKey('theme-mode')), findsOneWidget);
       await close(tester);
     });

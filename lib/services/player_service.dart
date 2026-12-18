@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io' show Platform;
 import 'dart:math' as math;
 
@@ -127,6 +128,21 @@ class PlayerService {
   /// mpv switches decoders on the fly.
   Future<void> setHardwareDecoding(String mode) =>
       _engine.setProperty('hwdec', mode);
+
+  /// Sends sound to the output named [name] (`audio.device`); `auto`
+  /// follows the system's default. mpv moves what plays at once.
+  Future<void> setAudioDevice(String name) =>
+      _engine.setProperty('audio-device', name);
+
+  /// The outputs mpv can play to, `auto` first (mpv
+  /// `audio-device-list`). Empty when mpv can't list them.
+  Future<List<AudioDevice>> audioDevices() async {
+    try {
+      return parseAudioDevices(await _engine.getProperty('audio-device-list'));
+    } on Object {
+      return const [];
+    }
+  }
 
   /// Preferred subtitle and audio languages (`slang`, `alang`), from
   /// Settings. mpv picks tracks with them for the files opened after.
@@ -380,4 +396,38 @@ enum ZoomMode { original, fill, stretch }
 PlayerService playerService(Ref ref) {
   final engine = ref.watch(playerEngineProvider);
   return PlayerService(engine);
+}
+
+/// One output mpv can play to: its `name` for `audio-device` and the
+/// `description` people read.
+typedef AudioDevice = ({String name, String description});
+
+/// mpv's `audio-device-list` (JSON) as [AudioDevice]s, `auto` first and
+/// each name once. Anything that isn't that list gives none.
+List<AudioDevice> parseAudioDevices(String json) {
+  final Object? decoded;
+  try {
+    decoded = jsonDecode(json);
+  } on FormatException {
+    return const [];
+  }
+  if (decoded is! List) return const [];
+  final seen = <String>{};
+  final devices = <AudioDevice>[];
+  for (final item in decoded) {
+    if (item is! Map) continue;
+    final name = item['name'];
+    if (name is! String || name.isEmpty || !seen.add(name)) continue;
+    final description = item['description'];
+    devices.add((
+      name: name,
+      description: description is String && description.isNotEmpty
+          ? description
+          : name,
+    ));
+  }
+  return [
+    ...devices.where((d) => d.name == 'auto'),
+    ...devices.where((d) => d.name != 'auto'),
+  ];
 }

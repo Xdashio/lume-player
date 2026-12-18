@@ -49,6 +49,16 @@ class SettingsActions {
     await _player.setSidecarSubtitles(enabled: enabled);
   }
 
+  /// Sends sound to [name] (`audio.device`); what plays moves at once.
+  Future<void> setAudioDevice(String name) async {
+    await _settings.setAudioDevice(name);
+    await _player.setAudioDevice(name);
+  }
+
+  /// Opens Lume's releases page, where new versions are (UX-11).
+  Future<bool> openReleases() =>
+      _ref.read(linkOpenerProvider).open(lumeReleasesUrl);
+
   /// Every setting back to its default (docs/03), the OpenSubtitles
   /// account aside, and mpv follows.
   Future<Result<void, LumeError>> resetToDefaults() async {
@@ -56,6 +66,7 @@ class SettingsActions {
     if (result.isFailure) return result;
     const defaults = AppSettings();
     await _player.setHardwareDecoding(defaults.hwdec);
+    await _player.setAudioDevice(defaults.audioDevice);
     await _player.setSidecarSubtitles(enabled: defaults.subsAutoLoadSidecar);
     await _applyLanguages();
     await _ref.read(eqControllerProvider.notifier).restore();
@@ -92,6 +103,11 @@ Future<String> logDirectory() async =>
 final logFolderProvider = FutureProvider<String>((ref) => logDirectory());
 
 final settingsActionsProvider = Provider<SettingsActions>(SettingsActions.new);
+
+/// The outputs mpv can play to, read when Settings → Audio & music opens.
+final audioDevicesProvider = FutureProvider.autoDispose<List<AudioDevice>>(
+  (ref) => ref.read(playerServiceProvider).audioDevices(),
+);
 
 /// Whether [path] is a folder that exists (the Library list marks the
 /// ones that are gone, such as an unplugged drive).

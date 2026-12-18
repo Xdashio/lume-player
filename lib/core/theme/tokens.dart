@@ -308,6 +308,26 @@ abstract final class LumeSizes {
   /// Width of a `LumeSelect` in a settings row.
   static const settingsSelect = 120.0;
 
+  /// Settings → Audio & music: the output device field, wide enough for
+  /// names like "Built-in Audio Analog Stereo" (UX-11).
+  static const settingsOutputSelect = 300.0;
+
+  /// The keyboard shortcuts list and its keys column (UX-11).
+  static const shortcutsDialogWidth = 520.0;
+  static const shortcutsKeyColumn = 170.0;
+
+  /// Settings → Subtitles: the dark picture the look preview draws on.
+  static const subtitlePreviewHeight = 200.0;
+
+  /// The value at the end of a Settings slider, like "100%".
+  static const settingsValue = 56.0;
+
+  /// Subtitle colour swatches in Settings.
+  static const subtitleSwatch = 24.0;
+
+  /// Label column of the subtitle look sliders (fits "Background opacity").
+  static const subtitleLookLabel = 168.0;
+
   /// Chevron at the end of a `LumeSelect` field.
   static const selectChevron = 16.0;
 

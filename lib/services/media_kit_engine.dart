@@ -357,6 +357,9 @@ Map<String, String> initOptions(AppSettings settings) {
   final alang = mpvLanguageList(settings.audioPreferredLangs);
   return {
     'hwdec': settings.hwdec,
+    // The output the person picked in Settings → Audio & music; `auto`
+    // follows the system's default.
+    'audio-device': settings.audioDevice,
     'keep-open': 'yes',
     'volume-max': settings.volumeMax.toString(),
     'gapless-audio': settings.musicGapless ? 'weak' : 'no',
