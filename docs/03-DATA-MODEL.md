@@ -22,6 +22,7 @@ first and last 64KB checksums, hex). Survives rename/move. Fallback if file < 12
 | last_position_ms | INT | resume point |
 | last_played_at | DATETIME? | |
 | completed | BOOL | ≥95% watched |
+| continue_hidden | BOOL | taken off Continue watching by hand; the next play clears it (schema 2) |
 
 ### media_prefs — per-file playback choices
 | Column | Type | Notes |

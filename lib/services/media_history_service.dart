@@ -90,6 +90,8 @@ class MediaHistoryService {
           kind: const Value('video'),
           title: Value(p.basenameWithoutExtension(path)),
           lastPlayedAt: Value(DateTime.now()),
+          // Playing it again puts it back on Continue watching.
+          continueHidden: const Value(false),
         ),
       );
       final row = await _db.mediaDao.getByKey(key);
@@ -242,6 +244,39 @@ class MediaHistoryService {
       await (_db.update(_db.mediaFiles)
             ..where((t) => t.mediaKey.equals(mediaKey)))
           .write(const MediaFilesCompanion(lastPlayedAt: Value(null)));
+      return const Result.success(null);
+    } on Object catch (e) {
+      return Result.failure(_dbError(e));
+    }
+  }
+
+  /// Marks [mediaKey] watched, or not watched, and starts it over either
+  /// way: a watched video has nothing to resume, and an unwatched one
+  /// starts from the beginning.
+  Future<Result<void, LumeError>> markWatched(
+    String mediaKey, {
+    required bool watched,
+  }) => _write(
+    mediaKey,
+    MediaFilesCompanion(
+      completed: Value(watched),
+      lastPositionMs: const Value(0),
+    ),
+  );
+
+  /// Takes [mediaKey] off Continue watching and keeps where it stopped,
+  /// so History still shows its progress. Playing it again puts it back.
+  Future<Result<void, LumeError>> hideFromContinue(String mediaKey) =>
+      _write(mediaKey, const MediaFilesCompanion(continueHidden: Value(true)));
+
+  Future<Result<void, LumeError>> _write(
+    String mediaKey,
+    MediaFilesCompanion values,
+  ) async {
+    try {
+      await (_db.update(
+        _db.mediaFiles,
+      )..where((t) => t.mediaKey.equals(mediaKey))).write(values);
       return const Result.success(null);
     } on Object catch (e) {
       return Result.failure(_dbError(e));

@@ -12,6 +12,11 @@ class MediaFiles extends Table {
   DateTimeColumn get lastPlayedAt => dateTime().nullable()();
   BoolColumn get completed => boolean().withDefault(const Constant(false))();
 
+  /// Taken off Continue watching by hand; the next play puts it back
+  /// (schema 2, V-05).
+  BoolColumn get continueHidden =>
+      boolean().withDefault(const Constant(false))();
+
   @override
   Set<Column> get primaryKey => {mediaKey};
 }

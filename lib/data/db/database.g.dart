@@ -105,6 +105,21 @@ class $MediaFilesTable extends MediaFiles
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _continueHiddenMeta = const VerificationMeta(
+    'continueHidden',
+  );
+  @override
+  late final GeneratedColumn<bool> continueHidden = GeneratedColumn<bool>(
+    'continue_hidden',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("continue_hidden" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     mediaKey,
@@ -116,6 +131,7 @@ class $MediaFilesTable extends MediaFiles
     lastPositionMs,
     lastPlayedAt,
     completed,
+    continueHidden,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -197,6 +213,15 @@ class $MediaFilesTable extends MediaFiles
         completed.isAcceptableOrUnknown(data['completed']!, _completedMeta),
       );
     }
+    if (data.containsKey('continue_hidden')) {
+      context.handle(
+        _continueHiddenMeta,
+        continueHidden.isAcceptableOrUnknown(
+          data['continue_hidden']!,
+          _continueHiddenMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -242,6 +267,10 @@ class $MediaFilesTable extends MediaFiles
         DriftSqlType.bool,
         data['${effectivePrefix}completed'],
       )!,
+      continueHidden: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}continue_hidden'],
+      )!,
     );
   }
 
@@ -261,6 +290,10 @@ class MediaFile extends DataClass implements Insertable<MediaFile> {
   final int lastPositionMs;
   final DateTime? lastPlayedAt;
   final bool completed;
+
+  /// Taken off Continue watching by hand; the next play puts it back
+  /// (schema 2, V-05).
+  final bool continueHidden;
   const MediaFile({
     required this.mediaKey,
     required this.path,
@@ -271,6 +304,7 @@ class MediaFile extends DataClass implements Insertable<MediaFile> {
     required this.lastPositionMs,
     this.lastPlayedAt,
     required this.completed,
+    required this.continueHidden,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -290,6 +324,7 @@ class MediaFile extends DataClass implements Insertable<MediaFile> {
       map['last_played_at'] = Variable<DateTime>(lastPlayedAt);
     }
     map['completed'] = Variable<bool>(completed);
+    map['continue_hidden'] = Variable<bool>(continueHidden);
     return map;
   }
 
@@ -310,6 +345,7 @@ class MediaFile extends DataClass implements Insertable<MediaFile> {
           ? const Value.absent()
           : Value(lastPlayedAt),
       completed: Value(completed),
+      continueHidden: Value(continueHidden),
     );
   }
 
@@ -328,6 +364,7 @@ class MediaFile extends DataClass implements Insertable<MediaFile> {
       lastPositionMs: serializer.fromJson<int>(json['lastPositionMs']),
       lastPlayedAt: serializer.fromJson<DateTime?>(json['lastPlayedAt']),
       completed: serializer.fromJson<bool>(json['completed']),
+      continueHidden: serializer.fromJson<bool>(json['continueHidden']),
     );
   }
   @override
@@ -343,6 +380,7 @@ class MediaFile extends DataClass implements Insertable<MediaFile> {
       'lastPositionMs': serializer.toJson<int>(lastPositionMs),
       'lastPlayedAt': serializer.toJson<DateTime?>(lastPlayedAt),
       'completed': serializer.toJson<bool>(completed),
+      'continueHidden': serializer.toJson<bool>(continueHidden),
     };
   }
 
@@ -356,6 +394,7 @@ class MediaFile extends DataClass implements Insertable<MediaFile> {
     int? lastPositionMs,
     Value<DateTime?> lastPlayedAt = const Value.absent(),
     bool? completed,
+    bool? continueHidden,
   }) => MediaFile(
     mediaKey: mediaKey ?? this.mediaKey,
     path: path ?? this.path,
@@ -366,6 +405,7 @@ class MediaFile extends DataClass implements Insertable<MediaFile> {
     lastPositionMs: lastPositionMs ?? this.lastPositionMs,
     lastPlayedAt: lastPlayedAt.present ? lastPlayedAt.value : this.lastPlayedAt,
     completed: completed ?? this.completed,
+    continueHidden: continueHidden ?? this.continueHidden,
   );
   MediaFile copyWithCompanion(MediaFilesCompanion data) {
     return MediaFile(
@@ -384,6 +424,9 @@ class MediaFile extends DataClass implements Insertable<MediaFile> {
           ? data.lastPlayedAt.value
           : this.lastPlayedAt,
       completed: data.completed.present ? data.completed.value : this.completed,
+      continueHidden: data.continueHidden.present
+          ? data.continueHidden.value
+          : this.continueHidden,
     );
   }
 
@@ -398,7 +441,8 @@ class MediaFile extends DataClass implements Insertable<MediaFile> {
           ..write('durationMs: $durationMs, ')
           ..write('lastPositionMs: $lastPositionMs, ')
           ..write('lastPlayedAt: $lastPlayedAt, ')
-          ..write('completed: $completed')
+          ..write('completed: $completed, ')
+          ..write('continueHidden: $continueHidden')
           ..write(')'))
         .toString();
   }
@@ -414,6 +458,7 @@ class MediaFile extends DataClass implements Insertable<MediaFile> {
     lastPositionMs,
     lastPlayedAt,
     completed,
+    continueHidden,
   );
   @override
   bool operator ==(Object other) =>
@@ -427,7 +472,8 @@ class MediaFile extends DataClass implements Insertable<MediaFile> {
           other.durationMs == this.durationMs &&
           other.lastPositionMs == this.lastPositionMs &&
           other.lastPlayedAt == this.lastPlayedAt &&
-          other.completed == this.completed);
+          other.completed == this.completed &&
+          other.continueHidden == this.continueHidden);
 }
 
 class MediaFilesCompanion extends UpdateCompanion<MediaFile> {
@@ -440,6 +486,7 @@ class MediaFilesCompanion extends UpdateCompanion<MediaFile> {
   final Value<int> lastPositionMs;
   final Value<DateTime?> lastPlayedAt;
   final Value<bool> completed;
+  final Value<bool> continueHidden;
   final Value<int> rowid;
   const MediaFilesCompanion({
     this.mediaKey = const Value.absent(),
@@ -451,6 +498,7 @@ class MediaFilesCompanion extends UpdateCompanion<MediaFile> {
     this.lastPositionMs = const Value.absent(),
     this.lastPlayedAt = const Value.absent(),
     this.completed = const Value.absent(),
+    this.continueHidden = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   MediaFilesCompanion.insert({
@@ -463,6 +511,7 @@ class MediaFilesCompanion extends UpdateCompanion<MediaFile> {
     this.lastPositionMs = const Value.absent(),
     this.lastPlayedAt = const Value.absent(),
     this.completed = const Value.absent(),
+    this.continueHidden = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : mediaKey = Value(mediaKey),
        path = Value(path),
@@ -478,6 +527,7 @@ class MediaFilesCompanion extends UpdateCompanion<MediaFile> {
     Expression<int>? lastPositionMs,
     Expression<DateTime>? lastPlayedAt,
     Expression<bool>? completed,
+    Expression<bool>? continueHidden,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -490,6 +540,7 @@ class MediaFilesCompanion extends UpdateCompanion<MediaFile> {
       if (lastPositionMs != null) 'last_position_ms': lastPositionMs,
       if (lastPlayedAt != null) 'last_played_at': lastPlayedAt,
       if (completed != null) 'completed': completed,
+      if (continueHidden != null) 'continue_hidden': continueHidden,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -504,6 +555,7 @@ class MediaFilesCompanion extends UpdateCompanion<MediaFile> {
     Value<int>? lastPositionMs,
     Value<DateTime?>? lastPlayedAt,
     Value<bool>? completed,
+    Value<bool>? continueHidden,
     Value<int>? rowid,
   }) {
     return MediaFilesCompanion(
@@ -516,6 +568,7 @@ class MediaFilesCompanion extends UpdateCompanion<MediaFile> {
       lastPositionMs: lastPositionMs ?? this.lastPositionMs,
       lastPlayedAt: lastPlayedAt ?? this.lastPlayedAt,
       completed: completed ?? this.completed,
+      continueHidden: continueHidden ?? this.continueHidden,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -550,6 +603,9 @@ class MediaFilesCompanion extends UpdateCompanion<MediaFile> {
     if (completed.present) {
       map['completed'] = Variable<bool>(completed.value);
     }
+    if (continueHidden.present) {
+      map['continue_hidden'] = Variable<bool>(continueHidden.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -568,6 +624,7 @@ class MediaFilesCompanion extends UpdateCompanion<MediaFile> {
           ..write('lastPositionMs: $lastPositionMs, ')
           ..write('lastPlayedAt: $lastPlayedAt, ')
           ..write('completed: $completed, ')
+          ..write('continueHidden: $continueHidden, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -5303,6 +5360,7 @@ typedef $$MediaFilesTableCreateCompanionBuilder = MediaFilesCompanion Function({
   Value<int> lastPositionMs,
   Value<DateTime?> lastPlayedAt,
   Value<bool> completed,
+  Value<bool> continueHidden,
   Value<int> rowid,
 });
 typedef $$MediaFilesTableUpdateCompanionBuilder = MediaFilesCompanion Function({
@@ -5315,6 +5373,7 @@ typedef $$MediaFilesTableUpdateCompanionBuilder = MediaFilesCompanion Function({
   Value<int> lastPositionMs,
   Value<DateTime?> lastPlayedAt,
   Value<bool> completed,
+  Value<bool> continueHidden,
   Value<int> rowid,
 });
 
@@ -5416,6 +5475,11 @@ class $$MediaFilesTableFilterComposer
 
   ColumnFilters<bool> get completed => $composableBuilder(
     column: $table.completed,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get continueHidden => $composableBuilder(
+    column: $table.continueHidden,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -5523,6 +5587,11 @@ class $$MediaFilesTableOrderingComposer
     column: $table.completed,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<bool> get continueHidden => $composableBuilder(
+    column: $table.continueHidden,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$MediaFilesTableAnnotationComposer
@@ -5566,6 +5635,11 @@ class $$MediaFilesTableAnnotationComposer
 
   GeneratedColumn<bool> get completed =>
       $composableBuilder(column: $table.completed, builder: (column) => column);
+
+  GeneratedColumn<bool> get continueHidden => $composableBuilder(
+    column: $table.continueHidden,
+    builder: (column) => column,
+  );
 
   Expression<T> mediaPrefsRefs<T extends Object>(
     Expression<T> Function($$MediaPrefsTableAnnotationComposer a) f,
@@ -5659,6 +5733,7 @@ class $$MediaFilesTableTableManager
                 Value<int> lastPositionMs = const Value.absent(),
                 Value<DateTime?> lastPlayedAt = const Value.absent(),
                 Value<bool> completed = const Value.absent(),
+                Value<bool> continueHidden = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => MediaFilesCompanion(
                 mediaKey: mediaKey,
@@ -5670,6 +5745,7 @@ class $$MediaFilesTableTableManager
                 lastPositionMs: lastPositionMs,
                 lastPlayedAt: lastPlayedAt,
                 completed: completed,
+                continueHidden: continueHidden,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -5683,6 +5759,7 @@ class $$MediaFilesTableTableManager
                 Value<int> lastPositionMs = const Value.absent(),
                 Value<DateTime?> lastPlayedAt = const Value.absent(),
                 Value<bool> completed = const Value.absent(),
+                Value<bool> continueHidden = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => MediaFilesCompanion.insert(
                 mediaKey: mediaKey,
@@ -5694,6 +5771,7 @@ class $$MediaFilesTableTableManager
                 lastPositionMs: lastPositionMs,
                 lastPlayedAt: lastPlayedAt,
                 completed: completed,
+                continueHidden: continueHidden,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

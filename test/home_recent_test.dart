@@ -12,16 +12,37 @@ import 'package:lume/features/home/data/file_manager.dart';
 import 'package:lume/features/home/presentation/history_list.dart';
 import 'package:lume/features/home/presentation/home_screen.dart';
 import 'package:lume/features/home/presentation/recent_videos.dart';
+import 'package:lume/features/open_files/application/open_files_controller.dart';
+import 'package:lume/features/open_files/data/file_picker.dart';
 import 'package:lume/l10n/generated/app_localizations.dart';
 import 'package:lume/services/fake_engine.dart';
+import 'package:lume/services/media_history_service.dart';
 import 'package:lume/services/player_service.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:path/path.dart' as p;
 
 class FakeRecent extends RecentController {
   FakeRecent(this.videos);
 
   final List<RecentVideo> videos;
   final removed = <String>[];
+  final watched = <String, bool>{};
+  final hidden = <String>[];
+
+  @override
+  Future<Result<void, LumeError>> markWatched(
+    String mediaKey, {
+    required bool watched,
+  }) async {
+    this.watched[mediaKey] = watched;
+    return const Result.success(null);
+  }
+
+  @override
+  Future<Result<void, LumeError>> hideFromContinue(String mediaKey) async {
+    hidden.add(mediaKey);
+    return const Result.success(null);
+  }
 
   @override
   Stream<List<RecentVideo>> build() => Stream.value(videos);
@@ -44,6 +65,26 @@ class FakeFileManager implements FileManager {
   }
 }
 
+class FakePicker implements FilePicker {
+  List<String> result = const [];
+
+  @override
+  Future<List<String>> pickVideos({required String label}) async => result;
+
+  @override
+  Future<List<String>> pickSubtitles({required String label}) async => const [];
+
+  @override
+  Future<String?> pickFolder() async => null;
+
+  @override
+  Future<String?> pickPlaylistFile({required String label}) async => null;
+
+  @override
+  Future<String?> savePlaylistFile({required String suggestedName}) async =>
+      null;
+}
+
 class PlayerStandIn extends StatelessWidget {
   const PlayerStandIn({super.key});
 
@@ -56,6 +97,7 @@ void main() {
   late FakeEngine engine;
   late FakeFileManager files;
   late FakeRecent recent;
+  late FakePicker picker;
   late GoRouter router;
 
   RecentVideo videoAt(
@@ -86,6 +128,10 @@ void main() {
         playerEngineProvider.overrideWithValue(engine),
         fileManagerProvider.overrideWithValue(files),
         recentControllerProvider.overrideWith(() => recent),
+        filePickerProvider.overrideWithValue(picker),
+        mediaKeyHasherProvider.overrideWithValue(
+          (path) async => 'key-${p.basenameWithoutExtension(path)}',
+        ),
       ],
     );
     addTearDown(container.dispose);
@@ -104,6 +150,7 @@ void main() {
     dir = Directory.systemTemp.createTempSync('lume_recent_');
     engine = FakeEngine();
     files = FakeFileManager();
+    picker = FakePicker();
     router = GoRouter(
       initialLocation: '/home',
       routes: [
@@ -315,16 +362,190 @@ void main() {
     expect(find.text('player'), findsOneWidget);
   });
 
-  testWidgets('right-click → Remove from recent', (tester) async {
+  testWidgets('right-click → Remove from history', (tester) async {
     await pumpHome(tester, [videoAt('Arrival')]);
 
     await tester.tap(find.text('Arrival'), buttons: kSecondaryButton);
     await tester.pumpAndSettle();
     expect(find.text('Show in folder'), findsOneWidget);
 
-    await tester.tap(find.text('Remove from recent'));
+    await tester.tap(find.text('Remove from history'));
     await tester.pumpAndSettle();
     expect(recent.removed, ['key-Arrival']);
+  });
+
+  group('the video menu (V-05)', () {
+    Future<void> openMenu(WidgetTester tester, Finder on) async {
+      await tester.tap(on, buttons: kSecondaryButton);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('an unfinished video: resume, start over, watched, '
+        'Continue, history, folder and details', (tester) async {
+      await pumpHome(tester, [
+        videoAt(
+          'Arrival',
+          position: const Duration(minutes: 30),
+          duration: const Duration(hours: 2),
+        ),
+      ]);
+
+      await openMenu(tester, find.byType(RecentVideoCard));
+      for (final label in [
+        'Resume from 30:00',
+        'Play from the start',
+        'Mark as watched',
+        'Remove from Continue watching',
+        'Remove from history',
+        'Show in folder',
+        'File details',
+      ]) {
+        expect(find.text(label), findsOneWidget, reason: label);
+      }
+      expect(find.text('Mark as unwatched'), findsNothing);
+      expect(find.text('Locate file…'), findsNothing);
+
+      await tester.tap(find.text('Remove from Continue watching'));
+      await tester.pumpAndSettle();
+      expect(recent.hidden, ['key-Arrival']);
+
+      await openMenu(tester, find.byType(RecentVideoCard));
+      await tester.tap(find.text('Mark as watched'));
+      await tester.pumpAndSettle();
+      expect(recent.watched, {'key-Arrival': true});
+    });
+
+    testWidgets('a video taken off Continue stays in History', (tester) async {
+      final video = videoAt(
+        'Arrival',
+        position: const Duration(minutes: 30),
+        duration: const Duration(hours: 2),
+      );
+      await pumpHome(tester, [
+        RecentVideo(
+          mediaKey: video.mediaKey,
+          path: video.path,
+          title: video.title,
+          position: video.position,
+          duration: video.duration,
+          completed: false,
+          continueHidden: true,
+        ),
+      ]);
+
+      expect(find.byType(RecentVideoCard), findsNothing);
+      expect(find.byType(HistoryRow), findsOneWidget);
+      expect(find.text('25%'), findsOneWidget);
+    });
+
+    testWidgets('Play from the start opens the video', (tester) async {
+      final video = videoAt(
+        'Arrival',
+        position: const Duration(minutes: 30),
+        duration: const Duration(hours: 2),
+      );
+      await pumpHome(tester, [video]);
+
+      await openMenu(tester, find.byType(RecentVideoCard));
+      await tester.tap(find.text('Play from the start'));
+      await tester.pumpAndSettle();
+
+      expect(
+        engine.calls.map((c) => c.toString()),
+        contains('open([[${video.path}], 0])'),
+      );
+    });
+
+    testWidgets('a watched video offers Mark as unwatched', (tester) async {
+      await pumpHome(tester, [
+        videoAt('Heat', completed: true, duration: const Duration(hours: 2)),
+      ]);
+
+      await openMenu(tester, find.byType(HistoryRow));
+      expect(find.text('Play'), findsOneWidget);
+      expect(find.text('Mark as watched'), findsNothing);
+      expect(find.text('Remove from Continue watching'), findsNothing);
+
+      await tester.tap(find.text('Mark as unwatched'));
+      await tester.pumpAndSettle();
+      expect(recent.watched, {'key-Heat': false});
+    });
+
+    testWidgets('a missing video: Locate file opens the same video only', (
+      tester,
+    ) async {
+      await pumpHome(tester, [videoAt('Moved', missing: true)]);
+
+      await openMenu(tester, find.byType(HistoryRow));
+      expect(find.text('Show in folder'), findsNothing);
+      expect(find.text('Play'), findsNothing);
+
+      // A different video is turned down.
+      final other = File('${dir.path}/Other.mkv')..writeAsStringSync('x');
+      picker.result = [other.path];
+      await tester.tap(find.text('Locate file…'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(
+        find.text(
+          'That file isn’t Moved. Pick the moved copy of the same video.',
+        ),
+        findsOneWidget,
+      );
+      expect(engine.calls, isEmpty);
+      await tester.pump(const Duration(seconds: 6));
+      await tester.pumpAndSettle();
+
+      // The same video, found elsewhere, opens from there.
+      final moved = Directory('${dir.path}/new')..createSync();
+      final found = File('${moved.path}/Moved.mkv')..writeAsStringSync('x');
+      picker.result = [found.path];
+      await openMenu(tester, find.byType(HistoryRow));
+      await tester.tap(find.text('Locate file…'));
+      await tester.pumpAndSettle();
+      expect(
+        engine.calls.map((c) => c.toString()),
+        contains('open([[${found.path}], 0])'),
+      );
+    });
+
+    testWidgets('File details shows where it is, size, length and progress', (
+      tester,
+    ) async {
+      final video = videoAt(
+        'Arrival',
+        position: const Duration(minutes: 30),
+        duration: const Duration(minutes: 117),
+      );
+      await pumpHome(tester, [
+        RecentVideo(
+          mediaKey: video.mediaKey,
+          path: video.path,
+          title: video.title,
+          position: video.position,
+          duration: video.duration,
+          completed: false,
+          size: 1610612736,
+        ),
+      ]);
+
+      await openMenu(tester, find.byType(HistoryRow));
+      await tester.tap(find.text('File details'));
+      await tester.pumpAndSettle();
+
+      final details = find.byKey(const Key('video-details'));
+      expect(details, findsOneWidget);
+      for (final text in [video.path, '1.5 GB', '1 h 57 min', '26%']) {
+        expect(
+          find.descendant(of: details, matching: find.text(text)),
+          findsOneWidget,
+          reason: text,
+        );
+      }
+      await tester.tap(find.byKey(const Key('video-details-close')));
+      await tester.pumpAndSettle();
+      expect(details, findsNothing);
+    });
   });
 
   testWidgets('right-click → Show in folder, and a toast when it fails', (

@@ -40,6 +40,10 @@ typedef ResumeOffer = ({String path, Duration position});
 class WatchSession extends _$WatchSession {
   _Session? _session;
 
+  /// How the next open of a path starts, chosen from a video's menu
+  /// (V-05). Used once, by the next video to open.
+  ({String path, bool fromStart})? _next;
+
   @override
   ResumeOffer? build() {
     ref.listen<PlayerState>(
@@ -67,6 +71,13 @@ class WatchSession extends _$WatchSession {
     state = null;
     final session = _session;
     if (session != null && session.path == offer?.path) session.settled = true;
+  }
+
+  /// Makes the next open of [path] resume where it stopped, or start
+  /// from the beginning when [fromStart], whatever `player.resume` says
+  /// (the Resume and Play from the start menu items, V-05).
+  void startNext(String path, {required bool fromStart}) {
+    _next = (path: path, fromStart: fromStart);
   }
 
   /// Remembers the audio track and delay now playing for this file
@@ -200,6 +211,11 @@ class WatchSession extends _$WatchSession {
       if (state != null) state = null;
       final media = next.media;
       _session = media == null ? null : _Session(media);
+      final pick = _next;
+      _next = null;
+      if (_session case final session? when pick?.path == media) {
+        session.fromStart = pick!.fromStart;
+      }
       if (_session case final session?) unawaited(_register(session));
       // The audio delay is per file: a new file starts at 0 until its
       // saved delay, if any, is restored.
@@ -301,7 +317,11 @@ class WatchSession extends _$WatchSession {
       return;
     }
 
-    final mode = await _resumeMode();
+    final mode = switch (session.fromStart) {
+      true => 'never',
+      false => 'always',
+      null => await _resumeMode(),
+    };
     if (!ref.mounted || _session != session) return;
     switch (mode) {
       case 'never':
@@ -502,6 +522,10 @@ class _Session {
 
   final String path;
   String? key;
+
+  /// Set from a video's menu: true starts at the beginning, false
+  /// resumes, null follows `player.resume` (V-05).
+  bool? fromStart;
 
   /// Whether the file failed to open: it is kept off Recent.
   bool failed = false;

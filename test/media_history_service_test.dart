@@ -135,6 +135,51 @@ void main() {
       expect(one.map((r) => r.title), ['new']);
     });
 
+    test('markWatched marks it watched or not, and starts it over', () async {
+      final key = (await service.register(video('a.mkv')))
+          .valueOrNull!
+          .mediaKey;
+      await service.savePosition(
+        key,
+        const Duration(minutes: 3),
+        const Duration(minutes: 20),
+      );
+
+      await service.markWatched(key, watched: true);
+      var row = (await db.mediaDao.getByKey(key))!;
+      expect(row.completed, isTrue);
+      expect(row.lastPositionMs, 0);
+
+      await service.markWatched(key, watched: false);
+      row = (await db.mediaDao.getByKey(key))!;
+      expect(row.completed, isFalse);
+      expect(row.lastPositionMs, 0);
+      expect(row.lastPlayedAt, isNotNull);
+    });
+
+    test(
+      'hideFromContinue keeps the position; playing again undoes it',
+      () async {
+        final path = video('a.mkv');
+        final key = (await service.register(path)).valueOrNull!.mediaKey;
+        await service.savePosition(
+          key,
+          const Duration(minutes: 3),
+          const Duration(minutes: 20),
+        );
+
+        await service.hideFromContinue(key);
+        var row = (await db.mediaDao.getByKey(key))!;
+        expect(row.continueHidden, isTrue);
+        expect(row.lastPositionMs, const Duration(minutes: 3).inMilliseconds);
+
+        await service.register(path);
+        row = (await db.mediaDao.getByKey(key))!;
+        expect(row.continueHidden, isFalse);
+        expect(row.lastPositionMs, const Duration(minutes: 3).inMilliseconds);
+      },
+    );
+
     test('removeFromRecent hides the video but keeps its position', () async {
       final key = (await service.register(video('a.mkv')))
           .valueOrNull!
