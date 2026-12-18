@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/services.dart';
 import 'package:lume/core/theme/lume_icons.dart';
 import 'package:lume/core/theme/palette.dart';
@@ -78,6 +79,7 @@ class LumeMenu extends StatefulWidget {
     this.onOpen,
     this.onClose,
     this.minWidth,
+    this.maxWidth,
     super.key,
   });
 
@@ -86,6 +88,10 @@ class LumeMenu extends StatefulWidget {
   /// Makes the menu at least this wide, as wide as the field it opens
   /// from (`LumeSelect`).
   final double? minWidth;
+
+  /// Keeps the menu no wider than this; longer labels end in "…" and show
+  /// the whole label in a tooltip (UX-15, long audio device names).
+  final double? maxWidth;
 
   /// Opens and closes the menu, as for a [MenuAnchor].
   final MenuController? controller;
@@ -113,6 +119,14 @@ class _LumeMenuState extends State<LumeMenu> {
   Widget build(BuildContext context) => MenuAnchor(
     controller: widget.controller,
     consumeOutsideTap: true,
+    // Without this the panel lays out unconstrained and only clips.
+    crossAxisUnconstrained: widget.maxWidth == null,
+    style: switch (widget.maxWidth) {
+      final width? => MenuStyle(
+        maximumSize: WidgetStatePropertyAll(Size(width, double.infinity)),
+      ),
+      null => null,
+    },
     onOpen: widget.onOpen,
     onClose: () {
       _panel.reset();
@@ -494,7 +508,7 @@ class _ItemButtonState extends State<_ItemButton>
         trailingIcon: entry.trailing,
         shortcut: entry.shortcut,
         onPressed: entry.onSelected,
-        child: Text(entry.label, maxLines: 1, overflow: TextOverflow.ellipsis),
+        child: FitTooltipText(entry.label),
       ),
     );
   }
@@ -545,5 +559,43 @@ class _SubmenuButtonState extends State<_SubmenuButton>
         child: Text(entry.label),
       ),
     );
+  }
+}
+
+/// One line of [text] that ends in "…" when it doesn't fit, and only then
+/// shows the whole of it in a tooltip. It checks after layout, so it works
+/// inside a menu that sizes to its widest item.
+class FitTooltipText extends StatefulWidget {
+  const FitTooltipText(this.text, {this.style, super.key});
+
+  final String text;
+  final TextStyle? style;
+
+  @override
+  State<FitTooltipText> createState() => _FitTooltipTextState();
+}
+
+class _FitTooltipTextState extends State<FitTooltipText> {
+  final _line = GlobalKey();
+  bool _cut = false;
+
+  void _check(Duration _) {
+    if (!mounted) return;
+    final box = _line.currentContext?.findRenderObject();
+    final cut = box is RenderParagraph && box.didExceedMaxLines;
+    if (cut != _cut) setState(() => _cut = cut);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    WidgetsBinding.instance.addPostFrameCallback(_check);
+    final line = Text(
+      widget.text,
+      key: _line,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: widget.style,
+    );
+    return _cut ? Tooltip(message: widget.text, child: line) : line;
   }
 }
