@@ -1945,6 +1945,12 @@ abstract class AppLocalizations {
   /// **'More'**
   String get musicMore;
 
+  /// Tooltip on the … menu beside Play and Shuffle on an album page.
+  ///
+  /// In en, this message translates to:
+  /// **'More for this album'**
+  String get musicAlbumMore;
+
   /// Music search found nothing.
   ///
   /// In en, this message translates to:

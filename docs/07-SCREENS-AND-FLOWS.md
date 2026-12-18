@@ -134,14 +134,20 @@ screen, the video shows "This is how subtitles will look".
   comfortable or compact rows. Size and density are kept (D-09).
 - **Albums:** "N albums" and a Sort menu (Name, Artist, Year, Recently added) over a grid of cards. A
   card shows artist · year; on hover or focus a round amber play button on the cover plays the album.
-- **Artists:** grid of cards.
+- **Artists:** grid of cards, names set left like album cards. An album or artist with no tags gets
+  drawn art like the rest (a "?" for Unknown Artist); a long title on drawn art shrinks a little to
+  fit rather than cut a word (UX-08).
 - **Album page (D-10):** on a wide window the art column (cover, title, artist, year, song count,
-  length, file format such as FLAC · 96 kHz, Play, Shuffle) stays put on the left while the songs
-  scroll on the right. Albums on more than one disc get a Disc N heading over each. Narrower, the art
-  sits above the songs.
+  length, file format such as FLAC · 96 kHz, Play, Shuffle, and "…" with Play next, Add to queue,
+  Add to playlist and Show in folder for the whole album) stays put on the left while the songs
+  scroll on the right. The cover sits clear of the toolbar, and the cover's colour rises gently
+  rather than starting with a line. A song by the album's own artist doesn't repeat the name; a
+  guest artist still shows. Albums on more than one disc get a Disc N heading over each. Narrower,
+  the art sits above the songs (UX-08).
 - **Artist page (D-10):** header with Play and Shuffle, then their albums as one shelf oldest first
-  with the year under each, then Most played (up to 10 songs that have been played) and All songs.
-  On a wide window the songs run in two columns.
+  with the year under each, then Most played (the top 5 played songs, one column) and All songs.
+  On a wide window All songs runs in two columns. Under 800 px tall the header art is 144 px, so the
+  shelf shows without scrolling (UX-08).
 - **Playlists:** list + "New playlist"; detail with drag reorder; import/export .m3u.
   Import reads UTF-8 (BOM or not), UTF-16 with a BOM, else Latin-1; takes
   `file://` entries; on Windows matches library paths in any letter case.

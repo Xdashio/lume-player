@@ -156,15 +156,14 @@ double _ease(double x) {
 class ArtPicture {
   const ArtPicture._(this.width, this.height, this.colourAt, this._key);
 
-  /// The page band: [palette]'s wash at [strength] at the top, easing out
-  /// to [surface] at the bottom.
+  /// The page band: [surface] at the very top, so it meets the toolbar
+  /// without a line, rising to [palette]'s wash at [strength] over
+  /// [LumeArtColour.bandRise], then easing out to [surface] at the bottom.
   factory ArtPicture.band(Color surface, ArtPalette palette, double strength) =>
-      ArtPicture._(
-        1,
-        64,
-        (x, y) => Color.lerp(surface, palette.wash, strength * _ease(y))!,
-        ('band', surface, palette, strength),
-      );
+      ArtPicture._(1, 64, (x, y) {
+        final rise = 1 - _ease(y / LumeArtColour.bandRise);
+        return Color.lerp(surface, palette.wash, strength * rise * _ease(y))!;
+      }, ('band', surface, palette, strength));
 
   /// The Now Playing wash: [palette]'s glow from the top left and its
   /// wash from the bottom right, over [surface].

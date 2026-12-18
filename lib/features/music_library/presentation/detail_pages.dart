@@ -7,14 +7,19 @@ import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/core/widgets/album_art.dart';
 import 'package:lume/core/widgets/art_colour.dart';
+import 'package:lume/core/widgets/lume_menu.dart';
 import 'package:lume/core/widgets/tag_style.dart';
+import 'package:lume/core/widgets/toast.dart';
 import 'package:lume/data/db/daos/library_dao.dart';
+import 'package:lume/data/db/daos/playlist_dao.dart';
 import 'package:lume/data/db/database.dart';
 import 'package:lume/features/music_library/application/library_views.dart';
 import 'package:lume/features/music_library/application/music_playback.dart';
 import 'package:lume/features/music_library/presentation/library_cards.dart';
 import 'package:lume/features/music_library/presentation/music_screen.dart';
+import 'package:lume/features/music_library/presentation/song_actions.dart';
 import 'package:lume/features/music_library/presentation/track_row.dart';
+import 'package:lume/features/playlists/application/playlists.dart';
 import 'package:lume/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -45,7 +50,13 @@ class AlbumPage extends ConsumerWidget {
       trackLength(summary.durationMs),
     ].join(' · ');
     final format = albumFormat(tracks, l10n);
-    final songs = _albumSongs(ref, tracks, l10n, 'album-$albumId');
+    final songs = _albumSongs(
+      ref,
+      tracks,
+      l10n,
+      'album-$albumId',
+      summary.albumArtist,
+    );
     return LayoutBuilder(
       builder: (context, constraints) {
         final width =
@@ -63,6 +74,7 @@ class AlbumPage extends ConsumerWidget {
                 facts: facts,
                 format: format,
                 tracks: tracks,
+                albumMenu: true,
               ),
               const SizedBox(height: LumeSpacing.xxl),
               ...songs,
@@ -79,7 +91,9 @@ class AlbumPage extends ConsumerWidget {
                 child: ArtBand(artHash: summary.artHash),
               ),
               Padding(
-                padding: LumeLayout.subPagePadding,
+                padding: LumeLayout.subPagePadding.copyWith(
+                  top: LumeDetail.headerTop,
+                ),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -159,6 +173,7 @@ List<Widget> _albumSongs(
   List<Track> tracks,
   AppLocalizations l10n,
   String listKey,
+  String albumArtist,
 ) {
   final discs = {
     for (final t in tracks)
@@ -180,6 +195,7 @@ List<Widget> _albumSongs(
         track: track,
         number: track.trackNo,
         showAlbum: false,
+        sameArtist: albumArtist,
         inList: (key: listKey, tracks: tracks, index: index),
         onPlay: () => _play(ref, tracks, index),
       ),
@@ -276,7 +292,7 @@ class _AlbumColumn extends StatelessWidget {
             style: LumeType.caption.copyWith(color: context.lume.textTertiary),
           ),
         const SizedBox(height: LumeSpacing.lg),
-        _PlayButtons(tracks: tracks),
+        _PlayButtons(tracks: tracks, albumMenu: true),
       ],
     );
   }
@@ -305,19 +321,29 @@ class ArtistPage extends ConsumerWidget {
     final summary = artist.requireValue;
     if (summary == null) return _Gone(message: l10n.musicArtistGone);
     final mostPlayed = mostPlayedTracks(tracks);
+    // A shorter hero on a short window, so the shelf shows (UX-08).
+    final art =
+        MediaQuery.sizeOf(context).height < LumeDetail.compactBelowHeight
+        ? LumeDetail.compactArt
+        : LumeSizes.detailArt;
     return LayoutBuilder(
       builder: (context, constraints) {
         final twoColumns =
             constraints.maxWidth - LumeLayout.subPagePadding.horizontal >=
             LumeDetail.twoColumnsFrom;
-        List<Widget> rows(List<Track> list, String listKey) => [
+        List<Widget> rows(
+          List<Track> list,
+          String listKey, {
+          bool columns = true,
+        }) => [
           for (final (index, track) in list.indexed)
             TrackRow(
               key: ValueKey(track.id),
               track: track,
               number: index + 1,
-              showAlbum: !twoColumns,
-              albumUnderTitle: twoColumns,
+              showAlbum: !(twoColumns && columns),
+              albumUnderTitle: twoColumns && columns,
+              sameArtist: summary.name,
               inList: (key: listKey, tracks: list, index: index),
               onPlay: () => _play(ref, list, index),
             ),
@@ -332,8 +358,8 @@ class ArtistPage extends ConsumerWidget {
                 artHashes: summary.artHashes,
                 seed: summary.name,
                 kind: ArtKind.artist,
-                size: LumeSizes.detailArt,
-                radius: LumeSizes.detailArt / 2,
+                size: art,
+                radius: art / 2,
               ),
               kind: l10n.musicSortArtist,
               title: summary.name,
@@ -344,20 +370,25 @@ class ArtistPage extends ConsumerWidget {
               tracks: tracks,
             ),
             if (albums.isNotEmpty) ...[
-              const SizedBox(height: LumeSpacing.xxl),
+              const SizedBox(height: LumeDetail.sectionGap),
               SectionTitle(l10n.musicAlbumsHeading),
               _AlbumShelf(artistId: artistId, albums: albums),
             ],
             if (mostPlayed.isNotEmpty) ...[
-              const SizedBox(height: LumeSpacing.xxl),
+              const SizedBox(height: LumeDetail.sectionGap),
               SectionTitle(l10n.musicMostPlayed),
+              // One column, a short ranked list (UX-08).
               _SongColumns(
                 key: const Key('artist-most-played'),
-                twoColumns: twoColumns,
-                children: rows(mostPlayed, 'artist-$artistId-top'),
+                twoColumns: false,
+                children: rows(
+                  mostPlayed,
+                  'artist-$artistId-top',
+                  columns: false,
+                ),
               ),
             ],
-            const SizedBox(height: LumeSpacing.xxl),
+            const SizedBox(height: LumeDetail.sectionGap),
             SectionTitle(
               mostPlayed.isEmpty ? l10n.musicSongsHeading : l10n.musicAllSongs,
             ),
@@ -498,6 +529,7 @@ class _Page extends StatelessWidget {
             child: ListView(
               key: storageKey == null ? null : PageStorageKey(storageKey),
               padding: LumeLayout.subPagePadding.copyWith(
+                top: LumeDetail.headerTop,
                 bottom: LumeSpacing.xxl,
               ),
               children: children,
@@ -540,7 +572,11 @@ class _DetailHeader extends ConsumerWidget {
     required this.tracks,
     this.subtitle,
     this.format,
+    this.albumMenu = false,
   });
+
+  /// Whether Play and Shuffle have the album's "…" menu beside them.
+  final bool albumMenu;
 
   /// The songs Play and Shuffle play.
   final List<Track> tracks;
@@ -559,7 +595,7 @@ class _DetailHeader extends ConsumerWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
-        art,
+        KeyedSubtree(key: const Key('detail-art'), child: art),
         const SizedBox(width: LumeSpacing.xxl),
         Expanded(
           child: Column(
@@ -607,7 +643,7 @@ class _DetailHeader extends ConsumerWidget {
                   ),
                 ),
               const SizedBox(height: LumeSpacing.lg),
-              _PlayButtons(tracks: tracks),
+              _PlayButtons(tracks: tracks, albumMenu: albumMenu),
             ],
           ),
         ),
@@ -618,9 +654,12 @@ class _DetailHeader extends ConsumerWidget {
 
 /// Play (the one amber button, D-02) and Shuffle for a page's songs.
 class _PlayButtons extends ConsumerWidget {
-  const _PlayButtons({required this.tracks});
+  const _PlayButtons({required this.tracks, this.albumMenu = false});
 
   final List<Track> tracks;
+
+  /// Adds the album's "…" menu after Shuffle (UX-08).
+  final bool albumMenu;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -629,6 +668,7 @@ class _PlayButtons extends ConsumerWidget {
     return Wrap(
       spacing: LumeSpacing.md,
       runSpacing: LumeSpacing.sm,
+      crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         FilledButton.icon(
           onPressed: tracks.isEmpty ? null : () => _play(ref, tracks, 0),
@@ -649,6 +689,81 @@ class _PlayButtons extends ConsumerWidget {
                 ),
           icon: const Icon(LumeIcons.shuffle, size: 18),
           label: Text(l10n.musicShuffle),
+        ),
+        if (albumMenu && tracks.isNotEmpty) _AlbumMenu(tracks: tracks),
+      ],
+    );
+  }
+}
+
+/// "…" after Play and Shuffle on an album page (UX-08): the whole album
+/// next or at the end of the queue, into a playlist, or its folder.
+class _AlbumMenu extends ConsumerWidget {
+  const _AlbumMenu({required this.tracks});
+
+  final List<Track> tracks;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final playlists =
+        ref.watch(playlistListProvider).value ?? const <PlaylistSummary>[];
+    Future<void> showInFolder() async {
+      final shown = await ref
+          .read(libraryActionsProvider.notifier)
+          .showInFolder(tracks.first.path);
+      if (!shown && context.mounted) {
+        unawaited(showToast(context, l10n.recentRevealFailed));
+      }
+    }
+
+    return LumeMenuButton(
+      buttonKey: const ValueKey('album-more'),
+      tooltip: l10n.musicAlbumMore,
+      icon: Icon(LumeIcons.ellipsis, size: 20, color: context.lume.textPrimary),
+      entries: [
+        LumeMenuItem(
+          id: 'album-play-next',
+          label: l10n.musicPlayNext,
+          onSelected: () => unawaited(playSongsNext(context, ref, tracks)),
+        ),
+        LumeMenuItem(
+          id: 'album-add-to-queue',
+          label: l10n.musicAddToQueue,
+          onSelected: () => unawaited(queueSongs(context, ref, tracks)),
+        ),
+        LumeSubmenu(
+          id: 'album-playlist',
+          label: l10n.musicAddToPlaylist,
+          children: [
+            LumeMenuItem(
+              id: 'album-new-playlist',
+              label: '${l10n.musicNewPlaylist}…',
+              onSelected: () =>
+                  unawaited(addSongsToNewPlaylist(context, ref, tracks)),
+            ),
+            if (playlists.isNotEmpty) const LumeMenuDivider(),
+            for (final playlist in playlists)
+              LumeMenuItem(
+                id: 'album-playlist-${playlist.id}',
+                label: playlist.name,
+                onSelected: () => unawaited(
+                  addSongsToPlaylist(
+                    context,
+                    ref,
+                    tracks,
+                    playlist.id,
+                    playlist.name,
+                  ),
+                ),
+              ),
+          ],
+        ),
+        const LumeMenuDivider(),
+        LumeMenuItem(
+          id: 'album-show-in-folder',
+          label: l10n.musicShowInFolder,
+          onSelected: () => unawaited(showInFolder()),
         ),
       ],
     );

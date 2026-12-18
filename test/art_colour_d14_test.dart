@@ -184,19 +184,22 @@ void main() {
       );
     });
 
-    test(
-      'the band is the cover colour at the top, the surface at the foot',
-      () {
-        const surface = Color(0xFF101010);
-        final band = ArtPicture.band(surface, palette, 0.5);
-        expect(band.colourAt(0, 0), Color.lerp(surface, palette.wash, 0.5));
-        expect(band.colourAt(0, 1), surface);
-        // Opaque, so it needs no blending (some GL drivers cut faint ones).
-        final bytes = band.pixels();
-        expect(bytes.length, 64 * 4);
-        expect(bytes[3], 0xFF);
-      },
-    );
+    test('the band rises out of the surface under the toolbar, is the cover '
+        'colour near the top and the surface at the foot', () {
+      const surface = Color(0xFF101010);
+      final band = ArtPicture.band(surface, palette, 0.5);
+      expect(band.colourAt(0, 0), surface);
+      final peak = band.colourAt(0, LumeArtColour.bandRise);
+      final full = Color.lerp(surface, palette.wash, 0.5)!;
+      expect(peak.r, closeTo(full.r, 0.03));
+      expect(peak.g, closeTo(full.g, 0.03));
+      expect(peak.b, closeTo(full.b, 0.03));
+      expect(band.colourAt(0, 1), surface);
+      // Opaque, so it needs no blending (some GL drivers cut faint ones).
+      final bytes = band.pixels();
+      expect(bytes.length, 64 * 4);
+      expect(bytes[3], 0xFF);
+    });
 
     test('the wash glows top left and fades to the surface between', () {
       const surface = Color(0xFF101010);

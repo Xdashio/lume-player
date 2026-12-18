@@ -87,6 +87,68 @@ void main() {
       expect(find.text('Harmattan'), findsNothing);
     });
 
+    testWidgets('a long title shrinks to fit rather than cut a word', (
+      tester,
+    ) async {
+      const width = 200 * (1 - 2 * LumeDrawnArt.inset);
+      final short = drawnTitle('Harmattan', 200, width);
+      // Tests set type in square glyphs: these three words each need a
+      // line a little narrower than the largest size allows.
+      final long = drawnTitle('Abcdef Ghijkl Mnopqr', 200, width);
+      final endless = drawnTitle('Word ' * 60, 200, width);
+      double sizeOf(TextPainter p) => p.text!.style!.fontSize!;
+      expect(sizeOf(short), 200 * LumeDrawnArt.title);
+      expect(sizeOf(long), lessThan(200 * LumeDrawnArt.title));
+      expect(long.didExceedMaxLines, isFalse);
+      // Past the smallest size it drops whole words and ends with an
+      // ellipsis instead.
+      expect(
+        sizeOf(endless),
+        greaterThanOrEqualTo(200 * LumeDrawnArt.title * 0.6),
+      );
+      expect(endless.didExceedMaxLines, isFalse);
+      expect(endless.plainText, endsWith('Word…'));
+      for (final p in [short, long, endless]) {
+        p.dispose();
+      }
+    });
+
+    testWidgets('unknown albums and artists are drawn like the rest', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: Row(
+            children: [
+              PlaceholderArt(
+                seed: albumArtSeed(unknownAlbum, unknownArtist),
+                size: 160,
+              ),
+              const PlaceholderArt(
+                seed: unknownArtist,
+                kind: ArtKind.artist,
+                size: 160,
+              ),
+            ],
+          ),
+        ),
+      );
+      final type = tester.widget<CustomPaint>(
+        find.byWidgetPredicate(
+          (w) => w is CustomPaint && w.painter is TypeCoverPainter,
+        ),
+      );
+      expect((type.painter! as TypeCoverPainter).title, unknownAlbum);
+      final letters = tester.widget<CustomPaint>(
+        find.byWidgetPredicate(
+          (w) => w is CustomPaint && w.painter is LettersPainter,
+        ),
+      );
+      expect((letters.painter! as LettersPainter).text, '?');
+      expect(find.byType(Icon), findsNothing);
+    });
+
     test('an artist collage uses up to four covers in a steady order', () {
       expect(artistCovers(null), isEmpty);
       expect(artistCovers('c,a,b'), ['a', 'b', 'c']);

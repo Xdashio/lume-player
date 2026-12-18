@@ -8,6 +8,7 @@ import 'package:lume/core/shell/nav_toolbar.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/data/db/database.dart';
 import 'package:lume/data/secure_store.dart';
+import 'package:lume/features/music_library/application/music_playback.dart';
 import 'package:lume/features/music_library/presentation/detail_pages.dart';
 import 'package:lume/features/music_library/presentation/track_row.dart';
 import 'package:lume/l10n/generated/app_localizations_en.dart';
@@ -187,6 +188,16 @@ void main() {
         greaterThan(tester.getRect(find.text('Blue Hour')).top),
       );
       expect(find.byKey(const Key('album-format')), findsNothing);
+      // The cover clears the toolbar, and no row repeats the album's
+      // artist (UX-08).
+      expect(column.top, LumeLayout.toolbarHeight + LumeDetail.headerTop);
+      expect(
+        find.descendant(
+          of: find.byType(TrackRow),
+          matching: find.text('Ada North'),
+        ),
+        findsNothing,
+      );
       // The cover's colour bands the top of the page, full width (D-14).
       final band = tester.getRect(find.byKey(const Key('art-band')));
       expect(band.height, LumeArtColour.bandHeight);
@@ -196,6 +207,29 @@ void main() {
       expect(
         tester.getRect(find.byType(PaletteButton)).right,
         closeTo(1280 - LumeLayout.gutter, 1),
+      );
+      await close(tester);
+    });
+
+    testWidgets('the album menu queues the whole album', (tester) async {
+      await open(
+        tester,
+        (id) => '/music/album/$id',
+        sql: albumSql,
+        name: 'Night Lines',
+      );
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(AlbumPage)),
+      );
+      await tester.tap(find.byKey(const ValueKey('album-more')));
+      await tester.pumpAndSettle();
+      expect(find.text('Play next'), findsOneWidget);
+      expect(find.text('Show in folder'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('album-add-to-queue')));
+      await settle(tester);
+      expect(
+        [for (final t in container.read(musicPlaybackProvider).tracks) t.title],
+        ['Blue Hour', 'Amber'],
       );
       await close(tester);
     });
@@ -216,6 +250,21 @@ void main() {
       await close(tester);
     });
 
+    testWidgets('a short window gives the artist a shorter hero', (
+      tester,
+    ) async {
+      await open(
+        tester,
+        (id) => '/music/artist/$id',
+        sql: artistSql,
+        name: 'Ada North',
+        size: const Size(1366, 768),
+      );
+      final art = find.byKey(const Key('detail-art'));
+      expect(tester.getSize(art).height, LumeDetail.compactArt);
+      await close(tester);
+    });
+
     testWidgets('an artist page: shelf by year, most played, two columns', (
       tester,
     ) async {
@@ -232,6 +281,20 @@ void main() {
       expect(
         find.descendant(of: mostPlayed, matching: find.text('Coastline')),
         findsOneWidget,
+      );
+      // Most played is one ranked column, with the album beside each
+      // title and the artist left out (UX-08).
+      final topRow = find.descendant(
+        of: mostPlayed,
+        matching: find.byType(TrackRow),
+      );
+      expect(
+        tester.getSize(topRow.first).width,
+        tester.getSize(mostPlayed).width,
+      );
+      expect(
+        find.descendant(of: mostPlayed, matching: find.text('Ada North')),
+        findsNothing,
       );
       expect(find.text('All songs'), findsOneWidget);
       final songs = find.descendant(

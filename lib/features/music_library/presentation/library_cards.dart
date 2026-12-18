@@ -83,8 +83,8 @@ class ArtistCard extends StatelessWidget {
         radius: size / 2,
       ),
       title: artist.name,
+      // Left-aligned like album names, so the grids read alike (UX-08).
       subtitle: songs,
-      centered: true,
     );
   }
 }
@@ -96,7 +96,6 @@ class _Card extends StatefulWidget {
     required this.art,
     required this.title,
     required this.subtitle,
-    this.centered = false,
     this.onPlay,
     this.playLabel,
   });
@@ -106,7 +105,6 @@ class _Card extends StatefulWidget {
   final Widget Function(double size) art;
   final String title;
   final String subtitle;
-  final bool centered;
 
   /// Plays the card's songs from the round button shown on hover.
   final Future<void> Function()? onPlay;
@@ -121,7 +119,6 @@ class _CardState extends State<_Card> {
 
   @override
   Widget build(BuildContext context) {
-    final align = widget.centered ? TextAlign.center : TextAlign.start;
     final onPlay = widget.onPlay;
     return MouseRegion(
       onEnter: (_) => setState(() => _hover = true),
@@ -160,7 +157,6 @@ class _CardState extends State<_Card> {
                     widget.title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    textAlign: align,
                     style: LumeType.bodyStrong.copyWith(
                       color: tagColor(widget.title, context.lume.textPrimary),
                     ),
@@ -169,7 +165,6 @@ class _CardState extends State<_Card> {
                     widget.subtitle,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    textAlign: align,
                     style: LumeType.caption.copyWith(
                       color: tagColor(
                         widget.subtitle,
