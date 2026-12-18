@@ -198,7 +198,11 @@ Extra colors: `controlHover` `#FFFFFF14`, `knob` `#FFFFFF`.
 - Columns: # · Title · Artist · Album · Length. Title takes what is left; Artist 180 and Album 220 by
   default, 120 to 360 by dragging the handle on a column's left edge (saved in `ui.songsTable`).
 - On a narrow window Artist and Album shrink together, never under 64, so Title keeps at least 160.
-- Rows 44 high (comfortable) or 32 (compact), picked at the foot of the Sort menu.
+  On a wide one Title grows to 640, then Artist and Album each take 30% of what is left (UX-06).
+- Rows 44 high (comfortable) or 32 (compact), picked in View options.
+- Over the table (UX-06): amber Play and outlined Shuffle for the whole list, "142 songs · 9 h 12 min"
+  in `textSecondary`, and View options (sliders icon) at the right with Date added order and the row
+  density.
 - Artist is body weight in `textSecondary`, one line, in its own column. The header stays put while the
   list scrolls.
 

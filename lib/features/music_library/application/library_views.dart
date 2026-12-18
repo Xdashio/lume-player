@@ -105,10 +105,55 @@ final albumTracksProvider = StreamProvider.autoDispose.family<List<Track>, int>(
 final artistTracksProvider = StreamProvider.autoDispose
     .family<List<Track>, int>((ref, id) => _dao(ref).watchArtistTracks(id));
 
-/// Every album with its song count and length.
+/// Every album with its song count and length, in the chosen order.
 @riverpod
-Stream<List<AlbumSummary>> libraryAlbums(Ref ref) =>
-    _dao(ref).watchAlbumSummaries();
+Stream<List<AlbumSummary>> libraryAlbums(Ref ref) {
+  final sort = ref.watch(albumSortProvider);
+  return _dao(ref)
+      .watchAlbumSummaries()
+      .map((albums) => sortAlbums(albums, sort));
+}
+
+/// What the Albums grid can be sorted by (UX-06).
+enum AlbumSort { title, artist, year, recentlyAdded }
+
+/// The Albums grid order, kept while the app runs like the Songs order.
+class AlbumSortController extends Notifier<AlbumSort> {
+  @override
+  AlbumSort build() => AlbumSort.title;
+
+  // A method, not a setter, to match the other controllers.
+  // ignore: use_setters_to_change_properties
+  void sortBy(AlbumSort sort) => state = sort;
+}
+
+/// The Albums grid order (UX-06).
+final albumSortProvider = NotifierProvider<AlbumSortController, AlbumSort>(
+  AlbumSortController.new,
+);
+
+/// [albums] in [sort] order: by name A to Z, by album artist then name,
+/// newest year first (no year last), or newest added first. Ties fall back
+/// to the name, so the grid stays stable while a scan adds albums.
+List<AlbumSummary> sortAlbums(List<AlbumSummary> albums, AlbumSort sort) {
+  int text(String a, String b) => a.toLowerCase().compareTo(b.toLowerCase());
+  int byName(AlbumSummary a, AlbumSummary b) {
+    final name = text(a.title, b.title);
+    return name != 0 ? name : a.id.compareTo(b.id);
+  }
+
+  int primary(AlbumSummary a, AlbumSummary b) => switch (sort) {
+    AlbumSort.title => 0,
+    AlbumSort.artist => text(a.albumArtist, b.albumArtist),
+    AlbumSort.year => (b.year ?? -1).compareTo(a.year ?? -1),
+    AlbumSort.recentlyAdded => b.newestTrack.compareTo(a.newestTrack),
+  };
+
+  return [...albums]..sort((a, b) {
+    final first = primary(a, b);
+    return first != 0 ? first : byName(a, b);
+  });
+}
 
 /// Every artist with song and album counts.
 @riverpod

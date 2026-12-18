@@ -1498,6 +1498,60 @@
       }
     }
   },
+  "musicLengthHours": "{hours} h {minutes} min",
+  "@musicLengthHours": {
+    "description": "Total length of a list of songs, an hour or more.",
+    "placeholders": {
+      "hours": {
+        "type": "int",
+        "example": "9"
+      },
+      "minutes": {
+        "type": "int",
+        "example": "12"
+      }
+    }
+  },
+  "musicLengthMinutes": "{minutes} min",
+  "@musicLengthMinutes": {
+    "description": "Total length of a list of songs, under an hour.",
+    "placeholders": {
+      "minutes": {
+        "type": "int",
+        "example": "41"
+      }
+    }
+  },
+  "musicPlayAlbum": "Play {album}",
+  "@musicPlayAlbum": {
+    "description": "Screen-reader label of the Play button over a hovered album card.",
+    "placeholders": {
+      "album": {
+        "type": "String",
+        "example": "Dry Season"
+      }
+    }
+  },
+  "musicViewOptions": "View options",
+  "@musicViewOptions": {
+    "description": "Tooltip of the menu with row density and Date added order over the Songs table."
+  },
+  "musicSortRecentlyAdded": "Recently added",
+  "@musicSortRecentlyAdded": {
+    "description": "Albums order: newest added first."
+  },
+  "musicSortYear": "Year",
+  "@musicSortYear": {
+    "description": "Albums order: newest year first."
+  },
+  "musicSortName": "Name",
+  "@musicSortName": {
+    "description": "Albums order: by album name."
+  },
+  "musicSortLabel": "Sort",
+  "@musicSortLabel": {
+    "description": "Label before the Albums order menu."
+  },
   "musicAlbumCount": "{count, plural, =1{1 album} other{{count} albums}}",
   "@musicAlbumCount": {
     "description": "Number of albums.",

@@ -25,6 +25,17 @@ void main() {
       );
     });
 
+    test('shares a wide window with Artist and Album (UX-06)', () {
+      // 1920 wide less the sidebar and page padding.
+      final wide = fitSongsTable(defaultSongsTableLayout, 1624);
+      expect(wide.artist, greaterThan(LumeSongsTable.artistWidth + 100));
+      expect(wide.album, greaterThan(LumeSongsTable.albumWidth + 100));
+      expect(
+        wide.artist - LumeSongsTable.artistWidth,
+        closeTo(wide.album - LumeSongsTable.albumWidth, 0.01),
+      );
+    });
+
     test('shrinks Artist and Album together on a narrow window', () {
       final fitted = fitSongsTable(defaultSongsTableLayout, 600);
       expect(fitted.artist, lessThan(LumeSongsTable.artistWidth));
@@ -157,7 +168,7 @@ void main() {
       final comfortable = tester.getSize(find.byType(TrackRow).first).height;
       expect(comfortable, LumeSongsTable.rowComfortable);
 
-      await tester.tap(find.byTooltip('Sort by'));
+      await tester.tap(find.byTooltip('View options'));
       await settle(tester);
       await tester.tap(find.byKey(const ValueKey('songs-compact')));
       await settle(tester);

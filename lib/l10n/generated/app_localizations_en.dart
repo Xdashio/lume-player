@@ -1020,6 +1020,36 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String musicLengthHours(int hours, int minutes) {
+    return '$hours h $minutes min';
+  }
+
+  @override
+  String musicLengthMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String musicPlayAlbum(String album) {
+    return 'Play $album';
+  }
+
+  @override
+  String get musicViewOptions => 'View options';
+
+  @override
+  String get musicSortRecentlyAdded => 'Recently added';
+
+  @override
+  String get musicSortYear => 'Year';
+
+  @override
+  String get musicSortName => 'Name';
+
+  @override
+  String get musicSortLabel => 'Sort';
+
+  @override
   String musicAlbumCount(int count) {
     final intl.NumberFormat countNumberFormat =
         intl.NumberFormat.decimalPattern(localeName);

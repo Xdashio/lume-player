@@ -1771,6 +1771,54 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 song} other{{count} songs}}'**
   String musicSongCount(int count);
 
+  /// Total length of a list of songs, an hour or more.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} h {minutes} min'**
+  String musicLengthHours(int hours, int minutes);
+
+  /// Total length of a list of songs, under an hour.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min'**
+  String musicLengthMinutes(int minutes);
+
+  /// Screen-reader label of the Play button over a hovered album card.
+  ///
+  /// In en, this message translates to:
+  /// **'Play {album}'**
+  String musicPlayAlbum(String album);
+
+  /// Tooltip of the menu with row density and Date added order over the Songs table.
+  ///
+  /// In en, this message translates to:
+  /// **'View options'**
+  String get musicViewOptions;
+
+  /// Albums order: newest added first.
+  ///
+  /// In en, this message translates to:
+  /// **'Recently added'**
+  String get musicSortRecentlyAdded;
+
+  /// Albums order: newest year first.
+  ///
+  /// In en, this message translates to:
+  /// **'Year'**
+  String get musicSortYear;
+
+  /// Albums order: by album name.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get musicSortName;
+
+  /// Label before the Albums order menu.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort'**
+  String get musicSortLabel;
+
   /// Number of albums.
   ///
   /// In en, this message translates to:

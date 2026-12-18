@@ -113,10 +113,15 @@ screen, the video shows "This is how subtitles will look".
 ## Music
 - **First run:** "Add your music folder" CTA → folder picker → scan progress bar in
   header (`Scanning 1,240 / 5,800`) — library is usable while scanning.
-- **Songs:** virtualized table with a sticky header: # · Title · Artist · Album · Length. Click a heading to
-  sort, again to flip it. Drag a column's left edge to resize Artist or Album. Comfortable or compact rows
-  from the Sort menu. Size and density are kept (D-09).
-- **Albums/Artists:** grids of cards.
+- **Header:** the section's name, scan progress and the queue button. Add folder is on the first-run
+  screen and in Settings > Library, not here (UX-06).
+- **Songs:** Play and Shuffle for the whole list, then "N songs · X h Y min", then a virtualized table
+  with a sticky header: # · Title · Artist · Album · Length. Click a heading to sort, again to flip it.
+  Drag a column's left edge to resize Artist or Album. View options holds Date added order and
+  comfortable or compact rows. Size and density are kept (D-09).
+- **Albums:** "N albums" and a Sort menu (Name, Artist, Year, Recently added) over a grid of cards. A
+  card shows artist · year; on hover or focus a round amber play button on the cover plays the album.
+- **Artists:** grid of cards.
 - **Album page (D-10):** on a wide window the art column (cover, title, artist, year, song count,
   length, file format such as FLAC · 96 kHz, Play, Shuffle) stays put on the left while the songs
   scroll on the right. Albums on more than one disc get a Disc N heading over each. Narrower, the art
