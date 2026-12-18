@@ -3493,6 +3493,66 @@ abstract class AppLocalizations {
   /// **'Theme: Follow system'**
   String get paletteThemeSystem;
 
+  /// Command palette action: plays the songs after this one in a random order.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn shuffle on'**
+  String get paletteShuffleOn;
+
+  /// Command palette action: puts the queue back in its own order.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn shuffle off'**
+  String get paletteShuffleOff;
+
+  /// Command palette action: plays the whole queue again when it ends.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat all songs'**
+  String get paletteRepeatAll;
+
+  /// Command palette action: plays the same song again.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat this song'**
+  String get paletteRepeatOne;
+
+  /// Command palette action: stops repeating.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn repeat off'**
+  String get paletteRepeatOff;
+
+  /// Command palette action: pauses after this many minutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep timer: {minutes} min'**
+  String paletteSleepIn(int minutes);
+
+  /// Command palette action: pauses when the current file ends.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep timer: end of this video or song'**
+  String get paletteSleepEndOfFile;
+
+  /// Command palette action shown while a sleep timer runs.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off sleep timer'**
+  String get paletteSleepOff;
+
+  /// Second line of a single setting in the command palette: the settings page it is on.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings · {page}'**
+  String paletteSettingWhere(String page);
+
+  /// Command palette name for the music and video folder lists on the Library settings page.
+  ///
+  /// In en, this message translates to:
+  /// **'Library folders'**
+  String get settingsLibraryFolders;
+
   /// Command palette footer, after the up and down key caps.
   ///
   /// In en, this message translates to:

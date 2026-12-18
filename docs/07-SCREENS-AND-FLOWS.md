@@ -32,6 +32,11 @@ Music **mini bar** stays at the bottom of every screen except the video player.
 - Typing (after 120 ms): matching Pages, Actions and Settings sections, then Videos (Recent), Folders
   (of recent videos, shown in the file manager), Songs (play), Albums, Artists and Playlists (open),
   5 each. Every word must appear; a match at the start ranks first. "Nothing matches “…”" when empty.
+- Typing also finds (UX-13): Turn shuffle on/off, Repeat all songs / Repeat this song / Turn repeat
+  off (the ones that change something), Sleep timer: 15–90 min / end of this video or song / Turn off
+  sleep timer, and Open equalizer. Settings lists every setting row by its label (`settings_index.dart`)
+  with "Settings · page" under it; a match on the page name or the row's hint counts, so "subtitle
+  size" finds Size and "flicker" finds Hardware decoding. Choosing one opens its settings page.
 - Keyboard: ↑ ↓ or Tab / Shift+Tab move, Enter chooses, Esc closes. Hover moves the selection too.
   A recent search fills the box instead of closing.
 
