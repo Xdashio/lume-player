@@ -40,6 +40,9 @@ The Plus Jakarta Sans typeface by The Plus Jakarta Sans Project Authors.
 
 - License: SIL Open Font License 1.1 (full text below, from assets/fonts/OFL.txt)
 - Source: https://github.com/tokotype/PlusJakartaSans
+- Modified: Lume moves the vertical line metrics (ascent 951, descent 309,
+  same line height) so text sits in the middle of its line box, beside icons.
+  The glyphs are unchanged. Script: tools/balance_font_metrics.py.
 
 ## Phosphor icons
 

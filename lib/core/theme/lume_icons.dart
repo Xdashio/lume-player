@@ -15,6 +15,12 @@ abstract final class LumeIcons {
   static const back10 = IconData(0xE004, fontFamily: _glyphs);
   static const forward10 = IconData(0xE005, fontFamily: _glyphs);
   static const _glyphs = 'LumeGlyphs';
+
+  /// How far in from its box a glyph drawn at [size] starts: Phosphor and
+  /// Lume's glyphs leave 1/16 of the box empty on each side. Rows that
+  /// line an icon up with text above or below it move the icon left by
+  /// this much.
+  static double inset(double size) => (size / 16).roundToDouble();
   static const _regular = 'PhosphorRegular';
   static const _fill = 'PhosphorFill';
 
