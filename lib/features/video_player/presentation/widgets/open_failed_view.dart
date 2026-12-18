@@ -1,3 +1,4 @@
+import 'package:lume/core/theme/lume_icons.dart';
 import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/theme.dart';
 import 'package:lume/core/theme/tokens.dart';
@@ -79,23 +80,24 @@ class OpenFailedView extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: LumeSpacing.lg),
-                    // Text buttons with their label on the text's edge.
-                    Transform.translate(
-                      offset: const Offset(-LumeSpacing.md, 0),
-                      child: Wrap(
-                        spacing: LumeSpacing.xs,
-                        children: [
-                          TextButton(
-                            autofocus: true,
-                            onPressed: onOpenAnother,
-                            child: Text(l10n.playerOpenAnother),
-                          ),
-                          TextButton(
-                            onPressed: onBack,
-                            child: Text(l10n.playerBackHome),
-                          ),
-                        ],
-                      ),
+                    // Real buttons, not text links (UX-03).
+                    Wrap(
+                      spacing: LumeSpacing.md,
+                      runSpacing: LumeSpacing.sm,
+                      children: [
+                        FilledButton.icon(
+                          key: const ValueKey('open-failed-another'),
+                          autofocus: true,
+                          onPressed: onOpenAnother,
+                          icon: const Icon(LumeIcons.folderOpen, size: 18),
+                          label: Text(l10n.playerOpenAnother),
+                        ),
+                        OutlinedButton(
+                          key: const ValueKey('open-failed-back'),
+                          onPressed: onBack,
+                          child: Text(l10n.playerBackHome),
+                        ),
+                      ],
                     ),
                   ],
                 ),

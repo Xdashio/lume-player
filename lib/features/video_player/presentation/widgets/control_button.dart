@@ -39,18 +39,22 @@ class _ControlButtonState extends State<ControlButton> {
   @override
   Widget build(BuildContext context) {
     final duration = LumeMotion.durationOf(context, LumeMotion.fast);
+    final enabled = widget.onPressed != null;
     return Tooltip(
       message: widget.tooltip,
       child: Semantics(
         // Always its own node, so a neighbour never merges into it.
         container: true,
         button: true,
-        enabled: widget.onPressed != null,
+        enabled: enabled,
         toggled: widget.active ? true : null,
         label: widget.tooltip,
         excludeSemantics: true,
         child: FocusableActionDetector(
-          mouseCursor: SystemMouseCursors.click,
+          enabled: enabled,
+          mouseCursor: enabled
+              ? SystemMouseCursors.click
+              : SystemMouseCursors.basic,
           onShowHoverHighlight: (value) => setState(() => _hovered = value),
           onShowFocusHighlight: (value) => setState(() => _focused = value),
           actions: <Type, Action<Intent>>{
@@ -81,7 +85,10 @@ class _ControlButtonState extends State<ControlButton> {
               ),
               child: Icon(
                 widget.icon,
-                color: widget.active
+                // Nothing to go to (no next video): shown, but dimmed.
+                color: !enabled
+                    ? context.lume.textTertiary
+                    : widget.active
                     ? context.lume.accent
                     : context.lume.textPrimary,
                 size: LumeSizes.controlIcon,

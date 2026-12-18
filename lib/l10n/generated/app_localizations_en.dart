@@ -1646,6 +1646,59 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get videoMenuFullscreen => 'Fullscreen';
+
+  @override
+  String get videoMenuExitFullscreen => 'Exit fullscreen';
+
+  @override
+  String get videoMenuMiniPlayer => 'Mini-player';
+
+  @override
+  String get videoMenuAlwaysOnTop => 'Always on top';
+
+  @override
+  String get videoMenuSyncToAudio => 'Sync subtitles to audio';
+
+  @override
+  String get videoMenuShowInFolder => 'Show in folder';
+
+  @override
+  String get playerPreviousVideo => 'Previous video (Shift+N)';
+
+  @override
+  String get playerNextVideo => 'Next video (N)';
+
+  @override
+  String get endReplay => 'Replay';
+
+  @override
+  String get endNextEpisode => 'Next episode';
+
+  @override
+  String get endNextVideo => 'Next video';
+
+  @override
+  String endUpNext(int seconds) {
+    return 'Starts in $seconds s';
+  }
+
+  @override
+  String get endUpNextLabel => 'Up next';
+
+  @override
+  String get endFinished => 'Finished';
+
+  @override
+  String get endCancel => 'Cancel';
+
+  @override
+  String get osdOneAudioTrack => 'Only one audio track';
+
+  @override
+  String get osdNoAudioTrack => 'No audio track';
+
+  @override
   String get settingsAppearance => 'Appearance';
 
   @override

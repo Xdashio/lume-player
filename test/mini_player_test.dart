@@ -18,7 +18,11 @@ class FakeWindow implements PlayerWindow {
   bool onTop = false;
   bool frameless = false;
   Size minimum = Size.zero;
+  Rect? screen;
   final calls = <String>[];
+
+  @override
+  Future<Rect?> screenArea() async => screen;
 
   @override
   Future<Rect> getBounds() async => bounds;
@@ -158,6 +162,38 @@ void main() {
           const MiniPlayerBounds(x: 1, y: 2, width: 100, height: 50),
         ),
         const Rect.fromLTWH(1496, 831, 400, 225),
+      );
+    });
+
+    test("a new one goes to the screen's bottom-right corner (UX-03)", () {
+      expect(
+        miniPlayerBoundsFor(
+          const Rect.fromLTWH(200, 100, 1000, 600),
+          null,
+          screen: const Rect.fromLTWH(0, 0, 1366, 740),
+        ),
+        const Rect.fromLTWH(942, 491, 400, 225),
+      );
+    });
+
+    test('a saved place off every screen goes back to the corner', () {
+      const screen = Rect.fromLTWH(0, 0, 1366, 740);
+      const full = Rect.fromLTWH(0, 0, 1366, 740);
+      expect(
+        miniPlayerBoundsFor(
+          full,
+          const MiniPlayerBounds(x: 2400, y: 300, width: 480, height: 270),
+          screen: screen,
+        ),
+        const Rect.fromLTWH(942, 491, 400, 225),
+      );
+      expect(
+        miniPlayerBoundsFor(
+          full,
+          const MiniPlayerBounds(x: 40, y: 30, width: 480, height: 270),
+          screen: screen,
+        ),
+        const Rect.fromLTWH(40, 30, 480, 270),
       );
     });
   });

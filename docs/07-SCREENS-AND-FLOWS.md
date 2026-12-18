@@ -60,6 +60,17 @@ Layers (bottom→top): video · scrims · top bar · control bar · panel · toa
 - Mouse idle 2.5s while playing → hide chrome + cursor.
 - Click video = play/pause; double-click = fullscreen; wheel = volume.
 - Drag a subtitle file onto video = load it; drag a video = replace.
+- Top bar (UX-03): back arrow over a soft dark shade; while paused, the video's clean name
+  ("Kitchen Stories · S1 E1", "Arrival · 2016") rather than the file name.
+- Control bar: ⏮ ⏭ beside Play when the folder (or the files opened together) has a video before
+  or after this one; the missing side stays inert.
+- Right-click (UX-03): Subtitles, Audio, Speed · Fullscreen, Mini-player, Always on top · Sync
+  subtitles to audio, Screenshot, Show in folder.
+- End screen (UX-03): at the end of a video opened alone, a dark layer over the last frame.
+  With a next video in the folder: "Up next", its name, Next episode (or Next video), Replay and
+  Back. An episode followed by an episode starts by itself after 8 s ("Starts in 8 s", Cancel).
+  Without one: "Finished", the name, Replay and Back. Playing again or opening a file clears it.
+- Can't play: names the file with Open another file (filled) and Back to Home (outlined) buttons.
 
 ### Panel pages
 **Home**
@@ -248,10 +259,10 @@ Only this section exists until P8-02. One OpenSubtitles card:
 - Hover: play/pause, seek bar, restore (↗), close.
 - Esc or restore → back to full window at the same position.
 
-As built (P8-01): P or the control bar button turn it on (the video has no
-right-click menu yet). A new one opens at 400×225 in the bottom-right corner of the
-full window; after that it opens where the last one was (`ui.miniPlayerBounds`,
-saved when it is moved, resized or closed). The video fills it: click plays or
+As built (P8-01): P, the control bar button or the right-click menu turn it on. A
+new one opens at 400×225 in the bottom-right corner of the screen the window is on
+(UX-03; of the full window when the screen can't be read); after that it opens where the last one was (`ui.miniPlayerBounds`,
+saved when it is moved, resized or closed; a saved place on no screen any more goes back to the corner). The video fills it: click plays or
 pauses, drag moves the window, double-click goes back. Its edges resize it, down to
 240×135. Close (×) stops the video and shows Home in the full window, like Back.
 From fullscreen it leaves fullscreen and goes back to fullscreen on restore.

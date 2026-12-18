@@ -32,7 +32,7 @@ Use `Ctrl` on Linux/Windows, `Cmd` on macOS. Shortcuts are handled with Flutter
 | Esc | Close panel → exit fullscreen → exit mini-player |
 | C | Subtitles on/off |
 | V | Cycle subtitle tracks |
-| B | Cycle audio tracks |
+| B | Cycle audio tracks (says "Only one audio track" when there is nothing to switch to) |
 | Z / X | Subtitle offset −/+ 0.1s |
 | Shift+Z / Shift+X | Subtitle offset −/+ 1s |
 | [ / ] | Speed down / up one step |
@@ -67,12 +67,12 @@ On-screen OSD (top-left, 1s) confirms: "Subtitle offset +0.3s", "Speed 1.5x", "V
 | Double-click video | Fullscreen |
 | Wheel over video | Volume ±5% |
 | Wheel over seek bar | Seek ±5s |
-| Right-click video | Context menu: subtitles, audio, speed, screenshot, mini-player |
+| Right-click video | Context menu: subtitles, audio, speed, fullscreen, mini-player, always on top, sync to audio, screenshot, show in folder |
 | Drop video | Open |
 | Drop subtitle | Load subtitle |
 
 ### As built (P8-03)
 - **N / Shift+N:** with several files opened together, moves through those. A video opened alone moves to the next or previous video in its folder, in natural order (`Episode 2` before `Episode 10`). The note says `Next: <name>`, or that it is the last (first) video.
-- **End of a video:** an episode (`S01E02`, `1x02`, `Show - 02`) opened alone moves on to the next episode in the folder. A film stops.
+- **End of a video:** the end screen shows (UX-03). An episode (`S01E02`, `1x02`, `Show - 02`) opened alone counts down 8 s and moves on to the next episode in the folder; Cancel stops the count. A film stops and offers Next video and Replay. A skip that lands at the end while paused counts too: mpv sends no end there, so sitting within 0.25 s of the end for 0.7 s shows the screen. Previous and next in the control bar are dimmed when there is nothing that way.
 - **S:** saves `<video name> HH-MM-SS.png` to `<Pictures>/Lume` (on Linux the `XDG_PICTURES_DIR`), with a "Show in folder" toast. The picture is the video frame: Lume draws subtitles itself, so they are not in it.
-- **Right-click menu:** Subtitles (Off and each track), Audio, Speed, Screenshot. The mini-player item comes with the mini-player (P8-01).
+- **Right-click menu:** Subtitles (Off and each track), Audio, Speed; Fullscreen, Mini-player, Always on top; Sync subtitles to audio, Screenshot, Show in folder (UX-03).

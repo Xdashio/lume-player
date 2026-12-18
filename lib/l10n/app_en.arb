@@ -2312,6 +2312,79 @@
       }
     }
   },
+  "videoMenuFullscreen": "Fullscreen",
+  "@videoMenuFullscreen": {
+    "description": "Video right-click menu: go fullscreen (UX-03)."
+  },
+  "videoMenuExitFullscreen": "Exit fullscreen",
+  "@videoMenuExitFullscreen": {
+    "description": "Video right-click menu: leave fullscreen (UX-03)."
+  },
+  "videoMenuMiniPlayer": "Mini-player",
+  "@videoMenuMiniPlayer": {
+    "description": "Video right-click menu: shrink into the mini-player (UX-03)."
+  },
+  "videoMenuAlwaysOnTop": "Always on top",
+  "@videoMenuAlwaysOnTop": {
+    "description": "Video right-click menu: keep the window over others (UX-03)."
+  },
+  "videoMenuSyncToAudio": "Sync subtitles to audio",
+  "@videoMenuSyncToAudio": {
+    "description": "Video right-click menu: opens the panel's Sync to audio page (UX-03)."
+  },
+  "videoMenuShowInFolder": "Show in folder",
+  "@videoMenuShowInFolder": {
+    "description": "Video right-click menu: shows the video file in the file manager (UX-03)."
+  },
+  "playerPreviousVideo": "Previous video (Shift+N)",
+  "@playerPreviousVideo": {
+    "description": "Control bar tooltip: the video before this one in its folder (UX-03)."
+  },
+  "playerNextVideo": "Next video (N)",
+  "@playerNextVideo": {
+    "description": "Control bar tooltip: the video after this one in its folder (UX-03)."
+  },
+  "endReplay": "Replay",
+  "@endReplay": {
+    "description": "End screen: play the video again from the start (UX-03)."
+  },
+  "endNextEpisode": "Next episode",
+  "@endNextEpisode": {
+    "description": "End screen: open the next episode now (UX-03)."
+  },
+  "endNextVideo": "Next video",
+  "@endNextVideo": {
+    "description": "End screen: open the next video in the folder (UX-03)."
+  },
+  "endUpNext": "Starts in {seconds} s",
+  "@endUpNext": {
+    "description": "End screen: the next episode starts by itself after a countdown (UX-03).",
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "endUpNextLabel": "Up next",
+  "@endUpNextLabel": {
+    "description": "End screen: over the name of the video that starts next (UX-03)."
+  },
+  "endFinished": "Finished",
+  "@endFinished": {
+    "description": "End screen: over the name of the video that ended, when nothing follows it (UX-03)."
+  },
+  "endCancel": "Cancel",
+  "@endCancel": {
+    "description": "End screen: stop the next episode from starting by itself (UX-03)."
+  },
+  "osdOneAudioTrack": "Only one audio track",
+  "@osdOneAudioTrack": {
+    "description": "Note when B is pressed but the video has one audio track (UX-03)."
+  },
+  "osdNoAudioTrack": "No audio track",
+  "@osdNoAudioTrack": {
+    "description": "Note when B is pressed but the video has no sound (UX-03)."
+  },
   "settingsAppearance": "Appearance",
   "@settingsAppearance": {
     "description": "Settings → Appearance (P8-07)."

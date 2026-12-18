@@ -30,6 +30,12 @@ void main() {
     expect(find.textContaining('broken.mkv'), findsOneWidget);
     expect(find.textContaining('damaged, cut short'), findsOneWidget);
 
+    // Buttons, not text links (UX-03).
+    expect(
+      find.widgetWithText(FilledButton, 'Open another file'),
+      findsOneWidget,
+    );
+    expect(find.widgetWithText(OutlinedButton, 'Back to Home'), findsOneWidget);
     await tester.tap(find.text('Open another file'));
     await tester.tap(find.text('Back to Home'));
     expect(opened, ['open']);
