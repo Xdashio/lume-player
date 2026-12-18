@@ -133,6 +133,11 @@ abstract final class LumeType {
     letterSpacing: -0.5,
   );
 
+  /// How far a comma or full stop is pulled towards the letter before it
+  /// in heavy headings, in ems (UX-14). Plus Jakarta Sans ExtraBold gives
+  /// punctuation wide side bearings that read as a space at 32 px.
+  static const punctuationTuck = -0.07;
+
   /// 24/30 · 800, -0.3 letter-spacing — Now Playing title, dialog titles.
   static const displayS = TextStyle(
     fontFamily: fontFamily,
@@ -246,6 +251,10 @@ abstract final class LumeOpacity {
   /// Controls that still work but have no effect yet, like the equalizer's
   /// sliders while it is off (UX-10).
   static const off = 0.45;
+
+  /// Buttons that can't be pressed right now, like Back with nothing
+  /// behind it (UX-14): faint enough to read as unavailable in light mode.
+  static const disabled = 0.3;
 }
 
 /// Motion tokens. See docs/06 — Motion.

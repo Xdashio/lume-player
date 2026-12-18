@@ -97,7 +97,7 @@ abstract class AppLocalizations {
   /// **'Lume Video Player'**
   String get appTitle;
 
-  /// Sidebar: Watch home, what to watch next (V-09).
+  /// Sidebar item and title of the Watch home, what to watch next (V-09).
   ///
   /// In en, this message translates to:
   /// **'Home'**

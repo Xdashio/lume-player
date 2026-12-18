@@ -65,6 +65,8 @@ class _LumeSelectState<T> extends State<LumeSelect<T>> {
     return LumeMenu(
       controller: _menu,
       minWidth: menuWidth,
+      // A fixed-width field keeps its menu to the same width.
+      maxWidth: width != null && width.isFinite ? menuWidth : null,
       entries: [
         for (final value in widget.values)
           LumeMenuItem(
@@ -105,10 +107,8 @@ class _LumeSelectState<T> extends State<LumeSelect<T>> {
                   children: [
                     Flexible(
                       fit: widget.width == null ? FlexFit.loose : FlexFit.tight,
-                      child: Text(
+                      child: FitTooltipText(
                         text,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
                         style: LumeType.body.copyWith(
                           color: known
                               ? context.lume.textPrimary

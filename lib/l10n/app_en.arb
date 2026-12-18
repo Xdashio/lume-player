@@ -7,7 +7,7 @@
   },
   "navHome": "Home",
   "@navHome": {
-    "description": "Left rail navigation item and Home screen title.",
+    "description": "Sidebar item and title of the Watch home, what to watch next (V-09).",
     "type": "text"
   },
   "navMusic": "Music",
@@ -2864,10 +2864,6 @@
   "navForward": "Forward",
   "@navForward": {
     "description": "Toolbar button that goes forward again after Back (D-05)."
-  },
-  "navHome": "Home",
-  "@navHome": {
-    "description": "Sidebar: Watch home, what to watch next (V-09)."
   },
   "sidebarCollapse": "Collapse sidebar",
   "@sidebarCollapse": {

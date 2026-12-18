@@ -440,9 +440,7 @@ void main() {
     expect(heardNowDelay(position: null, lineStart: 2), isNull);
   });
 
-  testWidgets('Line heard now moves the line on screen to now', (
-    tester,
-  ) async {
+  testWidgets('Line heard now moves the line on screen to now', (tester) async {
     await pump(tester);
     await tester.tap(find.text('Sync subtitle to audio'));
     await tester.pumpAndSettle();

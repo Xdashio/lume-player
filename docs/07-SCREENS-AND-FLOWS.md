@@ -19,7 +19,8 @@ Music **mini bar** stays at the bottom of every screen except the video player.
 ### History (D-05)
 - Every shell page visited (with the Music section it showed) is a history entry, 100 at most.
   Back and Forward in the toolbar, Alt+← / Alt+→ (also ⌘[ / ⌘] on macOS) and the mouse's side
-  buttons move through it. A new page after Back drops what was ahead.
+  buttons move through it. A new page after Back drops what was ahead. An arrow with nowhere to
+  go is drawn at 30% (`LumeOpacity.disabled`, UX-14), so it reads as unavailable in light mode too.
 - Detail pages show a trail in the toolbar (Albums › Harmattan); the section in it opens that section.
 - The video player is never an entry. Its Back returns to the page shown before it (Home if none).
 - Each page's scroll offset is kept, so Back lands where the user left it.
@@ -49,8 +50,10 @@ Music **mini bar** stays at the bottom of every screen except the video player.
 
 ## Home
 - First run (nothing played): a left-aligned welcome, "Drop a video anywhere here, or open one.",
-  with **Open file** (Ctrl+O) and **Add music folder** as plain text buttons. No box: the whole page
-  takes drops, and while files hover its edges glow and it says "Drop to play" (D-11).
+  with **Open file** (Ctrl+O) as the one filled button and **Add music folder** as an outlined one
+  (UX-14). The heading uses `TightText`, which pulls a comma or full stop against its word, since
+  the ExtraBold face leaves a visible gap there. No box: the whole page takes drops, and while files
+  hover its edges glow and it says "Drop to play" (D-11).
 - Recent (D-11): Continue watching first, the newest unfinished video large with up to four more
   beside it (under it on a narrow window). Then Earlier, a grid that adds columns as the window
   widens. Thumbnails are the frame at 10% of the length.

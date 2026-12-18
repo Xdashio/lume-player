@@ -241,6 +241,9 @@ Extra colors: `controlHover` `#FFFFFF14`, `knob` `#FFFFFF`.
   and a chevron; it opens a `LumeMenu` with a check by the current value.
 - Used for a choice from a longer list: equalizer preset, Default speed. A
   value off the list (the equalizer's "Custom") shows in `textSecondary`.
+- A fixed-width field (Output device) keeps its menu to the same width.
+  A label that doesn't fit ends in "…" in the field and the menu, and shows
+  whole in a tooltip on hover (`FitTooltipText`).
 
 ### Segmented control
 - Container `tile`, radius sm, padding 3; selected segment `segmentSelected` with `onSegmentSelected` text (ink fill with white text in light mode).
