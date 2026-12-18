@@ -478,6 +478,9 @@ abstract final class LumeSizes {
   /// Width of the scan status in the Music header.
   static const musicSearchWidth = 280.0;
 
+  /// Widest the chip that follows dragged songs gets (UX-09b).
+  static const dragChipWidth = 240.0;
+
   /// Songs an empty playlist's finder shows at most (UX-09).
   static const finderResults = 8;
 

@@ -100,6 +100,14 @@ class _TrackRowState extends ConsumerState<TrackRow> {
   /// When and where the last primary click landed, to spot a double-click.
   Duration? _lastDown;
 
+  /// Filled when a drag starts (UX-09b).
+  final _drag = SongDrag();
+
+  /// A plain press on a row that is one of several picked songs keeps
+  /// them all until the button comes up without a drag, so the press can
+  /// start a drag of every picked song.
+  bool _narrowOnUp = false;
+
   @override
   void dispose() {
     _focus.dispose();
@@ -137,13 +145,27 @@ class _TrackRowState extends ConsumerState<TrackRow> {
     final toggle = keys.isControlPressed || keys.isMetaPressed;
     final range = keys.isShiftPressed;
     if (widget.inList case final at?) {
-      _selection?.click(at.tracks, at.index, range: range, toggle: toggle);
+      final picked = ref.read(trackSelectionProvider(at.key)).ids;
+      _narrowOnUp =
+          !range &&
+          !toggle &&
+          picked.length > 1 &&
+          picked.contains(widget.track.id);
+      if (!_narrowOnUp) {
+        _selection?.click(at.tracks, at.index, range: range, toggle: toggle);
+      }
     }
     final last = _lastDown;
     final isDouble =
         last != null && event.timeStamp - last <= kDoubleTapTimeout;
     _lastDown = isDouble ? null : event.timeStamp;
     if (isDouble && !onButton && !toggle && !range) widget.onPlay?.call();
+  }
+
+  void _onPointerUp(PointerUpEvent event) {
+    if (!_narrowOnUp) return;
+    _narrowOnUp = false;
+    if (widget.inList case final at?) _selection?.click(at.tracks, at.index);
   }
 
   @override
@@ -233,149 +255,117 @@ class _TrackRowState extends ConsumerState<TrackRow> {
               onExit: (_) => setState(() => _hover = false),
               child: Listener(
                 onPointerDown: _onPointerDown,
-                child: GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onSecondaryTapUp: (details) {
-                    if (widget.inList case final at?) {
-                      _selection?.pickForMenu(at.tracks, at.index);
-                    }
-                    _menu.open(position: details.localPosition);
+                onPointerUp: _onPointerUp,
+                child: Draggable<SongDrag>(
+                  data: _drag,
+                  dragAnchorStrategy: pointerDragAnchorStrategy,
+                  // The page's own overlay stops at the sidebar's edge.
+                  rootOverlay: true,
+                  onDragStarted: () {
+                    _narrowOnUp = false;
+                    _drag.tracks = _targets();
                   },
-                  child: Container(
-                    key: _rowKey,
-                    height: switch (widget.table) {
-                      (compact: true, artist: _, album: _) =>
-                        LumeSongsTable.rowCompact,
-                      _ => LumeSizes.trackRow,
+                  feedback: Transform.translate(
+                    offset: const Offset(LumeSpacing.md, LumeSpacing.md),
+                    child: SongDragChip(drag: _drag),
+                  ),
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onSecondaryTapUp: (details) {
+                      if (widget.inList case final at?) {
+                        _selection?.pickForMenu(at.tracks, at.index);
+                      }
+                      _menu.open(position: details.localPosition);
                     },
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: LumeSpacing.sm,
-                    ),
-                    decoration: BoxDecoration(
-                      color: selected
-                          ? context.lume.tileHover
-                          : _hover
-                          ? context.lume.controlHover
-                          : null,
-                      borderRadius: BorderRadius.circular(LumeRadius.sm),
-                    ),
-                    child: Row(
-                      children: [
-                        SizedBox(
-                          width: LumeSizes.trackNumber,
-                          child: _hover
-                              ? IconButton(
-                                  tooltip: playing
-                                      ? l10n.musicPause
-                                      : l10n.musicPlay,
-                                  padding: EdgeInsets.zero,
-                                  iconSize: 16,
-                                  color: isCurrent
-                                      ? context.lume.accent
-                                      : context.lume.textSecondary,
-                                  icon: Icon(
-                                    playing ? LumeIcons.pause : LumeIcons.play,
-                                  ),
-                                  onPressed: play,
-                                )
-                              : playing
-                              ? Icon(
-                                  LumeIcons.audioLines,
-                                  size: 16,
-                                  color: context.lume.accent,
-                                )
-                              // Paused: the number in accent, not a pause icon
-                              // that reads as a button.
-                              : Text(
-                                  widget.number?.toString() ?? '',
-                                  textAlign: TextAlign.center,
-                                  style: LumeType.mono.copyWith(
+                    child: Container(
+                      key: _rowKey,
+                      height: switch (widget.table) {
+                        (compact: true, artist: _, album: _) =>
+                          LumeSongsTable.rowCompact,
+                        _ => LumeSizes.trackRow,
+                      },
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: LumeSpacing.sm,
+                      ),
+                      decoration: BoxDecoration(
+                        color: selected
+                            ? context.lume.tileHover
+                            : _hover
+                            ? context.lume.controlHover
+                            : null,
+                        borderRadius: BorderRadius.circular(LumeRadius.sm),
+                      ),
+                      child: Row(
+                        children: [
+                          SizedBox(
+                            width: LumeSizes.trackNumber,
+                            child: _hover
+                                ? IconButton(
+                                    tooltip: playing
+                                        ? l10n.musicPause
+                                        : l10n.musicPlay,
+                                    padding: EdgeInsets.zero,
+                                    iconSize: 16,
                                     color: isCurrent
                                         ? context.lume.accent
-                                        : context.lume.textTertiary,
-                                  ),
-                                ),
-                        ),
-                        const SizedBox(width: LumeSpacing.md),
-                        if (widget.table case final table?) ...[
-                          Expanded(
-                            child: Text(
-                              track.title,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: LumeType.body.copyWith(
-                                color: isCurrent
-                                    ? context.lume.accent
-                                    : context.lume.textPrimary,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: LumeSpacing.md),
-                          SizedBox(
-                            width: table.artist,
-                            child: Text(
-                              track.artist,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: secondary.copyWith(
-                                color: tagColor(
-                                  track.artist,
-                                  context.lume.textSecondary,
-                                ),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: LumeSpacing.md),
-                          SizedBox(
-                            width: table.album,
-                            child: Text(
-                              track.album,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: secondary.copyWith(
-                                color: tagColor(
-                                  track.album,
-                                  context.lume.textSecondary,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ] else ...[
-                          Expanded(
-                            flex: 5,
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  track.title,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: LumeType.body.copyWith(
-                                    color: isCurrent
-                                        ? context.lume.accent
-                                        : context.lume.textPrimary,
-                                  ),
-                                ),
-                                if (showUnder)
-                                  Text(
-                                    under,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: LumeType.caption.copyWith(
-                                      color: tagColor(
-                                        under,
-                                        context.lume.textSecondary,
-                                      ),
+                                        : context.lume.textSecondary,
+                                    icon: Icon(
+                                      playing
+                                          ? LumeIcons.pause
+                                          : LumeIcons.play,
+                                    ),
+                                    onPressed: play,
+                                  )
+                                : playing
+                                ? Icon(
+                                    LumeIcons.audioLines,
+                                    size: 16,
+                                    color: context.lume.accent,
+                                  )
+                                // Paused: the number in accent, not a pause
+                                // icon that reads as a button.
+                                : Text(
+                                    widget.number?.toString() ?? '',
+                                    textAlign: TextAlign.center,
+                                    style: LumeType.mono.copyWith(
+                                      color: isCurrent
+                                          ? context.lume.accent
+                                          : context.lume.textTertiary,
                                     ),
                                   ),
-                              ],
-                            ),
                           ),
-                          if (widget.showAlbum) ...[
-                            const SizedBox(width: LumeSpacing.md),
+                          const SizedBox(width: LumeSpacing.md),
+                          if (widget.table case final table?) ...[
                             Expanded(
-                              flex: 3,
+                              child: Text(
+                                track.title,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: LumeType.body.copyWith(
+                                  color: isCurrent
+                                      ? context.lume.accent
+                                      : context.lume.textPrimary,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: LumeSpacing.md),
+                            SizedBox(
+                              width: table.artist,
+                              child: Text(
+                                track.artist,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: secondary.copyWith(
+                                  color: tagColor(
+                                    track.artist,
+                                    context.lume.textSecondary,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: LumeSpacing.md),
+                            SizedBox(
+                              width: table.album,
                               child: Text(
                                 track.album,
                                 maxLines: 1,
@@ -388,45 +378,94 @@ class _TrackRowState extends ConsumerState<TrackRow> {
                                 ),
                               ),
                             ),
+                          ] else ...[
+                            Expanded(
+                              flex: 5,
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    track.title,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: LumeType.body.copyWith(
+                                      color: isCurrent
+                                          ? context.lume.accent
+                                          : context.lume.textPrimary,
+                                    ),
+                                  ),
+                                  if (showUnder)
+                                    Text(
+                                      under,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: LumeType.caption.copyWith(
+                                        color: tagColor(
+                                          under,
+                                          context.lume.textSecondary,
+                                        ),
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ),
+                            if (widget.showAlbum) ...[
+                              const SizedBox(width: LumeSpacing.md),
+                              Expanded(
+                                flex: 3,
+                                child: Text(
+                                  track.album,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: secondary.copyWith(
+                                    color: tagColor(
+                                      track.album,
+                                      context.lume.textSecondary,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
                           ],
-                        ],
-                        SizedBox(
-                          width: LumeSizes.trackDuration,
-                          child: Text(
-                            trackLength(track.durationMs),
-                            textAlign: TextAlign.right,
-                            style: LumeType.mono.copyWith(
-                              color: context.lume.textSecondary,
+                          SizedBox(
+                            width: LumeSizes.trackDuration,
+                            child: Text(
+                              trackLength(track.durationMs),
+                              textAlign: TextAlign.right,
+                              style: LumeType.mono.copyWith(
+                                color: context.lume.textSecondary,
+                              ),
                             ),
                           ),
-                        ),
-                        // The song menu, for those who don't right-click. Same
-                        // width as the sort button over the Songs list, so
-                        // columns line up.
-                        SizedBox(
-                          width: LumeSizes.minHit,
-                          child: _hover
-                              ? Builder(
-                                  builder: (button) => IconButton(
-                                    tooltip: l10n.musicMore,
-                                    padding: EdgeInsets.zero,
-                                    iconSize: 16,
-                                    color: context.lume.textSecondary,
-                                    icon: const Icon(LumeIcons.ellipsis),
-                                    onPressed: () {
-                                      if (widget.inList case final at?) {
-                                        _selection?.pickForMenu(
-                                          at.tracks,
-                                          at.index,
-                                        );
-                                      }
-                                      _openMenuBelow(button);
-                                    },
-                                  ),
-                                )
-                              : null,
-                        ),
-                      ],
+                          // The song menu, for those who don't right-click.
+                          // Same width as the sort button over the Songs
+                          // list, so columns line up.
+                          SizedBox(
+                            width: LumeSizes.minHit,
+                            child: _hover
+                                ? Builder(
+                                    builder: (button) => IconButton(
+                                      tooltip: l10n.musicMore,
+                                      padding: EdgeInsets.zero,
+                                      iconSize: 16,
+                                      color: context.lume.textSecondary,
+                                      icon: const Icon(LumeIcons.ellipsis),
+                                      onPressed: () {
+                                        if (widget.inList case final at?) {
+                                          _selection?.pickForMenu(
+                                            at.tracks,
+                                            at.index,
+                                          );
+                                        }
+                                        _openMenuBelow(button);
+                                      },
+                                    ),
+                                  )
+                                : null,
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),

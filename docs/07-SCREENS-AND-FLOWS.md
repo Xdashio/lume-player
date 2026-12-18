@@ -155,6 +155,10 @@ screen, the video shows "This is how subtitles will look".
   "Find songs to add" box: type, then Add a song in place; the box stays under the list after that.
 - **Sidebar playlists (UX-09):** each playlist row shows its cover mosaic. Collapsed, the sidebar
   keeps a Playlists icon and a New playlist "+", and its tooltips open beside the icon, not over it.
+- **Drag onto a playlist (UX-09b):** drag any song row (Songs, album, artist) onto a playlist in
+  the sidebar, expanded or collapsed, to add it; the playlist gets an amber outline while the
+  song is over it, and the usual toast (Undo, Open) follows. Dragging one of several picked songs
+  takes them all; a plain click on a picked song still picks just that one, on release.
 - **Dialogs (UX-09):** a darker scrim behind every dialog; the playlist name field has a visible
   border and a filled confirm button.
   Import reads UTF-8 (BOM or not), UTF-16 with a BOM, else Latin-1; takes

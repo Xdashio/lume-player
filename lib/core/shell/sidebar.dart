@@ -11,7 +11,9 @@ import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/core/widgets/album_art.dart';
 import 'package:lume/core/widgets/focus_ring.dart';
 import 'package:lume/core/widgets/lume_mark.dart';
+import 'package:lume/data/db/database.dart';
 import 'package:lume/features/music_library/application/library_views.dart';
+import 'package:lume/features/music_library/presentation/song_actions.dart';
 import 'package:lume/features/playlists/application/playlists.dart';
 import 'package:lume/features/playlists/presentation/playlists_tab.dart';
 import 'package:lume/l10n/generated/app_localizations.dart';
@@ -318,14 +320,26 @@ class _SidebarContent extends ConsumerWidget {
                 ),
               ],
               for (final playlist in playlists)
-                _NavItem(
-                  key: ValueKey('sidebar-playlist-${playlist.id}'),
-                  label: playlist.name,
-                  leading: _PlaylistArt(artHashes: playlist.artHashes),
-                  selected: currentPath == '/music/playlist/${playlist.id}',
-                  collapsed: collapsed,
-                  quiet: true,
-                  onTap: () => context.go('/music/playlist/${playlist.id}'),
+                _SongDrop(
+                  key: ValueKey('sidebar-drop-${playlist.id}'),
+                  onDrop: (tracks) => unawaited(
+                    addSongsToPlaylist(
+                      context,
+                      ref,
+                      tracks,
+                      playlist.id,
+                      playlist.name,
+                    ),
+                  ),
+                  child: _NavItem(
+                    key: ValueKey('sidebar-playlist-${playlist.id}'),
+                    label: playlist.name,
+                    leading: _PlaylistArt(artHashes: playlist.artHashes),
+                    selected: currentPath == '/music/playlist/${playlist.id}',
+                    collapsed: collapsed,
+                    quiet: true,
+                    onTap: () => context.go('/music/playlist/${playlist.id}'),
+                  ),
                 ),
             ],
           ),
@@ -474,6 +488,46 @@ class _PlaylistArt extends StatelessWidget {
 
 /// One navigation row. The active row is bold, on the hover fill, with an
 /// amber edge bar (the one amber in the sidebar, docs/06).
+/// A sidebar playlist that takes songs dragged out of a song list
+/// (UX-09b). While songs hover over it, an accent outline shows where they
+/// go; the row's own layout doesn't move.
+class _SongDrop extends StatelessWidget {
+  const _SongDrop({required this.onDrop, required this.child, super.key});
+
+  final void Function(List<Track> tracks) onDrop;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => DragTarget<SongDrag>(
+    onWillAcceptWithDetails: (details) => details.data.tracks.isNotEmpty,
+    onAcceptWithDetails: (details) => onDrop(details.data.tracks),
+    builder: (context, candidates, _) => Stack(
+      children: [
+        child,
+        if (candidates.isNotEmpty)
+          // On the row's own highlight, inside the sidebar's side margin.
+          Positioned.fill(
+            left: LumeSpacing.sm,
+            right: LumeSpacing.sm,
+            top: 1,
+            bottom: 1,
+            child: IgnorePointer(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(LumeRadius.sm),
+                  border: Border.all(
+                    color: context.lume.accent,
+                    width: LumeSizes.focusRing,
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ],
+    ),
+  );
+}
+
 class _NavItem extends StatelessWidget {
   const _NavItem({
     required this.label,
