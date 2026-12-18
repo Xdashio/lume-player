@@ -1,7 +1,6 @@
 import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:lume/core/theme/lume_icons.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/core/widgets/lume_mark.dart';
 import 'package:lume/services/cover_art.dart';
@@ -136,9 +135,17 @@ class PlaceholderArt extends StatelessWidget {
       color: pigmentOf(seed),
       child: SizedBox.square(
         dimension: size,
+        // Unknown ones are drawn like the rest, on the quiet grey (UX-08):
+        // an album's cover says "Unknown Album", an artist's a "?".
         child: switch (kind) {
-          _ when unknown => _UnknownFace(kind: kind, size: size),
+          ArtKind.artist when unknown => _Letters(text: '?', size: size),
           ArtKind.artist => _Letters(text: initialsOf(seed), size: size),
+          ArtKind.album when seed.isEmpty => Center(
+            child: LumeMark.glyph(
+              size: size * 0.36,
+              color: LumeDrawnArt.ink.withValues(alpha: 0.45),
+            ),
+          ),
           ArtKind.album => _TypeFace(seed: seed, size: size),
         },
       ),
@@ -194,6 +201,48 @@ class _TypeFace extends StatelessWidget {
   }
 }
 
+/// A drawn cover's [title], laid out [width] wide for a cover [size]
+/// across. A long title steps down in size until it fits in three lines,
+/// so words aren't cut ("Album Tit…"); only past
+/// [LumeDrawnArt.titleSmallest] does it end, after a whole word, with an
+/// ellipsis (UX-08). The caller disposes it.
+@visibleForTesting
+TextPainter drawnTitle(String title, double size, double width) {
+  TextPainter at(double titleSize, [String? text]) => TextPainter(
+    text: TextSpan(
+      text: text ?? title,
+      style: LumeType.titleL.copyWith(
+        fontSize: titleSize,
+        fontWeight: FontWeight.w800,
+        height: 1.05,
+        letterSpacing: -0.02 * titleSize,
+        color: LumeDrawnArt.ink,
+      ),
+    ),
+    maxLines: 3,
+    ellipsis: '…',
+    textDirection: TextDirection.ltr,
+  )..layout(maxWidth: width);
+  final largest = size * LumeDrawnArt.title;
+  var titleSize = largest;
+  var painter = at(titleSize);
+  while (painter.didExceedMaxLines &&
+      titleSize * 0.9 >= largest * LumeDrawnArt.titleSmallest) {
+    painter.dispose();
+    titleSize *= 0.9;
+    painter = at(titleSize);
+  }
+  // Still too long at the smallest size: drop whole words, never half
+  // of one ("Goes On and O…").
+  final words = title.split(' ');
+  while (painter.didExceedMaxLines && words.length > 1) {
+    words.removeLast();
+    painter.dispose();
+    painter = at(titleSize, '${words.join(' ')}…');
+  }
+  return painter;
+}
+
 /// Paints a drawn cover's artist at the top left and title at the bottom
 /// left, inside its padding.
 class TypeCoverPainter extends CustomPainter {
@@ -229,22 +278,7 @@ class TypeCoverPainter extends CustomPainter {
       ellipsis: '…',
       textDirection: TextDirection.ltr,
     )..layout(maxWidth: math.max(0, box.width - markRoom));
-    final titleSize = size * LumeDrawnArt.title;
-    final titleText = TextPainter(
-      text: TextSpan(
-        text: title,
-        style: LumeType.titleL.copyWith(
-          fontSize: titleSize,
-          fontWeight: FontWeight.w800,
-          height: 1.05,
-          letterSpacing: -0.02 * titleSize,
-          color: LumeDrawnArt.ink,
-        ),
-      ),
-      maxLines: 3,
-      ellipsis: '…',
-      textDirection: TextDirection.ltr,
-    )..layout(maxWidth: box.width);
+    final titleText = drawnTitle(title, size, box.width);
     artistText.paint(canvas, Offset.zero);
     titleText.paint(canvas, Offset(0, box.height - titleText.height));
     artistText.dispose();
@@ -307,25 +341,6 @@ class LettersPainter extends CustomPainter {
   @override
   bool shouldRepaint(LettersPainter old) =>
       old.text != text || old.size != size;
-}
-
-/// Unknown albums show the Lume mark, unknown artists a person, both
-/// quiet on the grey pigment.
-class _UnknownFace extends StatelessWidget {
-  const _UnknownFace({required this.kind, required this.size});
-
-  final ArtKind kind;
-  final double size;
-
-  @override
-  Widget build(BuildContext context) {
-    final ink = LumeDrawnArt.ink.withValues(alpha: 0.45);
-    return Center(
-      child: kind == ArtKind.artist
-          ? Icon(LumeIcons.user, size: size * 0.38, color: ink)
-          : LumeMark.glyph(size: size * 0.36, color: ink),
-    );
-  }
 }
 
 /// Up to four covers in one square (D-15): one fills it, two sit side by

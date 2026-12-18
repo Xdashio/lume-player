@@ -1122,6 +1122,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get musicMore => 'More';
 
   @override
+  String get musicAlbumMore => 'More for this album';
+
+  @override
   String musicNoResults(String query) {
     return 'Nothing matches “$query”';
   }

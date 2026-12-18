@@ -647,8 +647,23 @@ abstract final class LumeDetail {
   /// Content width from which the artist page sets songs in two columns.
   static const twoColumnsFrom = 960.0;
 
-  /// Most songs in the artist page's Most played group.
-  static const mostPlayed = 10;
+  /// Most songs in the artist page's Most played group, set in one
+  /// column so the list reads as a ranking (UX-08).
+  static const mostPlayed = 5;
+
+  /// Space above an album or artist page's header, clear of the toolbar,
+  /// so the cover doesn't sit against it (UX-08).
+  static const headerTop = LumeSpacing.xxl;
+
+  /// Space above each section heading on an artist page (UX-08).
+  static const sectionGap = LumeSpacing.xxxl;
+
+  /// Below this window height the artist hero is shorter, so the shelf
+  /// starts above the fold on a 768 px screen (UX-08).
+  static const compactBelowHeight = 800.0;
+
+  /// The artist's art on that shorter hero.
+  static const compactArt = 144.0;
 }
 
 /// Colour from album covers (docs/06 — Art colour, D-14). Only art-driven
@@ -661,6 +676,10 @@ abstract final class LumeArtColour {
   /// Strength of that band at the top of the page, in dark and light.
   static const bandDark = 0.34;
   static const bandLight = 0.22;
+
+  /// Share of the band, from its top, over which the colour rises out of
+  /// the surface, so there is no hard line under the toolbar (UX-08).
+  static const bandRise = 0.12;
 
   /// Strength of the Now Playing background wash, in dark and light.
   static const washDark = 0.55;
@@ -744,6 +763,10 @@ abstract final class LumeDrawnArt {
 
   /// Title size, as a share of the cover's side.
   static const title = 0.15;
+
+  /// Smallest a long title shrinks to, as a share of [title], before it
+  /// ends with an ellipsis (UX-08).
+  static const titleSmallest = 0.6;
 
   /// Artist size, as a share of the cover's side.
   static const artist = 0.075;

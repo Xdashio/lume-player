@@ -1645,6 +1645,10 @@
   "@musicMore": {
     "description": "Tooltip on the button that opens a song's menu."
   },
+  "musicAlbumMore": "More for this album",
+  "@musicAlbumMore": {
+    "description": "Tooltip on the … menu beside Play and Shuffle on an album page."
+  },
   "musicNoResults": "Nothing matches “{query}”",
   "@musicNoResults": {
     "description": "Music search found nothing.",

@@ -51,6 +51,7 @@ class TrackRow extends ConsumerStatefulWidget {
     required this.number,
     this.showAlbum = true,
     this.albumUnderTitle = false,
+    this.sameArtist,
     this.table,
     this.onPlay,
     this.inList,
@@ -80,6 +81,10 @@ class TrackRow extends ConsumerStatefulWidget {
   /// Puts the album under the title in place of the artist, for an
   /// artist's own page, where the artist is the same on every row (D-10).
   final bool albumUnderTitle;
+
+  /// The artist the whole list shares, like an album's artist: rows by
+  /// that artist leave it out rather than repeat it on every line (UX-08).
+  final String? sameArtist;
 
   @override
   ConsumerState<TrackRow> createState() => _TrackRowState();
@@ -151,6 +156,8 @@ class _TrackRowState extends ConsumerState<TrackRow> {
     final playing = isCurrent && music.loaded && music.playing;
     final play = isCurrent ? _toggle : widget.onPlay;
     final under = widget.albumUnderTitle ? track.album : track.artist;
+    final showUnder =
+        widget.albumUnderTitle || track.artist != widget.sameArtist;
     final selected = switch (widget.inList) {
       final at? => ref.watch(
         trackSelectionProvider(at.key).select((s) => s.ids.contains(track.id)),
@@ -350,17 +357,18 @@ class _TrackRowState extends ConsumerState<TrackRow> {
                                         : context.lume.textPrimary,
                                   ),
                                 ),
-                                Text(
-                                  under,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: LumeType.caption.copyWith(
-                                    color: tagColor(
-                                      under,
-                                      context.lume.textSecondary,
+                                if (showUnder)
+                                  Text(
+                                    under,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: LumeType.caption.copyWith(
+                                      color: tagColor(
+                                        under,
+                                        context.lume.textSecondary,
+                                      ),
                                     ),
                                   ),
-                                ),
                               ],
                             ),
                           ),
@@ -529,39 +537,11 @@ class _TrackRowState extends ConsumerState<TrackRow> {
     _selection?.clear();
   }
 
-  Future<void> _playNext(List<Track> tracks) async {
-    final l10n = AppLocalizations.of(context);
-    final music = ref.read(musicPlaybackProvider.notifier);
-    final first = ref.read(musicPlaybackProvider).current == null;
-    await music.playNext(tracks);
-    if (!first && mounted) {
-      unawaited(
-        showToast(
-          context,
-          tracks.length == 1
-              ? l10n.queueAddedNext(tracks.single.title)
-              : l10n.queueAddedNextMany(tracks.length),
-        ),
-      );
-    }
-  }
+  Future<void> _playNext(List<Track> tracks) =>
+      playSongsNext(context, ref, tracks);
 
-  Future<void> _addToQueue(List<Track> tracks) async {
-    final l10n = AppLocalizations.of(context);
-    final music = ref.read(musicPlaybackProvider.notifier);
-    final first = ref.read(musicPlaybackProvider).current == null;
-    await music.addToQueue(tracks);
-    if (!first && mounted) {
-      unawaited(
-        showToast(
-          context,
-          tracks.length == 1
-              ? l10n.queueAdded(tracks.single.title)
-              : l10n.queueAddedMany(tracks.length),
-        ),
-      );
-    }
-  }
+  Future<void> _addToQueue(List<Track> tracks) =>
+      queueSongs(context, ref, tracks);
 
   Future<void> _addToNewPlaylist(List<Track> tracks) =>
       addSongsToNewPlaylist(context, ref, tracks);

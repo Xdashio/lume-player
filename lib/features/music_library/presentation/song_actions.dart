@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/core/widgets/toast.dart';
 import 'package:lume/data/db/database.dart';
+import 'package:lume/features/music_library/application/music_playback.dart';
 import 'package:lume/features/playlists/application/playlists.dart';
 import 'package:lume/features/playlists/presentation/playlists_tab.dart';
 import 'package:lume/l10n/generated/app_localizations.dart';
@@ -48,6 +49,49 @@ Future<void> addSongsToPlaylist(
             onPressed: () => unawaited(router.push('/music/playlist/$id')),
           ),
       ],
+    ),
+  );
+}
+
+/// Puts [tracks] right after the playing song, and says so on a toast
+/// unless they started playback. Shared by the song menu and the album
+/// menu (UX-08).
+Future<void> playSongsNext(
+  BuildContext context,
+  WidgetRef ref,
+  List<Track> tracks,
+) async {
+  final l10n = AppLocalizations.of(context);
+  final first = ref.read(musicPlaybackProvider).current == null;
+  await ref.read(musicPlaybackProvider.notifier).playNext(tracks);
+  if (first || !context.mounted) return;
+  unawaited(
+    showToast(
+      context,
+      tracks.length == 1
+          ? l10n.queueAddedNext(tracks.single.title)
+          : l10n.queueAddedNextMany(tracks.length),
+    ),
+  );
+}
+
+/// Adds [tracks] to the end of the queue, and says so on a toast unless
+/// they started playback.
+Future<void> queueSongs(
+  BuildContext context,
+  WidgetRef ref,
+  List<Track> tracks,
+) async {
+  final l10n = AppLocalizations.of(context);
+  final first = ref.read(musicPlaybackProvider).current == null;
+  await ref.read(musicPlaybackProvider.notifier).addToQueue(tracks);
+  if (first || !context.mounted) return;
+  unawaited(
+    showToast(
+      context,
+      tracks.length == 1
+          ? l10n.queueAdded(tracks.single.title)
+          : l10n.queueAddedMany(tracks.length),
     ),
   );
 }
