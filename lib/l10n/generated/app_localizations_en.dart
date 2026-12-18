@@ -557,6 +557,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get panelLineHeardNow => 'Line heard now';
+
+  @override
+  String get panelLineHeardNowTooltip =>
+      'Press as you hear a line. The line on screen, or the next one, moves to now.';
+
+  @override
   String get panelStartSync => 'Start sync';
 
   @override

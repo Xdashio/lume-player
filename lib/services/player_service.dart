@@ -233,6 +233,31 @@ class PlayerService {
   Future<void> setSubtitleDelay(double seconds) =>
       _engine.setProperty('sub-delay', seconds.toString());
 
+  /// Line heard now (UX-12): moves a subtitle line to the playback
+  /// position. The line on screen if there is one, else the next line
+  /// (mpv `sub-step 1`). Returns the new `sub-delay`, or null when mpv
+  /// reports none (no subtitles).
+  Future<double?> lineHeardNow() async {
+    Future<double?> number(String name) async {
+      try {
+        return double.tryParse((await _engine.getProperty(name)).trim());
+      } on Object {
+        return null;
+      }
+    }
+
+    final delay = heardNowDelay(
+      position: await number('time-pos'),
+      lineStart: await number('sub-start'),
+    );
+    if (delay != null) {
+      await setSubtitleDelay(delay);
+      return delay;
+    }
+    await _engine.command(['sub-step', '1']);
+    return number('sub-delay');
+  }
+
   /// Where mpv's subtitle track [id] comes from (`track-list`): a file
   /// loaded on top of the video, or a stream inside it, and whether it is
   /// drawn from pictures (PGS, VobSub). Null when mpv lists no such track.
@@ -430,4 +455,12 @@ List<AudioDevice> parseAudioDevices(String json) {
     ...devices.where((d) => d.name == 'auto'),
     ...devices.where((d) => d.name != 'auto'),
   ];
+}
+
+/// The `sub-delay` that makes a line that starts at [lineStart] (its time
+/// in the subtitle file, as mpv's `sub-start` gives it, before any delay)
+/// show at [position]. Null when no line is on screen.
+double? heardNowDelay({required double? position, required double? lineStart}) {
+  if (position == null || lineStart == null) return null;
+  return ((position - lineStart) * 1000).round() / 1000;
 }

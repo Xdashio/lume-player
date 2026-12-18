@@ -1039,6 +1039,18 @@ abstract class AppLocalizations {
   /// **'Shift subtitles {step}s'**
   String panelSubtitleOffsetStep(String step);
 
+  /// Button on the Sync page: press as a line is spoken; the line on screen, or else the next one, then starts at that moment.
+  ///
+  /// In en, this message translates to:
+  /// **'Line heard now'**
+  String get panelLineHeardNow;
+
+  /// Tooltip of the Line heard now button on the Sync page.
+  ///
+  /// In en, this message translates to:
+  /// **'Press as you hear a line. The line on screen, or the next one, moves to now.'**
+  String get panelLineHeardNowTooltip;
+
   /// Primary button on the Sync page that lines subtitles up with the audio automatically.
   ///
   /// In en, this message translates to:

@@ -367,17 +367,17 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('0.0s'), findsOneWidget);
     expect(find.text('Subtitle offset'), findsOneWidget);
-    for (final label in ['-1s', '-0.1', '+0.1', '+1s']) {
+    for (final label in ['-1.0s', '-0.1s', '+0.1s', '+1.0s']) {
       expect(find.text(label), findsOneWidget, reason: label);
     }
 
-    await tester.tap(find.text('+1s'));
+    await tester.tap(find.text('+1.0s'));
     await tester.pump();
-    await tester.tap(find.text('+0.1'));
+    await tester.tap(find.text('+0.1s'));
     await tester.pump();
-    await tester.tap(find.text('+0.1'));
+    await tester.tap(find.text('+0.1s'));
     await tester.pump();
-    await tester.tap(find.text('-0.1'));
+    await tester.tap(find.text('-0.1s'));
     await tester.pump();
     expect(calls(), [
       'setProperty([sub-delay, 1.0])',
@@ -424,11 +424,52 @@ void main() {
 
   test('formatOffsetStep', () {
     expect(subtitleOffsetSteps.map(formatOffsetStep), [
-      '-1s',
-      '-0.1',
-      '+0.1',
-      '+1s',
+      '-1.0s',
+      '-0.1s',
+      '+0.1s',
+      '+1.0s',
     ]);
+  });
+
+  test('heardNowDelay', () {
+    // A line written for 2.0 s, heard at 3.25 s: shift it 1.25 s later.
+    expect(heardNowDelay(position: 3.25, lineStart: 2), 1.25);
+    // Heard before the line's own time: shift it earlier.
+    expect(heardNowDelay(position: 7.5, lineStart: 8), -0.5);
+    expect(heardNowDelay(position: 3, lineStart: null), isNull);
+    expect(heardNowDelay(position: null, lineStart: 2), isNull);
+  });
+
+  testWidgets('Line heard now moves the line on screen to now', (
+    tester,
+  ) async {
+    await pump(tester);
+    await tester.tap(find.text('Sync subtitle to audio'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('sync-deep-hint')), findsOneWidget);
+    expect(
+      find.text('Slower. Also handles ad breaks and cut scenes.'),
+      findsOneWidget,
+    );
+
+    engine
+      ..properties['time-pos'] = '12.500000'
+      ..properties['sub-start'] = '10.000000'
+      ..clearCalls();
+    await tester.tap(find.byKey(const ValueKey('sync-heard-now')));
+    await tester.pump();
+    expect(calls(), contains('setProperty([sub-delay, 2.5])'));
+    expect(find.text('+2.5s'), findsOneWidget);
+
+    // No line on screen: the next line is brought to now.
+    engine
+      ..properties.remove('sub-start')
+      ..properties['sub-delay'] = '-4.000000'
+      ..clearCalls();
+    await tester.tap(find.byKey(const ValueKey('sync-heard-now')));
+    await tester.pump();
+    expect(calls(), contains('command([[sub-step, 1]])'));
+    expect(find.text('-4.0s'), findsOneWidget);
   });
 
   test('shownSubtitleId', () {
