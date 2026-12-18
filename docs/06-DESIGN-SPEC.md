@@ -317,8 +317,10 @@ Grid min width 168.
 
 ### Mini bar (music)
 72h bottom bar: art 48 · title/artist · shuffle ⏮ ⏯ ⏭ repeat · seek · volume · equalizer · lyrics ·
-queue. Shuffle, repeat and the equalizer are accent while on; repeat-one shows the repeat icon with
-a 1 (UX-02).
+queue · close (×, only while paused). Shuffle, repeat and the equalizer are accent while on;
+repeat-one shows the repeat icon with a 1 (UX-02).
+- Close (UX-15) takes the paused song and its queue away, with an Undo toast. It never shows while
+  music plays, so a click can't stop it. Between 640 and 900 it takes Lyrics' place.
 - 1100 and wider: times beside the seek bar, the volume slider stays open, song column 240.
 - Narrower than 1100: no times, the volume slider opens on hover, song column 180.
 - Narrower than 900: no equalizer, shuffle or repeat.

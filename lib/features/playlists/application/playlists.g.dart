@@ -53,7 +53,7 @@ final class PlaylistActionsProvider
   }
 }
 
-String _$playlistActionsHash() => r'a0c5b8f66f33ddc6aa09acdef55714320c41690b';
+String _$playlistActionsHash() => r'5a6cd759ab42c9edf942f3562917ce9abf261de1';
 
 /// What the playlist screens ask for: making, changing and deleting
 /// playlists and carrying them in and out as .m3u files. Widgets read

@@ -172,8 +172,9 @@ Media keys work through these APIs on all three OSes. Active for music **and** v
 - `MediaSessionController` (features/media_session) keeps the session in step with
   the player and the queue, and starts at launch after the music restore.
 - An open video wins; otherwise the current song shows, also while it waits after a
-  launch (paused at its resume point, so the play key brings it back). Nothing open
-  clears the session.
+  launch (paused at its resume point, so the play key brings it back). A queue hidden
+  at launch for being old, or closed from the mini bar, shows nothing (UX-15). Nothing
+  open clears the session.
 - Next/Previous are offered for music only; a video greys them out.
 - Play/pause and seeks go out at once; while playing, the position goes out once a
   second (the OS moves its clock on in between).

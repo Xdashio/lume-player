@@ -28,6 +28,7 @@ class NowPlaying {
 /// An open video wins. Otherwise the current song shows, even while it
 /// waits (after a launch, or after a video took the player): then it
 /// shows as paused where it will go on, so the play key brings it back.
+/// A queue hidden at launch for being old shows nothing, like the mini bar.
 /// [artDir] is the cover cache folder, once known.
 NowPlaying? nowPlaying(
   PlayerState player,
@@ -47,7 +48,8 @@ NowPlaying? nowPlaying(
       position: player.position,
     );
   }
-  final track = music.current;
+  // A closed or put-away queue isn't shown (UX-15).
+  final track = music.hidden ? null : music.current;
   if (track == null) return null;
   final hash = track.artHash;
   return NowPlaying(

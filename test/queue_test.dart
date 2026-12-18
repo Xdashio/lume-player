@@ -404,6 +404,145 @@ void main() {
     expect(music().tracks, [songs[3]]);
   });
 
+  group('a stale queue (UX-15)', () {
+    final now = DateTime(2026, 12, 18, 21);
+
+    Future<void> saveQueue({DateTime? playedAt}) => QueueStore(db).save(
+      QueueSnapshot(
+        trackIds: [songs[0].id, songs[1].id],
+        index: 0,
+        position: const Duration(seconds: 30),
+        playedAt: playedAt,
+      ),
+    );
+
+    test('played within a day comes back shown', () async {
+      await saveQueue(playedAt: now.subtract(const Duration(hours: 23)));
+      await queue().restore(now: now);
+
+      expect(music().current, songs[0]);
+      expect(music().hidden, isFalse);
+    });
+
+    test('played more than a day ago comes back hidden', () async {
+      await saveQueue(playedAt: now.subtract(const Duration(hours: 25)));
+      await queue().restore(now: now);
+
+      expect(music().current, songs[0]);
+      expect(music().hidden, isTrue);
+    });
+
+    test('saved before the time was kept comes back hidden', () async {
+      await saveQueue();
+      await queue().restore(now: now);
+
+      expect(music().hidden, isTrue);
+    });
+
+    test('playing a hidden queue shows it again', () async {
+      await saveQueue();
+      await queue().restore(now: now);
+
+      await queue().toggle();
+
+      expect(music().hidden, isFalse);
+      expect(music().loaded, isTrue);
+    });
+
+    test('adding to a hidden queue shows it again', () async {
+      await saveQueue();
+      await queue().restore(now: now);
+
+      await queue().addToQueue([songs[3]]);
+
+      expect(music().hidden, isFalse);
+      expect(music().tracks.last, songs[3]);
+    });
+
+    test('playing saves when it last played', () async {
+      await queue().play([songs[0]]);
+      await nowAt(0);
+      await emit(const EngineEvent.playing(true));
+      await emit(const EngineEvent.playing(false));
+      await Future<void>.delayed(_afterSave);
+
+      final saved = await QueueStore(db).load();
+      expect(saved!.playedAt, isNotNull);
+      expect(
+        DateTime.now().difference(saved.playedAt!),
+        lessThan(const Duration(minutes: 1)),
+      );
+    });
+  });
+
+  group('close (UX-15)', () {
+    test('takes the paused music away and stops the player', () async {
+      await queue().play(songs.take(2).toList());
+      await nowAt(0);
+      await emit(const EngineEvent.duration(Duration(minutes: 3)));
+      await emit(const EngineEvent.position(Duration(seconds: 50)));
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+      engine.clearCalls();
+
+      await queue().close();
+
+      expect(music().current, isNull);
+      expect(calls(), ['stop([])']);
+      final saved = await QueueStore(db).load();
+      expect(saved!.trackIds, isEmpty);
+    });
+
+    test('does nothing while the music plays', () async {
+      await queue().play(songs.take(2).toList());
+      await nowAt(0);
+      await emit(const EngineEvent.playing(true));
+
+      await queue().close();
+
+      expect(music().current, songs[0]);
+    });
+
+    test('undo brings it back waiting where it was', () async {
+      await queue().play(songs.take(2).toList(), index: 1);
+      await nowAt(1);
+      await emit(const EngineEvent.duration(Duration(minutes: 3)));
+      await emit(const EngineEvent.position(Duration(seconds: 50)));
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+      await queue().close();
+
+      await queue().undoClose();
+
+      expect(music().tracks, songs.take(2).toList());
+      expect(music().current, songs[1]);
+      expect(music().loaded, isFalse);
+      expect(music().resumeAt, const Duration(seconds: 50));
+      expect((await QueueStore(db).load())!.trackIds, hasLength(2));
+    });
+
+    test('undo after other music started does nothing', () async {
+      await queue().play([songs[0]]);
+      await nowAt(0);
+      await queue().close();
+      await queue().play([songs[3]]);
+
+      await queue().undoClose();
+
+      expect(music().tracks, [songs[3]]);
+    });
+
+    test('a waiting queue closes without touching the player', () async {
+      await QueueStore(db)
+          .save(QueueSnapshot(trackIds: [songs[0].id], index: 0));
+      await queue().restore();
+      engine.clearCalls();
+
+      await queue().close();
+
+      expect(music().current, isNull);
+      expect(calls(), isEmpty);
+    });
+  });
+
   group('next and previous', () {
     test('next goes on, and at the end only with repeat-all', () async {
       await playThree();

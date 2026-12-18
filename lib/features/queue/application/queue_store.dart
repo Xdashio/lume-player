@@ -15,6 +15,7 @@ class QueueSnapshot {
     this.position = Duration.zero,
     this.shuffle = false,
     this.repeat = QueueRepeat.off,
+    this.playedAt,
   });
 
   /// The songs in play order.
@@ -27,6 +28,9 @@ class QueueSnapshot {
   final Duration position;
   final bool shuffle;
   final QueueRepeat repeat;
+
+  /// When music last played; null in a queue saved before it was kept.
+  final DateTime? playedAt;
 }
 
 /// Reads and writes the one `queue_state` row (id 1).
@@ -54,6 +58,7 @@ class QueueStore {
       position: Duration(milliseconds: row.positionMs),
       shuffle: row.shuffle,
       repeat: QueueRepeat.values.asNameMap()[row.repeat] ?? QueueRepeat.off,
+      playedAt: row.playedAt,
     );
   }
 
@@ -67,6 +72,7 @@ class QueueStore {
           positionMs: Value(queue.position.inMilliseconds),
           shuffle: Value(queue.shuffle),
           repeat: Value(queue.repeat.name),
+          playedAt: Value(queue.playedAt),
         ),
       );
 

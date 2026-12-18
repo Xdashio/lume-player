@@ -8,6 +8,7 @@ import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/core/widgets/album_art.dart';
 import 'package:lume/core/widgets/tag_style.dart';
+import 'package:lume/core/widgets/toast.dart';
 import 'package:lume/features/equalizer/application/eq_controller.dart';
 import 'package:lume/features/equalizer/presentation/equalizer_dialog.dart';
 import 'package:lume/features/music_library/application/music_playback.dart';
@@ -56,8 +57,9 @@ const queuePath = queuePagePath;
 ///
 /// Art · title and artist (a click opens Now Playing) · shuffle, previous,
 /// play/pause, next, repeat · seek with times · volume · equalizer · lyrics
-/// (opens Now Playing on Lyrics) · queue. Shuffle and repeat show amber
-/// while on (UX-02).
+/// (opens Now Playing on Lyrics) · queue · close, while paused. Shuffle and
+/// repeat show amber while on (UX-02). A queue put away at launch for being
+/// old ([MusicPlayback.hidden]) shows no bar.
 class MiniBar extends ConsumerWidget {
   const MiniBar({required this.currentPath, super.key});
 
@@ -69,7 +71,7 @@ class MiniBar extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final music = ref.watch(musicPlaybackProvider);
     final track = music.current;
-    if (track == null) return const SizedBox.shrink();
+    if (track == null || music.hidden) return const SizedBox.shrink();
     final player = ref.watch(playerControllerProvider);
     final controller = ref.read(musicPlaybackProvider.notifier);
     final playerController = ref.read(playerControllerProvider.notifier);
@@ -109,6 +111,11 @@ class MiniBar extends ConsumerWidget {
             final full = width >= LumeSizes.miniBarFull;
             final medium = width >= LumeSizes.miniBarMedium;
             final tight = width < LumeSizes.miniBarTight;
+            // Close shows only while paused, so a click can't stop the
+            // music. Between 640 and 900 px it takes Lyrics' place, which
+            // stay a click away on Now Playing.
+            final canClose = !playing;
+            final lyrics = !tight && (full || !medium || !canClose);
             final info = _SongInfo(title: track.title, artist: track.artist);
             final row = Padding(
               padding: const EdgeInsets.symmetric(horizontal: LumeSpacing.lg),
@@ -226,7 +233,7 @@ class MiniBar extends ConsumerWidget {
                       ),
                       onPressed: () => unawaited(showEqualizerDialog(context)),
                     ),
-                  if (!tight)
+                  if (lyrics)
                     Builder(
                       builder: (context) {
                         final window = MediaQuery.sizeOf(context).width;
@@ -249,6 +256,12 @@ class MiniBar extends ConsumerWidget {
                     selected: queueOpen,
                     onPressed: () => toggleQueue(context, ref, currentPath),
                   ),
+                  if (canClose)
+                    _BarButton(
+                      icon: LumeIcons.x,
+                      tooltip: l10n.miniBarCloseMusic,
+                      onPressed: () => unawaited(closeMusic(context, ref)),
+                    ),
                 ],
               ),
             );
@@ -281,6 +294,27 @@ class MiniBar extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// Closes the paused music and offers to bring it back.
+Future<void> closeMusic(BuildContext context, WidgetRef ref) async {
+  final controller = ref.read(musicPlaybackProvider.notifier);
+  final l10n = AppLocalizations.of(context);
+  // The toast goes up first: once the music closes, this bar is gone.
+  unawaited(
+    showToast(
+      context,
+      l10n.miniBarMusicClosed,
+      duration: LumeMotion.toastWithAction,
+      actions: [
+        (
+          label: l10n.toastUndo,
+          onPressed: () => unawaited(controller.undoClose()),
+        ),
+      ],
+    ),
+  );
+  await controller.close();
 }
 
 Widget _expandedIf(bool expand, Widget child) =>

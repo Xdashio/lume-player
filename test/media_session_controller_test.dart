@@ -209,6 +209,17 @@ void main() {
       },
     );
 
+    test('a queue hidden at launch is not shown', () async {
+      container = make(
+        queue: MusicPlayback(tracks: [blueHour], index: 0, hidden: true),
+      );
+      await start();
+      await settle();
+
+      expect(session.published, isEmpty);
+      expect(session.clears, 1);
+    });
+
     test('nothing open clears the session once', () async {
       container = make(queue: playingMusic());
       player.value = musicPlayer();

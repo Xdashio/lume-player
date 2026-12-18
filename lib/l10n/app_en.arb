@@ -1981,6 +1981,14 @@
   "@miniBarCloseQueue": {
     "description": "Mini bar queue button tooltip while the queue page shows."
   },
+  "miniBarCloseMusic": "Close",
+  "@miniBarCloseMusic": {
+    "description": "Mini bar close button tooltip, shown while the music is paused: takes the song and its queue away."
+  },
+  "miniBarMusicClosed": "Music closed",
+  "@miniBarMusicClosed": {
+    "description": "Toast after the mini bar close button, with an Undo action."
+  },
   "actionCancel": "Cancel",
   "@actionCancel": {
     "description": "Button that closes a dialog without doing anything."

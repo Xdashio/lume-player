@@ -5386,6 +5386,17 @@ class $QueueStateTable extends QueueState
     requiredDuringInsert: false,
     defaultValue: const Constant('off'),
   );
+  static const VerificationMeta _playedAtMeta = const VerificationMeta(
+    'playedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> playedAt = GeneratedColumn<DateTime>(
+    'played_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -5394,6 +5405,7 @@ class $QueueStateTable extends QueueState
     positionMs,
     shuffle,
     repeat,
+    playedAt,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -5440,6 +5452,12 @@ class $QueueStateTable extends QueueState
         repeat.isAcceptableOrUnknown(data['repeat']!, _repeatMeta),
       );
     }
+    if (data.containsKey('played_at')) {
+      context.handle(
+        _playedAtMeta,
+        playedAt.isAcceptableOrUnknown(data['played_at']!, _playedAtMeta),
+      );
+    }
     return context;
   }
 
@@ -5473,6 +5491,10 @@ class $QueueStateTable extends QueueState
         DriftSqlType.string,
         data['${effectivePrefix}repeat'],
       )!,
+      playedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}played_at'],
+      ),
     );
   }
 
@@ -5489,6 +5511,9 @@ class QueueStateData extends DataClass implements Insertable<QueueStateData> {
   final int positionMs;
   final bool shuffle;
   final String repeat;
+
+  /// When music last played, so a stale queue comes back hidden (UX-15).
+  final DateTime? playedAt;
   const QueueStateData({
     required this.id,
     required this.trackIds,
@@ -5496,6 +5521,7 @@ class QueueStateData extends DataClass implements Insertable<QueueStateData> {
     required this.positionMs,
     required this.shuffle,
     required this.repeat,
+    this.playedAt,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -5506,6 +5532,9 @@ class QueueStateData extends DataClass implements Insertable<QueueStateData> {
     map['position_ms'] = Variable<int>(positionMs);
     map['shuffle'] = Variable<bool>(shuffle);
     map['repeat'] = Variable<String>(repeat);
+    if (!nullToAbsent || playedAt != null) {
+      map['played_at'] = Variable<DateTime>(playedAt);
+    }
     return map;
   }
 
@@ -5517,6 +5546,9 @@ class QueueStateData extends DataClass implements Insertable<QueueStateData> {
       positionMs: Value(positionMs),
       shuffle: Value(shuffle),
       repeat: Value(repeat),
+      playedAt: playedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(playedAt),
     );
   }
 
@@ -5532,6 +5564,7 @@ class QueueStateData extends DataClass implements Insertable<QueueStateData> {
       positionMs: serializer.fromJson<int>(json['positionMs']),
       shuffle: serializer.fromJson<bool>(json['shuffle']),
       repeat: serializer.fromJson<String>(json['repeat']),
+      playedAt: serializer.fromJson<DateTime?>(json['playedAt']),
     );
   }
   @override
@@ -5544,6 +5577,7 @@ class QueueStateData extends DataClass implements Insertable<QueueStateData> {
       'positionMs': serializer.toJson<int>(positionMs),
       'shuffle': serializer.toJson<bool>(shuffle),
       'repeat': serializer.toJson<String>(repeat),
+      'playedAt': serializer.toJson<DateTime?>(playedAt),
     };
   }
 
@@ -5554,6 +5588,7 @@ class QueueStateData extends DataClass implements Insertable<QueueStateData> {
     int? positionMs,
     bool? shuffle,
     String? repeat,
+    Value<DateTime?> playedAt = const Value.absent(),
   }) => QueueStateData(
     id: id ?? this.id,
     trackIds: trackIds ?? this.trackIds,
@@ -5561,6 +5596,7 @@ class QueueStateData extends DataClass implements Insertable<QueueStateData> {
     positionMs: positionMs ?? this.positionMs,
     shuffle: shuffle ?? this.shuffle,
     repeat: repeat ?? this.repeat,
+    playedAt: playedAt.present ? playedAt.value : this.playedAt,
   );
   QueueStateData copyWithCompanion(QueueStateCompanion data) {
     return QueueStateData(
@@ -5574,6 +5610,7 @@ class QueueStateData extends DataClass implements Insertable<QueueStateData> {
           : this.positionMs,
       shuffle: data.shuffle.present ? data.shuffle.value : this.shuffle,
       repeat: data.repeat.present ? data.repeat.value : this.repeat,
+      playedAt: data.playedAt.present ? data.playedAt.value : this.playedAt,
     );
   }
 
@@ -5585,14 +5622,22 @@ class QueueStateData extends DataClass implements Insertable<QueueStateData> {
           ..write('currentIndex: $currentIndex, ')
           ..write('positionMs: $positionMs, ')
           ..write('shuffle: $shuffle, ')
-          ..write('repeat: $repeat')
+          ..write('repeat: $repeat, ')
+          ..write('playedAt: $playedAt')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, trackIds, currentIndex, positionMs, shuffle, repeat);
+  int get hashCode => Object.hash(
+    id,
+    trackIds,
+    currentIndex,
+    positionMs,
+    shuffle,
+    repeat,
+    playedAt,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -5602,7 +5647,8 @@ class QueueStateData extends DataClass implements Insertable<QueueStateData> {
           other.currentIndex == this.currentIndex &&
           other.positionMs == this.positionMs &&
           other.shuffle == this.shuffle &&
-          other.repeat == this.repeat);
+          other.repeat == this.repeat &&
+          other.playedAt == this.playedAt);
 }
 
 class QueueStateCompanion extends UpdateCompanion<QueueStateData> {
@@ -5612,6 +5658,7 @@ class QueueStateCompanion extends UpdateCompanion<QueueStateData> {
   final Value<int> positionMs;
   final Value<bool> shuffle;
   final Value<String> repeat;
+  final Value<DateTime?> playedAt;
   const QueueStateCompanion({
     this.id = const Value.absent(),
     this.trackIds = const Value.absent(),
@@ -5619,6 +5666,7 @@ class QueueStateCompanion extends UpdateCompanion<QueueStateData> {
     this.positionMs = const Value.absent(),
     this.shuffle = const Value.absent(),
     this.repeat = const Value.absent(),
+    this.playedAt = const Value.absent(),
   });
   QueueStateCompanion.insert({
     this.id = const Value.absent(),
@@ -5627,6 +5675,7 @@ class QueueStateCompanion extends UpdateCompanion<QueueStateData> {
     this.positionMs = const Value.absent(),
     this.shuffle = const Value.absent(),
     this.repeat = const Value.absent(),
+    this.playedAt = const Value.absent(),
   });
   static Insertable<QueueStateData> custom({
     Expression<int>? id,
@@ -5635,6 +5684,7 @@ class QueueStateCompanion extends UpdateCompanion<QueueStateData> {
     Expression<int>? positionMs,
     Expression<bool>? shuffle,
     Expression<String>? repeat,
+    Expression<DateTime>? playedAt,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -5643,6 +5693,7 @@ class QueueStateCompanion extends UpdateCompanion<QueueStateData> {
       if (positionMs != null) 'position_ms': positionMs,
       if (shuffle != null) 'shuffle': shuffle,
       if (repeat != null) 'repeat': repeat,
+      if (playedAt != null) 'played_at': playedAt,
     });
   }
 
@@ -5653,6 +5704,7 @@ class QueueStateCompanion extends UpdateCompanion<QueueStateData> {
     Value<int>? positionMs,
     Value<bool>? shuffle,
     Value<String>? repeat,
+    Value<DateTime?>? playedAt,
   }) {
     return QueueStateCompanion(
       id: id ?? this.id,
@@ -5661,6 +5713,7 @@ class QueueStateCompanion extends UpdateCompanion<QueueStateData> {
       positionMs: positionMs ?? this.positionMs,
       shuffle: shuffle ?? this.shuffle,
       repeat: repeat ?? this.repeat,
+      playedAt: playedAt ?? this.playedAt,
     );
   }
 
@@ -5685,6 +5738,9 @@ class QueueStateCompanion extends UpdateCompanion<QueueStateData> {
     if (repeat.present) {
       map['repeat'] = Variable<String>(repeat.value);
     }
+    if (playedAt.present) {
+      map['played_at'] = Variable<DateTime>(playedAt.value);
+    }
     return map;
   }
 
@@ -5696,7 +5752,8 @@ class QueueStateCompanion extends UpdateCompanion<QueueStateData> {
           ..write('currentIndex: $currentIndex, ')
           ..write('positionMs: $positionMs, ')
           ..write('shuffle: $shuffle, ')
-          ..write('repeat: $repeat')
+          ..write('repeat: $repeat, ')
+          ..write('playedAt: $playedAt')
           ..write(')'))
         .toString();
   }
@@ -10808,6 +10865,7 @@ typedef $$QueueStateTableCreateCompanionBuilder = QueueStateCompanion Function({
   Value<int> positionMs,
   Value<bool> shuffle,
   Value<String> repeat,
+  Value<DateTime?> playedAt,
 });
 typedef $$QueueStateTableUpdateCompanionBuilder = QueueStateCompanion Function({
   Value<int> id,
@@ -10816,6 +10874,7 @@ typedef $$QueueStateTableUpdateCompanionBuilder = QueueStateCompanion Function({
   Value<int> positionMs,
   Value<bool> shuffle,
   Value<String> repeat,
+  Value<DateTime?> playedAt,
 });
 
 class $$QueueStateTableFilterComposer
@@ -10854,6 +10913,11 @@ class $$QueueStateTableFilterComposer
 
   ColumnFilters<String> get repeat => $composableBuilder(
     column: $table.repeat,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get playedAt => $composableBuilder(
+    column: $table.playedAt,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -10896,6 +10960,11 @@ class $$QueueStateTableOrderingComposer
     column: $table.repeat,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<DateTime> get playedAt => $composableBuilder(
+    column: $table.playedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$QueueStateTableAnnotationComposer
@@ -10928,6 +10997,9 @@ class $$QueueStateTableAnnotationComposer
 
   GeneratedColumn<String> get repeat =>
       $composableBuilder(column: $table.repeat, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get playedAt =>
+      $composableBuilder(column: $table.playedAt, builder: (column) => column);
 }
 
 class $$QueueStateTableTableManager
@@ -10967,6 +11039,7 @@ class $$QueueStateTableTableManager
                 Value<int> positionMs = const Value.absent(),
                 Value<bool> shuffle = const Value.absent(),
                 Value<String> repeat = const Value.absent(),
+                Value<DateTime?> playedAt = const Value.absent(),
               }) => QueueStateCompanion(
                 id: id,
                 trackIds: trackIds,
@@ -10974,6 +11047,7 @@ class $$QueueStateTableTableManager
                 positionMs: positionMs,
                 shuffle: shuffle,
                 repeat: repeat,
+                playedAt: playedAt,
               ),
           createCompanionCallback:
               ({
@@ -10983,6 +11057,7 @@ class $$QueueStateTableTableManager
                 Value<int> positionMs = const Value.absent(),
                 Value<bool> shuffle = const Value.absent(),
                 Value<String> repeat = const Value.absent(),
+                Value<DateTime?> playedAt = const Value.absent(),
               }) => QueueStateCompanion.insert(
                 id: id,
                 trackIds: trackIds,
@@ -10990,6 +11065,7 @@ class $$QueueStateTableTableManager
                 positionMs: positionMs,
                 shuffle: shuffle,
                 repeat: repeat,
+                playedAt: playedAt,
               ),
           withReferenceMapper: (p0) => p0
               .map(
