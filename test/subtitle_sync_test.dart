@@ -203,7 +203,9 @@ void main() {
       () => database.mediaDao.listExternalSubtitles(_key),
     );
     expect(rows!.map((r) => (r.path, r.source)), [(synced, 'synced')]);
-    expect(find.text('Subtitles shifted by -2.0s'), findsOneWidget);
+    // In the toast and on the Sync page, beside its 0.0s offset.
+    expect(find.text('Subtitles shifted by -2.0s'), findsNWidgets(2));
+    expect(find.byKey(const ValueKey('sync-result')), findsOneWidget);
     expect(find.byKey(const ValueKey('sync-start')), findsOneWidget);
     await finish(tester);
   }, skip: _standInsArePosixScripts);
@@ -248,7 +250,7 @@ void main() {
     expect(tools.calls, isEmpty);
     expect(
       find.textContaining("Can't auto-sync image subtitles"),
-      findsOneWidget,
+      findsNWidgets(2),
     );
     await finish(tester);
   });
@@ -266,7 +268,7 @@ void main() {
     await waitFor(tester, () => syncState().report != null);
     await tester.pump();
     expect(syncState().report?.succeeded, isFalse);
-    expect(find.text("Couldn't sync these subtitles."), findsOneWidget);
+    expect(find.text("Couldn't sync these subtitles."), findsNWidgets(2));
     expect(find.text('Try Deep sync'), findsOneWidget);
     expect(find.text('Adjust manually'), findsOneWidget);
 
@@ -307,7 +309,7 @@ void main() {
         "These subtitles don't match the speech. They may be for another "
         'version of the video.',
       ),
-      findsOneWidget,
+      findsNWidgets(2),
     );
     expect(find.text('Try Deep sync'), findsOneWidget);
     await finish(tester);
