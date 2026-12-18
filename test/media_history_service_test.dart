@@ -157,6 +157,25 @@ void main() {
       expect(row.lastPlayedAt, isNotNull);
     });
 
+    test('markWatched on a library video never played adds its row, '
+        'kept off Recent', () async {
+      await service.markWatched(
+        'lib-key',
+        watched: true,
+        path: '/videos/Arrival (2016).mkv',
+        size: 42,
+      );
+      final row = (await db.mediaDao.getByKey('lib-key'))!;
+      expect(row.completed, isTrue);
+      expect(row.path, '/videos/Arrival (2016).mkv');
+      expect(row.size, 42);
+      expect(row.lastPlayedAt, isNull);
+
+      // Without a path nothing is added.
+      await service.markWatched('other-key', watched: true);
+      expect(await db.mediaDao.getByKey('other-key'), isNull);
+    });
+
     test(
       'hideFromContinue keeps the position; playing again undoes it',
       () async {

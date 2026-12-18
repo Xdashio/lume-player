@@ -10,6 +10,7 @@ import 'package:lume/features/queue/presentation/queue_screen.dart';
 import 'package:lume/features/settings/presentation/settings_screen.dart';
 import 'package:lume/features/video_player/presentation/player_screen.dart';
 import 'package:lume/features/video_player/presentation/spike_screen.dart';
+import 'package:lume/features/videos/presentation/video_shelf_page.dart';
 import 'package:material_ui/material_ui.dart';
 
 const _startOnSpike = bool.fromEnvironment('SPIKE');
@@ -31,6 +32,12 @@ GoRouter createRouter() {
             path: '/home',
             builder: (context, state) => const HomeScreen(),
           ),
+          // The video library (V-07): one grid per shelf.
+          for (final shelf in VideoShelf.values)
+            GoRoute(
+              path: shelf.path,
+              builder: (context, state) => VideoShelfPage(shelf: shelf),
+            ),
           GoRoute(
             path: '/music',
             builder: (context, state) => const MusicScreen(),

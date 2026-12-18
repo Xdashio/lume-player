@@ -318,7 +318,7 @@ class _RecentVideoCardState extends ConsumerState<RecentVideoCard> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  _Frame(video: video, chip: chip, hover: _hover),
+                  VideoFrame(video: video, chip: chip, hover: _hover),
                   const SizedBox(height: LumeSpacing.sm),
                   Text(
                     video.displayTitle,
@@ -349,12 +349,27 @@ class _RecentVideoCardState extends ConsumerState<RecentVideoCard> {
 /// A 16:9 thumbnail with its progress bar, dimmed when the file is gone.
 /// An unfinished video says how much is left in a [chip]; on [hover] a
 /// play button shows what a click does.
-class _Frame extends StatelessWidget {
-  const _Frame({required this.video, this.chip, this.hover = false});
+class VideoFrame extends StatelessWidget {
+  /// Creates the frame of [video].
+  const VideoFrame({
+    required this.video,
+    this.chip,
+    this.hover = false,
+    this.fallback,
+    super.key,
+  });
 
+  /// The video.
   final RecentVideo video;
+
+  /// Time left, shown over the frame's corner.
   final String? chip;
+
+  /// Whether the pointer is over the card.
   final bool hover;
+
+  /// Shown until the video has a frame of its own (V-07).
+  final Widget? fallback;
 
   @override
   Widget build(BuildContext context) {
@@ -368,7 +383,7 @@ class _Frame extends StatelessWidget {
           children: [
             Opacity(
               opacity: video.missing ? 0.35 : 1,
-              child: VideoThumbnail(video: video),
+              child: VideoThumbnail(video: video, fallback: fallback),
             ),
             if (video.missing)
               Center(

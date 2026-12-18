@@ -33,7 +33,6 @@ void explainMissingVideo(
   RecentVideo video,
 ) {
   final l10n = AppLocalizations.of(context);
-  final controller = ref.read(recentControllerProvider.notifier);
   unawaited(
     showToast(
       context,
@@ -41,22 +40,29 @@ void explainMissingVideo(
       actions: [
         (
           label: l10n.recentRemoveShort,
-          onPressed: () => unawaited(controller.remove(video.mediaKey)),
+          onPressed: () => unawaited(
+            ref.read(recentControllerProvider.notifier).remove(video.mediaKey),
+          ),
         ),
       ],
     ),
   );
 }
 
-/// The menu on a played video, from right-click or its ⋯ button (V-05):
-/// how to play it, its watched state, taking it off, and the file.
+/// The menu on a video, from right-click or its ⋯ button (V-05): how to
+/// play it, its watched state, taking it off, and the file. A library
+/// video that was never played is not [inHistory], so it has nothing to
+/// take off (V-07).
 List<LumeMenuEntry> videoActions(
   BuildContext context,
   WidgetRef ref,
-  RecentVideo video,
-) {
+  RecentVideo video, {
+  bool inHistory = true,
+}) {
   final l10n = AppLocalizations.of(context);
-  final controller = ref.read(recentControllerProvider.notifier);
+  // Read when an item is picked: on a library page nothing else keeps the
+  // Recent controller alive between building the menu and the click.
+  RecentController controller() => ref.read(recentControllerProvider.notifier);
   final resumeAt = video.missing || video.completed ? null : video.resumeAt;
   return [
     if (!video.missing) ...[
@@ -84,27 +90,34 @@ List<LumeMenuEntry> videoActions(
         id: 'video-unwatched',
         label: l10n.videoMarkUnwatched,
         onSelected: () =>
-            unawaited(controller.markWatched(video.mediaKey, watched: false)),
+            unawaited(controller().markWatched(video.mediaKey, watched: false)),
       )
     else
       LumeMenuItem(
         id: 'video-watched',
         label: l10n.videoMarkWatched,
-        onSelected: () =>
-            unawaited(controller.markWatched(video.mediaKey, watched: true)),
+        onSelected: () => unawaited(
+          controller().markWatched(
+            video.mediaKey,
+            watched: true,
+            path: video.path,
+            size: video.size,
+          ),
+        ),
       ),
     if (inContinueWatching(video))
       LumeMenuItem(
         id: 'video-hide-continue',
         label: l10n.videoRemoveContinue,
         onSelected: () =>
-            unawaited(controller.hideFromContinue(video.mediaKey)),
+            unawaited(controller().hideFromContinue(video.mediaKey)),
       ),
-    LumeMenuItem(
-      id: 'video-remove',
-      label: l10n.recentRemove,
-      onSelected: () => unawaited(controller.remove(video.mediaKey)),
-    ),
+    if (inHistory)
+      LumeMenuItem(
+        id: 'video-remove',
+        label: l10n.recentRemove,
+        onSelected: () => unawaited(controller().remove(video.mediaKey)),
+      ),
     const LumeMenuDivider(),
     if (video.missing)
       LumeMenuItem(

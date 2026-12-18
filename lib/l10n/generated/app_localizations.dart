@@ -3066,6 +3066,132 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Scanning…'**
   String get settingsVideoScanning;
+
+  /// Sidebar: the films in the video folders (V-07).
+  ///
+  /// In en, this message translates to:
+  /// **'Movies'**
+  String get navMovies;
+
+  /// Sidebar: videos that are neither films nor episodes (V-07).
+  ///
+  /// In en, this message translates to:
+  /// **'Other videos'**
+  String get navOtherVideos;
+
+  /// How many films the Movies page has.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 film} other{{count} films}}'**
+  String libraryFilmCount(int count);
+
+  /// How many videos the Other videos page has.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 video} other{{count} videos}}'**
+  String libraryVideoCount(int count);
+
+  /// The count and the folder they live in, like "12 films in ~/Videos/Movies".
+  ///
+  /// In en, this message translates to:
+  /// **'{things} in {folder}'**
+  String libraryInFolder(String things, String folder);
+
+  /// How many are started and not finished.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} in progress'**
+  String libraryInProgressCount(int count);
+
+  /// Library filter: never started.
+  ///
+  /// In en, this message translates to:
+  /// **'Not watched'**
+  String get libraryNotWatched;
+
+  /// Spoken on a watched library card.
+  ///
+  /// In en, this message translates to:
+  /// **'Watched'**
+  String get libraryWatched;
+
+  /// Tooltip on the library sort menu.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort'**
+  String get librarySort;
+
+  /// Library order.
+  ///
+  /// In en, this message translates to:
+  /// **'Recently watched'**
+  String get librarySortRecentlyWatched;
+
+  /// Library order.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get librarySortTitle;
+
+  /// Library order: newest year first.
+  ///
+  /// In en, this message translates to:
+  /// **'Year'**
+  String get librarySortYear;
+
+  /// Library order.
+  ///
+  /// In en, this message translates to:
+  /// **'Recently added'**
+  String get librarySortRecentlyAdded;
+
+  /// Library empty state when no folder is watched.
+  ///
+  /// In en, this message translates to:
+  /// **'No video folders yet'**
+  String get libraryNoFolders;
+
+  /// Under libraryNoFolders.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a folder of films and shows, and Lume sorts it into movies, shows and other videos.'**
+  String get libraryNoFoldersBody;
+
+  /// Opens Settings, Library.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a video folder'**
+  String get libraryAddFolder;
+
+  /// Movies empty state.
+  ///
+  /// In en, this message translates to:
+  /// **'No films in your video folders'**
+  String get libraryNoMovies;
+
+  /// Under libraryNoMovies.
+  ///
+  /// In en, this message translates to:
+  /// **'A film needs its year in the file name, like Arrival (2016).mkv.'**
+  String get libraryNoMoviesBody;
+
+  /// Other videos empty state.
+  ///
+  /// In en, this message translates to:
+  /// **'No other videos'**
+  String get libraryNoOther;
+
+  /// Under libraryNoOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Clips without a year or an episode number show here.'**
+  String get libraryNoOtherBody;
+
+  /// When a filter leaves no videos.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing here with this filter.'**
+  String get libraryNoMatch;
 }
 
 class _AppLocalizationsDelegate

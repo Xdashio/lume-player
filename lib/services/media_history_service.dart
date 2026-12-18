@@ -253,16 +253,40 @@ class MediaHistoryService {
   /// Marks [mediaKey] watched, or not watched, and starts it over either
   /// way: a watched video has nothing to resume, and an unwatched one
   /// starts from the beginning.
+  ///
+  /// A video from the library that was never played has no row yet; with
+  /// its [path] one is added, kept off Recent (V-07).
   Future<Result<void, LumeError>> markWatched(
     String mediaKey, {
     required bool watched,
-  }) => _write(
-    mediaKey,
-    MediaFilesCompanion(
+    String? path,
+    int size = 0,
+  }) async {
+    final values = MediaFilesCompanion(
       completed: Value(watched),
       lastPositionMs: const Value(0),
-    ),
-  );
+    );
+    try {
+      final changed = await _update(mediaKey, values);
+      if (changed == 0 && path != null) {
+        await _db
+            .into(_db.mediaFiles)
+            .insert(
+              values.copyWith(
+                mediaKey: Value(mediaKey),
+                path: Value(path),
+                size: Value(size),
+                kind: const Value('video'),
+                title: Value(p.basenameWithoutExtension(path)),
+              ),
+              mode: InsertMode.insertOrIgnore,
+            );
+      }
+      return const Result.success(null);
+    } on Object catch (e) {
+      return Result.failure(_dbError(e));
+    }
+  }
 
   /// Takes [mediaKey] off Continue watching and keeps where it stopped,
   /// so History still shows its progress. Playing it again puts it back.
@@ -274,14 +298,17 @@ class MediaHistoryService {
     MediaFilesCompanion values,
   ) async {
     try {
-      await (_db.update(
-        _db.mediaFiles,
-      )..where((t) => t.mediaKey.equals(mediaKey))).write(values);
+      await _update(mediaKey, values);
       return const Result.success(null);
     } on Object catch (e) {
       return Result.failure(_dbError(e));
     }
   }
+
+  Future<int> _update(String mediaKey, MediaFilesCompanion values) =>
+      (_db.update(
+        _db.mediaFiles,
+      )..where((t) => t.mediaKey.equals(mediaKey))).write(values);
 
   LumeError _dbError(Object e) => LumeError(
     code: e is FileSystemException

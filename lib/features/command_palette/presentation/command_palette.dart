@@ -102,6 +102,18 @@ List<PaletteItem> palettePages(AppLocalizations l10n) {
     ),
     PaletteItem(
       kind: PaletteKind.page,
+      title: l10n.navMovies,
+      icon: LumeIcons.filmSlate,
+      run: (context, ref) => context.go('/videos/movies'),
+    ),
+    PaletteItem(
+      kind: PaletteKind.page,
+      title: l10n.navOtherVideos,
+      icon: LumeIcons.videoCamera,
+      run: (context, ref) => context.go('/videos/other'),
+    ),
+    PaletteItem(
+      kind: PaletteKind.page,
       title: l10n.musicTabSongs,
       icon: LumeIcons.music2,
       shortcut: '$mod 2',

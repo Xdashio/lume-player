@@ -33,6 +33,8 @@ class FakeRecent extends RecentController {
   Future<Result<void, LumeError>> markWatched(
     String mediaKey, {
     required bool watched,
+    String? path,
+    int size = 0,
   }) async {
     this.watched[mediaKey] = watched;
     return const Result.success(null);

@@ -1749,4 +1749,90 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsVideoScanning => 'Scanning…';
+
+  @override
+  String get navMovies => 'Movies';
+
+  @override
+  String get navOtherVideos => 'Other videos';
+
+  @override
+  String libraryFilmCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count films',
+      one: '1 film',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String libraryVideoCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count videos',
+      one: '1 video',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String libraryInFolder(String things, String folder) {
+    return '$things in $folder';
+  }
+
+  @override
+  String libraryInProgressCount(int count) {
+    return '$count in progress';
+  }
+
+  @override
+  String get libraryNotWatched => 'Not watched';
+
+  @override
+  String get libraryWatched => 'Watched';
+
+  @override
+  String get librarySort => 'Sort';
+
+  @override
+  String get librarySortRecentlyWatched => 'Recently watched';
+
+  @override
+  String get librarySortTitle => 'Title';
+
+  @override
+  String get librarySortYear => 'Year';
+
+  @override
+  String get librarySortRecentlyAdded => 'Recently added';
+
+  @override
+  String get libraryNoFolders => 'No video folders yet';
+
+  @override
+  String get libraryNoFoldersBody =>
+      'Add a folder of films and shows, and Lume sorts it into movies, shows and other videos.';
+
+  @override
+  String get libraryAddFolder => 'Add a video folder';
+
+  @override
+  String get libraryNoMovies => 'No films in your video folders';
+
+  @override
+  String get libraryNoMoviesBody =>
+      'A film needs its year in the file name, like Arrival (2016).mkv.';
+
+  @override
+  String get libraryNoOther => 'No other videos';
+
+  @override
+  String get libraryNoOtherBody =>
+      'Clips without a year or an episode number show here.';
+
+  @override
+  String get libraryNoMatch => 'Nothing here with this filter.';
 }

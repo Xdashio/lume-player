@@ -55,6 +55,7 @@ abstract final class LumeIcons {
   static const fileWarning = IconData(0xe23c, fontFamily: _regular);
   static const fileX = IconData(0xe23c, fontFamily: _regular);
   static const film = IconData(0xe792, fontFamily: _regular);
+  static const filmSlate = IconData(0xe8c2, fontFamily: _regular);
   static const folder = IconData(0xe25a, fontFamily: _regular);
   static const folderOpen = IconData(0xe256, fontFamily: _regular);
   static const folderPlus = IconData(0xe258, fontFamily: _regular);
@@ -62,6 +63,7 @@ abstract final class LumeIcons {
   static const gauge = IconData(0xe628, fontFamily: _regular);
   static const gripVertical = IconData(0xeae2, fontFamily: _regular);
   static const history = IconData(0xe1a0, fontFamily: _regular);
+  static const house = IconData(0xe2c2, fontFamily: _regular);
   static const info = IconData(0xe2ce, fontFamily: _regular);
   static const keyRound = IconData(0xe2d6, fontFamily: _regular);
   static const libraryBig = IconData(0xe758, fontFamily: _regular);
@@ -94,11 +96,13 @@ abstract final class LumeIcons {
   static const slidersVertical = IconData(0xebbc, fontFamily: _regular);
   static const squareArrowOutUpRight = IconData(0xe5de, fontFamily: _regular);
   static const sun = IconData(0xe472, fontFamily: _regular);
+  static const television = IconData(0xe754, fontFamily: _regular);
   static const timer = IconData(0xe492, fontFamily: _regular);
   static const trash2 = IconData(0xe4a6, fontFamily: _regular);
   static const type = IconData(0xe6ee, fontFamily: _regular);
   static const upload = IconData(0xe4c0, fontFamily: _regular);
   static const user = IconData(0xe4c2, fontFamily: _regular);
+  static const videoCamera = IconData(0xe4da, fontFamily: _regular);
   static const volume1 = IconData(0xe44c, fontFamily: _regular);
   static const volume2 = IconData(0xe44a, fontFamily: _regular);
   static const volumeX = IconData(0xe45c, fontFamily: _regular);
@@ -110,6 +114,10 @@ abstract final class LumeIcons {
 
   static final _filled = <IconData, IconData>{
     history: const IconData(0xe1a0, fontFamily: _fill),
+    house: const IconData(0xe2c2, fontFamily: _fill),
+    filmSlate: const IconData(0xe8c2, fontFamily: _fill),
+    television: const IconData(0xe754, fontFamily: _fill),
+    videoCamera: const IconData(0xe4da, fontFamily: _fill),
     music2: const IconData(0xe340, fontFamily: _fill),
     disc3: const IconData(0xecac, fontFamily: _fill),
     micVocal: const IconData(0xe75c, fontFamily: _fill),

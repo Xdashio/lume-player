@@ -101,8 +101,11 @@ void main() {
       await press(tester, LogicalKeyboardKey.keyK);
       expect(find.byType(CommandPalette), findsOneWidget);
       expect(inPalette('PAGES'), findsOneWidget);
-      expect(inPalette('ACTIONS'), findsOneWidget);
+      expect(inPalette('Movies'), findsOneWidget);
       expect(inPalette('Albums'), findsOneWidget);
+      // Actions follow the pages; a search brings them up.
+      await type(tester, 'open');
+      expect(inPalette('ACTIONS'), findsOneWidget);
 
       await tester.sendKeyEvent(LogicalKeyboardKey.escape);
       await settle(tester);
