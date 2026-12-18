@@ -15,6 +15,7 @@ class VolumeButton extends StatefulWidget {
     required this.muted,
     required this.onToggleMute,
     required this.onVolumeChanged,
+    this.alwaysOpen = false,
     super.key,
   });
 
@@ -22,6 +23,10 @@ class VolumeButton extends StatefulWidget {
   final bool muted;
   final VoidCallback onToggleMute;
   final ValueChanged<double> onVolumeChanged;
+
+  /// Keeps the slider out, for a bar with room for it (the music bar from
+  /// [LumeSizes.miniBarWide]); otherwise it opens on hover or focus.
+  final bool alwaysOpen;
 
   @override
   State<VolumeButton> createState() => _VolumeButtonState();
@@ -63,7 +68,9 @@ class _VolumeButtonState extends State<VolumeButton> {
             AnimatedContainer(
               duration: duration,
               curve: LumeMotion.baseCurve,
-              width: _expanded ? LumeSizes.volumeSlider : 0,
+              width: _expanded || widget.alwaysOpen
+                  ? LumeSizes.volumeSlider
+                  : 0,
               height: LumeSizes.minHit,
               child: ClipRect(
                 child: OverflowBox(

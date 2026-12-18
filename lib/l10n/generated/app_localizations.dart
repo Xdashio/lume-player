@@ -2215,6 +2215,36 @@ abstract class AppLocalizations {
   /// **'Lyrics ({mod}+L)'**
   String miniBarLyrics(String mod);
 
+  /// Mini bar shuffle button tooltip while shuffle is on; mod is Ctrl or ⌘.
+  ///
+  /// In en, this message translates to:
+  /// **'Shuffle is on ({mod}+S)'**
+  String miniBarShuffleOn(String mod);
+
+  /// Mini bar shuffle button tooltip while shuffle is off; mod is Ctrl or ⌘.
+  ///
+  /// In en, this message translates to:
+  /// **'Shuffle is off ({mod}+S)'**
+  String miniBarShuffleOff(String mod);
+
+  /// Mini bar repeat button tooltip; a click repeats the queue. mod is Ctrl or ⌘.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat is off ({mod}+R)'**
+  String miniBarRepeatOff(String mod);
+
+  /// Mini bar repeat button tooltip while the queue repeats; a click repeats this song. mod is Ctrl or ⌘.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeating the queue ({mod}+R)'**
+  String miniBarRepeatAll(String mod);
+
+  /// Mini bar repeat button tooltip while one song repeats; a click turns repeat off. mod is Ctrl or ⌘.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeating this song ({mod}+R)'**
+  String miniBarRepeatOne(String mod);
+
   /// Mini bar queue button tooltip.
   ///
   /// In en, this message translates to:

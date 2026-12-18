@@ -297,7 +297,7 @@ void main() {
     expect(musicProgress(back, there).position, const Duration(seconds: 31));
   });
 
-  for (final width in [833.0, 700.0, 520.0, 360.0]) {
+  for (final width in [1100.0, 900.0, 833.0, 700.0, 520.0, 360.0]) {
     testWidgets('fits a ${width.toInt()} px window without overflow', (
       tester,
     ) async {
@@ -317,11 +317,61 @@ void main() {
     });
   }
 
+  testWidgets('shuffle and repeat sit beside the transport and show when on', (
+    tester,
+  ) async {
+    final (music, _) = await pump(tester, waiting());
+    final shuffle = find.byTooltip('Shuffle is off (Ctrl+S)');
+    expect(shuffle, findsOneWidget);
+    expect(find.byTooltip('Repeat is off (Ctrl+R)'), findsOneWidget);
+    await tester.tap(shuffle);
+    await tester.tap(find.byTooltip('Repeat is off (Ctrl+R)'));
+    await tester.pump();
+    expect(music.asked, ['shuffle', 'repeat']);
+
+    await tester.pumpWidget(const SizedBox());
+    await pump(
+      tester,
+      waiting(repeat: QueueRepeat.one).copyWith(shuffle: true),
+    );
+    final on = tester.widget<IconButton>(
+      find.widgetWithIcon(IconButton, LumeIcons.shuffle),
+    );
+    expect(on.isSelected, isTrue);
+    expect(find.byTooltip('Shuffle is on (Ctrl+S)'), findsOneWidget);
+    // Repeating one song shows the icon with the 1.
+    expect(find.widgetWithIcon(IconButton, LumeIcons.repeat1), findsOneWidget);
+    expect(find.byTooltip('Repeating this song (Ctrl+R)'), findsOneWidget);
+  });
+
+  testWidgets('a wide bar keeps the volume slider open', (tester) async {
+    await pump(tester, waiting(), size: const Size(1366, 768));
+    expect(find.bySemanticsLabel('Volume'), findsOneWidget);
+    final slider = find.ancestor(
+      of: find.bySemanticsLabel('Volume'),
+      matching: find.byType(AnimatedContainer),
+    );
+    expect(tester.getSize(slider.first).width, greaterThan(0));
+
+    await tester.pumpWidget(const SizedBox());
+    await pump(tester, waiting(), size: const Size(1000, 720));
+    expect(tester.takeException(), isNull);
+    // Under 1100 px the times give the seek bar their room.
+    expect(find.text('0:30'), findsNothing);
+    expect(find.byTooltip('Shuffle is off (Ctrl+S)'), findsOneWidget);
+    final closed = find.ancestor(
+      of: find.bySemanticsLabel('Volume'),
+      matching: find.byType(AnimatedContainer),
+    );
+    expect(tester.getSize(closed.first).width, 0);
+  });
+
   testWidgets('a narrower bar sheds parts in steps', (tester) async {
     await pump(tester, waiting(), size: const Size(760, 720));
     expect(find.byType(SeekBar), findsOneWidget);
     expect(find.text('0:30'), findsNothing);
     expect(find.byTooltip('Equalizer (Ctrl+E)'), findsNothing);
+    expect(find.byTooltip('Shuffle is off (Ctrl+S)'), findsNothing);
 
     await pump(tester, waiting(), size: const Size(520, 720));
     expect(find.byType(SeekBar), findsNothing);

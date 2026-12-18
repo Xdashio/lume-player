@@ -1288,6 +1288,31 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String miniBarShuffleOn(String mod) {
+    return 'Shuffle is on ($mod+S)';
+  }
+
+  @override
+  String miniBarShuffleOff(String mod) {
+    return 'Shuffle is off ($mod+S)';
+  }
+
+  @override
+  String miniBarRepeatOff(String mod) {
+    return 'Repeat is off ($mod+R)';
+  }
+
+  @override
+  String miniBarRepeatAll(String mod) {
+    return 'Repeating the queue ($mod+R)';
+  }
+
+  @override
+  String miniBarRepeatOne(String mod) {
+    return 'Repeating this song ($mod+R)';
+  }
+
+  @override
   String get miniBarQueue => 'Queue';
 
   @override

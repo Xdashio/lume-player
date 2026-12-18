@@ -54,8 +54,10 @@ const queuePath = queuePagePath;
 /// Music mini bar (docs/06 — Mini bar): 72 high at the bottom of every
 /// screen but the video player, while there is a song in the queue.
 ///
-/// Art · title and artist (a click opens Now Playing) · previous, play/pause, next · seek with times ·
-/// volume · equalizer · lyrics (opens Now Playing on Lyrics) · queue.
+/// Art · title and artist (a click opens Now Playing) · shuffle, previous,
+/// play/pause, next, repeat · seek with times · volume · equalizer · lyrics
+/// (opens Now Playing on Lyrics) · queue. Shuffle and repeat show amber
+/// while on (UX-02).
 class MiniBar extends ConsumerWidget {
   const MiniBar({required this.currentPath, super.key});
 
@@ -99,10 +101,11 @@ class MiniBar extends ConsumerWidget {
         child: LayoutBuilder(
           builder: (context, constraints) {
             final width = constraints.maxWidth;
-            // Under 900 px the bar sheds parts in steps rather than
-            // overflowing: times and equalizer first, then the seek bar
-            // and volume (a progress line takes the seek bar's place),
-            // then Previous and Lyrics.
+            // As it narrows the bar sheds parts in steps rather than
+            // overflowing: the times under 1100 px; equalizer, shuffle and
+            // repeat under 900; then the seek bar and volume (a progress
+            // line takes the seek bar's place); then Previous and Lyrics.
+            final wide = width >= LumeSizes.miniBarWide;
             final full = width >= LumeSizes.miniBarFull;
             final medium = width >= LumeSizes.miniBarMedium;
             final tight = width < LumeSizes.miniBarTight;
@@ -131,7 +134,7 @@ class MiniBar extends ConsumerWidget {
                           const SizedBox(width: LumeSpacing.md),
                           if (medium)
                             SizedBox(
-                              width: full
+                              width: wide
                                   ? LumeSizes.miniBarInfo
                                   : LumeSizes.miniBarInfoCompact,
                               child: info,
@@ -143,6 +146,15 @@ class MiniBar extends ConsumerWidget {
                     ),
                   ),
                   const SizedBox(width: LumeSpacing.md),
+                  if (full)
+                    _BarButton(
+                      icon: LumeIcons.shuffle,
+                      tooltip: music.shuffle
+                          ? l10n.miniBarShuffleOn(_mod)
+                          : l10n.miniBarShuffleOff(_mod),
+                      selected: music.shuffle,
+                      onPressed: () => unawaited(controller.toggleShuffle()),
+                    ),
                   if (!tight)
                     _BarButton(
                       icon: LumeIcons.skipBack,
@@ -162,9 +174,22 @@ class MiniBar extends ConsumerWidget {
                         ? () => unawaited(controller.next())
                         : null,
                   ),
+                  if (full)
+                    _BarButton(
+                      icon: music.repeat == QueueRepeat.one
+                          ? LumeIcons.repeat1
+                          : LumeIcons.repeat,
+                      tooltip: switch (music.repeat) {
+                        QueueRepeat.off => l10n.miniBarRepeatOff(_mod),
+                        QueueRepeat.all => l10n.miniBarRepeatAll(_mod),
+                        QueueRepeat.one => l10n.miniBarRepeatOne(_mod),
+                      },
+                      selected: music.repeat != QueueRepeat.off,
+                      onPressed: () => unawaited(controller.cycleRepeat()),
+                    ),
                   if (medium) ...[
                     const SizedBox(width: LumeSpacing.lg),
-                    if (full) ...[
+                    if (wide) ...[
                       Text(formatPlaybackTime(progress.position), style: time),
                       const SizedBox(width: LumeSpacing.md),
                     ],
@@ -177,7 +202,7 @@ class MiniBar extends ConsumerWidget {
                       ),
                     ),
                     const SizedBox(width: LumeSpacing.md),
-                    if (full) ...[
+                    if (wide) ...[
                       Text(formatPlaybackTime(progress.duration), style: time),
                       const SizedBox(width: LumeSpacing.md),
                     ],
@@ -187,6 +212,7 @@ class MiniBar extends ConsumerWidget {
                       onToggleMute: () =>
                           unawaited(playerController.toggleMute()),
                       onVolumeChanged: setVolume,
+                      alwaysOpen: wide,
                     ),
                   ] else
                     const SizedBox(width: LumeSpacing.xs),

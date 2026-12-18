@@ -301,8 +301,12 @@ Grid min width 168.
 44h: # / play-on-hover · title + artist · album · duration `mono`. Playing row title in `accent`, with a sound icon for the number; while paused the number itself is in `accent` (no pause icon, which would read as a button).
 
 ### Mini bar (music)
-72h bottom bar: art 48 · title/artist · ⏮ ⏯ ⏭ · seek · volume · equalizer (accent while on) · lyrics · queue.
-- Narrower than 900: no times or equalizer, song column 180.
+72h bottom bar: art 48 · title/artist · shuffle ⏮ ⏯ ⏭ repeat · seek · volume · equalizer · lyrics ·
+queue. Shuffle, repeat and the equalizer are accent while on; repeat-one shows the repeat icon with
+a 1 (UX-02).
+- 1100 and wider: times beside the seek bar, the volume slider stays open, song column 240.
+- Narrower than 1100: no times, the volume slider opens on hover, song column 180.
+- Narrower than 900: no equalizer, shuffle or repeat.
 - Narrower than 640: no seek bar or volume; a 2px accent progress line along the top, and
   the song column takes the free space.
 - Narrower than 420: Previous and Lyrics go too.
@@ -316,7 +320,7 @@ Grid min width 168.
   Phosphor's 256 grid): play (soft triangle), pause (two round bars), next, previous, and
   back/forward 10 s (an open ring with the number inside). Filled, so they read at a glance next
   to the outlined interface icons.
-- Lyrics are quotation marks, the equalizer is Phosphor's equalizer, the queue is a playlist.
+- Lyrics are a plain microphone (UX-02; the stage microphone is Artists), the equalizer is Phosphor's equalizer, the queue is a playlist.
 
 ## Accessibility
 - Every control has a `Semantics` label + tooltip with its shortcut.
