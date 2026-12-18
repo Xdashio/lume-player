@@ -105,10 +105,15 @@ class _SidebarState extends ConsumerState<Sidebar> {
       child: Stack(
         children: [
           Positioned.fill(
-            child: _SidebarContent(
-              currentPath: widget.currentPath,
-              collapsed: collapsed,
-              onToggle: () => toggleSidebar(ref, windowWidth),
+            // Rows' hover ink paints on the nearest Material: without this
+            // one it lands under the sidebar's own colour and never shows.
+            child: Material(
+              type: MaterialType.transparency,
+              child: _SidebarContent(
+                currentPath: widget.currentPath,
+                collapsed: collapsed,
+                onToggle: () => toggleSidebar(ref, windowWidth),
+              ),
             ),
           ),
           if (!collapsed)
@@ -437,7 +442,13 @@ class _GroupHeading extends StatelessWidget {
                       ),
               ),
             ),
-            if (action case final action?) action,
+            // The heading is all capitals, whose middle sits above the
+            // middle of mixed-case text: lift the button's glyph to it.
+            if (action case final action?)
+              Transform.translate(
+                offset: const Offset(0, -LumeSidebar.headingActionLift),
+                child: action,
+              ),
           ],
         ),
       ),
@@ -461,7 +472,9 @@ class _PlaylistArt extends StatelessWidget {
       width: LumeSidebar.playlistArt,
       height: LumeSidebar.playlistArt,
       decoration: BoxDecoration(
-        color: context.lume.tile,
+        // `tile` is the sidebar's own colour in light mode; the divider
+        // tint reads as a square in both modes.
+        color: context.lume.divider,
         borderRadius: BorderRadius.circular(LumeRadius.sm / 2),
       ),
       child: Icon(
@@ -537,6 +550,13 @@ class _NavItem extends StatelessWidget {
   final bool quiet;
   final VoidCallback onTap;
 
+  static const _iconSize = 18.0;
+
+  /// Where every row's label starts: just after an icon's glyph and the
+  /// usual gap.
+  static final double _textStart =
+      LumeSpacing.lg - LumeIcons.inset(_iconSize) + _iconSize + LumeSpacing.md;
+
   @override
   Widget build(BuildContext context) {
     final radius = BorderRadius.circular(LumeRadius.sm);
@@ -547,9 +567,12 @@ class _NavItem extends StatelessWidget {
         leading ??
         Icon(
           selected && icon != null ? LumeIcons.filled(icon!) : icon,
-          size: 18,
+          size: _iconSize,
           color: iconColor,
         );
+    final markStart = leading == null
+        ? LumeSpacing.lg - LumeIcons.inset(_iconSize)
+        : LumeSpacing.lg;
     final row = AnimatedContainer(
       duration: LumeMotion.durationOf(context, LumeMotion.fast),
       curve: LumeMotion.fastCurve,
@@ -558,7 +581,9 @@ class _NavItem extends StatelessWidget {
         color: selected ? context.lume.controlHover : null,
         borderRadius: radius,
       ),
+      // Content sits on the row's middle line, like the edge bar.
       child: Stack(
+        alignment: AlignmentDirectional.centerStart,
         children: [
           if (selected)
             Positioned(
@@ -578,14 +603,20 @@ class _NavItem extends StatelessWidget {
             Center(child: mark)
           else
             Padding(
-              padding: const EdgeInsets.only(
-                left: LumeSpacing.lg,
-                right: LumeSpacing.sm,
-              ),
+              // Phosphor draws a glyph 1/16 in from its box: start the box
+              // that much earlier, so the icon's left edge meets the group
+              // headings' text. A playlist's square starts on that edge.
+              padding: EdgeInsets.only(left: markStart, right: LumeSpacing.sm),
               child: Row(
                 children: [
-                  mark,
-                  const SizedBox(width: LumeSpacing.md),
+                  // Every label starts on one column, whatever its mark.
+                  SizedBox(
+                    width: _textStart - markStart,
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: mark,
+                    ),
+                  ),
                   Expanded(
                     child: Text(
                       label,

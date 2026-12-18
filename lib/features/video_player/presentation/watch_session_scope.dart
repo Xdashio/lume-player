@@ -2,15 +2,13 @@ import 'dart:async';
 import 'dart:ui' show AppExitResponse;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:lume/core/errors.dart';
 import 'package:lume/core/widgets/toast.dart';
 import 'package:lume/features/video_player/application/audio_output_watcher.dart';
 import 'package:lume/features/video_player/application/subtitle_style.dart';
 import 'package:lume/features/video_player/application/subtitle_sync.dart';
 import 'package:lume/features/video_player/application/watch_session.dart';
+import 'package:lume/features/video_player/presentation/sync_report_text.dart';
 import 'package:lume/features/video_player/presentation/time_format.dart';
-import 'package:lume/features/video_player/presentation/widgets/player_shortcuts.dart'
-    show formatOffset;
 import 'package:lume/l10n/generated/app_localizations.dart';
 import 'package:lume/services/sync_service.dart';
 import 'package:material_ui/material_ui.dart';
@@ -80,34 +78,16 @@ class _WatchSessionScopeState extends ConsumerState<WatchSessionScope> {
   /// Toast for a finished sync (docs/05 — SyncService flow, step 4 and 6).
   void _reportSync(SyncReport report) {
     final l10n = AppLocalizations.of(context);
-    final outcome = report.outcome;
-    if (outcome != null) {
-      final shift = outcome.shift;
-      unawaited(
-        showToast(
-          context,
-          shift == null
-              ? l10n.syncDone
-              : l10n.syncShifted(formatOffset(shift.inMilliseconds / 1000)),
-        ),
-      );
-      return;
-    }
-    final sync = ref.read(subtitleSyncProvider.notifier);
-    final message = switch (report.error?.code) {
-      LumeErrorCode.unsupportedFormat => l10n.syncImageSubtitles,
-      LumeErrorCode.noSubtitleSelected => l10n.syncNoSubtitle,
-      LumeErrorCode.toolMissing => l10n.syncToolsMissing,
-      _ => null,
-    };
-    if (message != null) {
+    final message = syncReportText(l10n, report);
+    if (!syncReportOffersRetry(report)) {
       unawaited(showToast(context, message));
       return;
     }
+    final sync = ref.read(subtitleSyncProvider.notifier);
     unawaited(
       showToast(
         context,
-        report.error?.cause is SyncNoMatch ? l10n.syncNoMatch : l10n.syncFailed,
+        message,
         actions: [
           if (report.mode == SyncMode.quick)
             (
