@@ -95,6 +95,57 @@ void main() {
       ]);
     });
 
+    test('reports its stages and how much sound it has read', () async {
+      final length = lines.last.$2 + 10;
+      tools.probe(duration: length);
+      final seen = <SyncProgress>[];
+      final log = <String>[];
+      final job = SyncService(tools: tools.locator, log: log.add).sync(
+        video: video,
+        input: SyncFile(late2),
+        mode: SyncMode.quick,
+        outDir: out,
+        onProgress: seen.add,
+      );
+      final outcome =
+          (await job.result as Success<SyncOutcome, LumeError>).value;
+      expect(outcome.ratio, 1);
+      expect(outcome.stretched, isFalse);
+      expect(seen.first.stage, SyncStage.preparing);
+      expect(seen.last.stage, SyncStage.matching);
+      final read = [
+        for (final s in seen)
+          if (s.stage == SyncStage.reading && s.fraction != null) s.fraction!,
+      ];
+      expect(read, isNotEmpty);
+      expect(read, orderedEquals([...read]..sort()));
+      expect(read.last, closeTo(1, 0.01));
+      // One line per stage, so a sync that goes wrong can be looked into.
+      expect(log.first, startsWith('start quick sync: video Movie.mkv'));
+      expect(log, contains(startsWith('quick sync: sound has 2 channels')));
+      expect(log, contains(startsWith('quick sync: read ')));
+      expect(log.last, startsWith('quick sync done in '));
+    });
+
+    test('a frame rate fix is reported as a stretch', () async {
+      const ratio = 25 / 23.976;
+      final spans = talk(5, count: 120);
+      tools.speechAt(spans, length: spans.last.$2 + 10);
+      final pal = p.join(work.path, 'Movie.pal.srt');
+      File(pal).writeAsStringSync(
+        srtOf([for (final (a, b) in spans) (a / ratio, b / ratio)]),
+      );
+      final outcome =
+          (await run(SyncFile(pal)) as Success<SyncOutcome, LumeError>).value;
+      expect(outcome.ratio, closeTo(ratio, 1e-9));
+      expect(outcome.stretched, isTrue);
+      final synced = parseCues(File(outcome.path).readAsStringSync());
+      expect(
+        (synced.last.start.inMilliseconds - spans.last.$1 * 1000).abs(),
+        lessThanOrEqualTo(60),
+      );
+    });
+
     test('listens to the audio track that is playing', () async {
       final job = service().sync(
         video: video,
@@ -108,7 +159,7 @@ void main() {
       expect(args, containsAllInOrder(['-map', '0:a:1?']));
     });
 
-    test('keeps only the centre channel of surround sound', () async {
+    test('reads the centre channel of surround sound', () async {
       tools.probe(channels: 6);
       expect(
         await run(SyncFile(late2)),
@@ -120,6 +171,28 @@ void main() {
         args[args.indexOf('-af') + 1],
         'atrim=start=0.000000,pan=mono|c0=FC,highpass=f=250,lowpass=f=3400',
       );
+    });
+
+    test('reads the front channels when the centre has no speech', () async {
+      tools
+        ..probe(channels: 6)
+        ..speechAt(lines, length: lines.last.$2 + 10, centre: false);
+      final log = <String>[];
+      final result = await run(
+        SyncFile(late2),
+        using: SyncService(tools: tools.locator, log: log.add),
+      );
+      final outcome = (result as Success<SyncOutcome, LumeError>).value;
+      expect(
+        (outcome.shift! + const Duration(seconds: 2)).inMilliseconds.abs(),
+        lessThanOrEqualTo(50),
+      );
+      expect(log, contains(contains('reading the front channels')));
+      final reads = [
+        for (final call in tools.calls) (call['args'] as List).cast<String>(),
+      ];
+      expect(reads, hasLength(2));
+      expect(reads.last[reads.last.indexOf('-af') + 1], contains('0.4*FL'));
     });
 
     test('starts the sound at the 0:00 the player shows', () async {

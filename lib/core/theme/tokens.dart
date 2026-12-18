@@ -790,6 +790,10 @@ abstract final class LumeSidebar {
   static const edgeBarWidth = 3.0;
   static const edgeBarHeight = 18.0;
 
+  /// How far a group heading's button (Playlists +) is lifted to sit on
+  /// the middle of the heading's capitals.
+  static const headingActionLift = 2.0;
+
   /// The grab area of the resize edge.
   static const resizeHandle = 6.0;
 
