@@ -177,9 +177,13 @@ class _AutoSync extends ConsumerWidget {
           children: [
             SizedBox.square(
               dimension: LumeSizes.panelRowIcon,
+              // A faint full ring under the moving arc, so the spinner
+              // reads as a circle centred on the text whatever the arc's
+              // angle (a short arc alone looks like a mark above the line).
               child: CircularProgressIndicator(
                 strokeWidth: 2,
                 color: context.lume.accentHover,
+                backgroundColor: context.lume.divider,
               ),
             ),
             const SizedBox(width: LumeSpacing.md),
