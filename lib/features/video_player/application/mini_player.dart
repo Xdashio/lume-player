@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/painting.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lume/services/settings_service.dart';
+import 'package:screen_retriever/screen_retriever.dart';
 import 'package:window_manager/window_manager.dart';
 
 /// Mini-player size when none was saved yet (docs/07 — Mini-player).
@@ -25,6 +26,10 @@ abstract interface class PlayerWindow {
   /// No title bar or frame while true.
   Future<void> setFrameless(bool value);
   Future<void> setMinimumSize(Size size);
+
+  /// The usable part (no panels or docks) of the screen the window is on,
+  /// or null when it can't be read.
+  Future<Rect?> screenArea();
 }
 
 /// [PlayerWindow] on the real window, through window_manager.
@@ -55,6 +60,27 @@ class WindowManagerPlayerWindow implements PlayerWindow {
 
   @override
   Future<void> setMinimumSize(Size size) => windowManager.setMinimumSize(size);
+
+  @override
+  Future<Rect?> screenArea() async {
+    try {
+      final window = await windowManager.getBounds();
+      final displays = await screenRetriever.getAllDisplays();
+      final areas = [
+        for (final display in displays)
+          (display.visiblePosition ?? Offset.zero) &
+              (display.visibleSize ?? display.size),
+      ];
+      for (final area in areas) {
+        if (area.contains(window.center)) return area;
+      }
+      final primary = await screenRetriever.getPrimaryDisplay();
+      return (primary.visiblePosition ?? Offset.zero) &
+          (primary.visibleSize ?? primary.size);
+    } on Object catch (_) {
+      return null;
+    }
+  }
 }
 
 final playerWindowProvider = Provider<PlayerWindow>(
@@ -62,16 +88,20 @@ final playerWindowProvider = Provider<PlayerWindow>(
 );
 
 /// Where a new mini-player goes: the saved place if there is one, else
-/// 400×225 in the bottom-right corner of the full window.
-Rect miniPlayerBoundsFor(Rect full, MiniPlayerBounds? saved) {
+/// 400×225 in the bottom-right corner of the [screen] the window is on
+/// (UX-03), or of the full window when the screen is unknown.
+Rect miniPlayerBoundsFor(Rect full, MiniPlayerBounds? saved, {Rect? screen}) {
+  final corner = screen ?? full;
   if (saved != null &&
       saved.width >= miniPlayerMinSize.width &&
       saved.height >= miniPlayerMinSize.height) {
-    return Rect.fromLTWH(saved.x, saved.y, saved.width, saved.height);
+    final place = Rect.fromLTWH(saved.x, saved.y, saved.width, saved.height);
+    // A place on a screen that is gone (unplugged monitor) is skipped.
+    if (screen == null || screen.overlaps(place)) return place;
   }
   return Rect.fromLTWH(
-    full.right - miniPlayerSize.width - miniPlayerMargin,
-    full.bottom - miniPlayerSize.height - miniPlayerMargin,
+    corner.right - miniPlayerSize.width - miniPlayerMargin,
+    corner.bottom - miniPlayerSize.height - miniPlayerMargin,
     miniPlayerSize.width,
     miniPlayerSize.height,
   );
@@ -111,10 +141,11 @@ class MiniPlayerController extends Notifier<bool> {
       final saved =
           (await ref.read(settingsServiceProvider).getMiniPlayerBounds())
               .valueOrNull;
+      final screen = await window.screenArea();
       state = true;
       await window.setFrameless(true);
       await window.setMinimumSize(miniPlayerMinSize);
-      await window.setBounds(miniPlayerBoundsFor(full, saved));
+      await window.setBounds(miniPlayerBoundsFor(full, saved, screen: screen));
       await window.setAlwaysOnTop(true);
     } finally {
       _busy = false;

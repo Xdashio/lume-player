@@ -2815,6 +2815,108 @@ abstract class AppLocalizations {
   /// **'{speed}×'**
   String videoMenuSpeedValue(String speed);
 
+  /// Video right-click menu: go fullscreen (UX-03).
+  ///
+  /// In en, this message translates to:
+  /// **'Fullscreen'**
+  String get videoMenuFullscreen;
+
+  /// Video right-click menu: leave fullscreen (UX-03).
+  ///
+  /// In en, this message translates to:
+  /// **'Exit fullscreen'**
+  String get videoMenuExitFullscreen;
+
+  /// Video right-click menu: shrink into the mini-player (UX-03).
+  ///
+  /// In en, this message translates to:
+  /// **'Mini-player'**
+  String get videoMenuMiniPlayer;
+
+  /// Video right-click menu: keep the window over others (UX-03).
+  ///
+  /// In en, this message translates to:
+  /// **'Always on top'**
+  String get videoMenuAlwaysOnTop;
+
+  /// Video right-click menu: opens the panel's Sync to audio page (UX-03).
+  ///
+  /// In en, this message translates to:
+  /// **'Sync subtitles to audio'**
+  String get videoMenuSyncToAudio;
+
+  /// Video right-click menu: shows the video file in the file manager (UX-03).
+  ///
+  /// In en, this message translates to:
+  /// **'Show in folder'**
+  String get videoMenuShowInFolder;
+
+  /// Control bar tooltip: the video before this one in its folder (UX-03).
+  ///
+  /// In en, this message translates to:
+  /// **'Previous video (Shift+N)'**
+  String get playerPreviousVideo;
+
+  /// Control bar tooltip: the video after this one in its folder (UX-03).
+  ///
+  /// In en, this message translates to:
+  /// **'Next video (N)'**
+  String get playerNextVideo;
+
+  /// End screen: play the video again from the start (UX-03).
+  ///
+  /// In en, this message translates to:
+  /// **'Replay'**
+  String get endReplay;
+
+  /// End screen: open the next episode now (UX-03).
+  ///
+  /// In en, this message translates to:
+  /// **'Next episode'**
+  String get endNextEpisode;
+
+  /// End screen: open the next video in the folder (UX-03).
+  ///
+  /// In en, this message translates to:
+  /// **'Next video'**
+  String get endNextVideo;
+
+  /// End screen: the next episode starts by itself after a countdown (UX-03).
+  ///
+  /// In en, this message translates to:
+  /// **'Starts in {seconds} s'**
+  String endUpNext(int seconds);
+
+  /// End screen: over the name of the video that starts next (UX-03).
+  ///
+  /// In en, this message translates to:
+  /// **'Up next'**
+  String get endUpNextLabel;
+
+  /// End screen: over the name of the video that ended, when nothing follows it (UX-03).
+  ///
+  /// In en, this message translates to:
+  /// **'Finished'**
+  String get endFinished;
+
+  /// End screen: stop the next episode from starting by itself (UX-03).
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get endCancel;
+
+  /// Note when B is pressed but the video has one audio track (UX-03).
+  ///
+  /// In en, this message translates to:
+  /// **'Only one audio track'**
+  String get osdOneAudioTrack;
+
+  /// Note when B is pressed but the video has no sound (UX-03).
+  ///
+  /// In en, this message translates to:
+  /// **'No audio track'**
+  String get osdNoAudioTrack;
+
   /// Settings → Appearance (P8-07).
   ///
   /// In en, this message translates to:

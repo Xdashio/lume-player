@@ -56,6 +56,7 @@ dependencies:
   path_provider: ^2.1.6
   riverpod: ^3.5.0
   riverpod_annotation: ^4.0.8
+  screen_retriever: ^0.2.0
   sqlite3_flutter_libs: ^0.6.0+eol
   win32: ^6.4.0
   window_manager: ^0.4.2

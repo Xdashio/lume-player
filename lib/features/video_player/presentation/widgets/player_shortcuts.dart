@@ -6,11 +6,12 @@ import 'package:lume/features/video_player/application/folder_playlist.dart';
 import 'package:lume/features/video_player/application/watch_session.dart';
 import 'package:lume/features/video_player/presentation/time_format.dart';
 import 'package:lume/features/video_player/presentation/track_labels.dart';
+import 'package:lume/features/video_player/presentation/widgets/player_top_bar.dart'
+    show videoName;
 import 'package:lume/l10n/generated/app_localizations.dart';
 import 'package:lume/services/player_controller.dart';
 import 'package:lume/services/player_state.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:path/path.dart' as p;
 
 // ------------------------------------------------------------------ intents
 
@@ -352,10 +353,18 @@ class PlayerShortcuts extends ConsumerWidget {
       CycleAudioIntent: on<CycleAudioIntent>(
         (_) => run(() async {
           final track = await controller.cycleAudioTrack();
-          if (track != null) {
-            onMessage(l10n.osdAudioTrack(audioName(track.id, track.name)));
-            await ref.read(watchSessionProvider.notifier).rememberAudio();
+          if (track == null) {
+            // Nothing to switch to: say so rather than nothing (UX-03).
+            final count = read().tracks.audio
+                .where((t) => int.tryParse(t.id) != null)
+                .length;
+            onMessage(
+              count == 0 ? l10n.osdNoAudioTrack : l10n.osdOneAudioTrack,
+            );
+            return;
           }
+          onMessage(l10n.osdAudioTrack(audioName(track.id, track.name)));
+          await ref.read(watchSessionProvider.notifier).rememberAudio();
         }),
       ),
       SubtitleOffsetIntent: on<SubtitleOffsetIntent>(
@@ -384,7 +393,7 @@ class PlayerShortcuts extends ConsumerWidget {
               .step(next: i.next);
           final path = step.path;
           if (step.outcome == FolderStepOutcome.opened && path != null) {
-            final name = p.basenameWithoutExtension(path);
+            final name = videoName(l10n, path);
             onMessage(
               i.next ? l10n.osdNextVideo(name) : l10n.osdPreviousVideo(name),
             );

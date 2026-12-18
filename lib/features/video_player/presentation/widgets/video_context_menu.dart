@@ -13,12 +13,20 @@ import 'package:lume/services/player_controller.dart';
 import 'package:lume/services/player_state.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Right-click on the video (docs/08 — Mouse): subtitles, audio, speed and
-/// screenshot. The mini-player item comes with the mini-player (P8-01).
+/// Right-click on the video (docs/08 — Mouse): subtitles, audio, speed,
+/// then Fullscreen, Mini-player and Always on top, then Sync subtitles to
+/// audio, Screenshot and Show in folder (UX-03).
 class VideoContextMenu extends ConsumerStatefulWidget {
   const VideoContextMenu({
     required this.child,
     required this.onScreenshot,
+    this.isFullscreen = false,
+    this.onToggleFullscreen,
+    this.onMiniPlayer,
+    this.alwaysOnTop = false,
+    this.onToggleAlwaysOnTop,
+    this.onSyncToAudio,
+    this.onShowInFolder,
     super.key,
   });
 
@@ -26,6 +34,21 @@ class VideoContextMenu extends ConsumerStatefulWidget {
 
   /// Saves a screenshot, as the S key does.
   final VoidCallback onScreenshot;
+
+  /// Whether the window is fullscreen now: the item reads Exit fullscreen.
+  final bool isFullscreen;
+  final VoidCallback? onToggleFullscreen;
+  final VoidCallback? onMiniPlayer;
+
+  /// Whether the window stays over others now (ticked).
+  final bool alwaysOnTop;
+  final VoidCallback? onToggleAlwaysOnTop;
+
+  /// Opens the panel on Sync to audio.
+  final VoidCallback? onSyncToAudio;
+
+  /// Shows the video in the file manager; null for a stream.
+  final VoidCallback? onShowInFolder;
 
   @override
   ConsumerState<VideoContextMenu> createState() => _VideoContextMenuState();
@@ -73,6 +96,39 @@ class _VideoContextMenuState extends ConsumerState<VideoContextMenu> {
           ],
         ),
         const LumeMenuDivider(),
+        if (widget.onToggleFullscreen case final toggle?)
+          LumeMenuItem(
+            id: 'video-menu-fullscreen',
+            icon: widget.isFullscreen ? LumeIcons.minimize : LumeIcons.maximize,
+            shortcut: const SingleActivator(LogicalKeyboardKey.keyF),
+            label: widget.isFullscreen
+                ? l10n.videoMenuExitFullscreen
+                : l10n.videoMenuFullscreen,
+            onSelected: toggle,
+          ),
+        if (widget.onMiniPlayer case final mini?)
+          LumeMenuItem(
+            id: 'video-menu-mini-player',
+            icon: LumeIcons.pictureInPicture2,
+            shortcut: const SingleActivator(LogicalKeyboardKey.keyP),
+            label: l10n.videoMenuMiniPlayer,
+            onSelected: mini,
+          ),
+        if (widget.onToggleAlwaysOnTop case final onTop?)
+          LumeMenuItem(
+            id: 'video-menu-always-on-top',
+            label: l10n.videoMenuAlwaysOnTop,
+            selected: widget.alwaysOnTop,
+            onSelected: onTop,
+          ),
+        const LumeMenuDivider(),
+        if (widget.onSyncToAudio case final sync?)
+          LumeMenuItem(
+            id: 'video-menu-sync',
+            icon: LumeIcons.audioLines,
+            label: l10n.videoMenuSyncToAudio,
+            onSelected: sync,
+          ),
         LumeMenuItem(
           id: 'video-menu-screenshot',
           icon: LumeIcons.camera,
@@ -80,6 +136,13 @@ class _VideoContextMenuState extends ConsumerState<VideoContextMenu> {
           label: l10n.videoMenuScreenshot,
           onSelected: widget.onScreenshot,
         ),
+        if (widget.onShowInFolder case final reveal?)
+          LumeMenuItem(
+            id: 'video-menu-show-in-folder',
+            icon: LumeIcons.folderOpen,
+            label: l10n.videoMenuShowInFolder,
+            onSelected: reveal,
+          ),
       ],
       child: widget.child,
     );

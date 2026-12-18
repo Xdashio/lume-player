@@ -177,6 +177,7 @@ void main() {
           ProviderContainer(
               overrides: [
                 playerEngineProvider.overrideWithValue(engine),
+                upNextDelayProvider.overrideWithValue(Duration.zero),
                 screenshotDirProvider.overrideWithValue(
                   p.join(dir.path, 'Lume'),
                 ),
@@ -242,32 +243,128 @@ void main() {
       expect((await folder().step(next: true)).outcome, FolderStepOutcome.none);
     });
 
-    test('the end of an episode starts the next one', () async {
+    test(
+      'the end of an episode counts down, then starts the next one',
+      () async {
+        final e1 = file('Show S01E01.mkv');
+        final e2 = file('Show S01E02.mkv');
+        await playing([e1]);
+        engine.emit(const EngineEvent.completed());
+        await settle();
+        final end = container.read(folderPlaylistProvider);
+        expect(end?.next, e2);
+        expect(end?.startsAt, isNotNull, reason: 'counts down (UX-03)');
+        await settle();
+        await settle();
+        expect(calls().where((c) => c.startsWith('open')), [
+          'open([[$e2], 0])',
+        ]);
+        expect(container.read(folderPlaylistProvider), isNull);
+      },
+    );
+
+    test('Cancel keeps the next episode waiting for a press', () async {
+      container.dispose();
+      container = ProviderContainer(
+        overrides: [
+          playerEngineProvider.overrideWithValue(engine),
+          upNextDelayProvider.overrideWithValue(const Duration(hours: 1)),
+        ],
+      )..read(folderPlaylistProvider);
       final e1 = file('Show S01E01.mkv');
       final e2 = file('Show S01E02.mkv');
       await playing([e1]);
       engine.emit(const EngineEvent.completed());
       await settle();
-      await settle();
+      folder().cancelUpNext();
+      expect(container.read(folderPlaylistProvider)?.startsAt, isNull);
+      expect(container.read(folderPlaylistProvider)?.next, e2);
+
+      await folder().playNext();
       expect(calls().where((c) => c.startsWith('open')), ['open([[$e2], 0])']);
     });
 
-    test('a film stops at the end', () async {
+    test('a film stops at the end and offers the next video', () async {
       final a = file('Arrival (2016).mkv');
-      file('Blade Runner (1982).mkv');
+      final b = file('Blade Runner (1982).mkv');
       await playing([a]);
       engine.emit(const EngineEvent.completed());
       await settle();
       await settle();
       expect(calls().where((c) => c.startsWith('open')), isEmpty);
+      final end = container.read(folderPlaylistProvider);
+      expect(end?.next, b);
+      expect(end?.startsAt, isNull);
     });
 
-    test('the last episode stops at the end', () async {
+    test('the last episode stops at the end with nothing next', () async {
       final e1 = file('Show S01E01.mkv');
       await playing([e1]);
       engine.emit(const EngineEvent.completed());
       await settle();
       expect(calls().where((c) => c.startsWith('open')), isEmpty);
+      expect(container.read(folderPlaylistProvider)?.media, e1);
+      expect(container.read(folderPlaylistProvider)?.next, isNull);
+    });
+
+    test('playing again clears the end', () async {
+      final e1 = file('Show S01E01.mkv');
+      await playing([e1]);
+      engine.emit(const EngineEvent.completed());
+      await settle();
+      engine.emit(const EngineEvent.playing(true));
+      await settle();
+      expect(container.read(folderPlaylistProvider), isNull);
+    });
+
+    test('a skip past the end while paused still ends it (UX-03)', () async {
+      final a = file('Arrival (2016).mkv');
+      final b = file('Blade Runner (1982).mkv');
+      await playing([a]);
+      // mpv holds the last frame and sends no end event.
+      engine.emit(
+        const EngineEvent.position(
+          Duration(minutes: 19, seconds: 59, milliseconds: 900),
+        ),
+      );
+      await Future<void>.delayed(
+        atEndWait + positionThrottle + const Duration(milliseconds: 150),
+      );
+      expect(container.read(folderPlaylistProvider)?.next, b);
+    });
+
+    test('passing near the end while playing waits for the end', () async {
+      final a = file('Arrival (2016).mkv');
+      file('Blade Runner (1982).mkv');
+      await playing([a]);
+      engine
+        ..emit(const EngineEvent.playing(true))
+        ..emit(
+          const EngineEvent.position(
+            Duration(minutes: 19, seconds: 59, milliseconds: 900),
+          ),
+        );
+      await settle();
+      engine.emit(const EngineEvent.position(Duration(minutes: 5)));
+      await Future<void>.delayed(
+        atEndWait + positionThrottle + const Duration(milliseconds: 150),
+      );
+      expect(container.read(folderPlaylistProvider), isNull);
+    });
+
+    test('previous and next buttons follow the folder', () async {
+      final a = file('a.mkv');
+      final b = file('b.mkv');
+      await playing([a]);
+      expect(container.read(videoNeighboursProvider), (
+        previous: false,
+        next: true,
+      ));
+      await playing([b]);
+      expect(container.read(videoNeighboursProvider), (
+        previous: true,
+        next: false,
+      ));
     });
 
     test('screenshot saves a PNG named after the video', () async {
@@ -293,6 +390,7 @@ void main() {
     late ProviderContainer container;
     late List<String> messages;
     late int screenshots;
+    late List<String> actions;
     late AppDatabase db;
 
     List<String> calls() => engine.calls.map((c) => c.toString()).toList();
@@ -311,6 +409,7 @@ void main() {
       );
       messages = [];
       screenshots = 0;
+      actions = [];
     });
 
     tearDown(() async {
@@ -335,6 +434,11 @@ void main() {
                 onScreenshot: () => screenshots++,
                 child: VideoContextMenu(
                   onScreenshot: () => screenshots++,
+                  onToggleFullscreen: () => actions.add('fullscreen'),
+                  onMiniPlayer: () => actions.add('mini'),
+                  onToggleAlwaysOnTop: () => actions.add('on top'),
+                  onSyncToAudio: () => actions.add('sync'),
+                  onShowInFolder: () => actions.add('folder'),
                   child: const SizedBox.expand(),
                 ),
               ),
@@ -345,7 +449,15 @@ void main() {
       await tester.pump();
     }
 
-    Future<void> load(WidgetTester tester, String path) async {
+    Future<void> load(
+      WidgetTester tester,
+      String path, {
+      List<AudioTrack> audio = const [
+        AudioTrack('auto', null, null),
+        AudioTrack('1', null, 'jpn'),
+        AudioTrack('2', 'Commentary', 'eng'),
+      ],
+    }) async {
       // The app keeps both alive while the player shows.
       container
         ..read(folderPlaylistProvider)
@@ -354,14 +466,10 @@ void main() {
         ..emit(EngineEvent.playlist(Playlist([Media(path)])))
         ..emit(const EngineEvent.duration(Duration(minutes: 10)))
         ..emit(
-          const EngineEvent.tracks(
+          EngineEvent.tracks(
             Tracks(
-              audio: [
-                AudioTrack('auto', null, null),
-                AudioTrack('1', null, 'jpn'),
-                AudioTrack('2', 'Commentary', 'eng'),
-              ],
-              subtitle: [
+              audio: audio,
+              subtitle: const [
                 SubtitleTrack('auto', null, null),
                 SubtitleTrack('no', null, null),
                 SubtitleTrack('1', null, 'eng'),
@@ -423,6 +531,44 @@ void main() {
       await tester.pumpAndSettle();
       expect(screenshots, 1);
       expect(find.text('Speed'), findsNothing);
+    });
+
+    testWidgets('the menu also has window, sync and folder items (UX-03)', (
+      tester,
+    ) async {
+      await pump(tester);
+      for (final (key, action) in [
+        ('video-menu-fullscreen', 'fullscreen'),
+        ('video-menu-mini-player', 'mini'),
+        ('video-menu-always-on-top', 'on top'),
+        ('video-menu-sync', 'sync'),
+        ('video-menu-show-in-folder', 'folder'),
+      ]) {
+        await rightClick(tester);
+        await tester.tap(find.byKey(ValueKey(key)));
+        await tester.pumpAndSettle();
+        expect(actions.last, action);
+      }
+      expect(actions, hasLength(5));
+    });
+
+    testWidgets('B with one audio track says so (UX-03)', (tester) async {
+      final a = File(p.join(dir.path, 'a.mkv'))..writeAsStringSync('x');
+      await pump(tester);
+      await load(
+        tester,
+        a.path,
+        audio: const [
+          AudioTrack('auto', null, null),
+          AudioTrack('1', null, 'eng'),
+        ],
+      );
+      await tester.runAsync(() async {
+        await tester.sendKeyEvent(LogicalKeyboardKey.keyB);
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+      });
+      await tester.pump();
+      expect(messages, ['Only one audio track']);
     });
 
     testWidgets('speed from the menu', (tester) async {

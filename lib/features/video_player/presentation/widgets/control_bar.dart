@@ -31,6 +31,8 @@ class ControlBar extends StatelessWidget {
     required this.onToggleMute,
     required this.onToggleFullscreen,
     this.onMiniPlayer,
+    this.onPrevious,
+    this.onNext,
     this.onSubtitles,
     this.onSettings,
     this.subtitlesActive = false,
@@ -52,6 +54,11 @@ class ControlBar extends StatelessWidget {
   final VoidCallback onToggleMute;
   final VoidCallback onToggleFullscreen;
   final VoidCallback? onMiniPlayer;
+
+  /// The video before and after this one (UX-03). Both buttons show when
+  /// either is set; the missing one stays inert.
+  final VoidCallback? onPrevious;
+  final VoidCallback? onNext;
   final VoidCallback? onSubtitles;
   final VoidCallback? onSettings;
 
@@ -114,6 +121,22 @@ class ControlBar extends StatelessWidget {
                 tooltip: state.playing ? l10n.playerPause : l10n.playerPlay,
                 onPressed: onPlayPause,
               ),
+              if (onPrevious != null || onNext != null) ...[
+                gap,
+                ControlButton(
+                  key: const ValueKey('control-previous'),
+                  icon: LumeIcons.skipBack,
+                  tooltip: l10n.playerPreviousVideo,
+                  onPressed: onPrevious,
+                ),
+                gap,
+                ControlButton(
+                  key: const ValueKey('control-next'),
+                  icon: LumeIcons.skipForward,
+                  tooltip: l10n.playerNextVideo,
+                  onPressed: onNext,
+                ),
+              ],
               gap,
               ControlButton(
                 icon: LumeIcons.back10,

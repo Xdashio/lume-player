@@ -17,6 +17,7 @@ class _Calls {
   int fullscreen = 0;
   int subtitles = 0;
   int settings = 0;
+  int next = 0;
   final seeks = <Duration>[];
   final relative = <int>[];
   final volumes = <double>[];
@@ -29,6 +30,7 @@ Future<_Calls> _pump(
   bool withPanelButtons = false,
   bool subtitlesActive = false,
   bool withMiniPlayer = false,
+  bool withNext = false,
 }) async {
   final calls = _Calls();
   await tester.pumpWidget(
@@ -52,6 +54,7 @@ Future<_Calls> _pump(
             onSettings: withPanelButtons ? () => calls.settings++ : null,
             subtitlesActive: subtitlesActive,
             onMiniPlayer: withMiniPlayer ? () {} : null,
+            onNext: withNext ? () => calls.next++ : null,
           ),
         ),
       ),
@@ -73,6 +76,31 @@ SeekBarPainter _painter(WidgetTester tester) {
 
 void main() {
   group('buttons', () {
+    testWidgets('previous and next show only with a video beside this one '
+        '(UX-03)', (tester) async {
+      await _pump(tester);
+      expect(find.byKey(const ValueKey('control-next')), findsNothing);
+
+      final calls = await _pump(tester, withNext: true);
+      expect(find.byKey(const ValueKey('control-previous')), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('control-previous')));
+      await tester.tap(find.byKey(const ValueKey('control-next')));
+      expect(calls.next, 1, reason: 'previous is inert on the first video');
+      Color iconColour(String key) => tester
+          .widget<Icon>(
+            find.descendant(
+              of: find.byKey(ValueKey(key)),
+              matching: find.byType(Icon),
+            ),
+          )
+          .color!;
+      expect(
+        iconColour('control-previous'),
+        isNot(iconColour('control-next')),
+        reason: 'nothing before the first video: dimmed',
+      );
+    });
+
     testWidgets('play shows while paused, pause while playing', (tester) async {
       await _pump(tester);
       expect(find.byTooltip('Play (Space)'), findsOneWidget);

@@ -46,7 +46,7 @@ label (about 15:1). This replaces P8-04's `accentFill`.
 | `warning` | `#E8C547` | 11.1 | yellow, kept apart from the amber accent |
 | `danger` | `#F07067` | 6.4 / 5.7 | |
 | `segmentSelected` | `#333333` | – | selected segment, `textPrimary` text |
-| `scrim` | gradient `#000` 0%→70% | – | top/bottom of video behind controls |
+| `scrim` | gradient `#000` 0%→70% (bottom); top 80%→45%→0% so the title reads on bright video (UX-03) | – | top/bottom of video behind controls |
 
 ### Light palette (P8-07, ADR 0005; Lamp in D-02)
 Used by Home, Music, Queue, Settings, the mini bar, Now Playing and dialogs when the

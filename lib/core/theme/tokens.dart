@@ -94,12 +94,17 @@ abstract final class LumeColors {
   /// Outline drawn around subtitle text (Subtitle style page).
   static const subtitleOutline = Color(0xFF000000);
 
-  /// Scrim behind the top of the video controls — `#000` 0%→70%.
+  /// Scrim behind the top bar — `#000` 80%→45%→0%, so the back arrow and
+  /// title read on a bright picture (UX-03).
   static const scrimTop = LinearGradient(
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,
-    colors: [Color(0xB3000000), Color(0x00000000)],
+    colors: [Color(0xCC000000), Color(0x73000000), Color(0x00000000)],
+    stops: [0, 0.45, 1],
   );
+
+  /// Over the last frame behind the end screen (UX-03).
+  static const endScreenScrim = Color(0xB3000000);
 
   /// Scrim behind the bottom of the video controls — `#000` 0%→70%.
   static const scrimBottom = LinearGradient(
@@ -336,6 +341,9 @@ abstract final class LumeSizes {
 
   /// Scrim height behind the top bar and the control bar.
   static const scrimHeight = 180.0;
+
+  /// Widest the end screen's text and buttons run (UX-03).
+  static const endScreenWidth = 560.0;
 
   /// Space under subtitles with the controls hidden.
   static const subtitleBottom = 48.0;

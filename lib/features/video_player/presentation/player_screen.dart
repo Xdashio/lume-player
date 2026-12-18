@@ -4,6 +4,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lume/core/shell/nav_history.dart';
 import 'package:lume/core/theme/tokens.dart';
+import 'package:lume/core/widgets/scrim.dart';
 import 'package:lume/core/widgets/toast.dart';
 import 'package:lume/features/home/application/recent_controller.dart'
     show fileManagerProvider;
@@ -18,9 +19,11 @@ import 'package:lume/features/video_player/presentation/panel/audio_page.dart'
     show formatAudioDelay, outputName;
 import 'package:lume/features/video_player/presentation/panel/floating_panel.dart';
 import 'package:lume/features/video_player/presentation/panel/panel_home.dart';
+import 'package:lume/features/video_player/presentation/panel/subtitle_sync_page.dart';
 import 'package:lume/features/video_player/presentation/panel/subtitles_page.dart';
 import 'package:lume/features/video_player/presentation/widgets/auto_hide.dart';
 import 'package:lume/features/video_player/presentation/widgets/control_bar.dart';
+import 'package:lume/features/video_player/presentation/widgets/end_screen.dart';
 import 'package:lume/features/video_player/presentation/widgets/mini_player_view.dart';
 import 'package:lume/features/video_player/presentation/widgets/open_failed_view.dart';
 import 'package:lume/features/video_player/presentation/widgets/player_osd.dart';
@@ -64,6 +67,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
   final _osd = OsdController();
   bool _isFullscreen = false;
   bool _panelOpen = false;
+  bool _alwaysOnTop = false;
 
   /// Which page the panel opened on: the gear opens [PanelStart.home],
   /// the CC button [PanelStart.subtitles] (P8-08).
@@ -248,9 +252,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
     final fade = LumeMotion.durationOf(context, LumeMotion.base);
     // Lets mpv draw styled ASS and image subtitles (P3-04), and keeps the
     // folder playlist listening for the end of an episode.
-    ref
-      ..watch(subtitleRendererProvider)
-      ..watch(folderPlaylistProvider);
+    ref.watch(subtitleRendererProvider);
     ref.listen(sleepTimerProvider, (_, timer) {
       if (timer.fired) _osd.show(l10n.osdSleepPaused);
     });
@@ -334,11 +336,55 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
     );
   }
 
+  /// Control bar ⏮ ⏭: the video before or after this one, as N and
+  /// Shift+N do.
+  void _step({required bool next}) {
+    unawaited(() async {
+      final step = await ref
+          .read(folderPlaylistProvider.notifier)
+          .step(next: next);
+      final path = step.path;
+      if (!mounted || path == null) return;
+      final l10n = AppLocalizations.of(context);
+      final name = videoName(l10n, path);
+      _osd.show(next ? l10n.osdNextVideo(name) : l10n.osdPreviousVideo(name));
+    }());
+  }
+
+  /// End screen Replay: from the start again.
+  void _replay() {
+    unawaited(() async {
+      await _controller.seek(Duration.zero);
+      await _controller.play();
+    }());
+  }
+
+  /// Right-click Always on top.
+  Future<void> _toggleAlwaysOnTop() async {
+    final next = !_alwaysOnTop;
+    try {
+      await windowManager.setAlwaysOnTop(next);
+      if (mounted) setState(() => _alwaysOnTop = next);
+    } on Object catch (_) {
+      // Window manager unavailable (e.g. tests): stay as we are.
+    }
+  }
+
+  /// Right-click Show in folder: the video in the file manager.
+  void _showInFolder(String media) {
+    final path = media.startsWith('file://')
+        ? Uri.parse(media).toFilePath()
+        : media;
+    unawaited(ref.read(fileManagerProvider).reveal(path));
+  }
+
   Widget _buildScreen(
     PlayerState player,
     AppLocalizations l10n,
     Duration fade,
   ) {
+    final end = ref.watch(folderPlaylistProvider);
+    final ended = end != null && end.media == player.media;
     return AutoHide(
       // Controls stay up while the panel is open.
       active: player.playing && !_panelOpen && !player.openFailed,
@@ -366,6 +412,20 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
                   onBack: () => leaveToPreviousPage(ref, context),
                 ),
 
+              // The video played to its end (UX-03): Replay, the next one.
+              if (ended && !player.openFailed)
+                EndScreen(
+                  end: end,
+                  onReplay: _replay,
+                  onNext: () => unawaited(
+                    ref.read(folderPlaylistProvider.notifier).playNext(),
+                  ),
+                  onCancel: ref
+                      .read(folderPlaylistProvider.notifier)
+                      .cancelUpNext,
+                  onBack: () => unawaited(_leave()),
+                ),
+
               // Layers 2-4: scrims, top bar, control bar - fade together.
               IgnorePointer(
                 ignoring: !visible,
@@ -380,7 +440,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
                       PlayerTopBar(
                         backTooltip: l10n.playerBack,
                         onBack: _leave,
-                        title: pausedTitle(player),
+                        title: ended ? null : pausedTitle(player, l10n),
                       ),
                       // Nothing to control when the file can't play.
                       if (!player.openFailed) _buildControlBar(player),
@@ -410,6 +470,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
                     home: switch (_panelStart) {
                       PanelStart.home => panelHomePage(),
                       PanelStart.subtitles => subtitlesPage(l10n),
+                      PanelStart.sync => subtitleSyncPage(l10n),
                     },
                     semanticLabel: l10n.panelTitle,
                   ),
@@ -430,6 +491,18 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
       onPointerSignal: _onVideoWheel,
       child: VideoContextMenu(
         onScreenshot: _takeScreenshot,
+        isFullscreen: _isFullscreen,
+        onToggleFullscreen: () => unawaited(_toggleFullscreen()),
+        onMiniPlayer: () => unawaited(_toggleMiniPlayer()),
+        alwaysOnTop: _alwaysOnTop,
+        onToggleAlwaysOnTop: () => unawaited(_toggleAlwaysOnTop()),
+        onSyncToAudio: () => setState(() {
+          _panelOpen = true;
+          _panelStart = PanelStart.sync;
+        }),
+        onShowInFolder: isLocalFile(player.media)
+            ? () => _showInFolder(player.media!)
+            : null,
         child: GestureDetector(
           onTap: () => unawaited(_controller.playOrPause()),
           onDoubleTap: () => unawaited(_toggleFullscreen()),
@@ -462,9 +535,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
             child: SizedBox(
               height: LumeSizes.scrimHeight,
               width: double.infinity,
-              child: DecoratedBox(
-                decoration: BoxDecoration(gradient: LumeColors.scrimTop),
-              ),
+              child: LumeScrim(gradient: LumeColors.scrimTop),
             ),
           ),
           Align(
@@ -472,9 +543,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
             child: SizedBox(
               height: LumeSizes.scrimHeight,
               width: double.infinity,
-              child: DecoratedBox(
-                decoration: BoxDecoration(gradient: LumeColors.scrimBottom),
-              ),
+              child: LumeScrim(gradient: LumeColors.scrimBottom),
             ),
           ),
         ],
@@ -483,6 +552,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
   }
 
   Widget _buildControlBar(PlayerState player) {
+    final neighbours = ref.watch(videoNeighboursProvider);
     return Align(
       alignment: Alignment.bottomCenter,
       child: SafeArea(
@@ -499,6 +569,8 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
           onSubtitles: () => _openPanel(PanelStart.subtitles),
           onSettings: _togglePanel,
           onMiniPlayer: () => unawaited(_toggleMiniPlayer()),
+          onPrevious: neighbours.previous ? () => _step(next: false) : null,
+          onNext: neighbours.next ? () => _step(next: true) : null,
           subtitlesActive: _panelOpen && _panelStart == PanelStart.subtitles,
           settingsActive: _panelOpen && _panelStart == PanelStart.home,
         ),
@@ -507,11 +579,20 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
   }
 }
 
-/// The page the floating panel opens on.
-enum PanelStart { home, subtitles }
+/// The page the floating panel opens on: the gear's home, the CC
+/// button's Subtitles, or Sync to audio from the right-click menu.
+enum PanelStart { home, subtitles, sync }
 
 /// The panel after a press of the button for [pressed] while it shows
 /// [open] (`null` = closed): the same button closes it, the other button
 /// switches it to its page (P8-08). Returns `null` when the panel closes.
 PanelStart? panelAfterPress(PanelStart? open, PanelStart pressed) =>
     open == pressed ? null : pressed;
+
+/// Whether [media] is a file on this computer (a path or file:// URI), so
+/// Show in folder can find it. Streams and URLs aren't.
+bool isLocalFile(String? media) {
+  if (media == null || media.isEmpty) return false;
+  final scheme = RegExp('^([a-zA-Z][a-zA-Z0-9+.-]+)://').firstMatch(media);
+  return scheme == null || scheme.group(1)!.toLowerCase() == 'file';
+}
