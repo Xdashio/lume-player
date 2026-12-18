@@ -148,7 +148,15 @@ screen, the video shows "This is how subtitles will look".
   with the year under each, then Most played (the top 5 played songs, one column) and All songs.
   On a wide window All songs runs in two columns. Under 800 px tall the header art is 144 px, so the
   shelf shows without scrolling (UX-08).
-- **Playlists:** list + "New playlist"; detail with drag reorder; import/export .m3u.
+- **Playlists (UX-09):** a grid of cards like Albums, each with a mosaic of its first four
+  different covers, a hover Play and its "…" menu; "New playlist" (filled) and "Import .m3u" above.
+  New playlist opens the playlist straight away. The detail page says "Playlist" above the name,
+  labels its columns, keeps drag reorder and import/export .m3u. An empty playlist shows a
+  "Find songs to add" box: type, then Add a song in place; the box stays under the list after that.
+- **Sidebar playlists (UX-09):** each playlist row shows its cover mosaic. Collapsed, the sidebar
+  keeps a Playlists icon and a New playlist "+", and its tooltips open beside the icon, not over it.
+- **Dialogs (UX-09):** a darker scrim behind every dialog; the playlist name field has a visible
+  border and a filled confirm button.
   Import reads UTF-8 (BOM or not), UTF-16 with a BOM, else Latin-1; takes
   `file://` entries; on Windows matches library paths in any letter case.
 - **Context menu (track):** Play · Play next · Add to queue · Add to playlist › · Go to album · Go to artist · Show in folder.

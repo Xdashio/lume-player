@@ -1473,9 +1473,38 @@
   "@musicPlaylistEmpty": {
     "description": "Playlist page with no songs in it."
   },
-  "musicPlaylistEmptyBody": "Right-click a song and choose “Add to playlist”.",
+  "musicPlaylistEmptyBody": "Find songs below, or right-click a song anywhere and choose “Add to playlist”.",
   "@musicPlaylistEmptyBody": {
     "description": "Playlist page with no songs in it: text under the heading."
+  },
+  "musicPlaylistEyebrow": "Playlist",
+  "@musicPlaylistEyebrow": {
+    "description": "Small label over one playlist's name on its page."
+  },
+  "musicFindSongs": "Find songs to add",
+  "@musicFindSongs": {
+    "description": "Heading over the search box under a playlist."
+  },
+  "musicFindSongsHint": "Search your songs",
+  "@musicFindSongsHint": {
+    "description": "Hint in that search box."
+  },
+  "musicFindNothing": "No songs match “{query}”.",
+  "@musicFindNothing": {
+    "description": "When the playlist finder finds nothing.",
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "musicFindAdd": "Add",
+  "@musicFindAdd": {
+    "description": "Button that adds a found song to the playlist."
+  },
+  "musicFindAdded": "Added",
+  "@musicFindAdded": {
+    "description": "Shown in place of Add for a song already in the playlist."
   },
   "musicPlay": "Play",
   "musicPause": "Pause",
@@ -1532,6 +1561,15 @@
       "album": {
         "type": "String",
         "example": "Dry Season"
+      }
+    }
+  },
+  "musicPlayPlaylist": "Play {name}",
+  "@musicPlayPlaylist": {
+    "description": "Label of the round Play on a playlist card.",
+    "placeholders": {
+      "name": {
+        "type": "String"
       }
     }
   },

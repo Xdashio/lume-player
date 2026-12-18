@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:lume/core/theme/lume_icons.dart';
 import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
+import 'package:lume/core/widgets/album_art.dart';
 import 'package:lume/core/widgets/focus_ring.dart';
 import 'package:lume/core/widgets/lume_mark.dart';
 import 'package:lume/features/music_library/application/library_views.dart';
@@ -188,6 +189,13 @@ class _SidebarContent extends ConsumerWidget {
       context.go('/music');
     }
 
+    Future<void> newPlaylist() async {
+      final created = await createPlaylistFlow(context, ref);
+      if (created != null && context.mounted) {
+        context.go('/music/playlist/${created.id}');
+      }
+    }
+
     final toggle = IconButton(
       key: const Key('sidebar-toggle'),
       tooltip: collapsed ? l10n.sidebarExpand : l10n.sidebarCollapse,
@@ -281,22 +289,34 @@ class _SidebarContent extends ConsumerWidget {
                         color: context.lume.textSecondary,
                         iconSize: 16,
                         icon: const Icon(LumeIcons.plus),
-                        onPressed: () async {
-                          final created = await createPlaylistFlow(
-                            context,
-                            ref,
-                          );
-                          if (created != null && context.mounted) {
-                            context.go('/music/playlist/${created.id}');
-                          }
-                        },
+                        onPressed: () => unawaited(newPlaylist()),
                       ),
               ),
+              // Collapsed, the heading is a hairline: Playlists and New
+              // playlist get icons of their own (UX-09).
+              if (collapsed) ...[
+                _NavItem(
+                  key: const Key('sidebar-playlists'),
+                  icon: LumeIcons.listMusic,
+                  label: l10n.musicTabPlaylists,
+                  selected: onMusic && tab == 3,
+                  collapsed: true,
+                  onTap: () => openMusic(3),
+                ),
+                _NavItem(
+                  key: const Key('sidebar-new-playlist'),
+                  icon: LumeIcons.plus,
+                  label: l10n.sidebarNewPlaylist,
+                  selected: false,
+                  collapsed: true,
+                  onTap: () => unawaited(newPlaylist()),
+                ),
+              ],
               for (final playlist in playlists)
                 _NavItem(
                   key: ValueKey('sidebar-playlist-${playlist.id}'),
                   label: playlist.name,
-                  leading: const _PlaylistArt(),
+                  leading: _PlaylistArt(artHashes: playlist.artHashes),
                   selected: currentPath == '/music/playlist/${playlist.id}',
                   collapsed: collapsed,
                   quiet: true,
@@ -411,23 +431,30 @@ class _GroupHeading extends StatelessWidget {
   }
 }
 
-/// A small square for a playlist row until playlists get their own
-/// covers (D-15).
+/// A playlist's cover mosaic in small, so each playlist in the sidebar
+/// looks like itself (UX-09); a plain square until it has covers.
 class _PlaylistArt extends StatelessWidget {
-  const _PlaylistArt();
+  const _PlaylistArt({required this.artHashes});
+
+  final List<String> artHashes;
 
   @override
-  Widget build(BuildContext context) => Container(
-    width: LumeSidebar.playlistArt,
-    height: LumeSidebar.playlistArt,
-    decoration: BoxDecoration(
-      color: context.lume.tile,
-      borderRadius: BorderRadius.circular(LumeRadius.sm / 2),
-    ),
-    child: Icon(
-      LumeIcons.listMusic,
-      size: 12,
-      color: context.lume.textTertiary,
+  Widget build(BuildContext context) => CoverMosaic(
+    artHashes: artHashes,
+    size: LumeSidebar.playlistArt,
+    radius: LumeRadius.sm / 2,
+    fallback: Container(
+      width: LumeSidebar.playlistArt,
+      height: LumeSidebar.playlistArt,
+      decoration: BoxDecoration(
+        color: context.lume.tile,
+        borderRadius: BorderRadius.circular(LumeRadius.sm / 2),
+      ),
+      child: Icon(
+        LumeIcons.listMusic,
+        size: 12,
+        color: context.lume.textTertiary,
+      ),
     ),
   );
 }
@@ -538,10 +565,25 @@ class _NavItem extends StatelessWidget {
         horizontal: LumeSpacing.sm,
         vertical: 1,
       ),
-      child: collapsed ? Tooltip(message: label, child: item) : item,
+      // Beside the icon, not under it where it would cover the next one
+      // (UX-09).
+      child: collapsed
+          ? Tooltip(
+              message: label,
+              positionDelegate: tooltipBeside,
+              child: item,
+            )
+          : item,
     );
   }
 }
+
+/// Places a tooltip to the right of its target, centred on it: for the
+/// collapsed sidebar's icons (UX-09).
+Offset tooltipBeside(TooltipPositionContext at) => Offset(
+  at.target.dx + at.targetSize.width / 2 + LumeSpacing.sm,
+  at.target.dy - at.tooltipSize.height / 2,
+);
 
 /// Ctrl+B (⌘B on macOS) toggles the sidebar.
 class SidebarShortcut extends ConsumerWidget {

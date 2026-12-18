@@ -611,6 +611,59 @@ void main() {
       expect([for (final i in left!) i.track.title], ['echo', 'Coastline']);
     });
 
+    musicTest('a playlist page names itself and labels its columns (UX-09)', (
+      tester,
+    ) async {
+      await seedLibrary(db);
+      await seedPlaylist('Mix', ['echo']);
+      await pump(tester);
+      await openTab(tester);
+      await tester.tap(find.text('Mix'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Playlist'), findsOneWidget);
+      expect(find.byKey(const Key('playlist-columns')), findsOneWidget);
+      expect(find.byKey(const Key('playlist-finder')), findsNothing);
+    });
+
+    musicTest('an empty playlist finds songs and adds them (UX-09)', (
+      tester,
+    ) async {
+      await seedLibrary(db);
+      final id = await seedPlaylist('Empty', []);
+      await pump(tester);
+      await openTab(tester);
+      await tester.tap(find.text('Empty'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('playlist-columns')), findsNothing);
+
+      await tester.enterText(
+        find.byKey(const Key('playlist-finder-field')),
+        'amb',
+      );
+      for (var i = 0; i < 5; i++) {
+        await tester.runAsync(() => Future<void>.delayed(_io));
+        await tester.pump(LumeMotion.searchDebounce);
+      }
+      await tester.pumpAndSettle();
+      final amber = (await tester.runAsync(db.libraryDao.listTracks))!
+          .firstWhere((t) => t.title == 'Amber');
+      await tester.tap(find.byKey(ValueKey('add-${amber.id}')));
+      for (var i = 0; i < 5; i++) {
+        await tester.runAsync(() => Future<void>.delayed(_io));
+        await tester.pump();
+      }
+      await tester.pumpAndSettle();
+
+      final now = await tester.runAsync(
+        () => db.playlistDao.playlistTracks(id),
+      );
+      expect([for (final i in now!) i.track.title], ['Amber']);
+      // The finder stays open while the list was empty when it opened.
+      expect(find.byKey(const Key('playlist-finder')), findsOneWidget);
+      expect(find.text('Added'), findsOneWidget);
+    });
+
     musicTest('the song menu adds a song to a playlist', (tester) async {
       await seedLibrary(db);
       final id = await seedPlaylist('Mix', ['echo']);

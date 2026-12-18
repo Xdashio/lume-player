@@ -100,6 +100,32 @@ void main() {
     await close(tester);
   });
 
+  testWidgets('collapsed, it keeps Playlists and New playlist (UX-09)', (
+    tester,
+  ) async {
+    final container = await pumpApp(tester, 1280);
+    await tester.tap(find.byKey(const Key('sidebar-toggle')));
+    await settle(tester);
+    expect(find.byKey(const Key('sidebar-new-playlist')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('sidebar-playlists')));
+    await settle(tester);
+    expect(container.read(musicTabProvider), 3);
+    await close(tester);
+  });
+
+  test('a collapsed tooltip sits beside its icon, not over the page', () {
+    final at = tooltipBeside(
+      const TooltipPositionContext(
+        target: Offset(32, 300),
+        targetSize: Size(44, 44),
+        tooltipSize: Size(80, 24),
+        verticalOffset: 0,
+        overlaySize: Size(1366, 768),
+      ),
+    );
+    expect(at, const Offset(32 + 22 + LumeSpacing.sm, 288));
+  });
+
   testWidgets('a narrow window starts collapsed; the toggle opens it', (
     tester,
   ) async {

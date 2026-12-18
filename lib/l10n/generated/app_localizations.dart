@@ -1744,8 +1744,44 @@ abstract class AppLocalizations {
   /// Playlist page with no songs in it: text under the heading.
   ///
   /// In en, this message translates to:
-  /// **'Right-click a song and choose “Add to playlist”.'**
+  /// **'Find songs below, or right-click a song anywhere and choose “Add to playlist”.'**
   String get musicPlaylistEmptyBody;
+
+  /// Small label over one playlist's name on its page.
+  ///
+  /// In en, this message translates to:
+  /// **'Playlist'**
+  String get musicPlaylistEyebrow;
+
+  /// Heading over the search box under a playlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Find songs to add'**
+  String get musicFindSongs;
+
+  /// Hint in that search box.
+  ///
+  /// In en, this message translates to:
+  /// **'Search your songs'**
+  String get musicFindSongsHint;
+
+  /// When the playlist finder finds nothing.
+  ///
+  /// In en, this message translates to:
+  /// **'No songs match “{query}”.'**
+  String musicFindNothing(String query);
+
+  /// Button that adds a found song to the playlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get musicFindAdd;
+
+  /// Shown in place of Add for a song already in the playlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Added'**
+  String get musicFindAdded;
 
   /// Album or artist page button.
   ///
@@ -1794,6 +1830,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Play {album}'**
   String musicPlayAlbum(String album);
+
+  /// Label of the round Play on a playlist card.
+  ///
+  /// In en, this message translates to:
+  /// **'Play {name}'**
+  String musicPlayPlaylist(String name);
 
   /// Tooltip of the menu with row density and Date added order over the Songs table.
   ///
