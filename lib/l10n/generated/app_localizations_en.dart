@@ -1631,9 +1631,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navForward => 'Forward';
 
   @override
-  String get navRecent => 'Recent';
-
-  @override
   String get sidebarCollapse => 'Collapse sidebar';
 
   @override
@@ -1835,6 +1832,25 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get libraryNoMatch => 'Nothing here with this filter.';
+
+  @override
+  String get watchTitle => 'Watch';
+
+  @override
+  String get watchNextEpisode => 'Next episode';
+
+  @override
+  String get watchAddedLately => 'Added lately';
+
+  @override
+  String get watchNewEpisode => 'New episode';
+
+  @override
+  String get watchNextSeason => 'Next season';
+
+  @override
+  String get watchCaughtUp =>
+      'You’re all caught up. New videos in your folders show up here.';
 
   @override
   String get navShows => 'Shows';

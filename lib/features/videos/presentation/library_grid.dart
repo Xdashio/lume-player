@@ -79,13 +79,17 @@ String libraryCaption(AppLocalizations l10n, LibraryVideo v) => [
 /// caption. Click plays; right-click opens the video menu.
 class LibraryCard extends ConsumerStatefulWidget {
   /// Creates the card for [video].
-  const LibraryCard({required this.video, this.caption, super.key});
+  const LibraryCard({required this.video, this.caption, this.art, super.key});
 
   /// The video.
   final LibraryVideo video;
 
   /// The line under the title; "year · length" when null.
   final String? caption;
+
+  /// Shown until the video has a frame of its own; Lume's drawn poster
+  /// when null. A next episode shows its show's art (V-09).
+  final Widget? art;
 
   @override
   ConsumerState<LibraryCard> createState() => _LibraryCardState();
@@ -139,7 +143,7 @@ class _LibraryCardState extends ConsumerState<LibraryCard> {
                     video: video,
                     chip: chip,
                     hover: _hover,
-                    fallback: VideoPoster(title: v.title),
+                    fallback: widget.art ?? VideoPoster(title: v.title),
                   ),
                   const SizedBox(height: LumeSpacing.sm),
                   Row(

@@ -224,8 +224,8 @@ class _SidebarContent extends ConsumerWidget {
             children: [
               _GroupHeading(text: l10n.navWatch, collapsed: collapsed),
               _NavItem(
-                icon: LumeIcons.history,
-                label: l10n.navRecent,
+                icon: LumeIcons.house,
+                label: l10n.navHome,
                 selected: under('/home'),
                 collapsed: collapsed,
                 onTap: () => context.go('/home'),

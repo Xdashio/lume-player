@@ -32,13 +32,22 @@ int continueFit(double width) {
 /// played in day groups with a filter and a search.
 class RecentVideos extends ConsumerStatefulWidget {
   /// Creates the Recent page for [videos], newest first.
-  const RecentVideos({required this.videos, this.now, super.key});
+  const RecentVideos({
+    required this.videos,
+    this.now,
+    this.historyOnly = false,
+    super.key,
+  });
 
   /// The videos to show.
   final List<RecentVideo> videos;
 
   /// The time the day groups are counted from; now when null (tests).
   final DateTime? now;
+
+  /// The History page (V-09): the list alone, without Continue watching,
+  /// which Watch home shows.
+  final bool historyOnly;
 
   @override
   ConsumerState<RecentVideos> createState() => _RecentVideosState();
@@ -94,7 +103,9 @@ class _RecentVideosState extends ConsumerState<RecentVideos> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final groups = groupRecent(widget.videos);
-    final cont = groups.continueWatching;
+    final cont = widget.historyOnly
+        ? const <RecentVideo>[]
+        : groups.continueWatching;
     final shown = filterHistory(
       groups.history,
       filter: _filter,
@@ -111,7 +122,7 @@ class _RecentVideosState extends ConsumerState<RecentVideos> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           PageHeader(
-            title: l10n.homeRecent,
+            title: widget.historyOnly ? l10n.historyTitle : l10n.homeRecent,
             actions: [
               TextButton.icon(
                 onPressed: () => pickAndOpenFiles(context, ref),
@@ -163,6 +174,7 @@ class _RecentVideosState extends ConsumerState<RecentVideos> {
                     filter: _filter,
                     onFilter: (f) => setState(() => _filter = f),
                     search: _search,
+                    showTitle: !widget.historyOnly,
                   ),
                   const SizedBox(height: LumeSpacing.md),
                   HistoryColumnLabels(width: width),
@@ -180,7 +192,9 @@ class _RecentVideosState extends ConsumerState<RecentVideos> {
                     ),
                 ];
                 return ListView.builder(
-                  key: const PageStorageKey('recent'),
+                  key: PageStorageKey(
+                    widget.historyOnly ? 'history' : 'recent',
+                  ),
                   padding: const EdgeInsets.only(bottom: LumeSpacing.xxl),
                   itemCount: top.length + lines.length,
                   itemBuilder: (context, i) {
@@ -228,6 +242,28 @@ class _ContinueWatching extends StatelessWidget {
   final double width;
 
   @override
+  Widget build(BuildContext context) => EvenCardRow(
+    width: width,
+    children: [
+      for (final v in videos.take(continueFit(width)))
+        RecentVideoCard(key: ValueKey(v.mediaKey), video: v),
+    ],
+  );
+}
+
+/// Cards in one row, all the same width (V-03, V-09): as many as
+/// [continueFit] allows for [width]; the rest are left out.
+class EvenCardRow extends StatelessWidget {
+  /// Creates the row.
+  const EvenCardRow({required this.width, required this.children, super.key});
+
+  /// The row's width.
+  final double width;
+
+  /// The cards, in order.
+  final List<Widget> children;
+
+  @override
   Widget build(BuildContext context) {
     const gap = LumeRecent.continueGap;
     final fit = continueFit(width);
@@ -235,12 +271,9 @@ class _ContinueWatching extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        for (final (i, v) in videos.take(fit).indexed) ...[
+        for (final (i, card) in children.take(fit).indexed) ...[
           if (i > 0) const SizedBox(width: gap),
-          SizedBox(
-            width: cardWidth,
-            child: RecentVideoCard(key: ValueKey(v.mediaKey), video: v),
-          ),
+          SizedBox(width: cardWidth, child: card),
         ],
       ],
     );

@@ -113,6 +113,14 @@ class NavToolbar extends ConsumerWidget {
         (label: page.label(l10n), onTap: null),
       ];
     }
+    if (segments.length == 2 &&
+        segments.first == 'home' &&
+        segments[1] == 'history') {
+      return [
+        (label: l10n.navHome, onTap: () => context.go('/home')),
+        (label: l10n.historyTitle, onTap: null),
+      ];
+    }
     if (segments.length == 3 &&
         segments.first == 'videos' &&
         segments[1] == 'shows') {

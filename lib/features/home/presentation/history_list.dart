@@ -26,8 +26,13 @@ class HistoryHeader extends StatelessWidget {
     required this.filter,
     required this.onFilter,
     required this.search,
+    this.showTitle = true,
     super.key,
   });
+
+  /// Whether the "History" heading shows; off on the History page,
+  /// whose own header says it (V-09).
+  final bool showTitle;
 
   /// The chosen filter.
   final HistoryFilter filter;
@@ -51,10 +56,11 @@ class HistoryHeader extends StatelessWidget {
           spacing: LumeSpacing.lg,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            Text(
-              l10n.historyTitle,
-              style: LumeType.title.copyWith(color: context.lume.textPrimary),
-            ),
+            if (showTitle)
+              Text(
+                l10n.historyTitle,
+                style: LumeType.title.copyWith(color: context.lume.textPrimary),
+              ),
             SegmentedButton<HistoryFilter>(
               key: const Key('history-filter'),
               showSelectedIcon: false,

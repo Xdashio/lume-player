@@ -42,7 +42,7 @@ void main() {
     // sidebar collapsed to icons with tooltips (D-04).
     expect(find.byType(AppShell), findsOneWidget);
     expect(find.byType(HomeScreen), findsOneWidget);
-    expect(find.byTooltip('Recent'), findsOneWidget);
+    expect(find.byTooltip('Home'), findsOneWidget);
 
     // Navigate via the sidebar.
     await tester.tap(find.byTooltip('Songs'));
@@ -95,20 +95,20 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Initial route is /home, so Recent is the active item.
+      // Initial route is /home, so Home is the active item.
       final bar = find.byKey(const Key('sidebar-edge-bar'));
       expect(bar, findsOneWidget);
       final decoration =
           tester.widget<Container>(bar).decoration! as BoxDecoration;
       expect(decoration.color, palette.accent);
 
-      final recent = tester.widget<Text>(find.text('Recent'));
+      final recent = tester.widget<Text>(find.text('Home'));
       expect(recent.style?.fontWeight, FontWeight.w700);
       expect(recent.style?.color, palette.textPrimary);
       final songs = tester.widget<Text>(find.text('Songs'));
       expect(songs.style?.fontWeight, FontWeight.w500);
 
-      // Ctrl+B collapses it to icons; Recent keeps its tooltip.
+      // Ctrl+B collapses it to icons; Home keeps its tooltip.
       await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
       await tester.sendKeyEvent(LogicalKeyboardKey.keyB);
       await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
@@ -116,8 +116,8 @@ void main() {
         () => Future<void>.delayed(const Duration(milliseconds: 50)),
       );
       await tester.pumpAndSettle();
-      expect(find.text('Recent'), findsNothing);
-      expect(find.byTooltip('Recent'), findsOneWidget);
+      expect(find.text('Home'), findsNothing);
+      expect(find.byTooltip('Home'), findsOneWidget);
 
       await tester.pumpWidget(const SizedBox());
       await tester.pump(Duration.zero);

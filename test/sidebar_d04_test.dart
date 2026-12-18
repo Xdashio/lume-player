@@ -50,7 +50,7 @@ void main() {
   testWidgets('opens at 232 with Watch, Listen and Playlists', (tester) async {
     await pumpApp(tester, 1280);
     expect(sidebarWidth(tester), LumeSidebar.width);
-    for (final text in ['WATCH', 'LISTEN', 'PLAYLISTS', 'Recent', 'Songs']) {
+    for (final text in ['WATCH', 'LISTEN', 'PLAYLISTS', 'Home', 'Songs']) {
       expect(find.text(text), findsOneWidget, reason: text);
     }
     await close(tester);

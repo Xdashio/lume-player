@@ -33,6 +33,13 @@ GoRouter createRouter() {
           GoRoute(
             path: '/home',
             builder: (context, state) => const HomeScreen(),
+            routes: [
+              // Everything played, behind Watch home's History (V-09).
+              GoRoute(
+                path: 'history',
+                builder: (context, state) => const HistoryScreen(),
+              ),
+            ],
           ),
           // The video library (V-07): one grid per shelf.
           for (final shelf in VideoShelf.values)

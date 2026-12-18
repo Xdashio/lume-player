@@ -318,7 +318,7 @@ void main() {
 
       final rail = tester.widgetList<AnimatedContainer>(
         find.ancestor(
-          of: find.text('Recent'),
+          of: find.text('Home'),
           matching: find.byType(AnimatedContainer),
         ),
       );
