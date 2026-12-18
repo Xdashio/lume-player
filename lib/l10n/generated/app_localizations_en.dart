@@ -1005,7 +1005,27 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get musicPlaylistEmptyBody =>
-      'Right-click a song and choose “Add to playlist”.';
+      'Find songs below, or right-click a song anywhere and choose “Add to playlist”.';
+
+  @override
+  String get musicPlaylistEyebrow => 'Playlist';
+
+  @override
+  String get musicFindSongs => 'Find songs to add';
+
+  @override
+  String get musicFindSongsHint => 'Search your songs';
+
+  @override
+  String musicFindNothing(String query) {
+    return 'No songs match “$query”.';
+  }
+
+  @override
+  String get musicFindAdd => 'Add';
+
+  @override
+  String get musicFindAdded => 'Added';
 
   @override
   String get musicPlay => 'Play';
@@ -1047,6 +1067,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String musicPlayAlbum(String album) {
     return 'Play $album';
+  }
+
+  @override
+  String musicPlayPlaylist(String name) {
+    return 'Play $name';
   }
 
   @override

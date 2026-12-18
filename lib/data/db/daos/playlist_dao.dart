@@ -19,12 +19,20 @@ class PlaylistDao extends DatabaseAccessor<AppDatabase>
   Future<Playlist?> playlistById(int id) =>
       (select(playlists)..where((t) => t.id.equals(id))).getSingleOrNull();
 
-  /// Every playlist with its song count and length, by name (docs/07 ·
-  /// Playlists). Re-emits when a playlist or one of its songs changes.
+  /// Every playlist with its song count, length and first covers, by
+  /// name (docs/07 · Playlists). Re-emits when a playlist or one of its
+  /// songs changes.
   Stream<List<PlaylistSummary>> watchPlaylists() => customSelect(
     'SELECT p.id, p.name, p.created_at, p.updated_at, '
     'COUNT(pi.id) AS track_count, '
-    'COALESCE(SUM(t.duration_ms), 0) AS duration_ms '
+    'COALESCE(SUM(t.duration_ms), 0) AS duration_ms, '
+    // The first different covers in playlist order, for its mosaic.
+    "(SELECT GROUP_CONCAT(h, '|') FROM ( "
+    'SELECT t2.art_hash AS h FROM playlist_items pi2 '
+    'JOIN tracks t2 ON t2.id = pi2.track_id '
+    'WHERE pi2.playlist_id = p.id AND t2.art_hash IS NOT NULL '
+    'GROUP BY t2.art_hash ORDER BY MIN(pi2.position) '
+    'LIMIT $playlistCoverLimit)) AS art_hashes '
     'FROM playlists p '
     'LEFT JOIN playlist_items pi ON pi.playlist_id = p.id '
     'LEFT JOIN tracks t ON t.id = pi.track_id '
@@ -232,8 +240,17 @@ class PlaylistDao extends DatabaseAccessor<AppDatabase>
     updatedAt: row.read<DateTime>('updated_at'),
     trackCount: row.read<int>('track_count'),
     durationMs: row.read<int>('duration_ms'),
+    artHashes: [
+      for (final hash in (row.readNullable<String>('art_hashes') ?? '').split(
+        '|',
+      ))
+        if (hash.isNotEmpty) hash,
+    ],
   );
 }
+
+/// Covers in a playlist's mosaic (D-15).
+const playlistCoverLimit = 4;
 
 /// A playlist as the Playlists list shows it: its songs' count and
 /// length (docs/07 · Playlists).
@@ -245,6 +262,7 @@ class PlaylistSummary {
     required this.updatedAt,
     required this.trackCount,
     required this.durationMs,
+    this.artHashes = const [],
   });
 
   final int id;
@@ -255,6 +273,10 @@ class PlaylistSummary {
   /// Songs in it, counting a song listed twice twice.
   final int trackCount;
   final int durationMs;
+
+  /// The first [playlistCoverLimit] different album covers, in playlist
+  /// order, for its mosaic in the sidebar and on the Playlists page.
+  final List<String> artHashes;
 }
 
 /// One song in a playlist: the track itself and the id of its row in

@@ -65,6 +65,7 @@ ThemeData lumeTheme([LumePalette palette = LumePalette.dark]) {
         ),
     iconTheme: IconThemeData(color: palette.textSecondary),
     dividerTheme: DividerThemeData(color: palette.divider),
+    dialogTheme: const DialogThemeData(barrierColor: LumeColors.dialogScrim),
     // docs/06 — Menu: one look for every menu (D-18). A focused item is
     // shown by its fill, since hover moves focus too; LumeMenu adds the
     // ring when the keys moved it.

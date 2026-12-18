@@ -98,9 +98,15 @@ class _NameDialogState extends State<_NameDialog> {
               horizontal: LumeSpacing.sm,
               vertical: LumeSpacing.sm,
             ),
-            border: OutlineInputBorder(
+            // A hairline, firmer while typing, so the field reads as a
+            // field on the panel (UX-09).
+            enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(LumeRadius.sm),
-              borderSide: BorderSide.none,
+              borderSide: BorderSide(color: context.lume.panelBorder),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(LumeRadius.sm),
+              borderSide: BorderSide(color: context.lume.textSecondary),
             ),
           ),
         ),
@@ -113,15 +119,10 @@ class _NameDialogState extends State<_NameDialog> {
             style: LumeType.body.copyWith(color: context.lume.textSecondary),
           ),
         ),
-        TextButton(
+        FilledButton(
           // Nothing to save until a name is typed.
           onPressed: _typed.trim().isEmpty ? null : _confirm,
-          child: Text(
-            widget.confirmLabel,
-            style: LumeType.bodyStrong.copyWith(
-              color: context.lume.textPrimary,
-            ),
-          ),
+          child: Text(widget.confirmLabel),
         ),
       ],
     );

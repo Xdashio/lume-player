@@ -22,6 +22,7 @@ import 'package:lume/features/music_library/presentation/track_row.dart';
 import 'package:lume/features/playlists/application/playlists.dart';
 import 'package:lume/features/playlists/presentation/playlist_menu.dart';
 import 'package:lume/l10n/generated/app_localizations.dart';
+import 'package:lume/services/settings_service.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// A playlist's page (docs/07 · Playlists): its name, song count and
@@ -40,6 +41,14 @@ class _PlaylistPageState extends ConsumerState<PlaylistPage> {
   /// The order after a drag, shown until the database answers with it,
   /// so the row doesn't jump back for a frame.
   List<PlaylistTrack>? _dragged;
+
+  /// Whether the song finder shows under the list: from when the
+  /// playlist was seen empty, so it stays while songs go in (UX-09).
+  bool _finding = false;
+
+  /// Keeps what was typed when the first song moves the finder from the
+  /// empty page to under the list.
+  final _finderKey = GlobalKey();
 
   int get _id => widget.playlistId;
 
@@ -64,6 +73,13 @@ class _PlaylistPageState extends ConsumerState<PlaylistPage> {
     }
     final tracks = [for (final item in items) item.track];
     final durationMs = tracks.fold(0, (sum, t) => sum + t.durationMs);
+    final loaded = ref.watch(playlistTracksProvider(_id)).hasValue;
+    if (loaded && items.isEmpty) _finding = true;
+    final finder = _SongFinder(
+      key: _finderKey,
+      playlistId: _id,
+      inPlaylist: {for (final t in tracks) t.id},
+    );
     return _Frame(
       children: [
         _Header(
@@ -76,16 +92,30 @@ class _PlaylistPageState extends ConsumerState<PlaylistPage> {
           tracks: tracks,
         ),
         const SizedBox(height: LumeSpacing.xxl),
+        if (items.isNotEmpty) const _ColumnHeader(),
         Expanded(
           child: items.isEmpty
-              ? MusicEmptyState(
-                  title: l10n.musicPlaylistEmpty,
-                  body: l10n.musicPlaylistEmptyBody,
+              ? ListView(
+                  padding: const EdgeInsets.only(bottom: LumeSpacing.xxl),
+                  children: [
+                    MusicEmptyState(
+                      title: l10n.musicPlaylistEmpty,
+                      body: l10n.musicPlaylistEmptyBody,
+                    ),
+                    const SizedBox(height: LumeSpacing.xl),
+                    finder,
+                  ],
                 )
               : ReorderableListView.builder(
                   key: PageStorageKey('playlist-$_id'),
                   buildDefaultDragHandles: false,
                   padding: const EdgeInsets.only(bottom: LumeSpacing.xxl),
+                  footer: _finding
+                      ? Padding(
+                          padding: const EdgeInsets.only(top: LumeSpacing.xl),
+                          child: finder,
+                        )
+                      : null,
                   itemCount: items.length,
                   onReorderItem: (from, to) => _move(items, from, to),
                   itemBuilder: (context, index) => _ItemRow(
@@ -228,7 +258,7 @@ class _Header extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                l10n.musicTabPlaylists,
+                l10n.musicPlaylistEyebrow,
                 style: LumeType.caption.copyWith(
                   color: context.lume.textTertiary,
                 ),
@@ -571,8 +601,274 @@ class _ItemRowState extends ConsumerState<_ItemRow> {
   }
 }
 
+/// Titles over the playlist's songs, lined up with the rows (UX-09).
+/// The playlist keeps its own order, so the titles don't sort.
+class _ColumnHeader extends StatelessWidget {
+  const _ColumnHeader();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final style = LumeType.caption.copyWith(color: context.lume.textTertiary);
+    return Container(
+      key: const Key('playlist-columns'),
+      height: LumeSizes.minHit,
+      padding: const EdgeInsets.symmetric(horizontal: LumeSpacing.sm),
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: context.lume.divider)),
+      ),
+      child: Row(
+        children: [
+          SizedBox(
+            width: LumeSizes.trackNumber,
+            child: Text('#', textAlign: TextAlign.center, style: style),
+          ),
+          const SizedBox(width: LumeSpacing.md),
+          Expanded(flex: 5, child: Text(l10n.musicSortTitle, style: style)),
+          const SizedBox(width: LumeSpacing.md),
+          Expanded(flex: 3, child: Text(l10n.musicSortAlbum, style: style)),
+          SizedBox(
+            width: LumeSizes.trackDuration,
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: Icon(
+                LumeIcons.clock,
+                size: 14,
+                color: context.lume.textTertiary,
+                semanticLabel: l10n.musicSortDuration,
+              ),
+            ),
+          ),
+          const SizedBox(width: LumeSizes.minHit),
+        ],
+      ),
+    );
+  }
+}
+
+/// A search box for songs to add, under an empty playlist and under the
+/// list after that (UX-09): type, then Add a song straight in.
+class _SongFinder extends ConsumerStatefulWidget {
+  const _SongFinder({
+    required this.playlistId,
+    required this.inPlaylist,
+    super.key,
+  });
+
+  final int playlistId;
+
+  /// Songs already in the playlist, shown as added.
+  final Set<int> inPlaylist;
+
+  @override
+  ConsumerState<_SongFinder> createState() => _SongFinderState();
+}
+
+class _SongFinderState extends ConsumerState<_SongFinder> {
+  final _query = TextEditingController();
+  Timer? _wait;
+  String _searched = '';
+  List<Track> _found = const [];
+
+  @override
+  void dispose() {
+    _wait?.cancel();
+    _query.dispose();
+    super.dispose();
+  }
+
+  void _changed(String text) {
+    _wait?.cancel();
+    _wait = Timer(LumeMotion.searchDebounce, () => unawaited(_search(text)));
+  }
+
+  Future<void> _search(String text) async {
+    final query = text.trim();
+    final found = query.isEmpty
+        ? const <Track>[]
+        : (await ref
+                  .read(appDatabaseProvider)
+                  .libraryDao
+                  .search(
+                    query,
+                    songLimit: LumeSizes.finderResults,
+                    groupLimit: 0,
+                  ))
+              .songs;
+    if (!mounted || _query.text.trim() != query) return;
+    setState(() {
+      _searched = query;
+      _found = found;
+    });
+  }
+
+  Future<void> _add(Track track) async {
+    final added = await ref.read(playlistActionsProvider.notifier).addTracks(
+      widget.playlistId,
+      [track.id],
+    );
+    if (!added.isSuccess && mounted) {
+      unawaited(
+        showToast(context, AppLocalizations.of(context).musicPlaylistFailed),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    // Reading width, so Add sits near the song it adds.
+    return Container(
+      key: const Key('playlist-finder'),
+      alignment: AlignmentDirectional.topStart,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: LumeLayout.readingMaxWidth),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              l10n.musicFindSongs,
+              style: LumeType.title.copyWith(color: context.lume.textPrimary),
+            ),
+            const SizedBox(height: LumeSpacing.sm),
+            SizedBox(
+              width: LumeSizes.musicSearchWidth,
+              child: TextField(
+                key: const Key('playlist-finder-field'),
+                controller: _query,
+                onChanged: _changed,
+                onSubmitted: (text) => unawaited(_search(text)),
+                style: LumeType.body.copyWith(color: context.lume.textPrimary),
+                cursorColor: context.lume.accent,
+                decoration: InputDecoration(
+                  isDense: true,
+                  hintText: l10n.musicFindSongsHint,
+                  hintStyle: LumeType.body.copyWith(
+                    color: context.lume.textTertiary,
+                  ),
+                  prefixIcon: Icon(
+                    LumeIcons.search,
+                    size: 16,
+                    color: context.lume.textTertiary,
+                  ),
+                  filled: true,
+                  fillColor: context.lume.tile,
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(LumeRadius.sm),
+                    borderSide: BorderSide(color: context.lume.panelBorder),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(LumeRadius.sm),
+                    borderSide: BorderSide(color: context.lume.textSecondary),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: LumeSpacing.sm),
+            if (_searched.isNotEmpty && _found.isEmpty)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: LumeSpacing.sm),
+                child: Text(
+                  l10n.musicFindNothing(_searched),
+                  style: LumeType.body.copyWith(
+                    color: context.lume.textSecondary,
+                  ),
+                ),
+              ),
+            for (final track in _found)
+              _FoundRow(
+                key: ValueKey('found-${track.id}'),
+                track: track,
+                added: widget.inPlaylist.contains(track.id),
+                onAdd: () => unawaited(_add(track)),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _FoundRow extends StatelessWidget {
+  const _FoundRow({
+    required this.track,
+    required this.added,
+    required this.onAdd,
+    super.key,
+  });
+
+  final Track track;
+  final bool added;
+  final VoidCallback onAdd;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return SizedBox(
+      height: LumeSizes.trackRow,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: LumeSpacing.sm),
+        child: Row(
+          children: [
+            SizedBox(
+              width: LumeSizes.trackNumber,
+              child: Center(
+                child: AlbumArt(
+                  artHash: track.artHash,
+                  seed: albumArtSeed(track.album, track.albumArtist),
+                  size: LumeSizes.finderCover,
+                  radius: LumeRadius.sm / 2,
+                ),
+              ),
+            ),
+            const SizedBox(width: LumeSpacing.md),
+            Expanded(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    track.title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: LumeType.body.copyWith(
+                      color: context.lume.textPrimary,
+                    ),
+                  ),
+                  Text(
+                    '${track.artist} · ${track.album}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: LumeType.caption.copyWith(
+                      color: context.lume.textSecondary,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: LumeSpacing.md),
+            if (added)
+              Text(
+                l10n.musicFindAdded,
+                style: LumeType.caption.copyWith(
+                  color: context.lume.textTertiary,
+                ),
+              )
+            else
+              OutlinedButton(
+                key: ValueKey('add-${track.id}'),
+                onPressed: onAdd,
+                child: Text(l10n.musicFindAdd),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 /// Most covers in a playlist's mosaic.
-const _mosaicCovers = 4;
+const _mosaicCovers = playlistCoverLimit;
 
 /// The first four different album covers of [tracks], in playlist order,
 /// for the playlist's mosaic (D-15).

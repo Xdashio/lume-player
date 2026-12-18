@@ -42,6 +42,23 @@ void main() {
       item.track.title,
   ];
 
+  test('lists the first different covers in playlist order (UX-09)', () async {
+    for (final (title, hash) in [
+      ('echo', 'e1'),
+      ('Amber', 'n1'),
+      ('Blue Hour', 'n1'),
+      ('Coastline', 's1'),
+    ]) {
+      await db.customStatement(
+        'UPDATE tracks SET art_hash = ? WHERE title = ?',
+        [hash, title],
+      );
+    }
+    await make('Mix', ['echo', 'Amber', 'Driftwood', 'Blue Hour', 'Coastline']);
+    final list = await db.playlistDao.watchPlaylists().first;
+    expect(list.single.artHashes, ['e1', 'n1', 's1']);
+  });
+
   group('create, rename, delete', () {
     test('makes a playlist with a trimmed name', () async {
       final id = await make('  Road trip ');

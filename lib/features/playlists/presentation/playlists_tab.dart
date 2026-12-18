@@ -4,21 +4,24 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lume/core/result.dart';
 import 'package:lume/core/theme/lume_icons.dart';
-import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
-import 'package:lume/core/widgets/focus_ring.dart';
+import 'package:lume/core/widgets/album_art.dart';
 import 'package:lume/core/widgets/toast.dart';
 import 'package:lume/data/db/daos/playlist_dao.dart';
+import 'package:lume/features/music_library/application/music_playback.dart';
+import 'package:lume/features/music_library/presentation/library_cards.dart';
 import 'package:lume/features/music_library/presentation/music_screen.dart';
 import 'package:lume/features/music_library/presentation/track_row.dart';
 import 'package:lume/features/playlists/application/playlists.dart';
 import 'package:lume/features/playlists/presentation/playlist_dialogs.dart';
 import 'package:lume/features/playlists/presentation/playlist_menu.dart';
 import 'package:lume/l10n/generated/app_localizations.dart';
+import 'package:lume/services/settings_service.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The Playlists tab of Music (docs/07 · Playlists): "New playlist" and
-/// "Import .m3u" over the list of playlists, each opening its page.
+/// "Import .m3u" over a grid of playlists, each with its cover mosaic
+/// (UX-09), opening its page.
 class PlaylistsTab extends ConsumerWidget {
   const PlaylistsTab({super.key});
 
@@ -37,25 +40,21 @@ class PlaylistsTab extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Align(
-          alignment: Alignment.centerLeft,
-          // Text buttons, their labels on the list's edge.
-          child: Transform.translate(
-            offset: const Offset(-LumeSpacing.md, 0),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: _actions(context, ref),
-            ),
-          ),
+        Row(
+          children: [
+            for (final (index, action) in _actions(context, ref).indexed) ...[
+              if (index > 0) const SizedBox(width: LumeSpacing.md),
+              action,
+            ],
+          ],
         ),
-        const SizedBox(height: LumeSpacing.md),
+        const SizedBox(height: LumeSpacing.xl),
         Expanded(
-          child: ListView.builder(
-            key: const PageStorageKey('playlists'),
+          child: CardGrid(
+            storageKey: 'playlists',
             padding: const EdgeInsets.only(bottom: LumeSpacing.xxl),
-            itemExtent: LumeSizes.trackRow,
-            itemCount: playlists.length,
-            itemBuilder: (context, index) => _PlaylistRow(
+            count: playlists.length,
+            item: (context, index) => _PlaylistCard(
               key: ValueKey(playlists[index].id),
               playlist: playlists[index],
             ),
@@ -66,19 +65,31 @@ class PlaylistsTab extends ConsumerWidget {
   }
 }
 
-/// New playlist and Import .m3u, as text buttons (D-17).
+/// New playlist and Import .m3u, as real buttons (UX-09).
 List<Widget> _actions(BuildContext context, WidgetRef ref) {
   final l10n = AppLocalizations.of(context);
   return [
-    TextButton(
-      onPressed: () => unawaited(createPlaylistFlow(context, ref)),
-      child: Text(l10n.musicNewPlaylist),
+    FilledButton.icon(
+      key: const Key('playlists-new'),
+      onPressed: () => unawaited(_newPlaylist(context, ref)),
+      icon: const Icon(LumeIcons.plus, size: 18),
+      label: Text(l10n.musicNewPlaylist),
     ),
-    TextButton(
+    OutlinedButton.icon(
+      key: const Key('playlists-import'),
       onPressed: () => unawaited(_import(context, ref)),
-      child: Text(l10n.musicImportM3u),
+      icon: const Icon(LumeIcons.download, size: 18),
+      label: Text(l10n.musicImportM3u),
     ),
   ];
+}
+
+/// Makes a playlist and opens it, ready to fill.
+Future<void> _newPlaylist(BuildContext context, WidgetRef ref) async {
+  final created = await createPlaylistFlow(context, ref);
+  if (created != null && context.mounted) {
+    unawaited(context.push('/music/playlist/${created.id}'));
+  }
 }
 
 Future<void> _import(BuildContext context, WidgetRef ref) async {
@@ -128,86 +139,49 @@ Future<({int id, String name})?> createPlaylistFlow(
   return id == null ? null : (id: id, name: name);
 }
 
-class _PlaylistRow extends StatefulWidget {
-  const _PlaylistRow({required this.playlist, super.key});
+/// A playlist in the grid: its cover mosaic, name, song count and
+/// length, with its menu beside the name.
+class _PlaylistCard extends ConsumerWidget {
+  const _PlaylistCard({required this.playlist, super.key});
 
   final PlaylistSummary playlist;
 
   @override
-  State<_PlaylistRow> createState() => _PlaylistRowState();
-}
-
-class _PlaylistRowState extends State<_PlaylistRow> {
-  bool _hover = false;
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final playlist = widget.playlist;
     final facts = [
       l10n.musicSongCount(playlist.trackCount),
       trackLength(playlist.durationMs),
     ].join(' · ');
-    return Semantics(
+    return LibraryCard(
       label: '${playlist.name}, $facts',
-      button: true,
-      child: MouseRegion(
-        cursor: SystemMouseCursors.click,
-        onEnter: (_) => setState(() => _hover = true),
-        onExit: (_) => setState(() => _hover = false),
-        child: FocusTapTarget(
-          onActivate: () =>
-              unawaited(context.push('/music/playlist/${playlist.id}')),
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: () =>
-                unawaited(context.push('/music/playlist/${playlist.id}')),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: LumeSpacing.sm),
-              decoration: BoxDecoration(
-                color: _hover ? context.lume.controlHover : null,
-                borderRadius: BorderRadius.circular(LumeRadius.sm),
-              ),
-              child: Row(
-                children: [
-                  SizedBox(
-                    width: LumeSizes.trackNumber,
-                    child: Icon(
-                      LumeIcons.listMusic,
-                      size: 16,
-                      color: context.lume.textSecondary,
-                    ),
-                  ),
-                  const SizedBox(width: LumeSpacing.md),
-                  Expanded(
-                    child: Text(
-                      playlist.name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: LumeType.body.copyWith(
-                        color: context.lume.textPrimary,
-                      ),
-                    ),
-                  ),
-                  Text(
-                    facts,
-                    style: LumeType.caption.copyWith(
-                      color: context.lume.textSecondary,
-                    ),
-                  ),
-                  SizedBox(
-                    width: LumeSizes.minHit,
-                    child: PlaylistMenuButton(
-                      id: playlist.id,
-                      name: playlist.name,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
+      onTap: () => unawaited(context.push('/music/playlist/${playlist.id}')),
+      playLabel: l10n.musicPlayPlaylist(playlist.name),
+      onPlay: playlist.trackCount == 0
+          ? null
+          : () async {
+              final items = await ref
+                  .read(appDatabaseProvider)
+                  .playlistDao
+                  .watchPlaylistTracks(playlist.id)
+                  .first;
+              if (items.isEmpty) return;
+              await ref.read(musicPlaybackProvider.notifier).play([
+                for (final item in items) item.track,
+              ]);
+            },
+      art: (size) => CoverMosaic(
+        artHashes: playlist.artHashes,
+        size: size,
+        radius: LumeRadius.md,
+        fallback: PlaceholderArt(
+          seed: albumArtSeed(playlist.name, ''),
+          size: size,
         ),
       ),
+      title: playlist.name,
+      subtitle: facts,
+      trailing: PlaylistMenuButton(id: playlist.id, name: playlist.name),
     );
   }
 }

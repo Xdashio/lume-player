@@ -20,6 +20,10 @@ abstract final class LumeColors {
   /// Sidebar and play bar: one shared colour, a step darker than [surface].
   static const chrome = Color(0xFF0D0D0D);
 
+  /// Behind a dialog, in dark and light: black @ 60%, so the page drops
+  /// back and the dialog reads as the one thing to answer (UX-09).
+  static const dialogScrim = Color(0x99000000);
+
   /// Floating panel, menus — `#1B1B1B` @ 96%.
   static const panel = Color(0xF51B1B1B);
 
@@ -273,6 +277,9 @@ abstract final class LumeMotion {
   /// triangle, before an open submenu gives way to it (docs/06 — Menu).
   static const menuSwitch = Duration(milliseconds: 150);
 
+  /// Pause after the last key before a search box looks (UX-09).
+  static const searchDebounce = Duration(milliseconds: 200);
+
   /// How long the player's on-screen note stays (docs/08).
   static const osd = Duration(seconds: 1);
 
@@ -470,6 +477,12 @@ abstract final class LumeSizes {
 
   /// Width of the scan status in the Music header.
   static const musicSearchWidth = 280.0;
+
+  /// Songs an empty playlist's finder shows at most (UX-09).
+  static const finderResults = 8;
+
+  /// A song's cover in the playlist finder.
+  static const finderCover = 32.0;
   static const scanStatusWidth = 220.0;
 
   /// Widest an empty or failed state's text runs (D-17).

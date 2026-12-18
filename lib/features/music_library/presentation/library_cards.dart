@@ -35,7 +35,7 @@ class AlbumCard extends ConsumerWidget {
           album.albumArtist,
           if (album.year != null) '${album.year}',
         ].join(' · ');
-    return _Card(
+    return LibraryCard(
       label: '${album.title}, $line',
       onTap: () => context.push('/music/album/${album.id}'),
       playLabel: l10n.musicPlayAlbum(album.title),
@@ -71,7 +71,7 @@ class ArtistCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final songs = AppLocalizations.of(context)
         .musicSongCount(artist.trackCount);
-    return _Card(
+    return LibraryCard(
       label: '${artist.name}, $songs',
       onTap: () => context.push('/music/artist/${artist.id}'),
       art: (size) => AlbumArt(
@@ -89,8 +89,10 @@ class ArtistCard extends StatelessWidget {
   }
 }
 
-class _Card extends StatefulWidget {
-  const _Card({
+/// A card in a library grid: art, title and one line under it, with a
+/// round Play on hover. Albums, artists and playlists share it.
+class LibraryCard extends StatefulWidget {
+  const LibraryCard({
     required this.label,
     required this.onTap,
     required this.art,
@@ -98,7 +100,12 @@ class _Card extends StatefulWidget {
     required this.subtitle,
     this.onPlay,
     this.playLabel,
+    this.trailing,
+    super.key,
   });
+
+  /// Beside the title, like a playlist's menu (UX-09).
+  final Widget? trailing;
 
   final String label;
   final VoidCallback onTap;
@@ -111,10 +118,10 @@ class _Card extends StatefulWidget {
   final String? playLabel;
 
   @override
-  State<_Card> createState() => _CardState();
+  State<LibraryCard> createState() => _LibraryCardState();
 }
 
-class _CardState extends State<_Card> {
+class _LibraryCardState extends State<LibraryCard> {
   bool _hover = false;
 
   @override
@@ -153,24 +160,45 @@ class _CardState extends State<_Card> {
                     ],
                   ),
                   const SizedBox(height: LumeSpacing.sm),
-                  Text(
-                    widget.title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: LumeType.bodyStrong.copyWith(
-                      color: tagColor(widget.title, context.lume.textPrimary),
-                    ),
-                  ),
-                  Text(
-                    widget.subtitle,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: LumeType.caption.copyWith(
-                      color: tagColor(
-                        widget.subtitle,
-                        context.lume.textSecondary,
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              widget.title,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: LumeType.bodyStrong.copyWith(
+                                color: tagColor(
+                                  widget.title,
+                                  context.lume.textPrimary,
+                                ),
+                              ),
+                            ),
+                            Text(
+                              widget.subtitle,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: LumeType.caption.copyWith(
+                                color: tagColor(
+                                  widget.subtitle,
+                                  context.lume.textSecondary,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
+                      if (widget.trailing case final trailing?)
+                        // As tall as the two text lines, so a menu here
+                        // keeps the grid's rows the same height.
+                        SizedBox(
+                          height: LumeSizes.albumCardText - LumeSpacing.sm,
+                          child: trailing,
+                        ),
+                    ],
                   ),
                 ],
               ),
