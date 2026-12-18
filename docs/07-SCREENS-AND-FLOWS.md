@@ -82,12 +82,14 @@ Layers (bottom→top): video · scrims · top bar · control bar · panel · toa
 ─────────────────────────────────────────
 ▭ Enable subtitles               [toggle]
 ⏲ Playback settings                    ›
-Tт Subtitle settings                    ›
+Tт Subtitle style                       ›   (the Subtitle style page)
 ```
+Tiles (UX-04): a track with no language reads `Track 1 · 1.0`, a subtitle file with no language in its name `From file`.
 **Subtitles** (header action: Customize → Subtitle style)
 - Off · Upload subtitle file ⤒ · Sync subtitle to audio › · Search online ›
-- Search box (filters list below)
+- Search box, hint "Find a language" (filters the tracks and online languages below).
 - Loaded/embedded tracks first (✓ on selected), then online languages with counts.
+- No API key: the online line has **Add key**, which opens a page in the panel to paste one (same key as Settings > Accounts); saving searches again.
 - Tap a language → list of results (release name, hash-match badge, downloads) → tap downloads + selects.
 - Picking a track (or Off) is saved per file in `media_prefs.sub_track` (track id or `no`) and restored on reopen once mpv lists the tracks; V saves too. C and Enable subtitles only hide/show and keep the track.
 - Upload subtitle file opens the file dialog (srt, ass, ssa, vtt, sub); dropping a subtitle file on the video does the same. The file is loaded with `sub-add … select`, listed in `external_subtitles` (source `upload`) and saved as the choice `file:<path>` (track ids of added files change between plays). On reopen each listed file that still exists is added again after mpv loads the video, the chosen one with `select`, the rest with `auto`.
@@ -104,7 +106,7 @@ Tт Subtitle settings                    ›
 **Audio** — list of tracks (label rules in 04), ✓ selected. Audio delay row ›.
 
 **Playback**
-- Speed segmented: 0.25 · 0.5 · 1 · 1.5 · 2 (double-click center label → custom input 0.1–4).
+- Speed segmented: 0.5 · 0.75 · 1 · 1.25 · 1.5 · 2, so the ] and [ steps either side of 1x land on one (UX-04); double-click the value → custom input 0.1–4 (0.25 and above 2 are typed or stepped to).
 - Zoom segmented: Original · Fill · Stretch.
 - Volume boost slider 100–600%.
 - Modify colors ›

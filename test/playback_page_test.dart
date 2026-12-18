@@ -83,10 +83,11 @@ void main() {
     await pump(tester);
     for (final text in [
       'Speed',
-      '0.25x',
-      '0.5x',
-      '1.5x',
-      '2x',
+      '0.5',
+      '0.75',
+      '1.25',
+      '1.5',
+      '2',
       'Zoom',
       'Original',
       'Fill',
@@ -102,12 +103,15 @@ void main() {
 
   testWidgets('speed segments set the rate', (tester) async {
     await pump(tester);
-    await tester.tap(find.text('1.5x'));
+    await tester.tap(find.text('1.5'));
     await tester.pump();
     expect(read().speed, 1.5);
-    await tester.tap(find.text('0.25x'));
+    await tester.tap(find.text('1.25'));
     await tester.pump();
-    expect(calls(), ['setRate([1.5])', 'setRate([0.25])']);
+    expect(calls(), ['setRate([1.5])', 'setRate([1.25])']);
+    final semantics = tester.ensureSemantics();
+    expect(find.bySemanticsLabel('1.25x'), findsWidgets);
+    semantics.dispose();
   });
 
   testWidgets('double-click the speed to type a custom one', (tester) async {

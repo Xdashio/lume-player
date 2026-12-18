@@ -101,7 +101,7 @@ void main() {
       'Equalizer',
       'Enable subtitles',
       'Playback settings',
-      'Subtitle settings',
+      'Subtitle style',
     ]) {
       expect(find.text(text), findsOneWidget, reason: text);
     }
@@ -163,7 +163,7 @@ void main() {
       'Zoom': 'Playback settings',
       'Sleep timer': 'Sleep timer',
       'Playback settings': 'Playback settings',
-      'Subtitle settings': 'Subtitle settings',
+      'Subtitle style': 'Subtitle style',
     };
     for (final MapEntry(key: tap, value: title) in cases.entries) {
       await tester.tap(find.text(tap));

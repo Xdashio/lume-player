@@ -11,6 +11,7 @@ import 'package:lume/core/widgets/focus_ring.dart';
 import 'package:lume/core/widgets/toast.dart';
 import 'package:lume/data/api/opensubtitles_client.dart';
 import 'package:lume/features/video_player/application/online_subtitles.dart';
+import 'package:lume/features/video_player/presentation/panel/api_key_page.dart';
 import 'package:lume/features/video_player/presentation/panel/floating_panel.dart';
 import 'package:lume/features/video_player/presentation/panel/panel_row.dart';
 import 'package:lume/features/video_player/presentation/track_labels.dart';
@@ -102,15 +103,11 @@ class OnlineLanguagesSection extends ConsumerWidget {
         if (online.loading || (search == null && error == null))
           OnlineStatusRow(text: l10n.onlineSearching, loading: true)
         else if (error != null)
-          OnlineStatusRow(
-            text: onlineErrorText(context, error),
-            onRetry: canRetry(error)
-                ? () => unawaited(
-                    ref
-                        .read(onlineSubtitlesProvider.notifier)
-                        .search(refresh: true),
-                  )
-                : null,
+          OnlineErrorRow(
+            error: error,
+            onRetry: () => unawaited(
+              ref.read(onlineSubtitlesProvider.notifier).search(refresh: true),
+            ),
           )
         else if (search != null)
           OnlineLanguageList(search: search, filter: filter),
@@ -189,18 +186,49 @@ class PanelCaption extends StatelessWidget {
   );
 }
 
+/// A failed search: Retry when searching again could help, Add key when
+/// there is no API key (opens [apiKeyPage], which searches again after a
+/// key is saved, UX-04).
+class OnlineErrorRow extends StatelessWidget {
+  const OnlineErrorRow({required this.error, required this.onRetry, super.key});
+
+  final LumeError error;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    if (error.code == LumeErrorCode.missingApiKey) {
+      return OnlineStatusRow(
+        key: const ValueKey('online-add-key'),
+        text: onlineErrorText(context, error),
+        actionLabel: l10n.panelAddKey,
+        onRetry: () => PanelNavigator.of(context).push(apiKeyPage(l10n)),
+      );
+    }
+    return OnlineStatusRow(
+      text: onlineErrorText(context, error),
+      onRetry: canRetry(error) ? onRetry : null,
+    );
+  }
+}
+
 /// A row that says what the online search is doing, with Retry if useful.
 class OnlineStatusRow extends StatelessWidget {
   const OnlineStatusRow({
     required this.text,
     this.loading = false,
     this.onRetry,
+    this.actionLabel,
     super.key,
   });
 
   final String text;
   final bool loading;
   final VoidCallback? onRetry;
+
+  /// The button's words; Retry when null.
+  final String? actionLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -237,7 +265,9 @@ class OnlineStatusRow extends StatelessWidget {
                 textStyle: LumeType.caption,
                 minimumSize: const Size(LumeSizes.minHit, LumeSizes.minHit),
               ),
-              child: Text(AppLocalizations.of(context).onlineRetry),
+              child: Text(
+                actionLabel ?? AppLocalizations.of(context).onlineRetry,
+              ),
             ),
         ],
       ),
@@ -529,10 +559,7 @@ class _SearchOnlinePageState extends ConsumerState<SearchOnlinePage> {
         if (_loading)
           OnlineStatusRow(text: l10n.onlineSearching, loading: true)
         else if (error != null)
-          OnlineStatusRow(
-            text: onlineErrorText(context, error),
-            onRetry: canRetry(error) ? () => unawaited(_run()) : null,
-          )
+          OnlineErrorRow(error: error, onRetry: () => unawaited(_run()))
         else if (search != null)
           OnlineLanguageList(search: search, pops: 2),
       ],
@@ -549,11 +576,17 @@ class PanelSearchField extends StatelessWidget {
     this.onSubmitted,
     this.trailing,
     this.focusNode,
+    this.icon = LumeIcons.search,
+    this.obscure = false,
     super.key,
   });
 
   final TextEditingController controller;
   final String hint;
+  final IconData icon;
+
+  /// Hides what is typed (an API key).
+  final bool obscure;
   final ValueChanged<String>? onChanged;
   final ValueChanged<String>? onSubmitted;
   final Widget? trailing;
@@ -565,6 +598,9 @@ class PanelSearchField extends StatelessWidget {
     focusNode: focusNode,
     onChanged: onChanged,
     onSubmitted: onSubmitted,
+    obscureText: obscure,
+    autocorrect: !obscure,
+    enableSuggestions: !obscure,
     style: LumeType.body.copyWith(color: context.lume.textPrimary),
     cursorColor: context.lume.accent,
     decoration: InputDecoration(
@@ -572,7 +608,7 @@ class PanelSearchField extends StatelessWidget {
       hintText: hint,
       hintStyle: LumeType.body.copyWith(color: context.lume.textTertiary),
       prefixIcon: Icon(
-        LumeIcons.search,
+        icon,
         size: LumeSizes.panelRowIcon,
         color: context.lume.textSecondary,
       ),

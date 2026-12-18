@@ -13,6 +13,7 @@ import 'package:lume/features/video_player/presentation/panel/panel_tile.dart';
 import 'package:lume/features/video_player/presentation/panel/panel_toggle.dart';
 import 'package:lume/features/video_player/presentation/panel/playback_page.dart';
 import 'package:lume/features/video_player/presentation/panel/sleep_timer_page.dart';
+import 'package:lume/features/video_player/presentation/panel/subtitle_style_page.dart';
 import 'package:lume/features/video_player/presentation/panel/subtitles_page.dart';
 import 'package:lume/features/video_player/presentation/track_labels.dart';
 import 'package:lume/features/video_player/presentation/widgets/player_shortcuts.dart'
@@ -25,7 +26,7 @@ import 'package:material_ui/material_ui.dart';
 
 /// The panel's first page (docs/07 — Panel pages → Home): four tiles with
 /// live values, then Sleep timer, Enable subtitles, Playback settings and
-/// Subtitle settings. Pages not built yet open a placeholder.
+/// Subtitle settings (the subtitle look page, UX-04).
 PanelPage panelHomePage() => PanelPage(builder: (_) => const PanelHome());
 
 class PanelHome extends ConsumerWidget {
@@ -37,9 +38,6 @@ class PanelHome extends ConsumerWidget {
     final navigator = PanelNavigator.of(context);
     final player = ref.watch(playerControllerProvider);
 
-    void open(String title) => navigator.push(
-      PanelPage(title: title, builder: (_) => const PanelComingSoon()),
-    );
     void openPlayback() => navigator.push(playbackPage(l10n));
 
     return Column(
@@ -119,7 +117,7 @@ class PanelHome extends ConsumerWidget {
         PanelRow(
           label: l10n.panelSubtitleSettings,
           chevron: true,
-          onTap: () => open(l10n.panelSubtitleSettings),
+          onTap: () => navigator.push(subtitleStylePage(l10n)),
         ),
       ],
     );
@@ -140,20 +138,4 @@ String? audioTileValue(PlayerState player) {
   final track = player.tracks.audio.where((t) => t.id == id).firstOrNull;
   if (track == null || id == 'no' || id == 'auto') return null;
   return audioTrackShortLabel(track);
-}
-
-/// Placeholder body for a page a later prompt builds.
-class PanelComingSoon extends StatelessWidget {
-  const PanelComingSoon({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: LumeSpacing.sm),
-      child: Text(
-        AppLocalizations.of(context).panelComingSoon,
-        style: LumeType.body.copyWith(color: context.lume.textSecondary),
-      ),
-    );
-  }
 }

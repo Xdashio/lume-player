@@ -180,6 +180,69 @@ void main() {
     expect(find.text('Retry'), findsNothing);
   });
 
+  testWidgets('Add key pastes a key in the panel and searches again '
+      '(UX-04)', (tester) async {
+    final found = client.byHash;
+    client.byHash = const Result.failure(
+      LumeError(code: LumeErrorCode.missingApiKey, message: 'no key'),
+    );
+    await pump(tester);
+    await tap(tester, find.text('Add key'));
+    await tester.pumpAndSettle();
+    expect(find.text('OpenSubtitles API key'), findsOneWidget);
+    expect(
+      tester
+          .widget<FilledButton>(
+            find.byKey(const ValueKey('panel-api-key-save')),
+          )
+          .onPressed,
+      isNull,
+      reason: 'nothing typed yet',
+    );
+    expect(
+      tester
+          .widget<EditableText>(
+            find.descendant(
+              of: find.byKey(const ValueKey('panel-api-key')),
+              matching: find.byType(EditableText),
+            ),
+          )
+          .focusNode
+          .hasFocus,
+      isTrue,
+      reason: 'the key field is ready to paste into',
+    );
+
+    client.keyError = const LumeError(
+      code: LumeErrorCode.unauthorized,
+      message: 'bad',
+    );
+    await tester.enterText(find.byKey(const ValueKey('panel-api-key')), 'x');
+    await tester.pump();
+    await tap(tester, find.byKey(const ValueKey('panel-api-key-save')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('panel-api-key-error')), findsOneWidget);
+    expect(client.ownKey, isNull);
+
+    client
+      ..keyError = null
+      ..byHash = found;
+    await tester.enterText(
+      find.byKey(const ValueKey('panel-api-key')),
+      ' abc123 ',
+    );
+    await tester.pump();
+    await tap(tester, find.byKey(const ValueKey('panel-api-key-save')));
+    await tester.pumpAndSettle();
+    expect(client.ownKey, 'abc123');
+    expect(find.text('OpenSubtitles API key'), findsNothing);
+    expect(
+      find.text('Online search needs an OpenSubtitles API key'),
+      findsNothing,
+    );
+    expect(find.text('English'), findsOneWidget);
+  });
+
   testWidgets('the search box filters tracks and languages', (tester) async {
     await pump(tester);
     await tester.enterText(

@@ -358,10 +358,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get panelPlaybackSettings => 'Playback settings';
 
   @override
-  String get panelSubtitleSettings => 'Subtitle settings';
-
-  @override
-  String get panelComingSoon => 'This page arrives in a later update.';
+  String get panelSubtitleSettings => 'Subtitle style';
 
   @override
   String get panelSubtitles => 'Subtitles';
@@ -633,7 +630,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get panelNoSubtitleTracks => 'This video has no subtitles';
 
   @override
-  String get panelSearchSubtitles => 'Search subtitles';
+  String get panelSearchSubtitles => 'Find a language';
 
   @override
   String get onlineHeader => 'Online';
@@ -664,6 +661,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onlineRetry => 'Retry';
+
+  @override
+  String get panelAddKey => 'Add key';
+
+  @override
+  String get panelAddKeyTitle => 'OpenSubtitles API key';
 
   @override
   String onlineQuota(String time) {
