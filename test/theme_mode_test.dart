@@ -34,6 +34,22 @@ void main() {
     expect(light.scaffoldBackgroundColor, LumePalette.light.surface);
   });
 
+  test('a selected segment reads at a glance in both modes (UX-10)', () {
+    for (final p in [LumePalette.light, LumePalette.dark]) {
+      expect(
+        _contrast(p.onSegmentSelected, p.segmentSelected),
+        greaterThanOrEqualTo(4.5),
+      );
+      // The pick stands apart from the unpicked segments around it.
+      expect(_contrast(p.segmentSelected, p.tile), greaterThan(1.3));
+    }
+    final style = lumeTheme(LumePalette.light).segmentedButtonTheme.style!;
+    expect(
+      style.foregroundColor!.resolve({WidgetState.selected}),
+      LumePalette.light.onSegmentSelected,
+    );
+  });
+
   test('light text meets WCAG AA on its backgrounds', () {
     const p = LumePalette.light;
     for (final bg in [p.surface, p.tile, p.tileHover]) {

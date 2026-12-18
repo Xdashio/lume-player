@@ -45,7 +45,7 @@ label (about 15:1). This replaces P8-04's `accentFill`.
 | `success` | `#4CC38A` | 8.4 / 7.4 | |
 | `warning` | `#E8C547` | 11.1 | yellow, kept apart from the amber accent |
 | `danger` | `#F07067` | 6.4 / 5.7 | |
-| `segmentSelected` | `#333333` | – | selected segment |
+| `segmentSelected` | `#333333` | – | selected segment, `textPrimary` text |
 | `scrim` | gradient `#000` 0%→70% | – | top/bottom of video behind controls |
 
 ### Light palette (P8-07, ADR 0005; Lamp in D-02)
@@ -74,7 +74,7 @@ the dark values above in both modes (user, Dec 17: "Keep player dark").
 | `success` | `#18704A` | 5.6 / 5.1 | |
 | `warning` | `#735C00` | 6.0 | |
 | `danger` | `#B3261E` | 6.0 / 5.5 | |
-| `segmentSelected` | `#FFFFFF` | – | selected segment on `tile` |
+| `segmentSelected` | `#161616` | – | selected segment: ink fill, `onSegmentSelected` `#FFFFFF` text (UX-10) |
 | `controlHover` | `#161616` @ 6% | – | icon button hover |
 | `knob` | `#FFFFFF` + 1px `divider` ring | – | slider knob |
 | `subtitleBox`, `subtitleOutline`, scrims | unchanged | – | player only |
@@ -232,8 +232,14 @@ Extra colors: `controlHover` `#FFFFFF14`, `knob` `#FFFFFF`.
 ### Toggle
 - 36×20 pill; on = `accent` with white knob; off = `tile` with `textSecondary` knob.
 
+### Select
+- `LumeSelect`: a `tile` field, radius sm, 36 px high, value in `textPrimary`
+  and a chevron; it opens a `LumeMenu` with a check by the current value.
+- Used for a choice from a longer list: equalizer preset, Default speed. A
+  value off the list (the equalizer's "Custom") shows in `textSecondary`.
+
 ### Segmented control
-- Container `tile`, radius sm, padding 3; selected segment `segmentSelected`, `textPrimary`.
+- Container `tile`, radius sm, padding 3; selected segment `segmentSelected` with `onSegmentSelected` text (ink fill with white text in light mode).
 - Used for Speed and Zoom.
 
 ### Slider

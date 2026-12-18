@@ -13,7 +13,7 @@ class Segment<T> {
 }
 
 /// Segmented control (docs/06): `tile` container, radius sm, padding 3;
-/// the selected segment is `segmentSelected` with `textPrimary` text.
+/// the selected segment is `segmentSelected` with `onSegmentSelected` text.
 /// Used for Speed and Zoom.
 class PanelSegmented<T> extends StatelessWidget {
   const PanelSegmented({
@@ -68,7 +68,7 @@ class PanelSegmented<T> extends StatelessWidget {
                         maxLines: 1,
                         style: LumeType.body.copyWith(
                           color: segment.value == selected
-                              ? context.lume.textPrimary
+                              ? context.lume.onSegmentSelected
                               : context.lume.textSecondary,
                         ),
                       ),

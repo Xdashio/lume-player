@@ -232,6 +232,13 @@ abstract final class LumeRadius {
   static const pill = 999.0;
 }
 
+/// How see-through a control is in a given state.
+abstract final class LumeOpacity {
+  /// Controls that still work but have no effect yet, like the equalizer's
+  /// sliders while it is off (UX-10).
+  static const off = 0.45;
+}
+
 /// Motion tokens. See docs/06 — Motion.
 ///
 /// Durations become 0 when the OS "reduce motion" setting is on; use
@@ -279,6 +286,15 @@ abstract final class LumeMotion {
 abstract final class LumeSizes {
   /// Minimum hit area for any control (36×36).
   static const minHit = 36.0;
+
+  /// Width of the 0 dB mark across an equalizer band slider.
+  static const eqZeroTick = 14.0;
+
+  /// Width of a `LumeSelect` in a settings row.
+  static const settingsSelect = 120.0;
+
+  /// Chevron at the end of a `LumeSelect` field.
+  static const selectChevron = 16.0;
 
   /// Height of a menu item (docs/06 — Menu).
   static const menuItem = 32.0;

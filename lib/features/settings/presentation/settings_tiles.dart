@@ -1,5 +1,6 @@
 import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
+import 'package:lume/core/widgets/lume_select.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// One Settings section (D-08): its name as the page title, then plain
@@ -171,13 +172,15 @@ class SettingsSegments<T extends Object> extends StatelessWidget {
   );
 }
 
-/// A choice from a longer list, as a drop-down.
+/// A choice from a longer list, as a [LumeSelect] (UX-10: it was a
+/// Material drop-down, unlike every other control).
 class SettingsDropdown<T> extends StatelessWidget {
   const SettingsDropdown({
     required this.values,
     required this.label,
     required this.selected,
     required this.onChanged,
+    this.semanticLabel,
     super.key,
   });
 
@@ -185,23 +188,15 @@ class SettingsDropdown<T> extends StatelessWidget {
   final String Function(T value) label;
   final T selected;
   final ValueChanged<T> onChanged;
+  final String? semanticLabel;
 
   @override
-  Widget build(BuildContext context) => DropdownButton<T>(
-    value: values.contains(selected) ? selected : null,
-    underline: const SizedBox.shrink(),
-    items: [
-      for (final value in values)
-        DropdownMenuItem<T>(
-          value: value,
-          child: Text(
-            label(value),
-            style: LumeType.body.copyWith(color: context.lume.textPrimary),
-          ),
-        ),
-    ],
-    onChanged: (value) {
-      if (value != null) onChanged(value);
-    },
+  Widget build(BuildContext context) => LumeSelect<T>(
+    values: values,
+    label: label,
+    selected: selected,
+    onChanged: onChanged,
+    semanticLabel: semanticLabel,
+    width: LumeSizes.settingsSelect,
   );
 }

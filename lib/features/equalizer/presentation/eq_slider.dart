@@ -131,15 +131,24 @@ class _SliderPainter extends CustomPainter {
     );
     canvas.drawRRect(track, Paint()..color = colors.progressTrack);
 
-    // Filled portion from the top of the track up to the knob.
+    // Filled from the 0 dB line in the middle to the knob, so a boost
+    // reads as up and a cut as down (UX-10; it used to fill from the top).
+    final zeroY = bottom - usable / 2;
     final fill = RRect.fromLTRBR(
       centerX - LumeSizes.sliderTrack / 2,
-      top,
+      knobY < zeroY ? knobY : zeroY,
       centerX + LumeSizes.sliderTrack / 2,
-      knobY,
+      knobY < zeroY ? zeroY : knobY,
       const Radius.circular(LumeRadius.pill),
     );
     canvas
+      ..drawLine(
+        Offset(centerX - LumeSizes.eqZeroTick / 2, zeroY),
+        Offset(centerX + LumeSizes.eqZeroTick / 2, zeroY),
+        Paint()
+          ..color = colors.textTertiary
+          ..strokeWidth = 1,
+      )
       ..drawRRect(fill, Paint()..color = colors.accent)
       ..drawCircle(
         Offset(centerX, knobY),

@@ -139,6 +139,24 @@ void main() {
     );
   });
 
+  test(
+    'moving a band, the preamp or picking a preset turns it on (UX-10)',
+    () async {
+      expect(state().enabled, isFalse);
+      await eq().setBand(2, 3);
+      expect(state().enabled, isTrue);
+
+      await eq().setEnabled(enabled: false);
+      await eq().setPreamp(-2);
+      expect(state().enabled, isTrue);
+
+      await eq().setEnabled(enabled: false);
+      await eq().setPreset('Rock');
+      expect(state().enabled, isTrue);
+      expect(afValues().last, contains('equalizer'));
+    },
+  );
+
   test('restore puts the saved equalizer back on mpv at launch', () async {
     final saved = container.read(settingsServiceProvider);
     await saved.setEqEnabled(true);
