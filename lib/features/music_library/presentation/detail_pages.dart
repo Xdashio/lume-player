@@ -45,7 +45,7 @@ class AlbumPage extends ConsumerWidget {
       trackLength(summary.durationMs),
     ].join(' · ');
     final format = albumFormat(tracks, l10n);
-    final songs = _albumSongs(ref, tracks, l10n);
+    final songs = _albumSongs(ref, tracks, l10n, 'album-$albumId');
     return LayoutBuilder(
       builder: (context, constraints) {
         final width =
@@ -158,6 +158,7 @@ List<Widget> _albumSongs(
   WidgetRef ref,
   List<Track> tracks,
   AppLocalizations l10n,
+  String listKey,
 ) {
   final discs = {
     for (final t in tracks)
@@ -179,6 +180,7 @@ List<Widget> _albumSongs(
         track: track,
         number: track.trackNo,
         showAlbum: false,
+        inList: (key: listKey, tracks: tracks, index: index),
         onPlay: () => _play(ref, tracks, index),
       ),
     ],
@@ -308,7 +310,7 @@ class ArtistPage extends ConsumerWidget {
         final twoColumns =
             constraints.maxWidth - LumeLayout.subPagePadding.horizontal >=
             LumeDetail.twoColumnsFrom;
-        List<Widget> rows(List<Track> list) => [
+        List<Widget> rows(List<Track> list, String listKey) => [
           for (final (index, track) in list.indexed)
             TrackRow(
               key: ValueKey(track.id),
@@ -316,6 +318,7 @@ class ArtistPage extends ConsumerWidget {
               number: index + 1,
               showAlbum: !twoColumns,
               albumUnderTitle: twoColumns,
+              inList: (key: listKey, tracks: list, index: index),
               onPlay: () => _play(ref, list, index),
             ),
         ];
@@ -351,7 +354,7 @@ class ArtistPage extends ConsumerWidget {
               _SongColumns(
                 key: const Key('artist-most-played'),
                 twoColumns: twoColumns,
-                children: rows(mostPlayed),
+                children: rows(mostPlayed, 'artist-$artistId-top'),
               ),
             ],
             const SizedBox(height: LumeSpacing.xxl),
@@ -361,7 +364,7 @@ class ArtistPage extends ConsumerWidget {
             _SongColumns(
               key: const Key('artist-songs'),
               twoColumns: twoColumns,
-              children: rows(tracks),
+              children: rows(tracks, 'artist-$artistId-all'),
             ),
           ],
         );

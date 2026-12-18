@@ -976,6 +976,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String musicAddedManyToPlaylist(int count, String playlist) {
+    return 'Added $count songs to $playlist';
+  }
+
+  @override
+  String musicPlayPicked(int count) {
+    return 'Play $count songs';
+  }
+
+  @override
   String get musicRemovedFromPlaylist => 'Removed from the playlist';
 
   @override
@@ -1199,6 +1209,16 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String queueAdded(String title) {
     return 'Added $title to the queue';
+  }
+
+  @override
+  String queueAddedMany(int count) {
+    return 'Added $count songs to the queue';
+  }
+
+  @override
+  String queueAddedNextMany(int count) {
+    return '$count songs play next';
   }
 
   @override

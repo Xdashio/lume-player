@@ -1,5 +1,8 @@
 import 'dart:async';
 
+import 'package:flutter/gestures.dart';
+import 'package:flutter/services.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lume/core/theme/lume_icons.dart';
@@ -7,11 +10,13 @@ import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/core/widgets/album_art.dart';
 import 'package:lume/core/widgets/focus_ring.dart';
+import 'package:lume/core/widgets/lume_menu.dart';
 import 'package:lume/core/widgets/page_frame.dart';
 import 'package:lume/core/widgets/toast.dart';
 import 'package:lume/data/db/daos/playlist_dao.dart';
 import 'package:lume/data/db/database.dart';
 import 'package:lume/features/music_library/application/music_playback.dart';
+import 'package:lume/features/music_library/application/track_selection.dart';
 import 'package:lume/features/music_library/presentation/music_screen.dart';
 import 'package:lume/features/music_library/presentation/track_row.dart';
 import 'package:lume/features/playlists/application/playlists.dart';
@@ -87,8 +92,10 @@ class _PlaylistPageState extends ConsumerState<PlaylistPage> {
                     key: ValueKey(items[index].itemId),
                     track: items[index].track,
                     index: index,
+                    tracks: tracks,
+                    playlistId: _id,
                     onPlay: () => _play(tracks, index),
-                    onRemove: () => _remove(items[index].itemId),
+                    onRemove: (picked) => _remove(items, picked),
                   ),
                 ),
         ),
@@ -117,18 +124,24 @@ class _PlaylistPageState extends ConsumerState<PlaylistPage> {
     );
   }
 
-  Future<void> _remove(int itemId) async {
+  /// Takes [picked] out of the playlist, every copy of each, then drops
+  /// the picks.
+  Future<void> _remove(List<PlaylistTrack> items, List<Track> picked) async {
     final l10n = AppLocalizations.of(context);
-    final removed = await ref
-        .read(playlistActionsProvider.notifier)
-        .removeTrack(_id, itemId);
+    final ids = {for (final t in picked) t.id};
+    final actions = ref.read(playlistActionsProvider.notifier);
+    var removed = true;
+    for (final item in items) {
+      if (!ids.contains(item.track.id)) continue;
+      removed =
+          (await actions.removeTrack(_id, item.itemId)).isSuccess && removed;
+    }
+    ref.read(trackSelectionProvider('playlist-$_id').notifier).clear();
     if (!mounted) return;
     unawaited(
       showToast(
         context,
-        removed.isSuccess
-            ? l10n.musicRemovedFromPlaylist
-            : l10n.musicPlaylistFailed,
+        removed ? l10n.musicRemovedFromPlaylist : l10n.musicPlaylistFailed,
       ),
     );
   }
@@ -259,12 +272,15 @@ class _Header extends ConsumerWidget {
 }
 
 /// One song of the playlist: a drag handle, title over artist, album,
-/// length, and a remove button on hover. A tap plays the playlist from
-/// it.
-class _ItemRow extends StatefulWidget {
+/// length, and a remove button on hover. Like every song list (docs/07 —
+/// Selecting songs) a click picks it, a double-click plays the playlist
+/// from it, and the right-click menu and Delete act on every picked song.
+class _ItemRow extends ConsumerStatefulWidget {
   const _ItemRow({
     required this.track,
     required this.index,
+    required this.tracks,
+    required this.playlistId,
     required this.onPlay,
     required this.onRemove,
     super.key,
@@ -272,128 +288,261 @@ class _ItemRow extends StatefulWidget {
 
   final Track track;
   final int index;
+
+  /// The playlist's songs in order, for picking a run with Shift.
+  final List<Track> tracks;
+  final int playlistId;
   final VoidCallback onPlay;
-  final VoidCallback onRemove;
+
+  /// Takes these songs out (every copy of each).
+  final void Function(List<Track> tracks) onRemove;
 
   @override
-  State<_ItemRow> createState() => _ItemRowState();
+  ConsumerState<_ItemRow> createState() => _ItemRowState();
 }
 
-class _ItemRowState extends State<_ItemRow> {
+class _ItemRowState extends ConsumerState<_ItemRow> {
+  final _menu = MenuController();
+  final _focus = FocusNode(debugLabel: 'PlaylistRow');
   bool _hover = false;
+  Duration? _lastDown;
+
+  String get _key => 'playlist-${widget.playlistId}';
+
+  TrackSelection get _selection =>
+      ref.read(trackSelectionProvider(_key).notifier);
+
+  @override
+  void dispose() {
+    _focus.dispose();
+    super.dispose();
+  }
+
+  /// Every picked song when this row is one of two or more, else this one.
+  List<Track> _targets() {
+    final picked = _selection.picked(widget.tracks);
+    return picked.length > 1 && picked.any((t) => t.id == widget.track.id)
+        ? picked
+        : [widget.track];
+  }
+
+  void _onPointerDown(PointerDownEvent event) {
+    if (event.buttons != kPrimaryButton) return;
+    _focus.requestFocus();
+    final keys = HardwareKeyboard.instance;
+    final toggle = keys.isControlPressed || keys.isMetaPressed;
+    final range = keys.isShiftPressed;
+    _selection.click(widget.tracks, widget.index, range: range, toggle: toggle);
+    final last = _lastDown;
+    final isDouble =
+        last != null && event.timeStamp - last <= kDoubleTapTimeout;
+    _lastDown = isDouble ? null : event.timeStamp;
+    // The drag handle and remove button have their own jobs.
+    final x = event.localPosition.dx;
+    final width = context.size?.width ?? double.infinity;
+    final onButton =
+        x < LumeSpacing.sm + LumeSizes.trackNumber ||
+        x > width - LumeSpacing.sm - LumeSizes.minHit;
+    if (isDouble && !onButton && !toggle && !range) widget.onPlay();
+  }
+
+  void _openMenu(Offset position) {
+    _selection.pickForMenu(widget.tracks, widget.index);
+    _menu.open(position: position);
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final track = widget.track;
-    return Semantics(
-      label:
-          '${track.title}, ${track.artist}, ${trackLength(track.durationMs)}',
-      button: true,
-      child: MouseRegion(
-        onEnter: (_) => setState(() => _hover = true),
-        onExit: (_) => setState(() => _hover = false),
-        child: FocusTapTarget(
-          onActivate: widget.onPlay,
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: widget.onPlay,
-            child: Container(
-              height: LumeSizes.trackRow,
-              padding: const EdgeInsets.symmetric(horizontal: LumeSpacing.sm),
-              decoration: BoxDecoration(
-                // Opaque, so a row being dragged hides the rows under it.
-                color: _hover
-                    ? Color.alphaBlend(
-                        context.lume.controlHover,
-                        context.lume.surface,
-                      )
-                    : context.lume.surface,
-                borderRadius: BorderRadius.circular(LumeRadius.sm),
-              ),
-              child: Row(
-                children: [
-                  SizedBox(
-                    width: LumeSizes.trackNumber,
-                    child: Center(
-                      child: ReorderableDragStartListener(
-                        index: widget.index,
-                        child: Tooltip(
-                          message: l10n.musicPlaylistDrag,
-                          child: MouseRegion(
-                            cursor: SystemMouseCursors.grab,
-                            child: Icon(
-                              LumeIcons.gripVertical,
-                              size: 16,
-                              color: context.lume.textTertiary,
+    final selected = ref.watch(
+      trackSelectionProvider(_key).select((s) => s.ids.contains(track.id)),
+    );
+    final music = ref.read(musicPlaybackProvider.notifier);
+    final base = selected
+        ? context.lume.tileHover
+        : _hover
+        ? context.lume.controlHover
+        : null;
+    return LumeMenu(
+      controller: _menu,
+      entries: [
+        LumeMenuItem(
+          label: l10n.musicPlay,
+          onSelected: () {
+            final targets = _targets();
+            if (targets.length == 1) {
+              widget.onPlay();
+            } else {
+              unawaited(music.play(targets));
+            }
+          },
+        ),
+        LumeMenuItem(
+          label: l10n.musicPlayNext,
+          onSelected: () => unawaited(music.playNext(_targets())),
+        ),
+        LumeMenuItem(
+          label: l10n.musicAddToQueue,
+          onSelected: () => unawaited(music.addToQueue(_targets())),
+        ),
+        const LumeMenuDivider(),
+        LumeMenuItem(
+          label: l10n.musicRemoveFromPlaylist,
+          onSelected: () => widget.onRemove(_targets()),
+        ),
+      ],
+      child: Semantics(
+        label:
+            '${track.title}, ${track.artist}, ${trackLength(track.durationMs)}',
+        button: true,
+        selected: selected,
+        onTap: widget.onPlay,
+        child: FocusRing(
+          borderRadius: BorderRadius.circular(LumeRadius.sm),
+          child: CallbackShortcuts(
+            bindings: {
+              const SingleActivator(LogicalKeyboardKey.enter): widget.onPlay,
+              const SingleActivator(LogicalKeyboardKey.numpadEnter):
+                  widget.onPlay,
+              const SingleActivator(LogicalKeyboardKey.delete): () =>
+                  widget.onRemove(_targets()),
+              const SingleActivator(
+                LogicalKeyboardKey.keyA,
+                control: true,
+              ): () =>
+                  _selection.selectAll(widget.tracks),
+              const SingleActivator(LogicalKeyboardKey.contextMenu): () =>
+                  _openMenu(
+                    const Offset(LumeSizes.trackNumber, LumeSizes.trackRow),
+                  ),
+              const SingleActivator(LogicalKeyboardKey.f10, shift: true): () =>
+                  _openMenu(
+                    const Offset(LumeSizes.trackNumber, LumeSizes.trackRow),
+                  ),
+            },
+            child: Focus(
+              focusNode: _focus,
+              onKeyEvent: (node, event) {
+                // Esc drops the picks; with none it goes on to the page.
+                if (event is KeyDownEvent &&
+                    event.logicalKey == LogicalKeyboardKey.escape &&
+                    ref.read(trackSelectionProvider(_key)).ids.isNotEmpty) {
+                  _selection.clear();
+                  return KeyEventResult.handled;
+                }
+                return KeyEventResult.ignored;
+              },
+              child: MouseRegion(
+                onEnter: (_) => setState(() => _hover = true),
+                onExit: (_) => setState(() => _hover = false),
+                child: Listener(
+                  onPointerDown: _onPointerDown,
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onSecondaryTapUp: (details) =>
+                        _openMenu(details.localPosition),
+                    child: Container(
+                      height: LumeSizes.trackRow,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: LumeSpacing.sm,
+                      ),
+                      decoration: BoxDecoration(
+                        // Opaque, so a row being dragged hides the rows
+                        // under it.
+                        color: base == null
+                            ? context.lume.surface
+                            : Color.alphaBlend(base, context.lume.surface),
+                        borderRadius: BorderRadius.circular(LumeRadius.sm),
+                      ),
+                      child: Row(
+                        children: [
+                          SizedBox(
+                            width: LumeSizes.trackNumber,
+                            child: Center(
+                              child: ReorderableDragStartListener(
+                                index: widget.index,
+                                child: Tooltip(
+                                  message: l10n.musicPlaylistDrag,
+                                  child: MouseRegion(
+                                    cursor: SystemMouseCursors.grab,
+                                    child: Icon(
+                                      LumeIcons.gripVertical,
+                                      size: 16,
+                                      color: context.lume.textTertiary,
+                                    ),
+                                  ),
+                                ),
+                              ),
                             ),
                           ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: LumeSpacing.md),
-                  Expanded(
-                    flex: 5,
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          track.title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: LumeType.body.copyWith(
-                            color: context.lume.textPrimary,
+                          const SizedBox(width: LumeSpacing.md),
+                          Expanded(
+                            flex: 5,
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  track.title,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: LumeType.body.copyWith(
+                                    color: context.lume.textPrimary,
+                                  ),
+                                ),
+                                Text(
+                                  track.artist,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: LumeType.caption.copyWith(
+                                    color: context.lume.textSecondary,
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
-                        ),
-                        Text(
-                          track.artist,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: LumeType.caption.copyWith(
-                            color: context.lume.textSecondary,
+                          const SizedBox(width: LumeSpacing.md),
+                          Expanded(
+                            flex: 3,
+                            child: Text(
+                              track.album,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: LumeType.body.copyWith(
+                                color: context.lume.textSecondary,
+                              ),
+                            ),
                           ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: LumeSpacing.md),
-                  Expanded(
-                    flex: 3,
-                    child: Text(
-                      track.album,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: LumeType.body.copyWith(
-                        color: context.lume.textSecondary,
+                          SizedBox(
+                            width: LumeSizes.trackDuration,
+                            child: Text(
+                              trackLength(track.durationMs),
+                              textAlign: TextAlign.right,
+                              style: LumeType.mono.copyWith(
+                                color: context.lume.textSecondary,
+                              ),
+                            ),
+                          ),
+                          SizedBox(
+                            width: LumeSizes.minHit,
+                            child: _hover
+                                ? IconButton(
+                                    tooltip: l10n.musicRemoveFromPlaylist,
+                                    padding: EdgeInsets.zero,
+                                    iconSize: 16,
+                                    color: context.lume.textSecondary,
+                                    icon: const Icon(LumeIcons.x),
+                                    onPressed: () =>
+                                        widget.onRemove([widget.track]),
+                                  )
+                                : null,
+                          ),
+                        ],
                       ),
                     ),
                   ),
-                  SizedBox(
-                    width: LumeSizes.trackDuration,
-                    child: Text(
-                      trackLength(track.durationMs),
-                      textAlign: TextAlign.right,
-                      style: LumeType.mono.copyWith(
-                        color: context.lume.textSecondary,
-                      ),
-                    ),
-                  ),
-                  SizedBox(
-                    width: LumeSizes.minHit,
-                    child: _hover
-                        ? IconButton(
-                            tooltip: l10n.musicRemoveFromPlaylist,
-                            padding: EdgeInsets.zero,
-                            iconSize: 16,
-                            color: context.lume.textSecondary,
-                            icon: const Icon(LumeIcons.x),
-                            onPressed: widget.onRemove,
-                          )
-                        : null,
-                  ),
-                ],
+                ),
               ),
             ),
           ),
