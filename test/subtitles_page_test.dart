@@ -454,8 +454,8 @@ void main() {
 
     engine
       ..properties['time-pos'] = '12.500000'
-      ..properties['sub-start'] = '10.000000';
-    engine.clearCalls();
+      ..properties['sub-start'] = '10.000000'
+      ..clearCalls();
     await tester.tap(find.byKey(const ValueKey('sync-heard-now')));
     await tester.pump();
     expect(calls(), contains('setProperty([sub-delay, 2.5])'));
@@ -464,8 +464,8 @@ void main() {
     // No line on screen: the next line is brought to now.
     engine
       ..properties.remove('sub-start')
-      ..properties['sub-delay'] = '-4.000000';
-    engine.clearCalls();
+      ..properties['sub-delay'] = '-4.000000'
+      ..clearCalls();
     await tester.tap(find.byKey(const ValueKey('sync-heard-now')));
     await tester.pump();
     expect(calls(), contains('command([[sub-step, 1]])'));
