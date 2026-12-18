@@ -483,6 +483,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get panelSyncing => 'Lining up subtitles…';
 
   @override
+  String panelSyncReading(int percent) {
+    return 'Listening to the film… $percent%';
+  }
+
+  @override
+  String get panelSyncMatching => 'Matching lines to speech…';
+
+  @override
+  String get syncStretched =>
+      'Subtitles synced. They were timed for another frame rate, so Lume stretched them to fit.';
+
+  @override
   String get panelDeepSyncing => 'Deep sync running…';
 
   @override

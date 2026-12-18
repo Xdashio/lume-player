@@ -766,6 +766,23 @@
   "@panelSyncing": {
     "description": "Shown with a spinner on the Sync page while a quick sync runs."
   },
+  "panelSyncReading": "Listening to the film… {percent}%",
+  "@panelSyncReading": {
+    "description": "Shown with a spinner on the Sync page while a quick sync reads the video's sound. percent is 0 to 100.",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "panelSyncMatching": "Matching lines to speech…",
+  "@panelSyncMatching": {
+    "description": "Shown with a spinner on the Sync page once the sound is read and the lines are being matched."
+  },
+  "syncStretched": "Subtitles synced. They were timed for another frame rate, so Lume stretched them to fit.",
+  "@syncStretched": {
+    "description": "Toast and Sync page line after a quick sync that also fixed the subtitles' frame rate (for example lines made for a 25 fps release on a 23.976 fps video)."
+  },
   "panelDeepSyncing": "Deep sync running…",
   "@panelDeepSyncing": {
     "description": "Shown with a spinner on the Sync page while a deep sync runs."
