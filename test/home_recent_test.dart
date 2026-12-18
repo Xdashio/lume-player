@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:lume/app.dart';
 import 'package:lume/core/errors.dart';
 import 'package:lume/core/result.dart';
+import 'package:lume/core/widgets/tight_text.dart';
 import 'package:lume/features/home/application/recent_controller.dart';
 import 'package:lume/features/home/data/file_manager.dart';
 import 'package:lume/features/home/presentation/history_list.dart';
@@ -172,6 +173,17 @@ void main() {
 
     expect(find.byType(HomeWelcome), findsOneWidget);
     expect(find.byType(RecentVideoCard), findsNothing);
+    // UX-14: Open file is the one filled button, Add music folder an
+    // outlined one, and the heading keeps its punctuation tight.
+    expect(
+      tester.widget(find.byKey(const Key('home-open-file'))),
+      isA<FilledButton>(),
+    );
+    expect(
+      tester.widget(find.byKey(const Key('home-add-music'))),
+      isA<OutlinedButton>(),
+    );
+    expect(find.byType(TightText), findsOneWidget);
   });
 
   testWidgets('History lists every video by day, with filter and search', (

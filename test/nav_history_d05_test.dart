@@ -9,6 +9,7 @@ import 'package:lume/app.dart';
 import 'package:lume/core/router.dart';
 import 'package:lume/core/shell/nav_history.dart';
 import 'package:lume/core/shell/nav_toolbar.dart';
+import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/data/db/database.dart';
 import 'package:lume/data/secure_store.dart';
 import 'package:lume/features/music_library/application/library_views.dart';
@@ -198,6 +199,14 @@ void main() {
       final container = await pumpApp(tester);
       expect(enabled(tester, 'nav-back'), isFalse);
       expect(enabled(tester, 'nav-forward'), isFalse);
+      // UX-14: a disabled arrow is faint, not just a shade lighter.
+      final arrow = tester.widget<IconButton>(
+        find.descendant(
+          of: find.byKey(const Key('nav-back')),
+          matching: find.byType(IconButton),
+        ),
+      );
+      expect(arrow.disabledColor!.a, closeTo(LumeOpacity.disabled, 0.01));
 
       await tester.tap(find.text('Artists'));
       await settle(tester);

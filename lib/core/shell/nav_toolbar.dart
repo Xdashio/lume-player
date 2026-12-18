@@ -180,7 +180,9 @@ class _Arrow extends StatelessWidget {
     tooltip: tooltip,
     iconSize: 18,
     color: context.lume.textPrimary,
-    disabledColor: context.lume.textTertiary,
+    disabledColor: context.lume.textPrimary.withValues(
+      alpha: LumeOpacity.disabled,
+    ),
     icon: Icon(icon),
     onPressed: onPressed,
   );

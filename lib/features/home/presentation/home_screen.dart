@@ -1,9 +1,11 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:lume/core/theme/lume_icons.dart';
 import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/core/widgets/page_frame.dart';
+import 'package:lume/core/widgets/tight_text.dart';
 import 'package:lume/features/home/application/recent_controller.dart';
 import 'package:lume/features/home/presentation/recent_videos.dart';
 import 'package:lume/features/music_library/presentation/music_screen.dart';
@@ -70,8 +72,9 @@ class HistoryScreen extends ConsumerWidget {
 }
 
 /// First run, before anything has played: what Lume does, left-aligned
-/// like every page, with Open file and Add music folder as plain text
-/// buttons. No box: the whole page is the drop target.
+/// like every page, with Open file as the one filled button and Add music
+/// folder as an outlined one (UX-14). No box: the whole page is the drop
+/// target.
 class HomeWelcome extends ConsumerWidget {
   /// Creates the welcome.
   const HomeWelcome({super.key});
@@ -80,11 +83,6 @@ class HomeWelcome extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final secondary = LumeType.body.copyWith(color: context.lume.textSecondary);
-    final link = TextButton.styleFrom(
-      foregroundColor: context.lume.textPrimary,
-      textStyle: LumeType.bodyStrong,
-      padding: const EdgeInsets.symmetric(horizontal: LumeSpacing.sm),
-    );
     return PageFrame(
       child: ListView(
         children: [
@@ -93,48 +91,41 @@ class HomeWelcome extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                TightText(
                   l10n.homeWelcome,
                   style: LumeType.display.copyWith(
                     color: context.lume.textPrimary,
                   ),
                 ),
-                const SizedBox(height: LumeSpacing.md),
+                const SizedBox(height: LumeSpacing.lg),
                 Wrap(
                   crossAxisAlignment: WrapCrossAlignment.center,
-                  spacing: LumeSpacing.xs,
+                  spacing: LumeSpacing.md,
+                  runSpacing: LumeSpacing.sm,
                   children: [
-                    Transform.translate(
-                      offset: const Offset(-LumeSpacing.sm, 0),
-                      child: TextButton(
-                        key: const Key('home-open-file'),
-                        style: link,
-                        onPressed: () => pickAndOpenFiles(context, ref),
-                        child: Text(l10n.homeOpenFile),
-                      ),
+                    FilledButton.icon(
+                      key: const Key('home-open-file'),
+                      onPressed: () => pickAndOpenFiles(context, ref),
+                      icon: const Icon(LumeIcons.folderOpen, size: 18),
+                      label: Text(l10n.homeOpenFile),
                     ),
-                    Transform.translate(
-                      offset: const Offset(-LumeSpacing.lg, 0),
-                      child: Text(
-                        l10n.homeOpenShortcut(openFileShortcutLabel(l10n)),
-                        style: secondary,
-                      ),
+                    Text(
+                      l10n.homeOpenShortcut(openFileShortcutLabel(l10n)),
+                      style: secondary,
                     ),
                   ],
                 ),
                 const SizedBox(height: LumeSpacing.xxl),
                 Text(l10n.homeWelcomeMusic, style: secondary),
-                Transform.translate(
-                  offset: const Offset(-LumeSpacing.sm, 0),
-                  child: TextButton(
-                    key: const Key('home-add-music'),
-                    style: link,
-                    onPressed: () async {
-                      await addFolder(context, ref);
-                      if (context.mounted) context.go('/music');
-                    },
-                    child: Text(l10n.homeAddMusicFolder),
-                  ),
+                const SizedBox(height: LumeSpacing.md),
+                OutlinedButton.icon(
+                  key: const Key('home-add-music'),
+                  onPressed: () async {
+                    await addFolder(context, ref);
+                    if (context.mounted) context.go('/music');
+                  },
+                  icon: const Icon(LumeIcons.folderPlus, size: 18),
+                  label: Text(l10n.homeAddMusicFolder),
                 ),
                 if (kDebugMode) ...[
                   const SizedBox(height: LumeSpacing.xxl),
