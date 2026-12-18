@@ -359,9 +359,6 @@ abstract final class LumeSizes {
   /// Border of the Home drop zone.
   static const dropZoneBorder = 1.5;
 
-  /// Widest a Recent card on Home gets.
-  static const recentCardMaxWidth = 280.0;
-
   /// Height of the progress bar on a Recent card's thumbnail.
   static const recentProgress = 3.0;
 
@@ -527,12 +524,41 @@ abstract final class LumeRecent {
 
   /// The play button shown over a hovered thumbnail.
   static const hoverPlay = 44.0;
+}
 
-  /// Room over every grid card for a series card's stacked edges.
-  static const stack = 6.0;
+/// History on Recent (V-04): a dense list with columns that drop out on
+/// a narrow window.
+abstract final class LumeHistory {
+  /// A row's thumbnail.
+  static const thumbWidth = 80.0;
 
-  /// Thickness of each stacked edge over a series card.
-  static const stackEdge = 2.0;
+  /// Space left and right inside a row.
+  static const rowPadding = 8.0;
+
+  /// The progress column: bar and percent, or Watched.
+  static const progressWidth = 150.0;
+
+  /// The progress bar inside it.
+  static const barWidth = 88.0;
+  static const barHeight = 4.0;
+
+  /// The Last watched column.
+  static const lastWatchedWidth = 120.0;
+
+  /// The Length column.
+  static const lengthWidth = 96.0;
+
+  /// Play and ⋯, shown on hover.
+  static const actionsWidth = 80.0;
+
+  /// List width from which Last watched shows.
+  static const lastWatchedFrom = 560.0;
+
+  /// List width from which Length shows.
+  static const lengthFrom = 680.0;
+
+  /// The search box.
+  static const searchWidth = 240.0;
 }
 
 /// Album and artist pages (docs/06 — Album and artist pages, D-10).

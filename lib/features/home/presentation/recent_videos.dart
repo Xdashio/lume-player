@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lume/core/theme/lume_icons.dart';
 import 'package:lume/core/theme/palette.dart';
@@ -7,10 +5,12 @@ import 'package:lume/core/theme/tokens.dart';
 import 'package:lume/core/widgets/focus_ring.dart';
 import 'package:lume/core/widgets/lume_menu.dart';
 import 'package:lume/core/widgets/page_frame.dart';
-import 'package:lume/core/widgets/toast.dart';
 import 'package:lume/features/home/application/recent_controller.dart';
 import 'package:lume/features/home/application/recent_groups.dart';
+import 'package:lume/features/home/presentation/history_list.dart';
+import 'package:lume/features/home/presentation/video_actions.dart';
 import 'package:lume/features/home/presentation/video_labels.dart';
+import 'package:lume/features/home/presentation/video_thumbnail.dart';
 import 'package:lume/features/open_files/presentation/open_files_scope.dart';
 import 'package:lume/features/video_player/presentation/time_format.dart';
 import 'package:lume/l10n/generated/app_localizations.dart';
@@ -18,22 +18,94 @@ import 'package:material_ui/material_ui.dart';
 
 export 'video_labels.dart';
 
-/// Recent on Home (docs/07 — Home, D-11, V-03): the unfinished videos
-/// first in one row of even cards, then everything else in a grid that
-/// adds columns as the window widens, with a show's episodes stacked into
-/// one card.
-class RecentVideos extends ConsumerWidget {
+/// How many Continue watching cards fit a row [width] wide (V-03).
+int continueFit(double width) {
+  const gap = LumeRecent.continueGap;
+  return ((width + gap) / (LumeRecent.continueMinCard + gap)).floor().clamp(
+    1,
+    continueWatchingMax,
+  );
+}
+
+/// Recent on Home (docs/07 — Home, D-11, V-03, V-04): the unfinished
+/// videos first in one row of even cards, then History, every video
+/// played in day groups with a filter and a search.
+class RecentVideos extends ConsumerStatefulWidget {
   /// Creates the Recent page for [videos], newest first.
-  const RecentVideos({required this.videos, super.key});
+  const RecentVideos({required this.videos, this.now, super.key});
 
   /// The videos to show.
   final List<RecentVideo> videos;
 
+  /// The time the day groups are counted from; now when null (tests).
+  final DateTime? now;
+
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<RecentVideos> createState() => _RecentVideosState();
+}
+
+/// One line of the page's list.
+sealed class _Line {
+  const _Line();
+}
+
+final class _DayLine extends _Line {
+  const _DayLine(this.day);
+
+  final HistoryDay day;
+}
+
+final class _VideoLine extends _Line {
+  const _VideoLine(this.video);
+
+  final RecentVideo video;
+}
+
+class _RecentVideosState extends ConsumerState<RecentVideos> {
+  final _search = TextEditingController();
+  final _historyKey = GlobalKey();
+  var _filter = HistoryFilter.all;
+
+  @override
+  void initState() {
+    super.initState();
+    _search.addListener(() => setState(() {}));
+  }
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  void _seeAll() {
+    setState(() => _filter = HistoryFilter.inProgress);
+    final target = _historyKey.currentContext;
+    if (target != null) {
+      Scrollable.ensureVisible(
+        target,
+        duration: LumeMotion.slow,
+        curve: Curves.easeOutCubic,
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final groups = groupRecent(videos);
+    final groups = groupRecent(widget.videos);
     final cont = groups.continueWatching;
+    final shown = filterHistory(
+      groups.history,
+      filter: _filter,
+      query: _search.text,
+    );
+    final lines = <_Line>[
+      for (final (day, videos) in groupByDay(
+        shown,
+        widget.now ?? DateTime.now(),
+      )) ...[_DayLine(day), for (final v in videos) _VideoLine(v)],
+    ];
     return PageFrame(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -58,24 +130,72 @@ class RecentVideos extends ConsumerWidget {
           const SizedBox(height: LumeLayout.headerGap),
           Expanded(
             child: LayoutBuilder(
-              builder: (context, constraints) => ListView(
-                key: const PageStorageKey('recent'),
-                padding: const EdgeInsets.only(bottom: LumeSpacing.xxl),
-                children: [
+              builder: (context, constraints) {
+                final width = constraints.maxWidth;
+                final fit = continueFit(width);
+                final top = <Widget>[
                   if (cont.isNotEmpty) ...[
-                    _Heading(l10n.recentContinue),
-                    _ContinueWatching(
-                      videos: cont,
-                      width: constraints.maxWidth,
+                    Row(
+                      children: [
+                        Expanded(child: _Heading(l10n.recentContinue)),
+                        if (cont.length > fit)
+                          Padding(
+                            padding: const EdgeInsets.only(
+                              bottom: LumeSpacing.md,
+                            ),
+                            child: TextButton(
+                              key: const Key('continue-see-all'),
+                              onPressed: _seeAll,
+                              style: TextButton.styleFrom(
+                                foregroundColor: context.lume.textSecondary,
+                                textStyle: LumeType.bodyStrong,
+                              ),
+                              child: Text(l10n.historySeeAll(cont.length)),
+                            ),
+                          ),
+                      ],
                     ),
-                    if (groups.rest.isNotEmpty) ...[
-                      const SizedBox(height: LumeSpacing.xxxl),
-                      _Heading(l10n.recentEarlier),
-                    ],
+                    _ContinueWatching(videos: cont, width: width),
+                    const SizedBox(height: LumeSpacing.xxl),
                   ],
-                  _Grid(entries: groups.rest, width: constraints.maxWidth),
-                ],
-              ),
+                  HistoryHeader(
+                    key: _historyKey,
+                    filter: _filter,
+                    onFilter: (f) => setState(() => _filter = f),
+                    search: _search,
+                  ),
+                  const SizedBox(height: LumeSpacing.md),
+                  HistoryColumnLabels(width: width),
+                  if (lines.isEmpty)
+                    Padding(
+                      padding: const EdgeInsets.all(LumeHistory.rowPadding),
+                      child: Text(
+                        _search.text.trim().isEmpty
+                            ? l10n.historyEmpty
+                            : l10n.historyNoMatch(_search.text.trim()),
+                        style: LumeType.body.copyWith(
+                          color: context.lume.textSecondary,
+                        ),
+                      ),
+                    ),
+                ];
+                return ListView.builder(
+                  key: const PageStorageKey('recent'),
+                  padding: const EdgeInsets.only(bottom: LumeSpacing.xxl),
+                  itemCount: top.length + lines.length,
+                  itemBuilder: (context, i) {
+                    if (i < top.length) return top[i];
+                    return switch (lines[i - top.length]) {
+                      _DayLine(:final day) => HistoryDayHeading(day),
+                      _VideoLine(:final video) => HistoryRow(
+                        key: ValueKey('history-${video.mediaKey}'),
+                        video: video,
+                        width: width,
+                      ),
+                    };
+                  },
+                );
+              },
             ),
           ),
         ],
@@ -110,9 +230,7 @@ class _ContinueWatching extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const gap = LumeRecent.continueGap;
-    final fit = ((width + gap) / (LumeRecent.continueMinCard + gap))
-        .floor()
-        .clamp(1, continueWatchingMax);
+    final fit = continueFit(width);
     final cardWidth = (width - gap * (fit - 1)) / fit;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -124,44 +242,6 @@ class _ContinueWatching extends StatelessWidget {
             child: RecentVideoCard(key: ValueKey(v.mediaKey), video: v),
           ),
         ],
-      ],
-    );
-  }
-}
-
-/// Everything else on Recent: cards in columns of at most
-/// [LumeSizes.recentCardMaxWidth] that fill [width].
-class _Grid extends StatelessWidget {
-  const _Grid({required this.entries, required this.width});
-
-  final List<RecentEntry> entries;
-  final double width;
-
-  @override
-  Widget build(BuildContext context) {
-    const gap = LumeSpacing.lg;
-    final columns = ((width + gap) / (LumeSizes.recentCardMaxWidth + gap))
-        .ceil()
-        .clamp(1, 12);
-    final cardWidth = (width - gap * (columns - 1)) / columns;
-    return Wrap(
-      spacing: gap,
-      runSpacing: LumeSpacing.xl,
-      children: [
-        for (final entry in entries)
-          SizedBox(
-            width: cardWidth,
-            child: switch (entry) {
-              RecentSingle(:final video) => RecentVideoCard(
-                key: ValueKey(video.mediaKey),
-                video: video,
-              ),
-              final RecentSeries series => RecentSeriesCard(
-                key: ValueKey('series-${series.name}'),
-                series: series,
-              ),
-            },
-          ),
       ],
     );
   }
@@ -189,8 +269,8 @@ String? recentChip(AppLocalizations l10n, RecentVideo video) {
   return timeLeft(l10n, video) ?? l10n.recentResume(formatPlaybackTime(at));
 }
 
-/// One video on Recent. Click plays; right-click: Remove from recent,
-/// Show in folder.
+/// One unfinished video under Continue watching. Click plays;
+/// right-click opens the same menu as a History row.
 class RecentVideoCard extends ConsumerStatefulWidget {
   /// Creates the card for [video].
   const RecentVideoCard({required this.video, super.key});
@@ -204,7 +284,6 @@ class RecentVideoCard extends ConsumerStatefulWidget {
 
 class _RecentVideoCardState extends ConsumerState<RecentVideoCard> {
   final _menu = MenuController();
-
   bool _hover = false;
 
   RecentVideo get video => widget.video;
@@ -219,25 +298,6 @@ class _RecentVideoCardState extends ConsumerState<RecentVideoCard> {
       lastWatched: when == null ? null : lastWatchedLabel(context, when),
     );
     final chip = recentChip(l10n, video);
-    final body = Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        _Frame(video: video, chip: chip, hover: _hover),
-        const SizedBox(height: LumeSpacing.sm),
-        Text(
-          video.displayTitle,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: LumeType.bodyStrong.copyWith(color: context.lume.textPrimary),
-        ),
-        Text(
-          caption,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: LumeType.caption.copyWith(color: context.lume.textSecondary),
-        ),
-      ],
-    );
     final label = [video.displayTitle, ?chip, if (caption.isNotEmpty) caption];
     return Semantics(
       button: true,
@@ -245,20 +305,7 @@ class _RecentVideoCardState extends ConsumerState<RecentVideoCard> {
       excludeSemantics: true,
       child: LumeContextMenu(
         controller: _menu,
-        entries: [
-          LumeMenuItem(
-            label: l10n.recentRemove,
-            onSelected: () => unawaited(
-              ref
-                  .read(recentControllerProvider.notifier)
-                  .remove(video.mediaKey),
-            ),
-          ),
-          LumeMenuItem(
-            label: l10n.recentShowInFolder,
-            onSelected: () => unawaited(_showInFolder()),
-          ),
-        ],
+        entries: videoActions(context, ref, video),
         child: MouseRegion(
           onEnter: (_) => setState(() => _hover = true),
           onExit: (_) => setState(() => _hover = false),
@@ -267,43 +314,35 @@ class _RecentVideoCardState extends ConsumerState<RecentVideoCard> {
             child: InkWell(
               borderRadius: BorderRadius.circular(LumeRadius.md),
               hoverColor: Colors.transparent,
-              onTap: video.missing
-                  ? () => _explainMissing(context, ref)
-                  : () => openDroppedFiles(context, ref, [video.path]),
-              child: body,
+              onTap: () => playRecentVideo(context, ref, video),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _Frame(video: video, chip: chip, hover: _hover),
+                  const SizedBox(height: LumeSpacing.sm),
+                  Text(
+                    video.displayTitle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: LumeType.bodyStrong.copyWith(
+                      color: context.lume.textPrimary,
+                    ),
+                  ),
+                  Text(
+                    caption,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: LumeType.caption.copyWith(
+                      color: context.lume.textSecondary,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
       ),
     );
-  }
-
-  /// A missing file can't play: say so, and offer to take it off Recent.
-  void _explainMissing(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context);
-    final controller = ref.read(recentControllerProvider.notifier);
-    unawaited(
-      showToast(
-        context,
-        l10n.recentMissingToast(video.displayTitle),
-        actions: [
-          (
-            label: l10n.recentRemoveShort,
-            onPressed: () => unawaited(controller.remove(video.mediaKey)),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Future<void> _showInFolder() async {
-    final l10n = AppLocalizations.of(context);
-    final shown = await ref
-        .read(recentControllerProvider.notifier)
-        .showInFolder(video.path);
-    if (!shown && mounted) {
-      unawaited(showToast(context, l10n.recentRevealFailed));
-    }
   }
 }
 
@@ -329,7 +368,7 @@ class _Frame extends StatelessWidget {
           children: [
             Opacity(
               opacity: video.missing ? 0.35 : 1,
-              child: _Thumbnail(video: video),
+              child: VideoThumbnail(video: video),
             ),
             if (video.missing)
               Center(
@@ -400,128 +439,6 @@ class _Chip extends StatelessWidget {
       ),
     ),
   );
-}
-
-/// A show's played episodes as one card, its edges stacked over the
-/// frame of the episode it plays: "8 episodes, 2 watched".
-class RecentSeriesCard extends ConsumerStatefulWidget {
-  /// Creates the card for [series].
-  const RecentSeriesCard({required this.series, super.key});
-
-  /// The show and its episodes.
-  final RecentSeries series;
-
-  @override
-  ConsumerState<RecentSeriesCard> createState() => _RecentSeriesCardState();
-}
-
-class _RecentSeriesCardState extends ConsumerState<RecentSeriesCard> {
-  final _menu = MenuController();
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final series = widget.series;
-    final next = series.next;
-    final caption = l10n.recentSeries(series.episodes.length, series.watched);
-    Widget edge(double inset, Color color) => Padding(
-      padding: EdgeInsets.symmetric(horizontal: inset),
-      child: Container(
-        height: LumeRecent.stackEdge,
-        decoration: BoxDecoration(
-          color: color,
-          borderRadius: const BorderRadius.vertical(
-            top: Radius.circular(LumeRadius.sm),
-          ),
-        ),
-      ),
-    );
-    return Semantics(
-      button: true,
-      label: '${series.name}, $caption',
-      excludeSemantics: true,
-      child: LumeContextMenu(
-        controller: _menu,
-        entries: [
-          LumeMenuItem(
-            label: l10n.recentRemove,
-            onSelected: () {
-              final controller = ref.read(recentControllerProvider.notifier);
-              for (final e in series.episodes) {
-                unawaited(controller.remove(e.mediaKey));
-              }
-            },
-          ),
-        ],
-        child: FocusRing(
-          borderRadius: BorderRadius.circular(LumeRadius.md),
-          child: InkWell(
-            borderRadius: BorderRadius.circular(LumeRadius.md),
-            hoverColor: context.lume.controlHover,
-            onTap: () => openDroppedFiles(context, ref, [next.path]),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                edge(LumeSpacing.lg, context.lume.panelBorder),
-                const SizedBox(
-                  height: LumeRecent.stack / 2 - LumeRecent.stackEdge,
-                ),
-                edge(LumeSpacing.sm, context.lume.textTertiary),
-                const SizedBox(
-                  height: LumeRecent.stack / 2 - LumeRecent.stackEdge,
-                ),
-                _Frame(video: next),
-                const SizedBox(height: LumeSpacing.sm),
-                Text(
-                  series.name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: LumeType.bodyStrong.copyWith(
-                    color: context.lume.textPrimary,
-                  ),
-                ),
-                Text(
-                  caption,
-                  maxLines: 1,
-                  style: LumeType.caption.copyWith(
-                    color: context.lume.textSecondary,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _Thumbnail extends StatelessWidget {
-  const _Thumbnail({required this.video});
-
-  final RecentVideo video;
-
-  @override
-  Widget build(BuildContext context) {
-    final placeholder = ColoredBox(
-      color: context.lume.tile,
-      child: Center(
-        child: Icon(
-          LumeIcons.film,
-          size: LumeSizes.dropZoneIcon,
-          color: context.lume.textTertiary,
-        ),
-      ),
-    );
-    final file = video.thumbnail;
-    if (file == null) return placeholder;
-    return Image.file(
-      file,
-      fit: BoxFit.cover,
-      cacheWidth: LumeSizes.recentThumbnailDecode,
-      errorBuilder: (context, error, stackTrace) => placeholder,
-    );
-  }
 }
 
 class _Progress extends StatelessWidget {

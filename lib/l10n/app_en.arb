@@ -244,6 +244,64 @@
   "@videoYesterday": {
     "description": "When a video was last watched: yesterday (V-03)."
   },
+  "videoLengthHours": "{hours} h {minutes} min",
+  "@videoLengthHours": {
+    "description": "A video's length, an hour or more (V-04).",
+    "placeholders": {"hours": {"type": "int"}, "minutes": {"type": "int"}}
+  },
+  "videoLengthMinutes": "{minutes} min",
+  "@videoLengthMinutes": {
+    "description": "A video's length, under an hour (V-04).",
+    "placeholders": {"minutes": {"type": "int"}}
+  },
+  "historyTitle": "History",
+  "@historyTitle": {"description": "Heading over every video played, under Continue watching (V-04)."},
+  "historyAll": "All",
+  "@historyAll": {"description": "History filter: every video."},
+  "historyInProgress": "In progress",
+  "@historyInProgress": {"description": "History filter: videos started and not finished."},
+  "historyWatched": "Watched",
+  "@historyWatched": {"description": "History filter: videos watched to the end."},
+  "historySearch": "Search history",
+  "@historySearch": {"description": "Hint in the box that searches History by title."},
+  "historyToday": "Today",
+  "@historyToday": {"description": "History group: played today."},
+  "historyYesterday": "Yesterday",
+  "@historyYesterday": {"description": "History group: played yesterday."},
+  "historyThisWeek": "Earlier this week",
+  "@historyThisWeek": {"description": "History group: played in the last seven days, before yesterday."},
+  "historyOlder": "Older",
+  "@historyOlder": {"description": "History group: played more than a week ago."},
+  "historyProgress": "Progress",
+  "@historyProgress": {"description": "History column heading: how much was watched."},
+  "historyLastWatched": "Last watched",
+  "@historyLastWatched": {"description": "History column heading: when it was last played."},
+  "historyLength": "Length",
+  "@historyLength": {"description": "History column heading: how long the video is."},
+  "historyNotStarted": "Not started",
+  "@historyNotStarted": {"description": "History row: the video was opened but not watched."},
+  "historySeeAll": "See all {count}",
+  "@historySeeAll": {
+    "description": "Link beside Continue watching when more videos are unfinished than fit the row.",
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "historyEmpty": "Nothing here yet.",
+  "@historyEmpty": {"description": "History with the In progress or Watched filter and no videos."},
+  "historyNoMatch": "No videos match \u201c{query}\u201d.",
+  "@historyNoMatch": {
+    "description": "History search found nothing.",
+    "placeholders": {"query": {"type": "String"}}
+  },
+  "historyMore": "More for {title}",
+  "@historyMore": {
+    "description": "Tooltip of the ⋯ button on a History row or card.",
+    "placeholders": {"title": {"type": "String"}}
+  },
+  "historyPlay": "Play {title}",
+  "@historyPlay": {
+    "description": "Tooltip of the play button on a History row.",
+    "placeholders": {"title": {"type": "String"}}
+  },
   "recentContinue": "Continue watching",
   "@recentContinue": {
     "description": "Heading over unfinished videos on Recent (D-11)."

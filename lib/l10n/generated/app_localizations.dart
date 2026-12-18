@@ -361,6 +361,126 @@ abstract class AppLocalizations {
   /// **'Yesterday'**
   String get videoYesterday;
 
+  /// A video's length, an hour or more (V-04).
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} h {minutes} min'**
+  String videoLengthHours(int hours, int minutes);
+
+  /// A video's length, under an hour (V-04).
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min'**
+  String videoLengthMinutes(int minutes);
+
+  /// Heading over every video played, under Continue watching (V-04).
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get historyTitle;
+
+  /// History filter: every video.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get historyAll;
+
+  /// History filter: videos started and not finished.
+  ///
+  /// In en, this message translates to:
+  /// **'In progress'**
+  String get historyInProgress;
+
+  /// History filter: videos watched to the end.
+  ///
+  /// In en, this message translates to:
+  /// **'Watched'**
+  String get historyWatched;
+
+  /// Hint in the box that searches History by title.
+  ///
+  /// In en, this message translates to:
+  /// **'Search history'**
+  String get historySearch;
+
+  /// History group: played today.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get historyToday;
+
+  /// History group: played yesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get historyYesterday;
+
+  /// History group: played in the last seven days, before yesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'Earlier this week'**
+  String get historyThisWeek;
+
+  /// History group: played more than a week ago.
+  ///
+  /// In en, this message translates to:
+  /// **'Older'**
+  String get historyOlder;
+
+  /// History column heading: how much was watched.
+  ///
+  /// In en, this message translates to:
+  /// **'Progress'**
+  String get historyProgress;
+
+  /// History column heading: when it was last played.
+  ///
+  /// In en, this message translates to:
+  /// **'Last watched'**
+  String get historyLastWatched;
+
+  /// History column heading: how long the video is.
+  ///
+  /// In en, this message translates to:
+  /// **'Length'**
+  String get historyLength;
+
+  /// History row: the video was opened but not watched.
+  ///
+  /// In en, this message translates to:
+  /// **'Not started'**
+  String get historyNotStarted;
+
+  /// Link beside Continue watching when more videos are unfinished than fit the row.
+  ///
+  /// In en, this message translates to:
+  /// **'See all {count}'**
+  String historySeeAll(int count);
+
+  /// History with the In progress or Watched filter and no videos.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing here yet.'**
+  String get historyEmpty;
+
+  /// History search found nothing.
+  ///
+  /// In en, this message translates to:
+  /// **'No videos match “{query}”.'**
+  String historyNoMatch(String query);
+
+  /// Tooltip of the ⋯ button on a History row or card.
+  ///
+  /// In en, this message translates to:
+  /// **'More for {title}'**
+  String historyMore(String title);
+
+  /// Tooltip of the play button on a History row.
+  ///
+  /// In en, this message translates to:
+  /// **'Play {title}'**
+  String historyPlay(String title);
+
   /// Heading over unfinished videos on Recent (D-11).
   ///
   /// In en, this message translates to:

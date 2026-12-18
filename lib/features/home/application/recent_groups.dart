@@ -4,82 +4,100 @@ import 'package:lume/features/home/application/recent_controller.dart';
 /// as many as fit the window, all the same size.
 const continueWatchingMax = 12;
 
-/// The show an episode belongs to, read from names like
-/// "Harbor.Lights.S01E02", "Harbor Lights - 1x02". Null when [title]
-/// names no season and episode.
-String? seriesName(String title) {
-  final match = RegExp(
-    r'^(.*?)[\s._-]*(?:[Ss]\d{1,2}[\s._-]*[Ee]\d{1,3}|(?<![A-Za-z0-9])\d{1,2}x\d{2,3}(?![0-9]))',
-  ).firstMatch(title);
-  if (match == null) return null;
-  final show = match
-      .group(1)!
-      .replaceAll(RegExp('[._]+'), ' ')
-      .replaceAll(RegExp(r'\s+'), ' ')
-      .trim();
-  return show.isEmpty ? null : show;
-}
-
-/// One item on Recent below Continue watching: a single video, or the
-/// played episodes of one show stacked into a card.
-sealed class RecentEntry {
-  const RecentEntry();
-}
-
-/// A video on its own.
-final class RecentSingle extends RecentEntry {
-  const RecentSingle(this.video);
-
-  final RecentVideo video;
-}
-
-/// Episodes of one show, newest first.
-final class RecentSeries extends RecentEntry {
-  const RecentSeries({required this.name, required this.episodes});
-
-  final String name;
-  final List<RecentVideo> episodes;
-
-  /// Episodes watched to the end.
-  int get watched => episodes.where((e) => e.completed).length;
-
-  /// What the card plays: the newest episode not yet finished, or the
-  /// newest one when all are.
-  RecentVideo get next => episodes.firstWhere(
-    (e) => !e.completed && !e.missing,
-    orElse: () => episodes.first,
-  );
-}
-
 /// Recent split for the page: unfinished videos to continue, newest
-/// first, then everything else with episodes of a show stacked.
-({List<RecentVideo> continueWatching, List<RecentEntry> rest}) groupRecent(
+/// first, and the whole history (V-04), which lists them too.
+({List<RecentVideo> continueWatching, List<RecentVideo> history}) groupRecent(
   List<RecentVideo> videos,
-) {
-  final continueWatching = [
+) => (
+  continueWatching: [
     for (final v in videos)
-      if (!v.missing && !v.completed && v.resumeAt != null) v,
-  ].take(continueWatchingMax).toList();
-  final shown = {for (final v in continueWatching) v.mediaKey};
-  final others = [
+      if (inContinueWatching(v)) v,
+  ].take(continueWatchingMax).toList(),
+  history: videos,
+);
+
+/// Whether [video] belongs under Continue watching: started, not
+/// finished, and still where it was.
+bool inContinueWatching(RecentVideo video) =>
+    !video.missing && !video.completed && video.resumeAt != null;
+
+/// The History filter chips (V-04).
+enum HistoryFilter {
+  /// Every video played.
+  all,
+
+  /// Started and not finished.
+  inProgress,
+
+  /// Watched to the end.
+  watched,
+}
+
+/// [videos] that pass [filter] and whose title holds [query] (case and
+/// release tags ignored).
+List<RecentVideo> filterHistory(
+  List<RecentVideo> videos, {
+  HistoryFilter filter = HistoryFilter.all,
+  String query = '',
+}) {
+  final words = query.toLowerCase().split(RegExp(r'\s+'))
+    ..removeWhere((w) => w.isEmpty);
+  bool matches(RecentVideo v) {
+    if (words.isEmpty) return true;
+    final text = '${v.displayTitle} ${v.title}'.toLowerCase();
+    return words.every(text.contains);
+  }
+
+  bool passes(RecentVideo v) => switch (filter) {
+    HistoryFilter.all => true,
+    HistoryFilter.inProgress => !v.completed && v.position > Duration.zero,
+    HistoryFilter.watched => v.completed,
+  };
+  return [
     for (final v in videos)
-      if (!shown.contains(v.mediaKey)) v,
+      if (passes(v) && matches(v)) v,
   ];
-  final byShow = <String, List<RecentVideo>>{};
-  for (final v in others) {
-    final show = seriesName(v.title);
-    if (show != null) (byShow[show.toLowerCase()] ??= []).add(v);
+}
+
+/// The day groups History is split into (V-04).
+enum HistoryDay {
+  /// Played today.
+  today,
+
+  /// Played yesterday.
+  yesterday,
+
+  /// Played in the last seven days, before yesterday.
+  thisWeek,
+
+  /// Played longer ago, or when is not known.
+  older,
+}
+
+/// Which group a video last played at [when] falls in, seen from [now].
+HistoryDay historyDay(DateTime? when, DateTime now) {
+  if (when == null) return HistoryDay.older;
+  final today = DateTime(now.year, now.month, now.day);
+  final day = DateTime(when.year, when.month, when.day);
+  final days = (today.difference(day).inHours / 24).round();
+  if (days <= 0) return HistoryDay.today;
+  if (days == 1) return HistoryDay.yesterday;
+  if (days < 7) return HistoryDay.thisWeek;
+  return HistoryDay.older;
+}
+
+/// [videos] (newest first) in day groups, each in order, empty groups
+/// left out.
+List<(HistoryDay, List<RecentVideo>)> groupByDay(
+  List<RecentVideo> videos,
+  DateTime now,
+) {
+  final groups = <HistoryDay, List<RecentVideo>>{};
+  for (final v in videos) {
+    (groups[historyDay(v.lastPlayed, now)] ??= []).add(v);
   }
-  final rest = <RecentEntry>[];
-  final placed = <String>{};
-  for (final v in others) {
-    final show = seriesName(v.title);
-    final episodes = show == null ? null : byShow[show.toLowerCase()];
-    if (show == null || episodes == null || episodes.length < 2) {
-      rest.add(RecentSingle(v));
-    } else if (placed.add(show.toLowerCase())) {
-      rest.add(RecentSeries(name: show, episodes: episodes));
-    }
-  }
-  return (continueWatching: continueWatching, rest: rest);
+  return [
+    for (final day in HistoryDay.values)
+      if (groups[day] case final list?) (day, list),
+  ];
 }
