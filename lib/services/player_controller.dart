@@ -436,6 +436,15 @@ class PlayerController extends _$PlayerController {
     await _service.setSubtitleDelay(value);
   }
 
+  /// Line heard now (Sync page, UX-12): the line on screen, or else the
+  /// next one, starts at the playback position.
+  Future<void> lineHeardNow() async {
+    final delay = await _service.lineHeardNow();
+    if (delay != null) {
+      state = state.copyWith(subDelay: (delay * 1000).round() / 1000);
+    }
+  }
+
   /// Shows or hides subtitles (C key, Enable subtitles). Keeps the
   /// selected track: Lume draws subtitles itself from mpv's `sub-text`, so
   /// this hides that layer and leaves mpv's `sub-visibility` at `no`.

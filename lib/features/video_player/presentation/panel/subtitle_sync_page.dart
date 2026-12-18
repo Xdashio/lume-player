@@ -20,11 +20,11 @@ import 'package:material_ui/material_ui.dart';
 /// +1s), the same steps as Shift+Z, Z, X and Shift+X.
 const subtitleOffsetSteps = [-1.0, -0.1, 0.1, 1.0];
 
-/// `-1s`, `-0.1`, `+0.1`, `+1s`: a step's button label.
+/// `-1.0s`, `-0.1s`, `+0.1s`, `+1.0s`: a step's button label, in the same
+/// units and figures as the offset above the buttons (UX-12).
 String formatOffsetStep(double step) {
   final sign = step > 0 ? '+' : '-';
-  final size = step.abs();
-  return size >= 1 ? '$sign${size.toStringAsFixed(0)}s' : '$sign$size';
+  return '$sign${step.abs().toStringAsFixed(1)}s';
 }
 
 /// Sets the subtitle offset to [seconds] and saves it for this video.
@@ -38,8 +38,15 @@ Future<void> _nudge(WidgetRef ref, double step) async {
   await ref.read(watchSessionProvider.notifier).rememberSubtitleDelay();
 }
 
+/// Line heard now: the line on screen, or else the next one, starts now.
+Future<void> _lineHeardNow(WidgetRef ref) async {
+  await ref.read(playerControllerProvider.notifier).lineHeardNow();
+  await ref.read(watchSessionProvider.notifier).rememberSubtitleDelay();
+}
+
 /// Subtitles → Sync subtitle to audio (docs/07), the manual part: the
-/// offset in large figures, −1s/−0.1/+0.1/+1s, Reset in the header.
+/// offset in large figures, −1.0s/−0.1s/+0.1s/+1.0s, Line heard now,
+/// Reset in the header.
 /// Start sync (quick) and Deep sync line subtitles up automatically
 /// (alass, P4-06); a spinner with Cancel shows while one runs.
 PanelPage subtitleSyncPage(AppLocalizations l10n) => PanelPage(
@@ -113,6 +120,13 @@ class SubtitleSyncPage extends ConsumerWidget {
               ),
             ],
           ],
+        ),
+        const SizedBox(height: LumeSpacing.xs),
+        PanelStepButton(
+          key: const ValueKey('sync-heard-now'),
+          label: l10n.panelLineHeardNow,
+          tooltip: l10n.panelLineHeardNowTooltip,
+          onPressed: () => unawaited(_lineHeardNow(ref)),
         ),
         const SizedBox(height: LumeSpacing.md),
         const _AutoSync(),
@@ -253,16 +267,21 @@ class _AutoSync extends ConsumerWidget {
           ),
         ),
         const SizedBox(height: LumeSpacing.xs),
+        // Deep sync says what it is for in a line of its own, not only in
+        // a tooltip (UX-12).
         Center(
-          child: Tooltip(
-            message: l10n.panelDeepSyncTooltip,
-            child: TextButton(
-              key: const ValueKey('sync-deep'),
-              onPressed: () => unawaited(sync.start(SyncMode.deep)),
-              style: _linkStyle(context),
-              child: Text(l10n.panelDeepSync),
-            ),
+          child: TextButton(
+            key: const ValueKey('sync-deep'),
+            onPressed: () => unawaited(sync.start(SyncMode.deep)),
+            style: _linkStyle(context),
+            child: Text(l10n.panelDeepSync),
           ),
+        ),
+        Text(
+          l10n.panelDeepSyncTooltip,
+          key: const ValueKey('sync-deep-hint'),
+          textAlign: TextAlign.center,
+          style: LumeType.caption.copyWith(color: context.lume.textTertiary),
         ),
       ],
     );

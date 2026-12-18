@@ -893,6 +893,14 @@
       }
     }
   },
+  "panelLineHeardNow": "Line heard now",
+  "@panelLineHeardNow": {
+    "description": "Button on the Sync page: press as a line is spoken; the line on screen, or else the next one, then starts at that moment."
+  },
+  "panelLineHeardNowTooltip": "Press as you hear a line. The line on screen, or the next one, moves to now.",
+  "@panelLineHeardNowTooltip": {
+    "description": "Tooltip of the Line heard now button on the Sync page."
+  },
   "panelStartSync": "Start sync",
   "@panelStartSync": {
     "description": "Primary button on the Sync page that lines subtitles up with the audio automatically."
