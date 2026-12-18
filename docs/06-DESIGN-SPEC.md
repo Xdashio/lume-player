@@ -286,8 +286,10 @@ rows, Recent cards, the sort menu, playlist menus and the language list.
 - Settings keep a hint line only where the setting needs it to be understood.
 
 ### Toast
-Bottom-center above control bar, `panel` bg, radius md, max 420w, auto-dismiss 3s,
-optional action button in `accent`.
+Bottom-center above the control bar, and above the music mini bar on shell pages (the shell
+holds its own messenger for the part above the bar, UX-05). `panel` bg, radius md, max 420w,
+auto-dismiss 3s (6s for an Undo), optional action buttons. Undo where a step can be taken back: Clear queue,
+Add to playlist (with Open playlist), Remove from playlist.
 
 ### Language list row (online subtitles)
 Flag (16×12) · language name · right: count `textSecondary` + chevron.

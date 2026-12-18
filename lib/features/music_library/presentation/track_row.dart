@@ -576,14 +576,30 @@ class _TrackRowState extends ConsumerState<TrackRow> {
       [for (final t in tracks) t.id],
     );
     if (!mounted) return;
+    final items = added.valueOrNull;
+    if (items == null) {
+      unawaited(showToast(context, l10n.musicPlaylistFailed));
+      return;
+    }
+    final actions = ref.read(playlistActionsProvider.notifier);
+    final router = GoRouter.of(context);
     unawaited(
       showToast(
         context,
-        !added.isSuccess
-            ? l10n.musicPlaylistFailed
-            : tracks.length == 1
+        tracks.length == 1
             ? l10n.musicAddedToPlaylist(tracks.single.title, name)
             : l10n.musicAddedManyToPlaylist(tracks.length, name),
+        duration: LumeMotion.toastWithAction,
+        actions: [
+          (
+            label: l10n.toastUndo,
+            onPressed: () => unawaited(actions.removeItems(id, items)),
+          ),
+          (
+            label: l10n.musicOpenPlaylist,
+            onPressed: () => unawaited(router.push('/music/playlist/$id')),
+          ),
+        ],
       ),
     );
   }

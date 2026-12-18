@@ -217,6 +217,32 @@ void main() {
     ]);
   });
 
+  test('Undo after clear puts the songs back around the same song', () async {
+    await queue().play(songs, index: 2);
+    await nowAt(2);
+    final before = titles();
+    await queue().clear();
+    await queue().addToQueue([songs[0]]);
+    await queue().undoClear();
+    // Back in their places; the song added since stays after them.
+    expect(titles(), [...before, songs[0].title]);
+    expect(music().index, 2);
+
+    // A second Undo does nothing.
+    await queue().undoClear();
+    expect(titles(), hasLength(before.length + 1));
+  });
+
+  test('Undo after clear does nothing once another song plays', () async {
+    await queue().play(songs, index: 2);
+    await nowAt(2);
+    await queue().clear();
+    await queue().play([songs[4]]);
+    await nowAt(0);
+    await queue().undoClear();
+    expect(titles(), [songs[4].title]);
+  });
+
   test('shuffle mixes only what comes next, and turning it off brings '
       'back the order', () async {
     await queue().play(songs, index: 1);

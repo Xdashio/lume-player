@@ -12,6 +12,7 @@ import 'package:lume/features/music_library/application/music_playback.dart';
 import 'package:lume/features/music_library/presentation/library_cards.dart';
 import 'package:lume/features/music_library/presentation/music_screen.dart';
 import 'package:lume/features/music_library/presentation/track_row.dart';
+import 'package:lume/features/queue/presentation/clear_queue.dart';
 import 'package:lume/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -61,7 +62,7 @@ class QueueScreen extends ConsumerWidget {
                 const SizedBox(width: LumeSpacing.md),
                 TextButton(
                   onPressed: music.tracks.length > 1
-                      ? () => unawaited(controller.clear())
+                      ? () => unawaited(clearQueue(context, ref))
                       : null,
                   style: TextButton.styleFrom(
                     foregroundColor: context.lume.textPrimary,

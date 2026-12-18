@@ -1644,6 +1644,27 @@
   "queueEmptyHint": "Play a song, or pick Add to queue in a song's menu.",
   "queueNothingNext": "Nothing after this song.",
   "queueClear": "Clear",
+  "queueCleared": "Queue cleared",
+  "@queueCleared": {
+    "description": "Toast after Clear empties the queue (the playing song stays); it has an Undo button."
+  },
+  "toastUndo": "Undo",
+  "@toastUndo": {
+    "description": "Toast button that takes back what was just done."
+  },
+  "musicOpenPlaylist": "Open playlist",
+  "@musicOpenPlaylist": {
+    "description": "Toast button after songs were added to a playlist; opens that playlist."
+  },
+  "musicRemovedManyFromPlaylist": "{count, plural, =1{Removed 1 song from the playlist} other{Removed {count} songs from the playlist}}",
+  "@musicRemovedManyFromPlaylist": {
+    "description": "Toast after picked songs were taken out of a playlist; it has an Undo button.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "queueRemove": "Remove from queue",
   "queueShuffleOn": "Shuffle is on",
   "queueShuffleOff": "Shuffle is off",

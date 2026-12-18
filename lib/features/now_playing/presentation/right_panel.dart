@@ -9,6 +9,7 @@ import 'package:lume/features/now_playing/application/now_playing.dart';
 import 'package:lume/features/now_playing/application/right_panel.dart';
 import 'package:lume/features/now_playing/presentation/lyrics_tab.dart';
 import 'package:lume/features/now_playing/presentation/now_playing_panel.dart';
+import 'package:lume/features/queue/presentation/clear_queue.dart';
 import 'package:lume/features/queue/presentation/queue_screen.dart';
 import 'package:lume/l10n/generated/app_localizations.dart';
 import 'package:lume/services/settings_service.dart';
@@ -125,11 +126,7 @@ class _RightPanelState extends ConsumerState<RightPanel> {
                             alignment: Alignment.centerRight,
                             child: TextButton(
                               onPressed: music.tracks.length > 1
-                                  ? () => unawaited(
-                                      ref
-                                          .read(musicPlaybackProvider.notifier)
-                                          .clear(),
-                                    )
+                                  ? () => unawaited(clearQueue(context, ref))
                                   : null,
                               style: TextButton.styleFrom(
                                 foregroundColor: palette.textPrimary,

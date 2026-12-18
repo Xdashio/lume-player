@@ -78,30 +78,78 @@ class PlaylistDao extends DatabaseAccessor<AppDatabase>
       (delete(playlists)..where((t) => t.id.equals(id))).go();
 
   /// Appends [trackIds] to playlist [id] (the same song can be in a
-  /// playlist twice) and stamps it.
-  Future<void> addTracks(int id, List<int> trackIds, DateTime now) async {
-    if (trackIds.isEmpty) return;
-    final last =
-        await (select(playlistItems)
-              ..where((t) => t.playlistId.equals(id))
-              ..orderBy([
-                (t) => OrderingTerm.desc(t.position),
-                (t) => OrderingTerm.desc(t.id),
-              ])
-              ..limit(1))
-            .getSingleOrNull();
-    var position = (last?.position ?? -1) + 1;
-    await batch((b) {
-      b.insertAll(playlistItems, [
+  /// playlist twice) and stamps it. Returns the new rows' ids, in order,
+  /// so the add can be undone (UX-05).
+  Future<List<int>> addTracks(int id, List<int> trackIds, DateTime now) async {
+    if (trackIds.isEmpty) return const [];
+    return transaction(() async {
+      final last =
+          await (select(playlistItems)
+                ..where((t) => t.playlistId.equals(id))
+                ..orderBy([
+                  (t) => OrderingTerm.desc(t.position),
+                  (t) => OrderingTerm.desc(t.id),
+                ])
+                ..limit(1))
+              .getSingleOrNull();
+      var position = (last?.position ?? -1) + 1;
+      final ids = <int>[
         for (final trackId in trackIds)
+          await into(playlistItems).insert(
+            PlaylistItemsCompanion.insert(
+              playlistId: id,
+              trackId: trackId,
+              position: position++,
+            ),
+          ),
+      ];
+      await touch(id, now);
+      return ids;
+    });
+  }
+
+  /// Takes the rows [itemIds] out of playlist [id] at once (Undo of an
+  /// add) and closes the gaps.
+  Future<void> removeItems(int id, List<int> itemIds, DateTime now) async {
+    if (itemIds.isEmpty) return;
+    await transaction(() async {
+      await (delete(
+        playlistItems,
+      )..where((t) => t.id.isIn(itemIds) & t.playlistId.equals(id))).go();
+      await renumber(id);
+      await touch(id, now);
+    });
+  }
+
+  /// Puts songs back into playlist [id] at the places they had (Undo of a
+  /// removal, UX-05). [rows] are (position, track id) pairs as they were
+  /// before the removal; the songs from each place on move down.
+  Future<void> insertAt(
+    int id,
+    List<(int position, int trackId)> rows,
+    DateTime now,
+  ) async {
+    if (rows.isEmpty) return;
+    final sorted = [...rows]..sort((a, b) => a.$1.compareTo(b.$1));
+    await transaction(() async {
+      for (final (position, trackId) in sorted) {
+        await customUpdate(
+          'UPDATE playlist_items SET position = position + 1 '
+          'WHERE playlist_id = ?1 AND position >= ?2',
+          variables: [Variable.withInt(id), Variable.withInt(position)],
+          updates: {playlistItems},
+        );
+        await into(playlistItems).insert(
           PlaylistItemsCompanion.insert(
             playlistId: id,
             trackId: trackId,
-            position: position++,
+            position: position,
           ),
-      ]);
+        );
+      }
+      await renumber(id);
+      await touch(id, now);
     });
-    await touch(id, now);
   }
 
   /// Takes the row [itemId] out of playlist [id] and closes the gap it

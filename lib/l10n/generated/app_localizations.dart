@@ -2041,6 +2041,30 @@ abstract class AppLocalizations {
   /// **'Clear'**
   String get queueClear;
 
+  /// Toast after Clear empties the queue (the playing song stays); it has an Undo button.
+  ///
+  /// In en, this message translates to:
+  /// **'Queue cleared'**
+  String get queueCleared;
+
+  /// Toast button that takes back what was just done.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get toastUndo;
+
+  /// Toast button after songs were added to a playlist; opens that playlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Open playlist'**
+  String get musicOpenPlaylist;
+
+  /// Toast after picked songs were taken out of a playlist; it has an Undo button.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Removed 1 song from the playlist} other{Removed {count} songs from the playlist}}'**
+  String musicRemovedManyFromPlaylist(int count);
+
   /// No description provided for @queueRemove.
   ///
   /// In en, this message translates to:

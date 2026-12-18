@@ -85,7 +85,7 @@ void main() {
         songs['Amber']!.id,
         songs['Driftwood']!.id,
       ]);
-      expect(added.valueOrNull, 2);
+      expect(added.valueOrNull, hasLength(2));
       expect(await titlesOf(id), ['Amber', 'echo', 'Amber', 'Driftwood']);
     });
 
@@ -99,6 +99,32 @@ void main() {
         for (final row in await db.select(db.playlistItems).get()) row.position,
       ]..sort();
       expect(positions, [0, 1, 2]);
+    });
+
+    test('Undo of an add takes out just the rows it added', () async {
+      final id = await make('Mix', ['Amber']);
+      final added = await service.addTracks(id, [
+        songs['echo']!.id,
+        songs['Amber']!.id,
+      ]);
+      await service.removeItems(id, added.valueOrNull!);
+      expect(await titlesOf(id), ['Amber']);
+    });
+
+    test('Undo of a removal puts songs back where they were', () async {
+      final id = await make('Mix', ['Amber', 'echo', 'Coastline', 'Driftwood']);
+      final items = await db.playlistDao.playlistTracks(id);
+      await service.removeTrack(id, items[1].itemId);
+      await service.removeTrack(id, items[3].itemId);
+      await service.restoreItems(id, [
+        (1, songs['echo']!.id),
+        (3, songs['Driftwood']!.id),
+      ]);
+      expect(await titlesOf(id), ['Amber', 'echo', 'Coastline', 'Driftwood']);
+      final positions = [
+        for (final row in await db.select(db.playlistItems).get()) row.position,
+      ]..sort();
+      expect(positions, [0, 1, 2, 3]);
     });
 
     test('reorders by row ids and ignores ids of other playlists', () async {
