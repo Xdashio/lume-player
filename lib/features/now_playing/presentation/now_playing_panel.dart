@@ -27,62 +27,72 @@ class NowPlayingPanel extends ConsumerWidget {
     final tab = ref.watch(nowPlayingTabProvider);
     final select = ref.read(nowPlayingTabProvider.notifier).select;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        // Fixed height, level with the close button, so Clear coming and
-        // going doesn't move the tabs.
-        SizedBox(
-          height: LumeNowPlaying.topBar,
-          child: Row(
-            children: [
-              NowPlayingTabButton(
-                label: l10n.nowPlayingLyricsTab,
-                selected: tab == NowPlayingTab.lyrics,
-                onPressed: () => select(NowPlayingTab.lyrics),
-              ),
-              const SizedBox(width: LumeSpacing.xs),
-              NowPlayingTabButton(
-                label: l10n.nowPlayingQueueTab,
-                selected: tab == NowPlayingTab.queue,
-                onPressed: () => select(NowPlayingTab.queue),
-              ),
-              const Spacer(),
-              if (tab == NowPlayingTab.queue)
-                TextButton(
-                  onPressed: music.tracks.length > 1
-                      ? () => unawaited(clearQueue(context, ref))
-                      : null,
-                  style: TextButton.styleFrom(
-                    foregroundColor: context.lume.textPrimary,
-                    disabledForegroundColor: context.lume.textTertiary,
-                    textStyle: LumeType.bodyStrong,
+    // On a wide window the stage keeps a reading width on the left, so
+    // queue rows and their buttons don't stretch across it (UX-07).
+    return Align(
+      alignment: Alignment.topLeft,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: LumeNowPlaying.stageMax),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // Fixed height, level with the close button, so Clear coming and
+            // going doesn't move the tabs.
+            SizedBox(
+              height: LumeNowPlaying.topBar,
+              child: Row(
+                children: [
+                  NowPlayingTabButton(
+                    label: l10n.nowPlayingLyricsTab,
+                    selected: tab == NowPlayingTab.lyrics,
+                    onPressed: () => select(NowPlayingTab.lyrics),
                   ),
-                  child: Text(l10n.queueClear),
+                  const SizedBox(width: LumeSpacing.xs),
+                  NowPlayingTabButton(
+                    label: l10n.nowPlayingQueueTab,
+                    selected: tab == NowPlayingTab.queue,
+                    onPressed: () => select(NowPlayingTab.queue),
+                  ),
+                  const Spacer(),
+                  if (tab == NowPlayingTab.queue) ...[
+                    SaveQueueButton(music: music),
+                    TextButton(
+                      onPressed: music.tracks.length > 1
+                          ? () => unawaited(clearQueue(context, ref))
+                          : null,
+                      style: TextButton.styleFrom(
+                        foregroundColor: context.lume.textPrimary,
+                        disabledForegroundColor: context.lume.textTertiary,
+                        textStyle: LumeType.bodyStrong,
+                      ),
+                      child: Text(l10n.queueClear),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            Expanded(
+              child: switch (tab) {
+                NowPlayingTab.lyrics => _SoftTop(
+                  child: LyricsTab(
+                    key: ValueKey(track.id),
+                    track: track,
+                    stage: true,
+                  ),
                 ),
-            ],
-          ),
-        ),
-        Expanded(
-          child: switch (tab) {
-            NowPlayingTab.lyrics => _SoftTop(
-              child: LyricsTab(
-                key: ValueKey(track.id),
-                track: track,
-                stage: true,
-              ),
+                NowPlayingTab.queue => Padding(
+                  // Headings level with the tab names, like the lyrics.
+                  padding: const EdgeInsets.only(
+                    left: LumeSpacing.md,
+                    top: LumeSpacing.md,
+                  ),
+                  child: QueueList(music: music),
+                ),
+              },
             ),
-            NowPlayingTab.queue => Padding(
-              // Headings level with the tab names, like the lyrics.
-              padding: const EdgeInsets.only(
-                left: LumeSpacing.md,
-                top: LumeSpacing.md,
-              ),
-              child: QueueList(music: music),
-            ),
-          },
+          ],
         ),
-      ],
+      ),
     );
   }
 }

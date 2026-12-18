@@ -72,7 +72,9 @@ class _NameDialogState extends State<_NameDialog> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return AlertDialog(
-      backgroundColor: context.lume.panel,
+      // Solid: these open over Now Playing's song lists too (UX-07), where
+      // the see-through panel let the rows show through the text.
+      backgroundColor: context.lume.panel.withValues(alpha: 1),
       title: Text(
         widget.title,
         style: LumeType.title.copyWith(color: context.lume.textPrimary),
@@ -135,7 +137,9 @@ class _DeleteDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return AlertDialog(
-      backgroundColor: context.lume.panel,
+      // Solid: these open over Now Playing's song lists too (UX-07), where
+      // the see-through panel let the rows show through the text.
+      backgroundColor: context.lume.panel.withValues(alpha: 1),
       title: Text(
         l10n.musicDeletePlaylistTitle(name),
         style: LumeType.title.copyWith(color: context.lume.textPrimary),

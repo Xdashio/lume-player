@@ -129,6 +129,20 @@ class LyricsService {
     return _save(track, online);
   }
 
+  /// Keeps the words in the file at [path] (a `.lrc` or `.txt` the user
+  /// picked) as [track]'s lyrics, shown as from a lyrics file. The song's
+  /// folder isn't touched. Null when the file can't be read or is empty.
+  Future<LyricsResult?> importFile(Track track, String path) async {
+    final String text;
+    try {
+      text = decodeLyricsFile(await File(path).readAsBytes());
+    } on FileSystemException {
+      return null;
+    }
+    if (text.trim().isEmpty) return null;
+    return _save(track, _Found.text(text, LyricsSource.lrcFile));
+  }
+
   /// The embedded tag, else a sidecar `.lrc`.
   Future<_Found?> _local(Track track) async {
     if (track.hasEmbeddedLyrics) {

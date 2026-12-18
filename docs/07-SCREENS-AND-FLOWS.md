@@ -194,6 +194,19 @@ Opening moves the cover up from the mini bar to its place while the view fades
 in, and closing moves it back down (`CoverSpot`, `CoverFlight`); with reduce
 motion it only fades.
 
+As built (UX-07): sung lines are `textTertiary`, lines to come `textSecondary`,
+and the lyrics scrollbar shows only under the pointer. When no lyrics come back
+offline it says "Couldn't reach the lyrics service" and offers Retry and **Add
+lyrics file**, which picks an `.lrc` or `.txt` and keeps it as the song's lyrics
+(`LyricsService.importFile`; the song's folder is left alone). A "…" beside the
+title adds the song to a playlist (with Undo and Open playlist on the toast),
+goes to its album or artist (closing Now Playing first) or shows its file. On a
+tall or short window the song column scrolls instead of clipping, and the stage
+stops at 760 wide (`LumeNowPlaying.stageMax`), lined up with the tabs. The queue
+(page and tab) calls the current song "Playing", gives "Up next" a count and the
+time left, shows each song's cover, and has **Save as playlist**, which keeps
+the playing song and everything up next.
+
 ### Equalizer dialog
 Opened with Ctrl+E (music keys), the mini bar's equalizer button, or the video
 panel's Equalizer row.

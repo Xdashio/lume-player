@@ -4,16 +4,21 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lume/core/theme/lume_icons.dart';
 import 'package:lume/core/theme/palette.dart';
 import 'package:lume/core/theme/tokens.dart';
+import 'package:lume/core/widgets/album_art.dart';
 import 'package:lume/core/widgets/focus_ring.dart';
 import 'package:lume/core/widgets/page_frame.dart';
 import 'package:lume/core/widgets/tag_style.dart';
 import 'package:lume/data/db/database.dart';
 import 'package:lume/features/music_library/application/music_playback.dart';
 import 'package:lume/features/music_library/presentation/library_cards.dart';
+import 'package:lume/features/music_library/presentation/mini_bar.dart'
+    show musicProgress;
 import 'package:lume/features/music_library/presentation/music_screen.dart';
+import 'package:lume/features/music_library/presentation/song_actions.dart';
 import 'package:lume/features/music_library/presentation/track_row.dart';
 import 'package:lume/features/queue/presentation/clear_queue.dart';
 import 'package:lume/l10n/generated/app_localizations.dart';
+import 'package:lume/services/player_controller.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The queue (docs/01 — M3; docs/07 — Queue): the song playing now, then
@@ -60,6 +65,7 @@ class QueueScreen extends ConsumerWidget {
                   onPressed: () => unawaited(controller.cycleRepeat()),
                 ),
                 const SizedBox(width: LumeSpacing.md),
+                SaveQueueButton(music: music),
                 TextButton(
                   onPressed: music.tracks.length > 1
                       ? () => unawaited(clearQueue(context, ref))
@@ -114,9 +120,82 @@ class QueueList extends ConsumerWidget {
           onTap: () => unawaited(controller.toggle()),
         ),
         const SizedBox(height: LumeSpacing.xxl),
-        SectionTitle(l10n.queueUpNext),
+        SectionTitle(
+          l10n.queueUpNext,
+          detail: music.upNextCount == 0 ? null : _UpNextSummary(music),
+        ),
         Expanded(child: _UpNext(music: music)),
       ],
+    );
+  }
+}
+
+/// How long the queue still plays: the rest of the song playing now and
+/// every song up next (UX-07).
+Duration queueTimeLeft(MusicPlayback music, Duration position) {
+  final current = music.current;
+  if (current == null) return Duration.zero;
+  var ms = (current.durationMs - position.inMilliseconds).clamp(
+    0,
+    current.durationMs,
+  );
+  for (var i = music.index + 1; i < music.tracks.length; i++) {
+    ms += music.tracks[i].durationMs;
+  }
+  return Duration(milliseconds: ms);
+}
+
+/// "12 songs · 41 min left" after "Up next".
+class _UpNextSummary extends ConsumerWidget {
+  const _UpNextSummary(this.music);
+
+  final MusicPlayback music;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    int minutesAt(Duration position) =>
+        (queueTimeLeft(music, position).inSeconds / 60).ceil();
+    // Whole minutes only, so the line doesn't rebuild with every tick.
+    // The player is only asked while it holds this song.
+    final minutes = music.loaded
+        ? ref.watch(
+            playerControllerProvider.select(
+              (player) => minutesAt(musicProgress(music, player).position),
+            ),
+          )
+        : minutesAt(music.resumeAt ?? Duration.zero);
+    final left = minutes >= 60
+        ? l10n.recentHoursLeft(minutes ~/ 60, minutes % 60)
+        : l10n.recentMinutesLeft(minutes);
+    return Text('${l10n.musicSongCount(music.upNextCount)} · $left');
+  }
+}
+
+/// Save as playlist: asks for a name and makes a playlist of the song
+/// playing and every song up next (UX-07).
+class SaveQueueButton extends ConsumerWidget {
+  const SaveQueueButton({required this.music, super.key});
+
+  final MusicPlayback music;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final songs = music.current == null
+        ? const <Track>[]
+        : music.tracks.sublist(music.index);
+    return TextButton(
+      key: const ValueKey('queue-save-playlist'),
+      onPressed: songs.isEmpty
+          ? null
+          : () => unawaited(addSongsToNewPlaylist(context, ref, songs)),
+      style: TextButton.styleFrom(
+        foregroundColor: context.lume.textPrimary,
+        disabledForegroundColor: context.lume.textTertiary,
+        textStyle: LumeType.bodyStrong,
+      ),
+      child: Text(l10n.queueSaveAsPlaylist),
     );
   }
 }
@@ -206,8 +285,8 @@ class _ModeButton extends StatelessWidget {
   }
 }
 
-/// One song in the queue: a drag handle (up next), title over artist,
-/// length, and a remove button on hover.
+/// One song in the queue: a drag handle (up next), a small cover, title
+/// over artist, length, and a remove button on hover.
 class _QueueRow extends StatefulWidget {
   const _QueueRow({
     required this.track,
@@ -233,6 +312,9 @@ class _QueueRow extends StatefulWidget {
 }
 
 class _QueueRowState extends State<_QueueRow> {
+  /// The small cover beside each song (UX-07).
+  static const _coverSize = 36.0;
+
   bool _hover = false;
 
   @override
@@ -290,6 +372,12 @@ class _QueueRowState extends State<_QueueRow> {
                   SizedBox(
                     width: LumeSizes.trackNumber,
                     child: Center(child: lead),
+                  ),
+                  const SizedBox(width: LumeSpacing.sm),
+                  AlbumArt(
+                    artHash: track.artHash,
+                    seed: albumArtSeed(track.album, track.albumArtist),
+                    size: _coverSize,
                   ),
                   const SizedBox(width: LumeSpacing.md),
                   Expanded(
