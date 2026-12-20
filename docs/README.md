@@ -18,6 +18,7 @@ and macOS. Flutter UI, libmpv playback (via media_kit), local-first, no backend 
 | 11 | [Roadmap](11-ROADMAP.md) | pick the next task |
 | 12 | [Windows setup](12-WINDOWS-SETUP.md) | Windows contributors start here |
 | 13 | [macOS setup](13-MACOS-SETUP.md) | macOS contributors start here |
+| TM | [Threat model](../THREAT-MODEL.md) | touch file parsing, network calls, processes or the single-instance pipe |
 | ADR | [Decisions](adr/) | wonder *why* something is the way it is |
 
 ## Glossary
