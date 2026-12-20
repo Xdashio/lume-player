@@ -5,7 +5,11 @@ import 'package:lume/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
-  Future<List<String>> pump(WidgetTester tester, VideoEnd end) async {
+  Future<List<String>> pump(
+    WidgetTester tester,
+    VideoEnd end, {
+    DateTime Function() now = DateTime.now,
+  }) async {
     final calls = <String>[];
     await tester.pumpWidget(
       MaterialApp(
@@ -18,6 +22,7 @@ void main() {
             onNext: () => calls.add('next'),
             onCancel: () => calls.add('cancel'),
             onBack: () => calls.add('back'),
+            now: now,
           ),
         ),
       ),
@@ -28,13 +33,16 @@ void main() {
   testWidgets('an episode names the next one and counts down (UX-03)', (
     tester,
   ) async {
+    // A fixed clock, so a slow first frame can't eat into the 8 s.
+    final now = DateTime(2026, 1, 1, 20);
     final calls = await pump(
       tester,
       VideoEnd(
         media: '/tv/Kitchen.Stories.S01E01.1080p.WEB.mkv',
         next: '/tv/Kitchen.Stories.S01E02.1080p.WEB.mkv',
-        startsAt: DateTime.now().add(const Duration(seconds: 8)),
+        startsAt: now.add(const Duration(seconds: 8)),
       ),
+      now: () => now,
     );
 
     expect(find.text('Up next'), findsOneWidget);

@@ -1,7 +1,10 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lume/data/db/database.dart';
 import 'package:lume/features/home/application/recent_controller.dart';
 import 'package:lume/features/videos/application/library_videos.dart';
+import 'package:path/path.dart' as p;
 
 LibraryVideo lv(
   String title, {
@@ -78,16 +81,29 @@ void main() {
   });
 
   test('commonFolder finds the deepest shared folder', () {
+    // Native separators, so the same check holds on Windows.
+    final h = p.join(p.separator, 'h');
     expect(
-      commonFolder(['/h/Videos/Movies/a.mkv', '/h/Videos/Movies/b/c.mkv']),
-      '/h/Videos/Movies',
+      commonFolder([
+        p.join(h, 'Videos', 'Movies', 'a.mkv'),
+        p.join(h, 'Videos', 'Movies', 'b', 'c.mkv'),
+      ]),
+      p.join(h, 'Videos', 'Movies'),
     );
-    expect(commonFolder(['/h/Videos/a.mkv', '/h/Music/b.mkv']), '/h');
+    expect(
+      commonFolder([p.join(h, 'Videos', 'a.mkv'), p.join(h, 'Music', 'b.mkv')]),
+      h,
+    );
     expect(commonFolder(const []), isNull);
   });
 
-  test('shortFolder writes the home folder as ~', () {
-    expect(shortFolder('/home/ann/Videos', home: '/home/ann'), '~/Videos');
-    expect(shortFolder('/media/disk', home: '/home/ann'), '/media/disk');
-  });
+  test(
+    'shortFolder writes the home folder as ~',
+    () {
+      expect(shortFolder('/home/ann/Videos', home: '/home/ann'), '~/Videos');
+      expect(shortFolder('/media/disk', home: '/home/ann'), '/media/disk');
+    },
+    // Windows paths are shown as they are (no ~), see shortFolder.
+    skip: Platform.isWindows ? 'no ~ on Windows' : false,
+  );
 }
