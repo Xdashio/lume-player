@@ -52,7 +52,7 @@ void main() {
     late Directory dir;
 
     File file(String relative, {int bytes = 10}) =>
-        File(p.join(dir.path, relative))
+        File(p.joinAll([dir.path, ...p.posix.split(relative)]))
           ..createSync(recursive: true)
           ..writeAsBytesSync(List.filled(bytes, 1));
 

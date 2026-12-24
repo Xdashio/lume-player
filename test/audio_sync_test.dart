@@ -185,42 +185,48 @@ void main() {
   group('real ffmpeg', () {
     final tools = ToolLocator.forCurrentProcess();
     final ffmpeg = tools.locate(BundledTool.ffmpeg);
-    test('subtitles 3.4 s late come back to the speech', () async {
-      final dir = Directory.systemTemp.createTempSync('lume_audio_sync_');
-      addTearDown(() => dir.deleteSync(recursive: true));
-      final wav = p.join(dir.path, 'scene.wav');
-      final data = _sound(lines, length);
-      final header = ByteData(44)
-        ..setUint32(0, 0x52494646) // RIFF
-        ..setUint32(4, 36 + data.length, Endian.little)
-        ..setUint32(8, 0x57415645) // WAVE
-        ..setUint32(12, 0x666d7420) // fmt
-        ..setUint32(16, 16, Endian.little)
-        ..setUint16(20, 1, Endian.little)
-        ..setUint16(22, 1, Endian.little)
-        ..setUint32(24, 8000, Endian.little)
-        ..setUint32(28, 16000, Endian.little)
-        ..setUint16(32, 2, Endian.little)
-        ..setUint16(34, 16, Endian.little)
-        ..setUint32(36, 0x64617461) // data
-        ..setUint32(40, data.length, Endian.little);
-      File(wav).writeAsBytesSync([...header.buffer.asUint8List(), ...data]);
-      final sub = p.join(dir.path, 'scene.srt');
-      File(sub).writeAsStringSync(srtOf(lines, shift: 3.4));
+    test(
+      'subtitles 3.4 s late come back to the speech',
+      () async {
+        final dir = Directory.systemTemp.createTempSync('lume_audio_sync_');
+        addTearDown(() => dir.deleteSync(recursive: true));
+        final wav = p.join(dir.path, 'scene.wav');
+        final data = _sound(lines, length);
+        final header = ByteData(44)
+          ..setUint32(0, 0x52494646) // RIFF
+          ..setUint32(4, 36 + data.length, Endian.little)
+          ..setUint32(8, 0x57415645) // WAVE
+          ..setUint32(12, 0x666d7420) // fmt
+          ..setUint32(16, 16, Endian.little)
+          ..setUint16(20, 1, Endian.little)
+          ..setUint16(22, 1, Endian.little)
+          ..setUint32(24, 8000, Endian.little)
+          ..setUint32(28, 16000, Endian.little)
+          ..setUint16(32, 2, Endian.little)
+          ..setUint16(34, 16, Endian.little)
+          ..setUint32(36, 0x64617461) // data
+          ..setUint32(40, data.length, Endian.little);
+        File(wav).writeAsBytesSync([...header.buffer.asUint8List(), ...data]);
+        final sub = p.join(dir.path, 'scene.srt');
+        File(sub).writeAsStringSync(srtOf(lines, shift: 3.4));
 
-      final result = await SyncService(tools: tools)
-          .sync(
-            video: wav,
-            input: SyncFile(sub),
-            mode: SyncMode.quick,
-            outDir: Directory(p.join(dir.path, 'out')),
-          )
-          .result;
-      final outcome = (result as Success<SyncOutcome, LumeError>).value;
-      expect(
-        (outcome.shift!.inMilliseconds + 3400).abs(),
-        lessThanOrEqualTo(50),
-      );
-    }, skip: ffmpeg == null ? 'ffmpeg is not on PATH' : null);
+        final result = await SyncService(tools: tools)
+            .sync(
+              video: wav,
+              input: SyncFile(sub),
+              mode: SyncMode.quick,
+              outDir: Directory(p.join(dir.path, 'out')),
+            )
+            .result;
+        final outcome = (result as Success<SyncOutcome, LumeError>).value;
+        expect(
+          (outcome.shift!.inMilliseconds + 3400).abs(),
+          lessThanOrEqualTo(50),
+        );
+      },
+      // Real ffmpeg: a slow, busy CI or laptop needs more than 30 s.
+      timeout: const Timeout(Duration(minutes: 3)),
+      skip: ffmpeg == null ? 'ffmpeg is not on PATH' : null,
+    );
   });
 }

@@ -24,6 +24,7 @@ class EndScreen extends StatefulWidget {
     required this.onNext,
     required this.onCancel,
     required this.onBack,
+    this.now = DateTime.now,
     super.key,
   });
 
@@ -32,6 +33,9 @@ class EndScreen extends StatefulWidget {
   final VoidCallback onNext;
   final VoidCallback onCancel;
   final VoidCallback onBack;
+
+  /// The current time; [DateTime.now] outside tests.
+  final DateTime Function() now;
 
   @override
   State<EndScreen> createState() => _EndScreenState();
@@ -67,7 +71,7 @@ class _EndScreenState extends State<EndScreen> {
 
   /// Whole seconds until the next episode starts, never below zero.
   int _secondsLeft(DateTime startsAt) {
-    final ms = startsAt.difference(DateTime.now()).inMilliseconds;
+    final ms = startsAt.difference(widget.now()).inMilliseconds;
     return ms <= 0 ? 0 : (ms / 1000).ceil();
   }
 

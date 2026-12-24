@@ -352,6 +352,15 @@ void main() {
     String target(String path) => p.join(thumbs.path, '${keyOf(path)}-2.jpg');
     Iterable<String> shots() => calls().where((c) => c.contains('screenshot'));
 
+    /// Waits until [n] screenshots were asked for: the capture runs
+    /// async, and a fixed wait is too short on a slow, busy machine.
+    Future<void> shotsReach(int n) async {
+      final deadline = DateTime.now().add(const Duration(seconds: 5));
+      while (shots().length < n && DateTime.now().isBefore(deadline)) {
+        await Future<void>.delayed(_tick);
+      }
+    }
+
     Future<void> playFrom(String path) async {
       await open(path);
       await emit(const EngineEvent.playing(true));
@@ -368,7 +377,7 @@ void main() {
       expect(shots(), isEmpty);
 
       await position(const Duration(milliseconds: 23500));
-      await Future<void>.delayed(_tick);
+      await shotsReach(1);
       expect(
         calls(),
         contains('command([[screenshot-to-file, ${target(a)}, video]])'),
@@ -391,7 +400,7 @@ void main() {
       expect(shots(), isEmpty);
 
       await position(const Duration(milliseconds: 93500));
-      await Future<void>.delayed(_tick);
+      await shotsReach(1);
       expect(shots(), hasLength(1));
     });
 
@@ -413,7 +422,7 @@ void main() {
       await position(const Duration(seconds: 20));
       await position(const Duration(seconds: 22));
       await position(const Duration(seconds: 24));
-      await Future<void>.delayed(_tick);
+      await shotsReach(1);
       expect(shots(), hasLength(1));
 
       // Retried from 30s on (24s + 30s), after 3s of steady play again.
@@ -423,7 +432,7 @@ void main() {
       expect(shots(), hasLength(1));
 
       await position(const Duration(seconds: 58));
-      await Future<void>.delayed(_tick);
+      await shotsReach(2);
       expect(shots(), hasLength(2));
       expect(verdicts, isEmpty);
     });
@@ -443,7 +452,7 @@ void main() {
       await position(const Duration(seconds: 20));
       await position(const Duration(seconds: 22));
       await position(const Duration(seconds: 24));
-      await Future<void>.delayed(_tick);
+      await shotsReach(1);
 
       expect(shots(), hasLength(1));
       expect(File(target(a)).existsSync(), isTrue);
