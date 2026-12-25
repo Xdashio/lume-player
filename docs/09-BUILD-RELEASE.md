@@ -75,13 +75,13 @@ where each tool was found at startup (`[tools]` lines in `lume.log`).
 | OS | Artifact | Tool | Notes |
 |----|----------|------|-------|
 | Linux | `.AppImage` | appimagetool / linuxdeploy | **must bundle libmpv** + deps |
-| Linux | `.deb` | flutter_distributor or dpkg-deb | depends on `libmpv2` |
+| Linux | `.deb` | dpkg-deb | **must bundle libmpv** + deps |
 | Linux | Flatpak (v1.1) | flatpak-builder | Flathub submission later |
 | Windows | `Lume-Setup-<version>-x64.exe` | Inno Setup 6 | + `Lume-<version>-x64-portable.zip`; file associations opt-in in installer |
 | macOS | `Lume.dmg` (universal) | create-dmg | signing + notarization need an Apple Developer account |
 
 media_kit bundles libmpv on Windows and macOS via `media_kit_libs_video`; on Linux
-it uses the system libmpv, hence bundling in the AppImage.
+it links to the system libmpv, hence bundling it in the packages.
 
 ### Linux packages (`tools/package_linux.sh`, P9-02)
 After `flutter build linux --release` and `dart run tools/fetch_tools.dart`:
@@ -89,13 +89,18 @@ After `flutter build linux --release` and `dart run tools/fetch_tools.dart`:
     tools/package_linux.sh            # dist/lume_<version>_amd64.deb and dist/Lume-<version>-x86_64.AppImage
     tools/package_linux.sh deb        # or deb, appimage, appdir (AppDir only, for testing)
 
-- **.deb:** the bundle in `/opt/lume`, `/usr/bin/lume`, the desktop entry, hicolor icons and
-  AppStream data from `linux/packaging/`. Depends on `libgtk-3-0`, `libmpv2 | libmpv1`
-  (media_kit loads either), `libsecret-1-0`. `MAINTAINER` sets the control field.
-- **AppImage:** the bundle in `usr/lib/lume`, plus the build machine's libmpv and every
-  library `ldd` lists for it, except names in `linux/packaging/appimage-excludelist` (C
-  runtime, graphics drivers, sound servers, GTK/GLib that Flutter takes from the system).
-  `AppRun` points `LD_LIBRARY_PATH` and `LIBMPV_LIBRARY_PATH` at the bundled copy. Packed by
+- **Both** carry the build machine's libmpv and every library `ldd` lists for it, except names
+  in `linux/packaging/appimage-excludelist` (C runtime, graphics drivers, sound servers,
+  GTK/GLib that Flutter takes from the system). The build links to libmpv by its soname:
+  `libmpv.so.1` on Ubuntu 22.04, which 24.04 no longer has, so depending on the system's copy
+  doesn't work. `patchelf` makes each copy look beside itself for its libraries, and the
+  launcher sets `LIBMPV_LIBRARY_PATH`. Don't use `LD_LIBRARY_PATH` for this: child processes
+  such as `xdg-open` would inherit it.
+- **.deb:** the bundle in `/opt/lume`, the launcher `/usr/bin/lume`, the desktop entry, hicolor
+  icons and AppStream data from `linux/packaging/`. `Depends` lists the system libraries the
+  exclude list leaves out. On Ubuntu 24.04 name `libasound2t64` first: plain `libasound2` can
+  bring in an OSS stand-in that Lume can't start with. `MAINTAINER` sets the control field.
+- **AppImage:** the bundle in `usr/lib/lume`, with `AppRun` as the launcher. Packed by
   appimagetool 1.9.0 (pinned with its SHA-256; `APPIMAGETOOL` overrides), run with
   `APPIMAGE_EXTRACT_AND_RUN=1` so CI needs no FUSE. Build it on the oldest Ubuntu you
   support (22.04) so its glibc covers newer systems.

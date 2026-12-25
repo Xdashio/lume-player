@@ -42,7 +42,7 @@ lists checksums in `SHA256SUMS`.
 |--------|----------|-----|
 | Windows 10 and 11 (64-bit) | `Lume-Setup-<version>-x64.exe` | Run it. Installs for you only, no admin needed. Ticking the file types box adds Lume to "Open with" for video and music files. |
 | Windows, no install | `Lume-<version>-x64-portable.zip` | Unzip anywhere and run `lume.exe`. |
-| Ubuntu, Debian, Mint (22.04 or newer) | `lume_<version>_amd64.deb` | `sudo apt install ./lume_<version>_amd64.deb` (apt pulls in libmpv). |
+| Ubuntu, Debian, Mint (22.04 or newer) | `lume_<version>_amd64.deb` | `sudo apt install ./lume_<version>_amd64.deb`. It carries its own libmpv. |
 | Other Linux (x64) | `Lume-<version>-x86_64.AppImage` | `chmod +x Lume-*.AppImage`, then run it. It carries its own libmpv. |
 
 macOS builds are not available yet (see [docs/13-MACOS-SETUP.md](docs/13-MACOS-SETUP.md)).

@@ -13,7 +13,7 @@ Lume Video Player for Linux and Windows. Edit these notes before publishing.
 ## First run
 
 - **Windows:** the installer is not signed yet, so SmartScreen may say "Windows protected your PC". Choose **More info**, then **Run anyway**.
-- **Linux .deb:** install with `sudo apt install ./lume_<version>_amd64.deb` so apt pulls in libmpv.
+- **Linux .deb:** install with `sudo apt install ./lume_<version>_amd64.deb` so apt adds the libraries it needs.
 - **Online subtitles:** search works with the built-in OpenSubtitles key. If its daily limit runs out, add your own free key in Settings, Accounts.
 
 macOS builds are not available yet.

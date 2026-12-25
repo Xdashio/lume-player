@@ -8,13 +8,15 @@
 #     tools/package_linux.sh            # both, into dist/
 #     tools/package_linux.sh deb        # or one of them
 #
-# The .deb installs to /opt/lume and depends on the system's libmpv. The
-# AppImage carries libmpv and the libraries it needs, so it runs where libmpv
-# isn't installed; see linux/packaging/appimage-excludelist for what it leaves
-# to the system. Packing the AppImage needs appimagetool, which this script
-# downloads (pinned, checksummed) unless APPIMAGETOOL names one.
+# Both carry the build machine's libmpv and the libraries it needs. Lume links
+# to that libmpv by its soname (libmpv.so.1 on Ubuntu 22.04), which newer
+# systems no longer have. See linux/packaging/appimage-excludelist for what is
+# left to the system. The .deb installs to /opt/lume. Packing the AppImage
+# needs appimagetool, which this script downloads (pinned, checksummed) unless
+# APPIMAGETOOL names one.
 #
-# x86_64 only for now. Needs: dpkg-deb, ldd, curl, sha256sum.
+# x86_64 only for now. Needs: dpkg-deb, ldd, patchelf, curl, sha256sum,
+# desktop-file-validate (appimagetool stops without it).
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -63,7 +65,8 @@ build_deb() {
   rm -rf "$root"
   mkdir -p "$root/opt/lume" "$root/usr/bin" "$root/DEBIAN"
   cp -a "$BUNDLE/." "$root/opt/lume/"
-  ln -s /opt/lume/lume "$root/usr/bin/lume"
+  bundle_libmpv "$root/opt/lume/lib"
+  write_launcher "$root/usr/bin/lume" /opt/lume
   install_shared "$root"
   install -Dm644 "$ROOT/THIRD_PARTY_NOTICES.md" \
     "$root/usr/share/doc/lume/THIRD_PARTY_NOTICES.md"
@@ -78,7 +81,7 @@ Priority: optional
 Architecture: amd64
 Maintainer: $MAINTAINER
 Installed-Size: $size
-Depends: libgtk-3-0, libmpv2 | libmpv1, libsecret-1-0
+Depends: libgtk-3-0t64 | libgtk-3-0, libsecret-1-0, libasound2t64 | libasound2, libegl1, libgl1, libgles2, libvulkan1, libxcb-shape0
 Recommends: mesa-va-drivers
 Homepage: https://github.com/Xdashio/lume-player
 Description: Lume Video Player
@@ -125,18 +128,17 @@ find_libmpv() {
   die "libmpv not found; install libmpv-dev (or libmpv2) on the build machine"
 }
 
-# Builds the AppDir only; build_appimage packs it.
-build_appdir() {
-  local appdir="$WORK/Lume.AppDir"
-  rm -rf "$appdir"
-  mkdir -p "$appdir/usr/lib/lume"
-  cp -a "$BUNDLE/." "$appdir/usr/lib/lume/"
-  install_shared "$appdir"
-
-  local libdir="$appdir/usr/lib/lume/lib" libmpv
+# Copies libmpv and every library it needs, minus the exclude list, to <libdir>.
+# Each copy looks for its own libraries beside itself ($ORIGIN). That is used
+# instead of LD_LIBRARY_PATH because Lume's child processes (xdg-open for "Show
+# in folder") would inherit the variable and load these copies too.
+bundle_libmpv() {
+  local libdir="$1" libmpv name path copied=0 skipped=0
+  command -v patchelf >/dev/null || die "patchelf not found; install patchelf"
   libmpv="$(find_libmpv)"
   cp -L "$libmpv" "$libdir/$(basename "$libmpv")"
-  local name path copied=0 skipped=0
+  patchelf --set-rpath '$ORIGIN' "$libdir/$(basename "$libmpv")" \
+    "$libdir/libmedia_kit_video_plugin.so"
   # ldd lists every library libmpv needs, directly or not.
   while read -r name path; do
     [[ -z "$path" || ! -f "$path" ]] && continue
@@ -146,20 +148,39 @@ build_appdir() {
     fi
     [[ -e "$libdir/$name" ]] && continue
     cp -L "$path" "$libdir/$name"
+    patchelf --set-rpath '$ORIGIN' "$libdir/$name"
     copied=$((copied + 1))
   done < <(ldd "$libmpv" | awk '$2 == "=>" && $3 ~ /^\// { print $1, $3 }')
   echo "package_linux: bundled $(basename "$libmpv") and $copied libraries" \
     "($skipped left to the system)" >&2
+}
 
-  cat >"$appdir/AppRun" <<EOF
+# Writes the script that starts Lume in <dir>. It names the bundled libmpv
+# because media_kit would otherwise open the system's copy where there is one.
+# <dir> may use $HERE, the folder the script is in.
+write_launcher() {
+  local file="$1" dir="$2" libmpv
+  libmpv="$(basename "$(find_libmpv)")"
+  cat >"$file" <<EOF
 #!/bin/sh
-# Starts Lume from the AppImage with its own libmpv.
+# Starts Lume with its own libmpv.
 HERE="\$(dirname "\$(readlink -f "\$0")")"
-export LD_LIBRARY_PATH="\$HERE/usr/lib/lume/lib\${LD_LIBRARY_PATH:+:\$LD_LIBRARY_PATH}"
-export LIBMPV_LIBRARY_PATH="\$HERE/usr/lib/lume/lib/$(basename "$libmpv")"
-exec "\$HERE/usr/lib/lume/lume" "\$@"
+export LIBMPV_LIBRARY_PATH="$dir/lib/$libmpv"
+exec "$dir/lume" "\$@"
 EOF
-  chmod 755 "$appdir/AppRun"
+  chmod 755 "$file"
+}
+
+# Builds the AppDir only; build_appimage packs it.
+build_appdir() {
+  local appdir="$WORK/Lume.AppDir"
+  rm -rf "$appdir"
+  mkdir -p "$appdir/usr/lib/lume"
+  cp -a "$BUNDLE/." "$appdir/usr/lib/lume/"
+  install_shared "$appdir"
+
+  bundle_libmpv "$appdir/usr/lib/lume/lib"
+  write_launcher "$appdir/AppRun" '$HERE/usr/lib/lume'
   # appimagetool wants the desktop entry and icon at the top.
   cp "$PACKAGING/$APP_ID.desktop" "$appdir/$APP_ID.desktop"
   cp "$ROOT/assets/branding/icons/lume-256.png" "$appdir/$APP_ID.png"
@@ -201,7 +222,10 @@ main() {
     deb) build_deb ;;
     appdir) build_appdir ;;
     appimage) build_appimage ;;
-    all) build_deb && build_appimage ;;
+    all)
+      build_deb
+      build_appimage
+      ;;
     *) die "usage: $0 [all|deb|appimage|appdir]" ;;
   esac
 }
