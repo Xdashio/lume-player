@@ -1,7 +1,7 @@
-# Libraries the AppImage never bundles (P9-02). tools/package_linux.sh copies
-# libmpv and everything it links to into the AppImage, except names that
-# start with one of these. They are on every Linux desktop, and a bundled copy
-# would clash with the system's own: the C library, graphics drivers, the
+# Libraries the Linux packages never bundle (P9-02). tools/package_linux.sh copies
+# libmpv and everything it links to into the .deb and AppImage, except names that
+# start with one of these. They are on a standard Linux desktop, and a bundled
+# copy would clash with the system's own: the C library, graphics drivers, the
 # sound server's client, and the GTK stack that Flutter itself uses.
 
 # C runtime and loader
@@ -33,7 +33,6 @@ libglapi.so
 libgbm.so
 libdrm.so
 libvulkan.so
-libOpenCL.so
 libwayland-
 libxkbcommon.so
 libX11.so
@@ -47,14 +46,9 @@ libXfixes.so
 libXi.so
 libXrandr.so
 libXcursor.so
-libXss.so
-libXv.so
-libXpresent.so
-libdecor-0.so
 
 # Sound servers: the client must match the running server
 libasound.so
-libjack.so
 libpipewire-0.3.so
 
 # GTK and GLib: Flutter's window uses the system's copy
